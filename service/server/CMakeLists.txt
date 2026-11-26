@@ -181,6 +181,7 @@ if(WIN32)
         gdi32
         Advapi32
         Kernel32
+        cfgmgr32
         qt6keychain
     )
 

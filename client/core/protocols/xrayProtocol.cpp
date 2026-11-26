@@ -139,28 +139,42 @@ void XrayProtocol::stop()
     if (m_tun2socksProcess) {
         m_tun2socksProcess->blockSignals(true);
 
+        bool stopped = m_tun2socksFinished;
+        // QProcess::terminate() posts WM_CLOSE, which a console process on Windows never sees
 #ifndef Q_OS_WIN
-        m_tun2socksProcess->terminate();
-        auto waitForFinished = m_tun2socksProcess->waitForFinished(1000);
-        if (!waitForFinished.waitForFinished() || !waitForFinished.returnValue()) {
-            qWarning() << "Failed to terminate tun2socks. Killing the process...";
-            m_tun2socksProcess->kill();
+        if (!stopped) {
+            m_tun2socksProcess->terminate();
+            auto terminated = m_tun2socksProcess->waitForFinished(tun2socksShutdownTimeoutMs);
+            stopped = terminated.waitForFinished() && terminated.returnValue();
+            if (!stopped) {
+                qWarning() << "Failed to terminate tun2socks. Killing the process...";
+            }
         }
-#else
-        // terminate does not do anything useful on Windows
-        // so just kill the process
-        m_tun2socksProcess->kill();
 #endif
+
+        if (!stopped) {
+            m_tun2socksProcess->kill();
+            auto killed = m_tun2socksProcess->waitForFinished(tun2socksShutdownTimeoutMs);
+            if (!killed.waitForFinished() || !killed.returnValue()) {
+                qWarning() << "tun2socks is still running, the tun device may stay busy";
+            }
+        }
 
         m_tun2socksProcess->close();
         m_tun2socksProcess.reset();
     }
+
+    m_tun2socksErrorOutput.clear();
+    m_tun2socksFinished = false;
 
     setConnectionState(Vpn::ConnectionState::Disconnected);
 }
 
 ErrorCode XrayProtocol::startTun2Socks()
 {
+    m_tun2socksErrorOutput.clear();
+    m_tun2socksFinished = false;
+
     m_tun2socksProcess = IpcClient::CreatePrivilegedProcess();
     if (!m_tun2socksProcess->waitForSource()) {
         return ErrorCode::AmneziaServiceConnectionFailed;
@@ -186,6 +200,11 @@ ErrorCode XrayProtocol::startTun2Socks()
 
                 const QString line = readAllStandardError.returnValue();
 
+                m_tun2socksErrorOutput.append(line);
+                if (m_tun2socksErrorOutput.size() > tun2socksErrorBufferSize) {
+                    m_tun2socksErrorOutput = m_tun2socksErrorOutput.right(tun2socksErrorBufferSize);
+                }
+
                 if (!line.contains("[TCP]") && !line.contains("[UDP]"))
                     qDebug() << "[tun2socks]:" << line;
 
@@ -205,23 +224,24 @@ ErrorCode XrayProtocol::startTun2Socks()
     connect(
             m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::finished, this,
             [this](int exitCode, QProcess::ExitStatus exitStatus) {
-                // Check stdout for "resource busy" — the TUN device was not yet released
-                // by the previous tun2socks instance. Retry after a short delay.
-                bool resourceBusy = false;
-                if (m_tun2socksProcess) {
-                    auto readOut = m_tun2socksProcess->readAllStandardOutput();
-                    if (readOut.waitForFinished()) {
-                        resourceBusy = readOut.returnValue().contains("resource busy");
-                    }
-                }
+                m_tun2socksFinished = true;
 
-                if (resourceBusy && m_tun2socksRetryCount < maxTun2SocksRetries) {
+                const bool adapterCreationFailed = m_tun2socksErrorOutput.contains("Error creating interface");
+                const bool deviceBusy = m_tun2socksErrorOutput.contains("resource busy");
+
+                const int maxRetries = adapterCreationFailed ? maxTun2SocksAdapterRetries : maxTun2SocksRetries;
+                const int retryDelayMs = adapterCreationFailed ? tun2socksAdapterRetryDelayMs : tun2socksRetryDelayMs;
+
+                if ((adapterCreationFailed || deviceBusy) && m_tun2socksRetryCount < maxRetries) {
                     m_tun2socksRetryCount++;
-                    qWarning() << QString("Tun2socks: TUN resource busy, retrying (%1/%2) in %3ms...")
-                                      .arg(m_tun2socksRetryCount)
-                                      .arg(maxTun2SocksRetries)
-                                      .arg(tun2socksRetryDelayMs);
-                    QTimer::singleShot(tun2socksRetryDelayMs, this, [this]() {
+                    qWarning() << QString("Tun2socks: failed to open the tun device, retrying (%1/%2) in %3ms...")
+                                          .arg(m_tun2socksRetryCount)
+                                          .arg(maxRetries)
+                                          .arg(retryDelayMs);
+                    QTimer::singleShot(retryDelayMs, this, [this]() {
+                        if (m_stopped) {
+                            return;
+                        }
                         if (ErrorCode err = startTun2Socks(); err != ErrorCode::NoError) {
                             stop();
                             setLastError(err);
@@ -237,8 +257,11 @@ ErrorCode XrayProtocol::startTun2Socks()
                 } else {
                     qCritical() << QString("Tun2socks process was closed with %1 exit code").arg(exitCode);
                 }
+
+                const ErrorCode error = adapterCreationFailed ? ErrorCode::Tun2SockAdapterCreationFailed
+                                                              : ErrorCode::Tun2SockExecutableCrashed;
                 stop();
-                setLastError(ErrorCode::Tun2SockExecutableCrashed);
+                setLastError(error);
             },
             Qt::QueuedConnection);
 

@@ -16,6 +16,8 @@ class WindowsUtils final {
   // Returns the major version of Windows
   static QString windowsVersion();
 
+  static void logNetworkStackDiagnostics();
+
   // Force an application crash for testing
   static void forceCrash();
 };

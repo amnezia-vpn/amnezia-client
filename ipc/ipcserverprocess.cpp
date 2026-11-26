@@ -2,6 +2,10 @@
 #include "ipc.h"
 #include <QProcess>
 
+#ifdef Q_OS_WIN
+#include "platforms/windows/windowsutils.h"
+#endif
+
 #ifndef Q_OS_IOS
 
 IpcServerProcess::IpcServerProcess(QObject *parent) :
@@ -19,6 +23,15 @@ IpcServerProcess::IpcServerProcess(QObject *parent) :
     connect(m_process.data(), &QProcess::errorOccurred, [&](QProcess::ProcessError error){
         qDebug() << "IpcServerProcess errorOccurred " << error;
     });
+
+#ifdef Q_OS_WIN
+    connect(m_process.data(), QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            [&](int exitCode, QProcess::ExitStatus){
+        if (exitCode != 0 && m_program == amnezia::PermittedProcess::Tun2Socks) {
+            WindowsUtils::logNetworkStackDiagnostics();
+        }
+    });
+#endif
 
 }
 

@@ -81,6 +81,7 @@ namespace amnezia
         OpenSslFailed = 800,
         XrayExecutableCrashed = 803,
         Tun2SockExecutableCrashed = 804,
+        Tun2SockAdapterCreationFailed = 805,
 
         // import and install errors
         ImportInvalidConfigError = 900,

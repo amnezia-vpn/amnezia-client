@@ -213,9 +213,25 @@ bool Utils::processIsRunning(const QString &fileName, const bool fullFlag)
 #endif
 }
 
+#ifdef Q_OS_WIN
+static bool imagePathMatches(HANDLE process, const QString &expectedPath)
+{
+    wchar_t image[MAX_PATH] = {};
+    DWORD size = MAX_PATH;
+    if (!QueryFullProcessImageNameW(process, 0, image, &size)) {
+        return false;
+    }
+    const QString actualPath = QDir::cleanPath(QString::fromWCharArray(image, size));
+    return actualPath.compare(expectedPath, Qt::CaseInsensitive) == 0;
+}
+#endif
+
 bool Utils::killProcessByName(const QString &name)
 {
-    qDebug().noquote() << "Kill process" << name;
+    const QFileInfo target(name);
+    const QString processName = target.fileName();
+    const QString processPath = processName == name ? QString() : QDir::cleanPath(target.absoluteFilePath());
+    qDebug().noquote() << "Kill process" << processName;
 #ifdef Q_OS_WIN
     HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (hSnapshot == INVALID_HANDLE_VALUE)
@@ -230,8 +246,13 @@ bool Utils::killProcessByName(const QString &name)
         do {
             QString exeFile = QString::fromWCharArray(pe32.szExeFile);
 
-            if (exeFile.compare(name, Qt::CaseInsensitive) == 0) {
-                HANDLE hProcess = OpenProcess(PROCESS_TERMINATE, FALSE, pe32.th32ProcessID);
+            if (exeFile.compare(processName, Qt::CaseInsensitive) == 0) {
+                HANDLE hProcess =
+                        OpenProcess(PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe32.th32ProcessID);
+                if (hProcess != NULL && !processPath.isEmpty() && !imagePathMatches(hProcess, processPath)) {
+                    CloseHandle(hProcess);
+                    continue;
+                }
                 if (hProcess != NULL) {
                     if (TerminateProcess(hProcess, 0)) {
                         success = true;
@@ -253,7 +274,10 @@ bool Utils::killProcessByName(const QString &name)
 #elif defined Q_OS_IOS || defined(Q_OS_ANDROID)
     return false;
 #else
-    return QProcess::execute("pkill", { name }) == 0;
+    if (processPath.isEmpty()) {
+        return QProcess::execute("pkill", { processName }) == 0;
+    }
+    return QProcess::execute("pkill", { "-f", "^" + processPath + "( |$)" }) == 0;
 #endif
 }
 
