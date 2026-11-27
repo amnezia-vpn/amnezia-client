@@ -15,7 +15,7 @@
 #include <WS2tcpip.h>
 
 #include <iphlpapi.h>
-#include <IcmpAPI.h>
+// #include <IcmpAPI.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -63,6 +63,7 @@ private:
     BOOL SuspendProcess(BOOL fSuspend, DWORD dwProcessId);
 
     QNetworkInterface findLoopbackIface();
+    void logInterfaces(const QString &namePrefix);
 
 private:
     RouterWin() {m_dnsUtil = new DnsUtilsWindows(this);}
