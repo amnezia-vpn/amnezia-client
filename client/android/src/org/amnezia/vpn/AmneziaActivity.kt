@@ -372,12 +372,13 @@ class AmneziaActivity : QtActivity() {
     }
 
     override fun onResume() {
-        super.onResume()
-        isActivityResumed = true
-        Log.d(TAG, "Resume Amnezia activity")
+        // Before super.onResume(): it wakes the Qt event loop, which must not deliver a stale pause first
         if (qtInitialized.isCompleted) {
             QtAndroidController.onActivityResumed()
         }
+        super.onResume()
+        isActivityResumed = true
+        Log.d(TAG, "Resume Amnezia activity")
 
         if (pendingOpenFileUri != null && !openFileDeliveryScheduled) {
             val uri = pendingOpenFileUri!!

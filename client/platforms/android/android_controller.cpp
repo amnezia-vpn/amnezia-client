@@ -693,7 +693,17 @@ void AndroidController::onActivityPaused(JNIEnv *env, jobject thiz)
     Q_UNUSED(env);
     Q_UNUSED(thiz);
 
-    emit AndroidController::instance()->activityPaused();
+    auto controller = AndroidController::instance();
+    controller->isActivityPaused = true;
+    // Qt can suspend its event loop before this call is delivered; a pause delivered after resume must not hide the window
+    QMetaObject::invokeMethod(
+            controller,
+            [controller]() {
+                if (controller->isActivityPaused) {
+                    emit controller->activityPaused();
+                }
+            },
+            Qt::QueuedConnection);
 }
 
 // static
@@ -702,7 +712,9 @@ void AndroidController::onActivityResumed(JNIEnv *env, jobject thiz)
     Q_UNUSED(env);
     Q_UNUSED(thiz);
 
-    emit AndroidController::instance()->activityResumed();
+    auto controller = AndroidController::instance();
+    controller->isActivityPaused = false;
+    emit controller->activityResumed();
 }
 
 
