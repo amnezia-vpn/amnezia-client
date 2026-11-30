@@ -1,6 +1,8 @@
 #ifndef ANDROID_CONTROLLER_H
 #define ANDROID_CONTROLLER_H
 
+#include <atomic>
+
 #include <QJniObject>
 #include <QPixmap>
 #include <QStringList>
@@ -92,6 +94,7 @@ signals:
 
 private:
     bool isWaitingStatus = true;
+    std::atomic_bool isActivityPaused = false;
 
     static jclass log;
     static jmethodID logDebug;
