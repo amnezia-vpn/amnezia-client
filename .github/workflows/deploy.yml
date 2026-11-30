@@ -1107,6 +1107,9 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
@@ -1331,6 +1334,9 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
@@ -1457,6 +1463,9 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
