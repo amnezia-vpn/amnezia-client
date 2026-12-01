@@ -1110,6 +1110,12 @@ jobs:
           - ApiSubscriptionPlansModelTest
           - AwgConfigModelTest
           - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
@@ -1337,6 +1343,12 @@ jobs:
           - ApiSubscriptionPlansModelTest
           - AwgConfigModelTest
           - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
@@ -1466,6 +1478,12 @@ jobs:
           - ApiSubscriptionPlansModelTest
           - AwgConfigModelTest
           - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
           - ClientManagementModelTest
           - ContainersModelTest
           - LanguageModelTest
