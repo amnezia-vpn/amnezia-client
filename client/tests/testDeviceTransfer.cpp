@@ -150,23 +150,6 @@ private slots:
         QCOMPARE(receivedSpy.count(), 1);
     }
 
-    void incomingCheckReachesReceiverAndKeepsItOpen()
-    {
-        DeviceTransferReceiver receiver;
-        QVERIFY(receiver.start({ QStringLiteral("127.0.0.1") }, QStringLiteral("TV")));
-        QSignalSpy checkedSpy(&receiver, &DeviceTransferReceiver::incomingConnectionsChecked);
-
-        QVERIFY(receiver.checkIncomingConnections());
-        QVERIFY(checkedSpy.wait(5000));
-        QCOMPARE(checkedSpy.first().first().toBool(), true);
-
-        const deviceTransfer::TransferCode code = receiver.code();
-        DeviceTransferSender sender;
-        QCOMPARE(sendAndWait(sender, code,
-                             deviceTransfer::sealPackage(code.publicKey, { QStringLiteral("vpn://config") })),
-                 ErrorCode::NoError);
-    }
-
     void packageForOldCodeIsRefusedAndCurrentCodeStillWorks()
     {
         const auto oldKeys = deviceTransfer::KeyPair::generate();

@@ -13,16 +13,12 @@ namespace
     constexpr int maxHeaderSize = 8 * 1024;
     constexpr int maxBodySize = 16 * 1024 * 1024;
     constexpr QLatin1String transferPath("/transfer");
-    constexpr QLatin1String pingPath("/ping");
-    constexpr char pingRequest[] = "GET /ping HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
-    constexpr QLatin1String pingResponsePrefix("HTTP/1.1 204");
     constexpr QLatin1String contentLengthHeader("content-length:");
 
     QByteArray reasonPhrase(int statusCode)
     {
         switch (statusCode) {
         case 200: return "OK";
-        case 204: return "No Content";
         case 400: return "Bad Request";
         case 403: return "Forbidden";
         case 404: return "Not Found";
@@ -67,7 +63,6 @@ bool DeviceTransferReceiver::start(const QStringList &addresses, const QString &
 
 void DeviceTransferReceiver::stop()
 {
-    dropProbe();
     m_server.close();
     const auto buffers = std::exchange(m_buffers, { });
     for (auto it = buffers.cbegin(); it != buffers.cend(); ++it) {
@@ -82,50 +77,6 @@ void DeviceTransferReceiver::stop()
 deviceTransfer::TransferCode DeviceTransferReceiver::code() const
 {
     return m_code;
-}
-
-bool DeviceTransferReceiver::checkIncomingConnections()
-{
-    if (!m_server.isListening() || m_code.addresses.isEmpty()) {
-        return false;
-    }
-    if (m_probe) {
-        return true;
-    }
-
-    QTcpSocket *probe = new QTcpSocket(this);
-    m_probe = probe;
-
-    connect(probe, &QTcpSocket::connected, probe, [probe]() { probe->write(pingRequest); });
-    connect(probe, &QTcpSocket::readyRead, this, [this, probe]() {
-        if (probe->canReadLine()) {
-            finishIncomingCheck(probe->readLine().startsWith(pingResponsePrefix.latin1()));
-        }
-    });
-    connect(probe, &QTcpSocket::errorOccurred, this, [this]() { finishIncomingCheck(false); });
-    connect(probe, &QTcpSocket::disconnected, this, [this]() { finishIncomingCheck(false); });
-
-    probe->connectToHost(m_code.addresses.first(), m_code.port);
-    return true;
-}
-
-void DeviceTransferReceiver::finishIncomingCheck(bool isAllowed)
-{
-    if (!m_probe) {
-        return;
-    }
-    dropProbe();
-    emit incomingConnectionsChecked(isAllowed);
-}
-
-void DeviceTransferReceiver::dropProbe()
-{
-    QTcpSocket *probe = std::exchange(m_probe, nullptr);
-    if (!probe) {
-        return;
-    }
-    probe->disconnect();
-    probe->deleteLater();
 }
 
 void DeviceTransferReceiver::handleNewConnection()
@@ -159,10 +110,6 @@ void DeviceTransferReceiver::handleReadyRead(QTcpSocket *socket)
 
     const QList<QByteArray> headerLines = buffer.left(headerEnd).split('\n');
     const QList<QByteArray> requestLine = headerLines.first().trimmed().split(' ');
-    if (requestLine.size() >= 2 && requestLine.at(0) == "GET" && requestLine.at(1) == pingPath.latin1()) {
-        respond(socket, 204);
-        return;
-    }
     if (requestLine.size() < 2 || requestLine.at(0) != "POST" || requestLine.at(1) != transferPath.latin1()) {
         respond(socket, 404);
         return;

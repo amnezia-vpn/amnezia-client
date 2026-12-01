@@ -1,9 +1,5 @@
 #include "deviceTransferUiController.h"
 
-#include <QDesktopServices>
-#include <QOperatingSystemVersion>
-#include <QUrl>
-
 #include "core/utils/qrCodeUtils.h"
 
 #ifdef Q_OS_ANDROID
@@ -31,11 +27,6 @@ DeviceTransferUiController::DeviceTransferUiController(DeviceTransferController 
         emit receiveQrCodeChanged();
         emit packageReceived();
     });
-    connect(m_deviceTransferController, &DeviceTransferController::incomingConnectionsChecked, this,
-            [this](bool isAllowed) {
-                setIncomingBlocked(!isAllowed);
-                setCheckingIncoming(false);
-            });
     connect(m_deviceTransferController, &DeviceTransferController::importFailed, this,
             &DeviceTransferUiController::errorOccurred);
     connect(m_deviceTransferController, &DeviceTransferController::sendFinished, this,
@@ -52,22 +43,9 @@ QString DeviceTransferUiController::scannedDeviceName() const
     return m_scannedCode ? m_scannedCode->deviceName : QString();
 }
 
-bool DeviceTransferUiController::isIncomingBlocked() const
-{
-    return m_isIncomingBlocked;
-}
-
-bool DeviceTransferUiController::isCheckingIncoming() const
-{
-    return m_isCheckingIncoming;
-}
-
 void DeviceTransferUiController::startReceiving()
 {
-    setIncomingBlocked(false);
     const amnezia::ErrorCode errorCode = m_deviceTransferController->startReceiving();
-    setCheckingIncoming(errorCode == amnezia::ErrorCode::NoError
-                        && m_deviceTransferController->checkIncomingConnections());
     m_receiveQrCode = errorCode == amnezia::ErrorCode::NoError
             ? qrCodeUtils::generatePlainQrCodeImage(m_deviceTransferController->receiveLink().toUtf8())
             : QString();
@@ -83,23 +61,11 @@ void DeviceTransferUiController::stopReceiving()
     m_deviceTransferController->stopReceiving();
     m_receiveQrCode.clear();
     emit receiveQrCodeChanged();
-    setIncomingBlocked(false);
-    setCheckingIncoming(false);
-}
-
-void DeviceTransferUiController::checkIncomingConnections()
-{
-    m_deviceTransferController->checkIncomingConnections();
 }
 
 void DeviceTransferUiController::openNetworkAccessSettings()
 {
-#ifdef Q_OS_MACOS
-    const bool hasSystemSettings = QOperatingSystemVersion::current() >= QOperatingSystemVersion::MacOSVentura;
-    QDesktopServices::openUrl(QUrl(
-            hasSystemSettings ? QStringLiteral("x-apple.systempreferences:com.apple.Firewall-Settings.extension")
-                              : QStringLiteral("x-apple.systempreferences:com.apple.preference.security?Firewall")));
-#elif defined Q_OS_IOS
+#if defined Q_OS_IOS
     iosLocalNetwork::openSettings();
 #endif
 }
@@ -143,24 +109,6 @@ void DeviceTransferUiController::send(const QString &serverId)
 void DeviceTransferUiController::cancelSending()
 {
     m_deviceTransferController->cancelSending();
-}
-
-void DeviceTransferUiController::setIncomingBlocked(bool isBlocked)
-{
-    if (m_isIncomingBlocked == isBlocked) {
-        return;
-    }
-    m_isIncomingBlocked = isBlocked;
-    emit isIncomingBlockedChanged();
-}
-
-void DeviceTransferUiController::setCheckingIncoming(bool isChecking)
-{
-    if (m_isCheckingIncoming == isChecking) {
-        return;
-    }
-    m_isCheckingIncoming = isChecking;
-    emit isCheckingIncomingChanged();
 }
 
 void DeviceTransferUiController::reportUnreachable()

@@ -12,8 +12,6 @@ PageType {
     id: root
 
     property bool isPackageReceived: false
-    readonly property bool isReadyToReceive: !DeviceTransferController.isCheckingIncoming
-                                             && !DeviceTransferController.isIncomingBlocked
 
     function restartAfterFailedImport() {
         if (root.isPackageReceived) {
@@ -35,16 +33,6 @@ PageType {
         function onErrorOccurred(errorCode) {
             PageController.showErrorMessage(errorCode)
             root.restartAfterFailedImport()
-        }
-    }
-
-    Connections {
-        target: Qt.application
-
-        function onStateChanged() {
-            if (Qt.application.state === Qt.ApplicationActive) {
-                DeviceTransferController.checkIncomingConnections()
-            }
         }
     }
 
@@ -90,35 +78,9 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                visible: DeviceTransferController.receiveQrCode !== "" && root.isReadyToReceive
+                visible: DeviceTransferController.receiveQrCode !== ""
 
                 source: DeviceTransferController.receiveQrCode
-            }
-
-            SpinnerType {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 120
-
-                running: DeviceTransferController.isCheckingIncoming
-                visible: DeviceTransferController.isCheckingIncoming
-            }
-
-            EmptyStateType {
-                Layout.fillWidth: true
-                Layout.preferredHeight: implicitHeight
-
-                visible: DeviceTransferController.isIncomingBlocked
-
-                iconSource: "qrc:/images/controls/alert-triangle.svg"
-                title: qsTr("Incoming connections are blocked")
-                description: qsTr("The macOS firewall does not let your phone reach %1, so the transfer will not work. To allow it, turn on incoming connections for %1 in System Settings → Network → Firewall → Options")
-                             .arg(Qt.application.displayName)
-
-                ButtonType {
-                    text: qsTr("Open settings")
-
-                    onClicked: DeviceTransferController.openNetworkAccessSettings()
-                }
             }
 
             BodyTextType {
@@ -126,8 +88,6 @@ PageType {
                 Layout.topMargin: 24
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-
-                visible: root.isReadyToReceive
 
                 text: qsTr("1. Connect your phone to the same network as this device\n2. On your phone, open the server settings and tap “Send to device”\n3. Point the camera at this code")
             }

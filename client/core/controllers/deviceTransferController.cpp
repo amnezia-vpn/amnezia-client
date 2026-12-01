@@ -34,8 +34,6 @@ DeviceTransferController::DeviceTransferController(SecureServersRepository *serv
         emit packageReceived();
         importConfigs(configs);
     });
-    connect(&m_receiver, &DeviceTransferReceiver::incomingConnectionsChecked, this,
-            &DeviceTransferController::incomingConnectionsChecked);
     connect(&m_sender, &DeviceTransferSender::finished, this, &DeviceTransferController::sendFinished);
 }
 
@@ -56,15 +54,6 @@ ErrorCode DeviceTransferController::startReceiving()
 void DeviceTransferController::stopReceiving()
 {
     m_receiver.stop();
-}
-
-bool DeviceTransferController::checkIncomingConnections()
-{
-#ifdef Q_OS_MACOS
-    return m_receiver.checkIncomingConnections();
-#else
-    return false;
-#endif
 }
 
 QString DeviceTransferController::receiveLink() const

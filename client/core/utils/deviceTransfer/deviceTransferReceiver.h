@@ -25,15 +25,10 @@ public:
 
     deviceTransfer::TransferCode code() const;
 
-    bool checkIncomingConnections();
-
 signals:
     void packageReceived(const QStringList &configs);
-    void incomingConnectionsChecked(bool isAllowed);
 
 private:
-    void finishIncomingCheck(bool isAllowed);
-    void dropProbe();
     void handleNewConnection();
     void handleReadyRead(QTcpSocket *socket);
     void respond(QTcpSocket *socket, int statusCode);
@@ -43,7 +38,6 @@ private:
     deviceTransfer::TransferCode m_code;
     QHash<QTcpSocket *, QByteArray> m_buffers;
     bool m_isPackageAccepted = false;
-    QTcpSocket *m_probe = nullptr;
 };
 
 #endif // DEVICETRANSFERRECEIVER_H

@@ -13,16 +13,12 @@ class DeviceTransferUiController : public QObject
 
     Q_PROPERTY(QString receiveQrCode READ receiveQrCode NOTIFY receiveQrCodeChanged)
     Q_PROPERTY(QString scannedDeviceName READ scannedDeviceName NOTIFY scannedDeviceNameChanged)
-    Q_PROPERTY(bool isIncomingBlocked READ isIncomingBlocked NOTIFY isIncomingBlockedChanged)
-    Q_PROPERTY(bool isCheckingIncoming READ isCheckingIncoming NOTIFY isCheckingIncomingChanged)
 
 public:
     explicit DeviceTransferUiController(DeviceTransferController *deviceTransferController, QObject *parent = nullptr);
 
     QString receiveQrCode() const;
     QString scannedDeviceName() const;
-    bool isIncomingBlocked() const;
-    bool isCheckingIncoming() const;
 
 #if defined Q_OS_ANDROID
     static bool decodeQrCode(const QString &code);
@@ -31,7 +27,6 @@ public:
 public slots:
     void startReceiving();
     void stopReceiving();
-    void checkIncomingConnections();
     void openNetworkAccessSettings();
 
     void startScanning(const QString &title, const QString &hint);
@@ -42,8 +37,6 @@ public slots:
 signals:
     void receiveQrCodeChanged();
     void scannedDeviceNameChanged();
-    void isIncomingBlockedChanged();
-    void isCheckingIncomingChanged();
     void codeScanned();
     void cameraAccessDenied();
     void packageReceived();
@@ -57,14 +50,10 @@ signals:
 private:
     void handleSendFinished(amnezia::ErrorCode errorCode);
     void reportUnreachable();
-    void setIncomingBlocked(bool isBlocked);
-    void setCheckingIncoming(bool isChecking);
 
     DeviceTransferController *m_deviceTransferController;
 
     QString m_receiveQrCode;
-    bool m_isIncomingBlocked = false;
-    bool m_isCheckingIncoming = false;
     std::optional<deviceTransfer::TransferCode> m_scannedCode;
 
 #if defined Q_OS_ANDROID

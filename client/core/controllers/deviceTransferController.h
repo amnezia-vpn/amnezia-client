@@ -26,14 +26,12 @@ public:
     amnezia::ErrorCode startReceiving();
     void stopReceiving();
     QString receiveLink() const;
-    bool checkIncomingConnections();
 
     void send(const deviceTransfer::TransferCode &code, const QStringList &serverIds);
     void cancelSending();
 
 signals:
     void packageReceived();
-    void incomingConnectionsChecked(bool isAllowed);
     void importFailed(amnezia::ErrorCode errorCode);
     void sendFinished(amnezia::ErrorCode errorCode);
 
