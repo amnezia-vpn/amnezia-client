@@ -8,4 +8,86 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <LinearLayout
+        android:id="@+id/deviceTransferChrome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/deviceTransferTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#8009090B"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
+
+            <ImageButton
+                android:id="@+id/deviceTransferBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/deviceTransferBack"
+                android:src="@drawable/ic_arrow_left" />
+
+            <TextView
+                android:id="@+id/deviceTransferTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#FFE4E4E7"
+                android:textSize="18sp" />
+
+            <Space
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/deviceTransferScanArea"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:background="@drawable/device_transfer_scan_overlay" />
+
+        <LinearLayout
+            android:id="@+id/deviceTransferBottomPanel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#8009090B"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:id="@+id/deviceTransferHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:lineSpacingExtra="4sp"
+                android:textColor="#FFD4D4D8"
+                android:textSize="16sp" />
+
+            <ImageButton
+                android:id="@+id/deviceTransferTorch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="26dp"
+                android:background="@drawable/device_transfer_torch_background"
+                android:contentDescription="@string/deviceTransferTorch"
+                android:src="@drawable/ic_flashlight"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
 </FrameLayout>

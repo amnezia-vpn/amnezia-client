@@ -38,6 +38,7 @@ public:
                               QObject *parent = nullptr);
 
     ExportResult generateFullAccessConfig(const QString &serverId);
+    ExportResult generateServerConfig(const QString &serverId);
     ExportResult generateConnectionConfig(const QString &serverId, int containerIndex, const QString &clientName);
     ExportResult generateOpenVpnConfig(const QString &serverId, const QString &clientName);
     ExportResult generateWireGuardConfig(const QString &serverId, const QString &clientName);

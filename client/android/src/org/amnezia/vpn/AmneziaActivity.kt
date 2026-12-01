@@ -1003,6 +1003,16 @@ class AmneziaActivity : QtActivity() {
     }
 
     @Suppress("unused")
+    fun startDeviceTransferQrCodeReader(title: String, hint: String) {
+        Log.v(TAG, "Start device transfer camera")
+        Intent(this, CameraActivity::class.java).also {
+            it.putExtra(EXTRA_DEVICE_TRANSFER_TITLE, title)
+            it.putExtra(EXTRA_DEVICE_TRANSFER_HINT, hint)
+            startActivity(it)
+        }
+    }
+
+    @Suppress("unused")
     fun setSaveLogs(enabled: Boolean) {
         Log.v(TAG, "Set save logs: $enabled")
         mainScope.launch {

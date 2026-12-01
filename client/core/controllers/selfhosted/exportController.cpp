@@ -49,6 +49,24 @@ ExportController::ExportResult ExportController::generateFullAccessConfig(const 
     return result;
 }
 
+ExportController::ExportResult ExportController::generateServerConfig(const QString &serverId)
+{
+    ExportResult result;
+
+    QJsonObject serverJson;
+    if (const auto userConfig = m_serversRepository->selfHostedUserConfig(serverId)) {
+        serverJson = userConfig->toJson();
+    } else if (const auto nativeConfig = m_serversRepository->nativeConfig(serverId)) {
+        serverJson = nativeConfig->toJson();
+    } else {
+        result.errorCode = ErrorCode::InternalError;
+        return result;
+    }
+
+    result.config = generateVpnUrl(qCompress(QJsonDocument(serverJson).toJson(), 8));
+    return result;
+}
+
 ExportController::ExportResult ExportController::generateConnectionConfig(const QString &serverId, int containerIndex, const QString &clientName)
 {
     ExportResult result;
