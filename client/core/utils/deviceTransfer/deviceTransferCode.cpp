@@ -5,16 +5,12 @@
 #include <QUrl>
 #include <QUrlQuery>
 
-#include "logger.h"
-
 #ifdef Q_OS_MACOS
     #include "platforms/macos/macosutils.h"
 #endif
 
 namespace
 {
-    Logger logger("DeviceTransferCode");
-
     constexpr QLatin1String scheme("amnezia");
     constexpr QLatin1String host("receive");
     constexpr QLatin1String versionKey("v");
@@ -99,24 +95,15 @@ QStringList deviceTransfer::localLanAddresses()
         if (!flags.testFlag(QNetworkInterface::IsUp) || !flags.testFlag(QNetworkInterface::IsRunning)
             || flags.testFlag(QNetworkInterface::IsLoopBack) || flags.testFlag(QNetworkInterface::IsPointToPoint)
             || networkInterface.type() == QNetworkInterface::Virtual) {
-            logger.debug() << "skipping interface" << networkInterface.name() << networkInterface.type() << "flags"
-                           << QString::number(flags.toInt(), 16);
             continue;
         }
         for (const QNetworkAddressEntry &entry : networkInterface.addressEntries()) {
             const QHostAddress address = entry.ip();
             if (address.protocol() == QAbstractSocket::IPv4Protocol && isLanAddress(address)
                 && !addresses.contains(address.toString())) {
-                logger.info() << "using" << address.toString() << "on" << networkInterface.name()
-                              << networkInterface.type();
                 addresses.append(address.toString());
-            } else {
-                logger.debug() << "skipping a non-private or non-IPv4 address on" << networkInterface.name();
             }
         }
-    }
-    if (addresses.isEmpty()) {
-        logger.warning() << "no private IPv4 address on any running interface";
     }
     return addresses;
 }

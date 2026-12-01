@@ -1,7 +1,6 @@
 #ifndef DEVICETRANSFERSENDER_H
 #define DEVICETRANSFERSENDER_H
 
-#include <QElapsedTimer>
 #include <QList>
 #include <QNetworkAccessManager>
 #include <QObject>
@@ -29,7 +28,6 @@ private:
 
     QNetworkAccessManager m_networkManager;
     QList<QNetworkReply *> m_replies;
-    QElapsedTimer m_elapsedTimer;
     bool m_isRefused = false;
     bool m_isRejected = false;
 };

@@ -31,11 +31,6 @@ namespace
         default: return "Error";
         }
     }
-
-    QString peerName(const QTcpSocket *socket)
-    {
-        return socket->peerAddress().toString() + ':' + QString::number(socket->peerPort());
-    }
 }
 
 DeviceTransferReceiver::DeviceTransferReceiver(QObject *parent) : QObject(parent)
@@ -67,16 +62,12 @@ bool DeviceTransferReceiver::start(const QStringList &addresses, const QString &
     m_code.addresses = addresses;
     m_code.port = m_server.serverPort();
     m_code.publicKey = m_keys->publicKey;
-    logger.info() << "listening on port" << m_code.port << "addresses" << addresses;
     return true;
 }
 
 void DeviceTransferReceiver::stop()
 {
     dropProbe();
-    if (m_server.isListening() || !m_buffers.isEmpty()) {
-        logger.info() << "stopped, port" << m_server.serverPort() << "open connections" << m_buffers.size();
-    }
     m_server.close();
     const auto buffers = std::exchange(m_buffers, { });
     for (auto it = buffers.cbegin(); it != buffers.cend(); ++it) {
@@ -111,13 +102,9 @@ bool DeviceTransferReceiver::checkIncomingConnections()
             finishIncomingCheck(probe->readLine().startsWith(pingResponsePrefix.latin1()));
         }
     });
-    connect(probe, &QTcpSocket::errorOccurred, this, [this, probe](QAbstractSocket::SocketError error) {
-        logger.warning() << "incoming check failed:" << error << probe->errorString();
-        finishIncomingCheck(false);
-    });
+    connect(probe, &QTcpSocket::errorOccurred, this, [this]() { finishIncomingCheck(false); });
     connect(probe, &QTcpSocket::disconnected, this, [this]() { finishIncomingCheck(false); });
 
-    logger.info() << "checking incoming connections on" << m_code.addresses.first() << "port" << m_code.port;
     probe->connectToHost(m_code.addresses.first(), m_code.port);
     return true;
 }
@@ -128,7 +115,6 @@ void DeviceTransferReceiver::finishIncomingCheck(bool isAllowed)
         return;
     }
     dropProbe();
-    logger.info() << "incoming connections" << (isAllowed ? "allowed" : "blocked");
     emit incomingConnectionsChecked(isAllowed);
 }
 
@@ -145,15 +131,9 @@ void DeviceTransferReceiver::dropProbe()
 void DeviceTransferReceiver::handleNewConnection()
 {
     while (QTcpSocket *socket = m_server.nextPendingConnection()) {
-        logger.info() << "connection from" << peerName(socket);
         m_buffers.insert(socket, { });
         connect(socket, &QTcpSocket::readyRead, this, [this, socket]() { handleReadyRead(socket); });
-        connect(socket, &QTcpSocket::errorOccurred, this, [socket](QAbstractSocket::SocketError error) {
-            logger.warning() << "socket error from" << peerName(socket) << error << socket->errorString();
-        });
         connect(socket, &QTcpSocket::disconnected, this, [this, socket]() {
-            logger.warning() << "peer" << peerName(socket) << "closed before a response, received"
-                             << m_buffers.value(socket).size() << "bytes";
             m_buffers.remove(socket);
             socket->deleteLater();
         });
@@ -168,12 +148,10 @@ void DeviceTransferReceiver::handleReadyRead(QTcpSocket *socket)
 
     QByteArray &buffer = m_buffers[socket];
     buffer.append(socket->readAll());
-    logger.debug() << "received" << buffer.size() << "bytes from" << peerName(socket);
 
     const int headerEnd = buffer.indexOf("\r\n\r\n");
     if (headerEnd < 0) {
         if (buffer.size() > maxHeaderSize) {
-            logger.warning() << "header exceeds" << maxHeaderSize << "bytes";
             respond(socket, 400);
         }
         return;
@@ -186,7 +164,6 @@ void DeviceTransferReceiver::handleReadyRead(QTcpSocket *socket)
         return;
     }
     if (requestLine.size() < 2 || requestLine.at(0) != "POST" || requestLine.at(1) != transferPath.latin1()) {
-        logger.warning() << "unexpected request line:" << headerLines.first().trimmed().left(64);
         respond(socket, 404);
         return;
     }
@@ -199,31 +176,26 @@ void DeviceTransferReceiver::handleReadyRead(QTcpSocket *socket)
         }
     }
     if (contentLength <= 0 || contentLength > maxBodySize) {
-        logger.warning() << "bad content length" << QString::number(contentLength);
         respond(socket, 413);
         return;
     }
 
     const int bodyStart = headerEnd + 4;
     if (buffer.size() - bodyStart < contentLength) {
-        logger.debug() << "waiting for body:" << buffer.size() - bodyStart << "of" << contentLength << "bytes";
         return;
     }
 
     if (m_isPackageAccepted || !m_keys) {
-        logger.warning() << "package already accepted, refusing another one";
         respond(socket, 410);
         return;
     }
 
     const auto configs = deviceTransfer::openPackage(*m_keys, buffer.mid(bodyStart, contentLength));
     if (!configs) {
-        logger.warning() << "package of" << contentLength << "bytes did not open with the current key";
         respond(socket, 403);
         return;
     }
 
-    logger.info() << "package accepted, configs:" << configs->size();
     m_isPackageAccepted = true;
     m_server.close();
     respond(socket, 200);
@@ -232,7 +204,6 @@ void DeviceTransferReceiver::handleReadyRead(QTcpSocket *socket)
 
 void DeviceTransferReceiver::respond(QTcpSocket *socket, int statusCode)
 {
-    logger.info() << "responding" << statusCode << "to" << peerName(socket);
     m_buffers.remove(socket);
     socket->disconnect(this);
     connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);

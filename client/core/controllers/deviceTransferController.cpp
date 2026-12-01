@@ -30,7 +30,6 @@ DeviceTransferController::DeviceTransferController(SecureServersRepository *serv
       m_subscriptionController(subscriptionController)
 {
     connect(&m_receiver, &DeviceTransferReceiver::packageReceived, this, [this](const QStringList &configs) {
-        logger.info() << "package received, importing" << configs.size() << "configs";
         m_receiver.stop();
         emit packageReceived();
         importConfigs(configs);
@@ -42,7 +41,6 @@ DeviceTransferController::DeviceTransferController(SecureServersRepository *serv
 
 ErrorCode DeviceTransferController::startReceiving()
 {
-    logger.info() << "start receiving";
     const QStringList addresses = deviceTransfer::localLanAddresses();
     if (addresses.isEmpty()) {
         m_receiver.stop();
@@ -57,7 +55,6 @@ ErrorCode DeviceTransferController::startReceiving()
 
 void DeviceTransferController::stopReceiving()
 {
-    logger.info() << "stop receiving";
     m_receiver.stop();
 }
 
@@ -78,7 +75,6 @@ QString DeviceTransferController::receiveLink() const
 
 void DeviceTransferController::send(const deviceTransfer::TransferCode &code, const QStringList &serverIds)
 {
-    logger.info() << "send" << serverIds.size() << "servers";
     QStringList configs;
     for (const QString &serverId : serverIds) {
         QString config;
@@ -88,7 +84,6 @@ void DeviceTransferController::send(const deviceTransfer::TransferCode &code, co
             emit sendFinished(errorCode);
             return;
         }
-        logger.info() << "exported config of" << QString::number(config.size()) << "chars";
         configs.append(config);
     }
 
@@ -110,7 +105,6 @@ void DeviceTransferController::cancelSending()
 ErrorCode DeviceTransferController::exportServerConfig(const QString &serverId, QString &config)
 {
     const serverConfigUtils::ConfigType kind = m_serversRepository->serverKind(serverId);
-    logger.info() << "exporting server of config type" << QString::number(static_cast<int>(kind));
 
     if (serverConfigUtils::isApiV2Subscription(kind)) {
         return m_subscriptionController->prepareVpnKeyExport(serverId, config);
@@ -132,7 +126,6 @@ void DeviceTransferController::importConfigs(const QStringList &configs)
             emit importFailed(result.errorCode);
             continue;
         }
-        logger.info() << "importing received config";
         m_importController->importConfig(result.config);
     }
 }

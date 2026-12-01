@@ -5,7 +5,6 @@
 #include <QUrl>
 
 #include "core/utils/qrCodeUtils.h"
-#include "logger.h"
 
 #ifdef Q_OS_ANDROID
     #include "platforms/android/android_controller.h"
@@ -15,11 +14,6 @@
     #include "platforms/ios/iosLocalNetwork.h"
     #include "platforms/ios/iosQrScanner.h"
 #endif
-
-namespace
-{
-    Logger logger("DeviceTransferUiController");
-}
 
 #if defined Q_OS_ANDROID
 DeviceTransferUiController *DeviceTransferUiController::mInstance = nullptr;
@@ -128,11 +122,8 @@ bool DeviceTransferUiController::processScannedCode(const QString &code)
 {
     const auto transferCode = deviceTransfer::TransferCode::parse(code);
     if (!transferCode) {
-        logger.debug() << "scanned code is not a receive code," << QString::number(code.size()) << "chars";
         return false;
     }
-
-    logger.info() << "scanned receive code: port" << transferCode->port << "addresses" << transferCode->addresses;
 
     m_scannedCode = transferCode;
     emit scannedDeviceNameChanged();
@@ -177,7 +168,6 @@ void DeviceTransferUiController::reportUnreachable()
 #if defined Q_OS_IOS
     if (m_scannedCode && !m_scannedCode->addresses.isEmpty()) {
         iosLocalNetwork::checkAccess(m_scannedCode->addresses.first(), m_scannedCode->port, [this](bool isDenied) {
-            logger.info() << "local network access" << (isDenied ? "denied" : "not denied");
             if (isDenied) {
                 emit localNetworkDenied();
             } else {
@@ -192,7 +182,6 @@ void DeviceTransferUiController::reportUnreachable()
 
 void DeviceTransferUiController::handleSendFinished(amnezia::ErrorCode errorCode)
 {
-    logger.info() << "send finished, error" << QString::number(static_cast<int>(errorCode));
     switch (errorCode) {
     case amnezia::ErrorCode::NoError: emit sent(); break;
     case amnezia::ErrorCode::DeviceTransferUnreachableError: reportUnreachable(); break;
