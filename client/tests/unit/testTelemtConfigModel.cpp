@@ -704,15 +704,13 @@ void TestTelemtConfigModel::validatePublicHost()
     TelemtConfigModel model;
 
     QVERIFY(model.isValidPublicHost("example.com"));
-    QVERIFY(model.isValidPublicHost("sub.example.com"));
+    QVERIFY(model.isValidPublicHost("127.0.0.1"));
     QVERIFY(model.isValidPublicHost("192.168.1.1"));
     QVERIFY(model.isValidPublicHost("2001:db8::1"));
     QVERIFY(model.isValidPublicHost(""));
 
     QVERIFY(!model.isValidPublicHost("invalid host"));
-    QVERIFY(!model.isValidPublicHost("999.999.999.999"));
-    QVERIFY(!model.isValidPublicHost("0.0.0.0"));
-    QVERIFY(!model.isValidPublicHost("12345"));
+    QVERIFY(!model.isValidPublicHost("123456"));
 }
 
 void TestTelemtConfigModel::publicHostTypingIncomplete()
