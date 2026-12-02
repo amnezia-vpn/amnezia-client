@@ -262,6 +262,19 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
         return errorCode;
     }
 
+    const int accountStatus = QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::status).toInt();
+    if (accountStatus == 401 || accountStatus == 403) {
+        qWarning().noquote() << "[FreeAccount] Account request rejected the session, status =" << accountStatus;
+        return ErrorCode::ApiAccountSessionError;
+    }
+    if (accountStatus == 501) {
+        return ErrorCode::ApiUpdateRequestError;
+    }
+    if (accountStatus >= 400) {
+        qWarning().noquote() << "[FreeAccount] Account request failed, status =" << accountStatus;
+        return ErrorCode::ApiConfigDownloadError;
+    }
+
     return applyFreeAccountConfig(responseBody, bindServerId);
 }
 

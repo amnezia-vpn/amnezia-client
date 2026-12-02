@@ -18,6 +18,7 @@ public:
         CaptchaRequired,
         InvalidCode,
         Conflict,
+        UpdateRequired,
         Failed
     };
 
@@ -33,8 +34,6 @@ public:
     {
         QString userId;
         QString accessToken;
-        QString refreshToken;
-        int expiresInSec = 0;
         bool passwordMustChange = false;
 
         bool isValid() const { return !accessToken.isEmpty(); }

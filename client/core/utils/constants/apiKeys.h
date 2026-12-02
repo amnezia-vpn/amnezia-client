@@ -110,8 +110,6 @@ namespace apiDefs
         constexpr QLatin1String status("status");
         constexpr QLatin1String userId("user_id");
         constexpr QLatin1String accessToken("access_token");
-        constexpr QLatin1String refreshToken("refresh_token");
-        constexpr QLatin1String expiresIn("expires_in");
         constexpr QLatin1String passwordMustChange("password_must_change");
     } // namespace key
 } // namespace apiDefs

@@ -764,6 +764,11 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
     if (errorCode != ErrorCode::NoError) {
         qWarning().noquote() << "[FreeAccount] Code request failed, errorCode =" << static_cast<int>(errorCode)
                              << "retry after =" << retryAfterSec;
+        if (errorCode == ErrorCode::ApiUpdateRequestError) {
+            emit errorOccurred(errorCode);
+            emit freeAccountLoginFailed(QString(), 0);
+            return false;
+        }
         emit freeAccountLoginFailed(freeAccountErrorKind(error), retryAfterSec);
         return false;
     }
@@ -807,6 +812,11 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
                                                                           session, error, retryAfterSec);
         if (errorCode != ErrorCode::NoError) {
             qWarning().noquote() << "[FreeAccount] Code confirmation failed, errorCode =" << static_cast<int>(errorCode);
+            if (errorCode == ErrorCode::ApiUpdateRequestError) {
+                emit errorOccurred(errorCode);
+                emit freeAccountLoginFailed(QString(), 0);
+                return false;
+            }
             emit freeAccountLoginFailed(freeAccountErrorKind(error), retryAfterSec);
             return false;
         }
@@ -835,6 +845,13 @@ bool SubscriptionUiController::importFreeAccountConfig()
     if (importError != ErrorCode::NoError) {
         qWarning().noquote() << "[FreeAccount] Account import failed, errorCode =" << static_cast<int>(importError);
         emit errorOccurred(importError);
+        if (importError == ErrorCode::ApiAccountSessionError) {
+            m_freeAccount.session = AccountController::Session{};
+            m_freeAccount.consumeCode.clear();
+            m_freeAccount.consumeIdempotencyKey.clear();
+            emit freeAccountLoginFailed(QStringLiteral("sessionExpired"), 0);
+            return false;
+        }
         emit freeAccountLoginFailed(QStringLiteral("config"), 0);
         return false;
     }

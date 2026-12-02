@@ -19,6 +19,7 @@ namespace
     constexpr int httpStatusNotFound = 404;
     constexpr int httpStatusConflict = 409;
     constexpr int httpStatusTooManyRequests = 429;
+    constexpr int httpStatusNotImplemented = 501;
 }
 
 AccountController::AccountController(SecureAppSettingsRepository *appSettingsRepository)
@@ -56,6 +57,9 @@ ErrorCode AccountController::requestEmailCode(const EmailCodeRequest &request, C
     if (error == Error::RateLimited) {
         return ErrorCode::ApiRateLimitError;
     }
+    if (error == Error::UpdateRequired) {
+        return ErrorCode::ApiUpdateRequestError;
+    }
     if (error != Error::None) {
         return ErrorCode::ApiEmailCodeSendError;
     }
@@ -79,6 +83,7 @@ ErrorCode AccountController::consumeEmailCode(const QString &email, const QStrin
     case Error::None: break;
     case Error::RateLimited: return ErrorCode::ApiRateLimitError;
     case Error::InvalidCode: return ErrorCode::ApiEmailCodeInvalidError;
+    case Error::UpdateRequired: return ErrorCode::ApiUpdateRequestError;
     default: return ErrorCode::ApiAccountSessionError;
     }
 
@@ -88,8 +93,7 @@ ErrorCode AccountController::consumeEmailCode(const QString &email, const QStrin
         error = Error::Failed;
         return ErrorCode::ApiAccountSessionError;
     }
-    qDebug().noquote() << "[Account] Session issued, expires in =" << session.expiresInSec
-                       << "password must change =" << session.passwordMustChange;
+    qDebug().noquote() << "[Account] Session issued, password must change =" << session.passwordMustChange;
     return ErrorCode::NoError;
 }
 
@@ -102,6 +106,7 @@ AccountController::Error AccountController::classifyReply(const Reply &reply)
     case httpStatusNotFound: return Error::InvalidCode;
     case httpStatusConflict: return Error::Conflict;
     case httpStatusTooManyRequests: return Error::RateLimited;
+    case httpStatusNotImplemented: return Error::UpdateRequired;
     default: break;
     }
     if (reply.httpStatus >= 400) {
@@ -118,8 +123,6 @@ AccountController::Session AccountController::sessionFromResponse(const QJsonObj
     Session session;
     session.userId = response.value(apiDefs::key::userId).toString();
     session.accessToken = response.value(apiDefs::key::accessToken).toString();
-    session.refreshToken = response.value(apiDefs::key::refreshToken).toString();
-    session.expiresInSec = response.value(apiDefs::key::expiresIn).toInt();
     session.passwordMustChange = response.value(apiDefs::key::passwordMustChange).toBool();
     return session;
 }

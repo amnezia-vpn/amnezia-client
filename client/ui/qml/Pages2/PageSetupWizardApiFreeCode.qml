@@ -18,15 +18,11 @@ PageType {
 
     property string email: ""
     property int resendCooldownSec: 0
-    property int codeTtlSec: 0
-    property int failedAttempts: 0
     property bool locked: false
     property bool busy: false
     property bool resending: false
 
     readonly property int defaultResendCooldownSec: 60
-    readonly property int defaultCodeTtlSec: 300
-    readonly property int maxAttempts: 10
     readonly property int codeLength: 8
 
     function runBusy(action) {
@@ -48,9 +44,7 @@ PageType {
     function startCodeSession(retryAfterSec) {
         codeField.textField.text = ""
         codeField.errorText = ""
-        root.failedAttempts = 0
         root.locked = false
-        root.codeTtlSec = root.defaultCodeTtlSec
         root.resendCooldownSec = retryAfterSec > 0 ? retryAfterSec : root.defaultResendCooldownSec
         codeField.textField.forceActiveFocus()
     }
@@ -101,25 +95,12 @@ PageType {
         root.startCodeSession(SubscriptionUiController.freeAccountRetryAfterSec())
     }
 
-    onCodeTtlSecChanged: {
-        if (root.codeTtlSec <= 0 && !root.locked && codeField.errorText === "") {
-            codeField.errorText = qsTr("The code has expired. Request a new one")
-        }
-    }
-
     Timer {
         interval: 1000
         repeat: true
-        running: root.visible && (root.resendCooldownSec > 0 || root.codeTtlSec > 0)
+        running: root.visible && root.resendCooldownSec > 0
 
-        onTriggered: {
-            if (root.resendCooldownSec > 0) {
-                root.resendCooldownSec -= 1
-            }
-            if (root.codeTtlSec > 0) {
-                root.codeTtlSec -= 1
-            }
-        }
+        onTriggered: root.resendCooldownSec -= 1
     }
 
     Connections {
@@ -148,12 +129,10 @@ PageType {
 
             switch (kind) {
             case "invalidCode":
-                root.failedAttempts += 1
-                if (root.failedAttempts >= root.maxAttempts) {
-                    root.lock(qsTr("Too many attempts. Try again later"))
-                } else {
-                    codeField.errorText = qsTr("Incorrect code. Check it and try again")
-                }
+                codeField.errorText = qsTr("Incorrect code. Check it and try again")
+                break
+            case "sessionExpired":
+                PageController.closePage()
                 break
             case "rateLimited":
                 root.lock(qsTr("Too many attempts. Try again later"))

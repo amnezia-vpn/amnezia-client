@@ -5243,10 +5243,6 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Введите код из письма</translation>
     </message>
     <message>
-        <source>The code has expired. Request a new one</source>
-        <translation>Код устарел. Запросите новый</translation>
-    </message>
-    <message>
         <source>Too many attempts. Try again later</source>
         <translation>Слишком много попыток. Попробуйте позже</translation>
     </message>
