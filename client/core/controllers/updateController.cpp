@@ -1,16 +1,12 @@
 #include "updateController.h"
 
-#include <QCryptographicHash>
 #include <QDesktopServices>
-#include <QDir>
-#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QTimer>
 #include <QUrl>
-#include <QStandardPaths>
 
 #include "amneziaApplication.h"
 #include "logger.h"
@@ -22,7 +18,11 @@
 #include "core/utils/selfhosted/scriptsRegistry.h"
 
 #if defined(Q_OS_ANDROID)
+    #include <QCryptographicHash>
+    #include <QDir>
+    #include <QFileInfo>
     #include <QOperatingSystemVersion>
+    #include <QStandardPaths>
 
     #include "platforms/android/android_controller.h"
 #endif
@@ -32,26 +32,17 @@ namespace
     Logger logger("UpdateController");
 
 #if defined(Q_OS_WINDOWS)
-    QString installerRemoteFileName(const QString &version)
-    {
-        return QStringLiteral("AmneziaVPN_%1_windows_x64.exe").arg(version);
-    }
-
-    QString installerLocalPath()
-    {
-        return QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN_installer.exe";
-    }
+    const QLatin1String kInstallerRemoteFileNamePattern("AmneziaVPN_%1_windows_x64.exe");
+    const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN_installer.exe";
 #elif defined(Q_OS_MACOS) && !defined(MACOS_NE)
-    QString installerRemoteFileName(const QString &version)
-    {
-        return QStringLiteral("AmneziaVPN_%1_macos_x64.pkg").arg(version);
-    }
+    const QLatin1String kInstallerRemoteFileNamePattern("AmneziaVPN_%1_macos_x64.pkg");
+    const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN.pkg";
+#elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    const QLatin1String kInstallerRemoteFileNamePattern("AmneziaVPN_%1_linux_x64.run");
+    const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN.run";
+#endif
 
-    QString installerLocalPath()
-    {
-        return QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN.pkg";
-    }
-#elif defined(Q_OS_ANDROID)
+#if defined(Q_OS_ANDROID)
     #if defined(Q_PROCESSOR_ARM_64)
     const QLatin1String kAndroidAbi("arm64-v8a");
     #elif defined(Q_PROCESSOR_ARM_32)
@@ -79,25 +70,16 @@ namespace
     {
         return hash.size() == 64 && QByteArray::fromHex(hash).toHex() == hash;
     }
-#elif defined(Q_OS_LINUX)
-    QString installerRemoteFileName(const QString &version)
-    {
-        return QStringLiteral("AmneziaVPN_%1_linux_x64.run").arg(version);
-    }
 
-    QString installerLocalPath()
+    bool installerMatchesSha256(const QByteArray &expectedSha256)
     {
-        return QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN.run";
-    }
-#endif
-
-#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
-    QNetworkReply *requestDownload(const QString &url)
-    {
-        QNetworkRequest request;
-        request.setTransferTimeout(30000);
-        request.setUrl(QUrl(url));
-        return amnApp->networkManager()->get(request);
+        QFile file(installerLocalPath());
+        if (!file.open(QIODevice::ReadOnly)) {
+            return false;
+        }
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        hash.addData(&file);
+        return hash.result().toHex() == expectedSha256;
     }
 #endif
 
@@ -226,6 +208,9 @@ void UpdateController::checkForUpdates()
                 QJsonObject gatewayData = QJsonDocument::fromJson(gatewayResponse).object();
                 if (!gatewayData.value(apiDefs::key::updateAvailable).toBool()) {
                     logger.info() << "No application update available";
+#if defined(Q_OS_ANDROID)
+                    QFile::remove(installerLocalPath());
+#endif
                     emit updateNotFound();
                     return;
                 }
@@ -293,7 +278,12 @@ QString UpdateController::composeDownloadUrl() const
     if (m_downloadBaseUrl.isEmpty() || m_version.isEmpty()) {
         return QString();
     }
-    return m_downloadBaseUrl + "/" + QString::fromLatin1(QUrl::toPercentEncoding(installerRemoteFileName(m_version)));
+    #if defined(Q_OS_ANDROID)
+    const QString fileName = QString::fromLatin1(QUrl::toPercentEncoding(installerRemoteFileName(m_version)));
+    #else
+    const QString fileName = QString(kInstallerRemoteFileNamePattern).arg(m_version);
+    #endif
+    return m_downloadBaseUrl + "/" + fileName;
 #else
     return QString();
 #endif
@@ -319,19 +309,25 @@ void UpdateController::downloadInstaller()
         setUpdateState(UpdateState::State::DownloadError);
         return;
     }
+
+    if (installerMatchesSha256(m_installerSha256)) {
+        logger.info() << "Installer already downloaded and verified";
+        setUpdateState(UpdateState::State::ReadyToInstall);
+        return;
+    }
+    QFile::remove(installerLocalPath());
+    QDir().mkpath(QFileInfo(installerLocalPath()).absolutePath());
     #endif
 
     setUpdateState(UpdateState::State::Downloading);
-    downloadInstallerFile(downloadUrl, m_installerSha256);
-#endif
-}
 
-void UpdateController::downloadInstallerFile(const QString &downloadUrl, const QByteArray &expectedSha256)
-{
-#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
-    QNetworkReply *reply = requestDownload(downloadUrl);
+    QNetworkRequest request;
+    request.setTransferTimeout(30000);
+    request.setUrl(QUrl(downloadUrl));
 
-    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, expectedSha256]() {
+    QNetworkReply *reply = amnApp->networkManager()->get(request);
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
 
         if (reply->error() != QNetworkReply::NoError) {
@@ -342,26 +338,20 @@ void UpdateController::downloadInstallerFile(const QString &downloadUrl, const Q
             return;
         }
 
-        const QByteArray data = reply->readAll();
-        if (!expectedSha256.isEmpty() && QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() != expectedSha256) {
-            logger.error() << "Installer checksum mismatch";
-            setUpdateState(UpdateState::State::DownloadError);
-            return;
-        }
+    #if defined(Q_OS_ANDROID)
+        const QString kInstallerLocalPath = installerLocalPath();
+    #endif
 
-        const QString localPath = installerLocalPath();
-        QDir().mkpath(QFileInfo(localPath).absolutePath());
-
-        QFile file(localPath);
+        QFile file(kInstallerLocalPath);
         if (!file.open(QIODevice::WriteOnly)) {
-            logger.error() << "Failed to open installer file for writing:" << localPath
+            logger.error() << "Failed to open installer file for writing:" << kInstallerLocalPath
                            << "Error:" << file.errorString();
             setUpdateState(UpdateState::State::DownloadError);
             return;
         }
 
-        if (file.write(data) == -1) {
-            logger.error() << "Failed to write installer data to file:" << localPath
+        if (file.write(reply->readAll()) == -1) {
+            logger.error() << "Failed to write installer data to file:" << kInstallerLocalPath
                            << "Error:" << file.errorString();
             file.close();
             setUpdateState(UpdateState::State::DownloadError);
@@ -369,6 +359,15 @@ void UpdateController::downloadInstallerFile(const QString &downloadUrl, const Q
         }
 
         file.close();
+
+    #if defined(Q_OS_ANDROID)
+        if (!installerMatchesSha256(m_installerSha256)) {
+            logger.error() << "Installer checksum mismatch";
+            QFile::remove(kInstallerLocalPath);
+            setUpdateState(UpdateState::State::DownloadError);
+            return;
+        }
+    #endif
         setUpdateState(UpdateState::State::ReadyToInstall);
     });
 #endif
@@ -383,13 +382,13 @@ void UpdateController::installUpdate()
     }
 
     #if defined(Q_OS_WINDOWS)
-    runWindowsInstaller(installerLocalPath());
+    runWindowsInstaller(kInstallerLocalPath);
     #elif defined(Q_OS_MACOS) && !defined(MACOS_NE)
-    runMacInstaller(installerLocalPath());
+    runMacInstaller(kInstallerLocalPath);
+    #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    runLinuxInstaller(kInstallerLocalPath);
     #elif defined(Q_OS_ANDROID)
     AndroidController::instance()->installApk(installerLocalPath());
-    #elif defined(Q_OS_LINUX)
-    runLinuxInstaller(installerLocalPath());
     #endif
 #endif
 }

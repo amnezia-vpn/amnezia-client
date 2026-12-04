@@ -58,7 +58,6 @@ private:
     void setUpdateState(UpdateState::State state);
     void setUpdateCheckRunning(bool running);
     void downloadInstaller();
-    void downloadInstallerFile(const QString &downloadUrl, const QByteArray &expectedSha256);
     QString composeDownloadUrl() const;
     void openStorePage() const;
 
