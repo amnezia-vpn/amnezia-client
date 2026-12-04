@@ -39,11 +39,17 @@ public:
 
     static QString publicKeyForProtocol(const QString &protocol, const ProtocolData &protocolData);
 
+    static bool fillCaptchaInfoFromResponse(const QByteArray &responseBody, CaptchaInfo &captchaInfo);
+
     ErrorCode importServiceFromGateway(const QString &userCountryCode, const QString &serviceType,
                                       const QString &serviceProtocol, const ProtocolData &protocolData,
                                       CaptchaInfo &captchaInfo);
     ErrorCode importTrialFromGateway(const QString &userCountryCode, const QString &serviceType,
                                      const QString &serviceProtocol, const QString &email);
+    ErrorCode importFreeAccountFromGateway(const QString &userCountryCode, const QString &serviceType,
+                                           const QString &accessToken, const QString &captchaId,
+                                           const QString &captchaSolution, CaptchaInfo &captchaInfo,
+                                           const QString &bindServerId);
 
     ErrorCode fetchServiceConfig(const QString &serverId, const QString &serviceProtocol, QJsonObject &serverConfigJson);
 
@@ -110,6 +116,7 @@ private:
     ErrorCode applyImportedServiceConfig(const QString &userCountryCode, const QString &serviceType,
                                          const QString &serviceProtocol, const ProtocolData &protocolData,
                                          const QByteArray &responseBody);
+    ErrorCode applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId);
     void markSubscriptionExpiredByServer(const QString &serverId, const ApiV2ServerConfig &apiV2);
     void updateApiConfigInJson(QJsonObject &serverConfigJson, const QString &serviceType,
                                 const QString &serviceProtocol, const QString &userCountryCode,
