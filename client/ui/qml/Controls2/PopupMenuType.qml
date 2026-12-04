@@ -61,9 +61,15 @@ Popup {
     }
 
     onClosed: {
-        if (root.openerItem && root.openFocusReason === Qt.TabFocusReason) {
-            root.openerItem.forceActiveFocus(Qt.TabFocusReason)
+        if (!root.openerItem || root.openFocusReason !== Qt.TabFocusReason) {
+            return
         }
+        for (let item = root.openerItem.Window.activeFocusItem; item; item = item.parent) {
+            if (item === root.Overlay.overlay) {
+                return
+            }
+        }
+        root.openerItem.forceActiveFocus(Qt.TabFocusReason)
     }
 
     background: Item {
