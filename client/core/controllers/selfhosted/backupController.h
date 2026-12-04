@@ -25,16 +25,11 @@ public:
 
     explicit BackupController(ServersController *serversController, QObject *parent = nullptr);
 
-    void setBackupDirectory(const QString &directory);
-    QString backupDirectory() const;
-
     void createAndDownloadBackup(const ServerCredentials &credentials, bool downloadToDevice, bool deleteFromServer);
     void uploadAndRestore(const ServerCredentials &credentials, const QString &localPath, bool replaceMode);
     void setDefaultServerAfterRestore();
 
     ErrorCode createBackup(const ServerCredentials &credentials, QString &backupFilename);
-    ErrorCode createContainersBackup(const ServerCredentials &credentials, const QList<DockerContainer> &containers,
-                                     QString &backupFilename);
     ErrorCode restoreBackup(const ServerCredentials &credentials, const QString &backupFilename, bool replaceMode);
     ErrorCode downloadBackup(const ServerCredentials &credentials, const QString &backupFilename, const QString &localPath);
     ErrorCode uploadBackup(const ServerCredentials &credentials, const QString &localPath, QString &remoteFilename);
@@ -44,8 +39,6 @@ public:
 
     static BackupFileInfo backupFileInfo(const QString &backupFilePath);
     static QString defaultDownloadPath(const QString &backupFilename);
-
-    QString lastError() const;
 
 signals:
     void backupCreated(const QString &backupFilename);
@@ -66,7 +59,6 @@ private:
     static QString ipForFilename(const QString &hostName);
 
     QString backupScript(const QString &ipAddress) const;
-    QString containersBackupScript(const QList<DockerContainer> &containers, const QString &ipAddress) const;
     QString restoreScript(const QString &backupFilename, bool replaceMode) const;
 
     ServersController *m_serversController;

@@ -34,21 +34,6 @@ BackupController::BackupController(ServersController *serversController, QObject
 {
 }
 
-void BackupController::setBackupDirectory(const QString &directory)
-{
-    m_backupDir = directory;
-}
-
-QString BackupController::backupDirectory() const
-{
-    return m_backupDir;
-}
-
-QString BackupController::lastError() const
-{
-    return m_lastError;
-}
-
 void BackupController::createAndDownloadBackup(const ServerCredentials &credentials, bool downloadToDevice,
                                                bool deleteFromServer)
 {
@@ -138,15 +123,6 @@ ErrorCode BackupController::createBackup(const ServerCredentials &credentials, Q
     m_sshSession.resetConnection();
     emit progressChanged(0, tr("Starting backup creation..."));
     return runBackupScript(credentials, backupScript(ipForFilename(credentials.hostName)), backupFilename);
-}
-
-ErrorCode BackupController::createContainersBackup(const ServerCredentials &credentials,
-                                                   const QList<DockerContainer> &containers, QString &backupFilename)
-{
-    m_sshSession.resetConnection();
-    emit progressChanged(0, tr("Starting backup for %1 containers...").arg(containers.size()));
-    return runBackupScript(credentials, containersBackupScript(containers, ipForFilename(credentials.hostName)),
-                           backupFilename);
 }
 
 ErrorCode BackupController::runBackupScript(const ServerCredentials &credentials, const QString &script,
@@ -539,56 +515,6 @@ rm -rf "$BACKUP_SUBDIR"
 echo "[INFO] Backup created: $BACKUP_FILENAME"
 )")
             .arg(m_backupDir, ipAddress);
-}
-
-QString BackupController::containersBackupScript(const QList<DockerContainer> &containers, const QString &ipAddress) const
-{
-    QStringList names;
-    for (const DockerContainer &container : containers) {
-        names << QString("\"%1\"").arg(ContainerUtils::containerToString(container));
-    }
-
-    return QString(R"(
-#!/bin/bash
-set -e
-
-BACKUP_DIR=%1
-IP_ADDRESS=%2
-DATE=$(date +%d-%m-%Y)
-TIME=$(date +%H-%M-%S)
-BACKUP_FILENAME="$IP_ADDRESS - ${DATE}_${TIME}.tgz"
-BACKUP_SUBDIR="$BACKUP_DIR/backup_temp_$$"
-
-echo "[INFO] Starting backup for containers..."
-
-mkdir -p "$BACKUP_SUBDIR"
-
-CONTAINERS=(%3)
-
-for container in "${CONTAINERS[@]}"; do
-    if sudo docker ps -a --format '{{.Names}}' | grep -q "^$container$"; then
-        echo "[INFO] Backing up $container..."
-        mkdir -p "$BACKUP_SUBDIR/$container"
-        sudo docker cp "$container:/opt/amnezia" "$BACKUP_SUBDIR/$container/" 2>/dev/null || {
-            echo "[WARN] Failed to copy /opt/amnezia from $container, trying alternative paths..."
-            sudo docker cp "$container:/etc/openvpn" "$BACKUP_SUBDIR/$container/" 2>/dev/null || true
-            sudo docker cp "$container:/etc/wireguard" "$BACKUP_SUBDIR/$container/" 2>/dev/null || true
-            sudo docker cp "$container:/etc/ipsec.d" "$BACKUP_SUBDIR/$container/" 2>/dev/null || true
-            sudo docker cp "$container:/etc/xray" "$BACKUP_SUBDIR/$container/" 2>/dev/null || true
-        }
-        sudo docker inspect "$container" > "$BACKUP_SUBDIR/$container/container_inspect.json" 2>/dev/null || true
-    else
-        echo "[WARN] Container $container does not exist, skipping..."
-    fi
-done
-
-cd "$BACKUP_DIR"
-tar -czf "$BACKUP_FILENAME" -C "$BACKUP_SUBDIR" . 2>/dev/null
-rm -rf "$BACKUP_SUBDIR"
-
-echo "[INFO] Backup created: $BACKUP_FILENAME"
-)")
-            .arg(m_backupDir, ipAddress, names.join(' '));
 }
 
 QString BackupController::restoreScript(const QString &backupFilename, bool replaceMode) const
