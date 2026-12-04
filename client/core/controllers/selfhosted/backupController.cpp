@@ -294,7 +294,7 @@ QStringList BackupController::scanBackupForContainers(const QString &localPath)
     Q_UNUSED(localPath);
     // The iOS sandbox cannot spawn tar; the server-side restore only touches what is in the archive anyway
     containers << QStringLiteral("amnezia-awg2") << QStringLiteral("amnezia-wireguard") << QStringLiteral("amnezia-xray")
-               << QStringLiteral("amnezia-openvpn-cloak") << QStringLiteral("amnezia-awg");
+               << QStringLiteral("amnezia-awg");
     return containers;
 #else
     QString actualPath = localPath;
@@ -519,8 +519,6 @@ CONTAINERS=(
     "amnezia-xray"
     "amnezia-wireguard"
     "amnezia-ipsec"
-    "amnezia-cloak"
-    "amnezia-shadowsocks"
 )
 
 for container in "${CONTAINERS[@]}"; do
