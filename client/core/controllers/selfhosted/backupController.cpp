@@ -491,7 +491,6 @@ echo "[INFO] Starting backup..."
 mkdir -p "$BACKUP_SUBDIR"
 
 CONTAINERS=(
-    "amnezia-awg"
     "amnezia-awg2"
     "amnezia-openvpn"
     "amnezia-xray"
