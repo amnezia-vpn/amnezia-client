@@ -29,30 +29,25 @@ namespace
     static bool initialized = false;
 
 #ifdef Q_OS_WIN
-    class WindowsCloseFilter : public QAbstractNativeEventFilter
+    class WindowsEndSessionFilter : public QAbstractNativeEventFilter
     {
     public:
         bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override
         {
             MSG *msg = static_cast<MSG *>(message);
 
-            switch (msg->message) {
-            case WM_CLOSE: {
-                const HWND active = GetActiveWindow();
-                const HWND self = msg->hwnd;
-                if (active != self) {
-                    AmneziaApplication *app = qobject_cast<AmneziaApplication *>(QCoreApplication::instance());
-                    if (app) {
-                        QMetaObject::invokeMethod(app, "forceQuit", Qt::QueuedConnection);
-                    }
+            if (msg->message == WM_ENDSESSION && msg->wParam) {
+                AmneziaApplication *app = qobject_cast<AmneziaApplication *>(QCoreApplication::instance());
+                if (app) {
+                    QMetaObject::invokeMethod(app, "forceQuit", Qt::QueuedConnection);
                 }
             }
-            }
+
             return false;
         };
     };
 
-    static WindowsCloseFilter *windowsFilter = nullptr;
+    static WindowsEndSessionFilter *windowsFilter = nullptr;
 #endif
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
@@ -186,7 +181,7 @@ void OsSignalHandler::setup()
 #endif
 
 #ifdef Q_OS_WIN
-    windowsFilter = new WindowsCloseFilter();
+    windowsFilter = new WindowsEndSessionFilter();
     QCoreApplication::instance()->installNativeEventFilter(windowsFilter);
 #endif
 
