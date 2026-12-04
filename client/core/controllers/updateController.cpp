@@ -18,6 +18,12 @@
 #include "core/utils/selfhosted/scriptsRegistry.h"
 
 #if defined(Q_OS_ANDROID)
+    #include <QCryptographicHash>
+    #include <QDir>
+    #include <QFileInfo>
+    #include <QOperatingSystemVersion>
+    #include <QStandardPaths>
+
     #include "platforms/android/android_controller.h"
 #endif
 
@@ -34,6 +40,47 @@ namespace
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     const QLatin1String kInstallerRemoteFileNamePattern("AmneziaVPN_%1_linux_x64.run");
     const QString kInstallerLocalPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/AmneziaVPN.run";
+#endif
+
+#if defined(Q_OS_ANDROID)
+    #if defined(Q_PROCESSOR_ARM_64)
+    const QLatin1String kAndroidAbi("arm64-v8a");
+    #elif defined(Q_PROCESSOR_ARM_32)
+    const QLatin1String kAndroidAbi("armeabi-v7a");
+    #elif defined(Q_PROCESSOR_X86_64)
+    const QLatin1String kAndroidAbi("x86_64");
+    #elif defined(Q_PROCESSOR_X86_32)
+    const QLatin1String kAndroidAbi("x86");
+    #endif
+
+    QString installerRemoteFileName(const QString &version)
+    {
+        const QLatin1String osLabel = QOperatingSystemVersion::current() >= QOperatingSystemVersion::Android11
+                ? QLatin1String("android11+")
+                : QLatin1String("android9-10");
+        return QStringLiteral("AmneziaVPN_%1_%2_%3.apk").arg(version, osLabel, kAndroidAbi);
+    }
+
+    QString installerLocalPath()
+    {
+        return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/update/AmneziaVPN.apk";
+    }
+
+    bool isSha256Hex(const QByteArray &hash)
+    {
+        return hash.size() == 64 && QByteArray::fromHex(hash).toHex() == hash;
+    }
+
+    bool installerMatchesSha256(const QByteArray &expectedSha256)
+    {
+        QFile file(installerLocalPath());
+        if (!file.open(QIODevice::ReadOnly)) {
+            return false;
+        }
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        hash.addData(&file);
+        return hash.result().toHex() == expectedSha256;
+    }
 #endif
 
     QStringList stringListFromJsonValue(const QJsonValue &value)
@@ -161,6 +208,9 @@ void UpdateController::checkForUpdates()
                 QJsonObject gatewayData = QJsonDocument::fromJson(gatewayResponse).object();
                 if (!gatewayData.value(apiDefs::key::updateAvailable).toBool()) {
                     logger.info() << "No application update available";
+#if defined(Q_OS_ANDROID)
+                    QFile::remove(installerLocalPath());
+#endif
                     emit updateNotFound();
                     return;
                 }
@@ -176,7 +226,14 @@ void UpdateController::checkForUpdates()
                 if (m_downloadBaseUrl.endsWith('/')) {
                     m_downloadBaseUrl.chop(1);
                 }
-                m_releasePageUrl = gatewayData.value(apiDefs::key::releasePageUrl).toString();
+#if defined(Q_OS_ANDROID)
+                m_installerSha256 = gatewayData.value(apiDefs::key::checksums)
+                                            .toObject()
+                                            .value(installerRemoteFileName(m_version))
+                                            .toString()
+                                            .toLower()
+                                            .toLatin1();
+#endif
 
                 if (m_version.isEmpty()) {
                     logger.error() << "Update response has no version, ignoring";
@@ -210,26 +267,22 @@ void UpdateController::startUpdate()
         return;
     }
 
-#if defined(Q_OS_ANDROID)
-    // GitHub build on Android: open the release page in a browser, the system downloads the APK.
-    if (m_releasePageUrl.isEmpty()) {
-        logger.error() << "Release page URL is empty";
-        setUpdateState(UpdateState::State::DownloadError);
-        return;
-    }
-    QDesktopServices::openUrl(QUrl(m_releasePageUrl));
-#elif !defined(Q_OS_IOS) && !defined(MACOS_NE)
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
     downloadInstaller();
 #endif
 }
 
 QString UpdateController::composeDownloadUrl() const
 {
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS) && !defined(MACOS_NE)
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
     if (m_downloadBaseUrl.isEmpty() || m_version.isEmpty()) {
         return QString();
     }
+    #if defined(Q_OS_ANDROID)
+    const QString fileName = QString::fromLatin1(QUrl::toPercentEncoding(installerRemoteFileName(m_version)));
+    #else
     const QString fileName = QString(kInstallerRemoteFileNamePattern).arg(m_version);
+    #endif
     return m_downloadBaseUrl + "/" + fileName;
 #else
     return QString();
@@ -238,7 +291,7 @@ QString UpdateController::composeDownloadUrl() const
 
 void UpdateController::downloadInstaller()
 {
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS) && !defined(MACOS_NE)
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
     if (m_updateState == UpdateState::State::Downloading) {
         return;
     }
@@ -249,6 +302,22 @@ void UpdateController::downloadInstaller()
         setUpdateState(UpdateState::State::DownloadError);
         return;
     }
+
+    #if defined(Q_OS_ANDROID)
+    if (!isSha256Hex(m_installerSha256)) {
+        logger.error() << "Update response has no valid checksum for the installer";
+        setUpdateState(UpdateState::State::DownloadError);
+        return;
+    }
+
+    if (installerMatchesSha256(m_installerSha256)) {
+        logger.info() << "Installer already downloaded and verified";
+        setUpdateState(UpdateState::State::ReadyToInstall);
+        return;
+    }
+    QFile::remove(installerLocalPath());
+    QDir().mkpath(QFileInfo(installerLocalPath()).absolutePath());
+    #endif
 
     setUpdateState(UpdateState::State::Downloading);
 
@@ -269,6 +338,10 @@ void UpdateController::downloadInstaller()
             return;
         }
 
+    #if defined(Q_OS_ANDROID)
+        const QString kInstallerLocalPath = installerLocalPath();
+    #endif
+
         QFile file(kInstallerLocalPath);
         if (!file.open(QIODevice::WriteOnly)) {
             logger.error() << "Failed to open installer file for writing:" << kInstallerLocalPath
@@ -286,6 +359,15 @@ void UpdateController::downloadInstaller()
         }
 
         file.close();
+
+    #if defined(Q_OS_ANDROID)
+        if (!installerMatchesSha256(m_installerSha256)) {
+            logger.error() << "Installer checksum mismatch";
+            QFile::remove(kInstallerLocalPath);
+            setUpdateState(UpdateState::State::DownloadError);
+            return;
+        }
+    #endif
         setUpdateState(UpdateState::State::ReadyToInstall);
     });
 #endif
@@ -293,7 +375,7 @@ void UpdateController::downloadInstaller()
 
 void UpdateController::installUpdate()
 {
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS) && !defined(MACOS_NE)
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
     if (m_updateState != UpdateState::State::ReadyToInstall) {
         logger.error() << "Installer is not downloaded yet";
         return;
@@ -305,6 +387,8 @@ void UpdateController::installUpdate()
     runMacInstaller(kInstallerLocalPath);
     #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     runLinuxInstaller(kInstallerLocalPath);
+    #elif defined(Q_OS_ANDROID)
+    AndroidController::instance()->installApk(installerLocalPath());
     #endif
 #endif
 }
