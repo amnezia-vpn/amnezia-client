@@ -39,6 +39,8 @@ public:
 
     static QString publicKeyForProtocol(const QString &protocol, const ProtocolData &protocolData);
 
+    static bool fillCaptchaInfoFromResponse(const QByteArray &responseBody, CaptchaInfo &captchaInfo);
+
     ErrorCode importServiceFromGateway(const QString &userCountryCode, const QString &serviceType,
                                       const QString &serviceProtocol, const ProtocolData &protocolData,
                                       CaptchaInfo &captchaInfo);

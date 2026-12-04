@@ -747,14 +747,14 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
     request.captchaSolution = refreshCaptcha ? QString() : m_freeAccount.captchaSolution;
     request.refreshCaptcha = refreshCaptcha;
 
-    AccountController::Captcha captcha;
+    SubscriptionController::CaptchaInfo captcha;
     AccountController::Error error = AccountController::Error::None;
     int retryAfterSec = 0;
     const ErrorCode errorCode = m_accountController->requestEmailCode(request, captcha, error, retryAfterSec);
     if (error == AccountController::Error::CaptchaRequired) {
-        m_freeAccount.captchaId = captcha.id;
+        m_freeAccount.captchaId = captcha.captchaId;
         m_freeAccount.captchaSolution.clear();
-        emit freeAccountCaptchaRequired(captcha.id, captcha.imageBase64,
+        emit freeAccountCaptchaRequired(captcha.captchaId, captcha.captchaImageBase64,
                                         captcha.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captcha.hint);
         if (errorCode == ErrorCode::ApiCaptchaInvalidError) {
             emit freeAccountLoginFailed(QStringLiteral("captchaInvalid"), 0);

@@ -27,9 +27,10 @@ AccountController::AccountController(SecureAppSettingsRepository *appSettingsRep
 {
 }
 
-ErrorCode AccountController::requestEmailCode(const EmailCodeRequest &request, Captcha &captcha, Error &error, int &retryAfterSec)
+ErrorCode AccountController::requestEmailCode(const EmailCodeRequest &request, SubscriptionController::CaptchaInfo &captcha,
+                                              Error &error, int &retryAfterSec)
 {
-    captcha = Captcha{};
+    captcha = SubscriptionController::CaptchaInfo{};
 
     GatewayPayloadBuilder builder(m_appSettingsRepository);
     builder.addField(apiDefs::key::email, request.email)
@@ -45,7 +46,7 @@ ErrorCode AccountController::requestEmailCode(const EmailCodeRequest &request, C
     retryAfterSec = reply.retryAfterSec;
     error = classifyReply(reply);
     if (error == Error::CaptchaRequired) {
-        captcha = captchaFromResponse(reply.body);
+        SubscriptionController::fillCaptchaInfoFromResponse(reply.rawBody, captcha);
         if (reply.errorCode == ErrorCode::ApiCaptchaInvalidError || reply.errorCode == ErrorCode::ApiCaptchaRefreshError) {
             return reply.errorCode;
         }
@@ -127,24 +128,14 @@ AccountController::Session AccountController::sessionFromResponse(const QJsonObj
     return session;
 }
 
-AccountController::Captcha AccountController::captchaFromResponse(const QJsonObject &response)
-{
-    Captcha captcha;
-    captcha.id = response.value(apiDefs::key::captchaId).toString();
-    captcha.imageBase64 = response.value(apiDefs::key::captchaImage).toString();
-    captcha.hint = response.value(QLatin1String("hint")).toString();
-    return captcha;
-}
-
 AccountController::Reply AccountController::post(const QString &endpoint, const QJsonObject &apiPayload)
 {
     GatewayController gatewayController(m_appSettingsRepository->gatewayEnvironment(), apiDefs::requestTimeoutMsecs,
                                         m_appSettingsRepository->isStrictKillSwitchEnabled(), m_appSettingsRepository);
 
     Reply reply;
-    QByteArray responseBody;
-    reply.errorCode = gatewayController.post(endpoint, apiPayload, responseBody);
-    reply.body = QJsonDocument::fromJson(responseBody).object();
+    reply.errorCode = gatewayController.post(endpoint, apiPayload, reply.rawBody);
+    reply.body = QJsonDocument::fromJson(reply.rawBody).object();
     reply.httpStatus = reply.body.value(apiDefs::key::httpStatus).toInt(reply.body.value(apiDefs::key::status).toInt(0));
     reply.retryAfterSec = reply.body.value(apiDefs::key::retryAfter).toInt();
 
@@ -157,7 +148,7 @@ AccountController::Reply AccountController::post(const QString &endpoint, const 
                              << reply.body.value(QLatin1String("detail")).toString()
                              << "request id =" << requestId
                              << "sent fields =" << apiPayload.keys().join(QLatin1Char(','))
-                             << "body =" << QString::fromUtf8(responseBody.left(300));
+                             << "body =" << QString::fromUtf8(reply.rawBody.left(300));
     } else {
         qDebug().noquote() << "[Account]" << endpoint << "done, request id =" << requestId;
     }

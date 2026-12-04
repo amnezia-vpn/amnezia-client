@@ -239,3 +239,12 @@ QString apiUtils::getPremiumV2VpnKey(const QJsonObject &serverConfigObject)
 
     return vpnKeyText;
 }
+
+QByteArray apiUtils::decodeVpnKey(const QString &vpnKey)
+{
+    QString key = vpnKey;
+    key.replace(QStringLiteral("vpn://"), QString());
+    const QByteArray config = QByteArray::fromBase64(key.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    const QByteArray uncompressed = qUncompress(config);
+    return uncompressed.isEmpty() ? config : uncompressed;
+}

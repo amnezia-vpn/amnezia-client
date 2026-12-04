@@ -69,7 +69,20 @@ QString normalizeCaptchaSolution(const QString &captchaSolution)
     return normalizedSolution.isEmpty() ? captchaSolution.trimmed() : normalizedSolution;
 }
 
-bool fillCaptchaInfoFromResponse(const QByteArray &responseBody, SubscriptionController::CaptchaInfo &captchaInfo)
+ErrorCode parseGatewayConfig(const QJsonObject &configObject, ApiV2ServerConfig &serverConfig)
+{
+    if (!serverConfigUtils::isConfigFormatVersionSupported(configObject)) {
+        return ErrorCode::ConfigFormatVersionNotSupportedError;
+    }
+    if (configObject.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
+        return ErrorCode::InternalError;
+    }
+    serverConfig = ApiV2ServerConfig::fromJson(configObject);
+    return ErrorCode::NoError;
+}
+}
+
+bool SubscriptionController::fillCaptchaInfoFromResponse(const QByteArray &responseBody, CaptchaInfo &captchaInfo)
 {
     const QJsonDocument jsonDoc = QJsonDocument::fromJson(responseBody);
     if (!jsonDoc.isObject()) {
@@ -84,7 +97,6 @@ bool fillCaptchaInfoFromResponse(const QByteArray &responseBody, SubscriptionCon
     captchaInfo.hint = jsonObj.value(QStringLiteral("hint")).toString();
     captchaInfo.isRequired = true;
     return true;
-}
 }
 
 
@@ -122,19 +134,10 @@ QString SubscriptionController::publicKeyForProtocol(const QString &protocol, co
 ErrorCode SubscriptionController::extractServerConfigJsonFromResponse(const QByteArray &apiResponseBody, const QString &protocol,
                                                                         const ProtocolData &protocolData, QJsonObject &serverConfigJson)
 {
-    QString data = QJsonDocument::fromJson(apiResponseBody).object().value(configKey::config).toString();
-
-    data.replace("vpn://", "");
-    QByteArray ba = QByteArray::fromBase64(data.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-
+    const QByteArray ba = apiUtils::decodeVpnKey(QJsonDocument::fromJson(apiResponseBody).object().value(configKey::config).toString());
     if (ba.isEmpty()) {
         qDebug() << "empty vpn key";
         return ErrorCode::ApiConfigEmptyError;
-    }
-
-    QByteArray ba_uncompressed = qUncompress(ba);
-    if (!ba_uncompressed.isEmpty()) {
-        ba = ba_uncompressed;
     }
 
     QString configStr = ba;
@@ -289,12 +292,7 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
     if (keyValue.isString()) {
         vpnKey = keyValue.toString();
         vpnKey.replace(QStringLiteral("vpn://"), QString());
-        QByteArray configString = QByteArray::fromBase64(vpnKey.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-        const QByteArray configUncompressed = qUncompress(configString);
-        if (!configUncompressed.isEmpty()) {
-            configString = configUncompressed;
-        }
-        configObject = QJsonDocument::fromJson(configString).object();
+        configObject = QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object();
         if (configObject.isEmpty()) {
             configObject = QJsonDocument::fromJson(keyValue.toString().toUtf8()).object();
             vpnKey.clear();
@@ -310,14 +308,12 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
                              << "config =" << (keyValue.isString() ? keyValue.toString().left(40) : QString());
         return ErrorCode::ApiConfigDownloadError;
     }
-    if (!serverConfigUtils::isConfigFormatVersionSupported(configObject)) {
-        return ErrorCode::ConfigFormatVersionNotSupportedError;
-    }
-    if (configObject.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
-        return ErrorCode::InternalError;
-    }
 
-    ApiV2ServerConfig apiV2ServerConfig = ApiV2ServerConfig::fromJson(configObject);
+    ApiV2ServerConfig apiV2ServerConfig;
+    const ErrorCode errorCode = parseGatewayConfig(configObject, apiV2ServerConfig);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
     apiV2ServerConfig.apiConfig.vpnKey = vpnKey;
     apiV2ServerConfig.crc = qChecksum(QJsonDocument(configObject).toJson());
 
@@ -353,14 +349,11 @@ ErrorCode SubscriptionController::applyImportedServiceConfig(const QString &user
 
     updateApiConfigInJson(serverConfigJson, serviceType, serviceProtocol, userCountryCode, responseBody);
 
-    if (!serverConfigUtils::isConfigFormatVersionSupported(serverConfigJson)) {
-        return ErrorCode::ConfigFormatVersionNotSupportedError;
+    ApiV2ServerConfig apiV2ServerConfig;
+    errorCode = parseGatewayConfig(serverConfigJson, apiV2ServerConfig);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
     }
-    if (serverConfigJson.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
-        return ErrorCode::InternalError;
-    }
-
-    ApiV2ServerConfig apiV2ServerConfig = ApiV2ServerConfig::fromJson(serverConfigJson);
     m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
                                    serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
     return ErrorCode::NoError;
@@ -390,32 +383,16 @@ ErrorCode SubscriptionController::importTrialFromGateway(const QString &userCoun
         return errorCode;
     }
 
-    QJsonObject responseObject = QJsonDocument::fromJson(responseBody).object();
-    QString key = responseObject.value(apiDefs::key::config).toString();
-    if (key.isEmpty()) {
-        return ErrorCode::ApiConfigEmptyError;
-    }
-
-    key.replace(QStringLiteral("vpn://"), QString());
-    QByteArray configBytes = QByteArray::fromBase64(key.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    QByteArray uncompressed = qUncompress(configBytes);
-    if (!uncompressed.isEmpty()) {
-        configBytes = uncompressed;
-    }
-
+    const QByteArray configBytes = apiUtils::decodeVpnKey(QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::config).toString());
     if (configBytes.isEmpty()) {
         return ErrorCode::ApiConfigEmptyError;
     }
 
-    QJsonObject configObject = QJsonDocument::fromJson(configBytes).object();
-    if (!serverConfigUtils::isConfigFormatVersionSupported(configObject)) {
-        return ErrorCode::ConfigFormatVersionNotSupportedError;
+    ApiV2ServerConfig apiV2ServerConfig;
+    errorCode = parseGatewayConfig(QJsonDocument::fromJson(configBytes).object(), apiV2ServerConfig);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
     }
-    if (configObject.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
-        return ErrorCode::InternalError;
-    }
-
-    ApiV2ServerConfig apiV2ServerConfig = ApiV2ServerConfig::fromJson(configObject);
     m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
                                    serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
     return ErrorCode::NoError;
@@ -528,14 +505,11 @@ ErrorCode SubscriptionController::applyUpdatedServiceConfig(const QString &serve
 
     updateApiConfigInJson(serverConfigJson, apiV2->apiConfig.serviceType, serviceProtocol, apiV2->apiConfig.userCountryCode, responseBody);
 
-    if (!serverConfigUtils::isConfigFormatVersionSupported(serverConfigJson)) {
-        return ErrorCode::ConfigFormatVersionNotSupportedError;
+    ApiV2ServerConfig newApiV2Config;
+    errorCode = parseGatewayConfig(serverConfigJson, newApiV2Config);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
     }
-    if (serverConfigJson.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
-        return ErrorCode::InternalError;
-    }
-
-    ApiV2ServerConfig newApiV2Config = ApiV2ServerConfig::fromJson(serverConfigJson);
 
     newApiV2Config.apiConfig.vpnKey = apiV2->apiConfig.vpnKey;
     newApiV2Config.apiConfig.subscriptionExpiredByServer = false;
