@@ -293,8 +293,7 @@ QStringList BackupController::scanBackupForContainers(const QString &localPath)
 #ifdef Q_OS_IOS
     Q_UNUSED(localPath);
     // The iOS sandbox cannot spawn tar; the server-side restore only touches what is in the archive anyway
-    containers << QStringLiteral("amnezia-awg2") << QStringLiteral("amnezia-wireguard") << QStringLiteral("amnezia-xray")
-               << QStringLiteral("amnezia-awg");
+    containers << QStringLiteral("amnezia-awg2") << QStringLiteral("amnezia-wireguard") << QStringLiteral("amnezia-xray");
     return containers;
 #else
     QString actualPath = localPath;
@@ -326,13 +325,16 @@ QStringList BackupController::scanBackupForContainers(const QString &localPath)
         return containers;
     }
 
+    const QString legacyAwgContainer = ContainerUtils::containerToString(DockerContainer::Awg);
     QSet<QString> foundContainers;
     const QStringList lines = QString(process.readAllStandardOutput()).split('\n', Qt::SkipEmptyParts);
     for (const QString &line : lines) {
         const QStringList parts = line.split('/');
         for (const QString &part : parts) {
             if (part.startsWith("amnezia-")) {
-                foundContainers.insert(part);
+                if (part != legacyAwgContainer) {
+                    foundContainers.insert(part);
+                }
                 break;
             }
         }
@@ -601,6 +603,7 @@ set -e
 BACKUP_DIR=%1
 BACKUP_FILE='%2'
 REPLACE_MODE=%3
+SKIPPED_CONTAINER=%4
 TEMP_DIR="/tmp/amnezia_restore_$$"
 
 echo "[INFO] Starting restore from $BACKUP_FILE..."
@@ -644,6 +647,10 @@ for container_dir in "$BACKUP_SUBDIR"/*; do
 
     container_name=$(basename "$container_dir")
 
+    if [ "$container_name" = "$SKIPPED_CONTAINER" ]; then
+        continue
+    fi
+
     if sudo docker ps -a --format '{{.Names}}' | grep -q "^$container_name$"; then
         echo "[INFO] Restoring $container_name..."
 
@@ -671,5 +678,6 @@ rm -rf "$TEMP_DIR"
 
 echo "[INFO] Restore completed successfully"
 )")
-            .arg(m_backupDir, escapedFilename, replaceMode ? "1" : "0");
+            .arg(m_backupDir, escapedFilename, replaceMode ? "1" : "0",
+                 ContainerUtils::containerToString(DockerContainer::Awg));
 }
