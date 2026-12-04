@@ -8,6 +8,7 @@
 
 #include "android_controller.h"
 #include "android_utils.h"
+#include "ui/controllers/deviceTransferUiController.h"
 #include "ui/controllers/importUiController.h"
 
 namespace
@@ -101,6 +102,7 @@ bool AndroidController::initialize()
         {"onConfigImported", "(Ljava/lang/String;)V", reinterpret_cast<void *>(onConfigImported)},
         {"onAuthResult", "(Z)V", reinterpret_cast<void *>(onAuthResult)},
         {"decodeQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeQrCode)},
+        {"decodeDeviceTransferQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeDeviceTransferQrCode)},
         {"onImeInsetsChanged", "(I)V", reinterpret_cast<void *>(onImeInsetsChanged)},
         {"onSystemBarsInsetsChanged", "(II)V", reinterpret_cast<void *>(onSystemBarsInsetsChanged)},
         {"onActivityPaused", "()V", reinterpret_cast<void *>(onActivityPaused)},
@@ -265,6 +267,12 @@ int AndroidController::getNavigationBarHeight()
 void AndroidController::startQrReaderActivity()
 {
     callActivityMethod("startQrCodeReader", "()V");
+}
+
+void AndroidController::startDeviceTransferQrReaderActivity(const QString &title, const QString &hint)
+{
+    callActivityMethod("startDeviceTransferQrCodeReader", "(Ljava/lang/String;Ljava/lang/String;)V",
+                       QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(hint).object<jstring>());
 }
 
 void AndroidController::setSaveLogs(bool enabled)
@@ -666,6 +674,13 @@ bool AndroidController::decodeQrCode(JNIEnv *env, jobject thiz, jstring data)
     Q_UNUSED(thiz);
 
     return ImportUiController::decodeQrCode(AndroidUtils::convertJString(env, data));
+}
+
+bool AndroidController::decodeDeviceTransferQrCode(JNIEnv *env, jobject thiz, jstring data)
+{
+    Q_UNUSED(thiz);
+
+    return DeviceTransferUiController::decodeQrCode(AndroidUtils::convertJString(env, data));
 }
 // static
 void AndroidController::onImeInsetsChanged(JNIEnv *env, jobject thiz, jint heightDp)

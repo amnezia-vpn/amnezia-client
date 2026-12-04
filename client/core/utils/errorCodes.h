@@ -93,6 +93,11 @@ namespace amnezia
         ConfigFormatVersionNotSupportedError = 907,
         RestoreBackupUnsupportedConfigsSkipped = 908,
         ImportXraySettingsFileUseXrayPage = 909,
+        DeviceTransferInvalidCodeError = 910,
+        DeviceTransferUnreachableError = 911,
+        DeviceTransferRefusedError = 912,
+        DeviceTransferNoLocalNetworkError = 913,
+        DeviceTransferRejectedError = 914,
 
         // Android errors
         AndroidError = 1000,

@@ -240,6 +240,22 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
+                text: qsTr("Receive from phone")
+                subtitle: qsTr("Via QR code on the same network")
+
+                icon.source: "qrc:/images/controls/monitor.svg"
+
+                enabled: !root.isRestoringBackup
+
+                onClicked: PageController.goToPage(PageEnum.PageSetupWizardReceiveFromPhone)
+            }
+
+            BasicCardType {
+                Layout.fillWidth: true
+                Layout.topMargin: 12
+                Layout.rightMargin: 16
+                Layout.leftMargin: 16
+
                 visible: Qt.platform.os === "ios" || IsMacOsNeBuild || IsPlayBuild
 
                 text: qsTr("Restore purchases")

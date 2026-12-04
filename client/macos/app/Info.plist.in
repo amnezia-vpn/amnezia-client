@@ -37,6 +37,8 @@
 	<string>${BUILD_IOS_GROUP_IDENTIFIER}</string>
 	<key>NSCameraUsageDescription</key>
 	<string>${CLIENT_APPLICATION_NAME} needs access to the camera for reading QR-codes.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>${CLIENT_APPLICATION_NAME} uses the local network to send and receive connection settings between your devices.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

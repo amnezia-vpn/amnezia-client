@@ -25,4 +25,7 @@
     <string name="openNotificationSettings">Открыть настройки уведомлений</string>
 
     <string name="tvNoFileBrowser">Пожалуйста, установите приложение для просмотра файлов</string>
+
+    <string name="deviceTransferBack">Назад</string>
+    <string name="deviceTransferTorch">Фонарик</string>
 </resources>

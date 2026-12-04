@@ -93,6 +93,9 @@ namespace PageLoader
         PageSettingsLanguage,
 
         PageUpdate,
+
+        PageSetupWizardReceiveFromPhone,
+        PageSendToDeviceConfirm,
     };
     Q_ENUM_NS(PageEnum)
 

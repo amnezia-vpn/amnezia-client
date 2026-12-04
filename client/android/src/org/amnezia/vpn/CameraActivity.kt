@@ -3,21 +3,33 @@ package org.amnezia.vpn
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
+import android.graphics.RectF
 import android.os.Bundle
 import android.view.MotionEvent.ACTION_DOWN
 import android.view.MotionEvent.ACTION_UP
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.FocusMeteringAction.FLAG_AE
 import androidx.camera.core.FocusMeteringAction.FLAG_AF
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.TransformExperimental
+import androidx.camera.view.transform.CoordinateTransform
+import androidx.camera.view.transform.ImageProxyTransformFactory
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions.Builder
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.ZoomSuggestionOptions
@@ -29,10 +41,21 @@ import org.amnezia.vpn.util.Log
 
 private const val TAG = "CameraActivity"
 
+const val EXTRA_DEVICE_TRANSFER_TITLE = "org.amnezia.vpn.DEVICE_TRANSFER_TITLE"
+const val EXTRA_DEVICE_TRANSFER_HINT = "org.amnezia.vpn.DEVICE_TRANSFER_HINT"
+
+private const val SCAN_AREA_VIEWPORT = 390f
+private const val SCAN_HOLE_INSET = 50f
+
 class CameraActivity : ComponentActivity() {
 
     private lateinit var viewBinding: CameraPreviewBinding
     private lateinit var cameraProvider: ProcessCameraProvider
+
+    private val isDeviceTransfer: Boolean
+        get() = intent.hasExtra(EXTRA_DEVICE_TRANSFER_TITLE)
+
+    private var isTorchEnabled = false
 
     @ExperimentalGetImage
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +63,80 @@ class CameraActivity : ComponentActivity() {
         viewBinding = CameraPreviewBinding.inflate(layoutInflater)
         setContentView(viewBinding.root)
 
+        if (isDeviceTransfer) {
+            showDeviceTransferChrome()
+        }
+
         checkPermissions(onSuccess = ::startCamera, onFail = ::finish)
+    }
+
+    private fun showDeviceTransferChrome() {
+        with(viewBinding) {
+            deviceTransferChrome.visibility = View.VISIBLE
+            deviceTransferTitle.text = intent.getStringExtra(EXTRA_DEVICE_TRANSFER_TITLE)
+            deviceTransferHint.text = intent.getStringExtra(EXTRA_DEVICE_TRANSFER_HINT)
+            deviceTransferBack.setOnClickListener { finish() }
+
+            deviceTransferChrome.doOnLayout { chrome ->
+                deviceTransferScanArea.updateLayoutParams { height = chrome.width }
+            }
+
+            ViewCompat.setOnApplyWindowInsetsListener(deviceTransferChrome) { _, insets ->
+                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                deviceTransferTopBar.updatePadding(top = systemBars.top)
+                deviceTransferBottomPanel.updatePadding(bottom = systemBars.bottom)
+                insets
+            }
+        }
+    }
+
+    private fun bindTorchButton(camera: Camera) {
+        if (!isDeviceTransfer || !camera.cameraInfo.hasFlashUnit()) {
+            return
+        }
+        with(viewBinding.deviceTransferTorch) {
+            visibility = View.VISIBLE
+            setOnClickListener {
+                isTorchEnabled = !isTorchEnabled
+                camera.cameraControl.enableTorch(isTorchEnabled)
+            }
+        }
+    }
+
+    private fun scanHoleInViewFinder(): RectF {
+        val scanArea = viewBinding.deviceTransferScanArea
+        val scanAreaLocation = IntArray(2).also(scanArea::getLocationInWindow)
+        val viewFinderLocation = IntArray(2).also(viewBinding.viewFinder::getLocationInWindow)
+        val left = (scanAreaLocation[0] - viewFinderLocation[0]).toFloat()
+        val top = (scanAreaLocation[1] - viewFinderLocation[1]).toFloat()
+        val inset = scanArea.width * SCAN_HOLE_INSET / SCAN_AREA_VIEWPORT
+        return RectF(left + inset, top + inset, left + scanArea.width - inset, top + scanArea.height - inset)
+    }
+
+    @OptIn(TransformExperimental::class)
+    private fun scanHoleInImage(imageProxy: ImageProxy): RectF? {
+        val previewTransform = viewBinding.viewFinder.outputTransform ?: return null
+        val imageTransform = ImageProxyTransformFactory()
+            .apply { isUsingRotationDegrees = true }
+            .getOutputTransform(imageProxy)
+        return scanHoleInViewFinder().also { CoordinateTransform(previewTransform, imageTransform).mapRect(it) }
+    }
+
+    private fun barcodeFilter(imageProxy: ImageProxy): (Barcode) -> Boolean {
+        if (!isDeviceTransfer) {
+            return { true }
+        }
+        val scanHole = scanHoleInImage(imageProxy) ?: return { false }
+        return { barcode -> barcode.isInside(scanHole) }
+    }
+
+    private fun Barcode.isInside(area: RectF): Boolean {
+        val corners = cornerPoints
+        if (!corners.isNullOrEmpty()) {
+            return corners.all { area.contains(it.x.toFloat(), it.y.toFloat()) }
+        }
+        val box = boundingBox ?: return false
+        return area.contains(RectF(box))
     }
 
     private fun checkPermissions(onSuccess: () -> Unit, onFail: () -> Unit) {
@@ -80,6 +176,7 @@ class CameraActivity : ComponentActivity() {
         }
 
         val camera = cameraProvider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview)
+        bindTorchButton(camera)
 
         viewFinder.setOnTouchListener { _, motionEvent ->
             when (motionEvent.action) {
@@ -125,13 +222,19 @@ class CameraActivity : ComponentActivity() {
         val checkedBarcodes = hashSetOf<String>()
 
         imageAnalysis.setAnalyzer(ContextCompat.getMainExecutor(this)) { imageProxy ->
+            val isAcceptedBarcode = barcodeFilter(imageProxy)
             imageProxy.image?.let { InputImage.fromMediaImage(it, imageProxy.imageInfo.rotationDegrees) }
                 ?.let { image ->
                     barcodeScanner.process(image).addOnSuccessListener { barcodes ->
-                        barcodes.firstOrNull()?.let { barcode ->
+                        barcodes.firstOrNull(isAcceptedBarcode)?.let { barcode ->
                             barcode.displayValue?.let { code ->
                                 if (code.isNotEmpty() && code !in checkedBarcodes) {
-                                    if (QtAndroidController.decodeQrCode(code)) {
+                                    val isAccepted = if (isDeviceTransfer) {
+                                        QtAndroidController.decodeDeviceTransferQrCode(code)
+                                    } else {
+                                        QtAndroidController.decodeQrCode(code)
+                                    }
+                                    if (isAccepted) {
                                         barcodeScanner.close()
                                         stopCamera()
                                     }
