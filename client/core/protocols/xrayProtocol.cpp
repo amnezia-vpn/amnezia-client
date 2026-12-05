@@ -31,15 +31,15 @@ namespace
     public:
         explicit Tun2SocksOutputReader(IpcProcessInterfaceReplica *process) : QObject(process), m_process(process)
         {
-            connect(process, &IpcProcessInterfaceReplica::readyReadStandardError, this, &Tun2SocksOutputReader::read,
-                    Qt::QueuedConnection);
+            connect(process, &IpcProcessInterfaceReplica::readyReadStandardError, this,
+                    &Tun2SocksOutputReader::requestStderrRead, Qt::QueuedConnection);
         }
 
     signals:
         void tunnelReady();
 
     private:
-        void read()
+        void requestStderrRead()
         {
             if (m_readInFlight) {
                 m_readAgain = true;
@@ -53,7 +53,7 @@ namespace
                         call->deleteLater();
                         m_readInFlight = false;
                         if (m_readAgain) {
-                            read();
+                            requestStderrRead();
                         }
                         if (call->error() != QRemoteObjectPendingCall::NoError) {
                             qWarning() << "Failed to read output from tun2socks";
