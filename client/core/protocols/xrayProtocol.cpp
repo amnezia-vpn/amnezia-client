@@ -14,11 +14,68 @@
 #include <QTimer>
 #include <QJsonObject>
 #include <QNetworkInterface>
+#include <QPointer>
+#include <QRemoteObjectPendingCallWatcher>
 #include <QtCore/qlogging.h>
 #include <QtCore/qobjectdefs.h>
 #include <QtCore/qprocess.h>
 
 #include <exception>
+
+namespace
+{
+    class Tun2SocksOutputReader : public QObject
+    {
+        Q_OBJECT
+
+    public:
+        explicit Tun2SocksOutputReader(IpcProcessInterfaceReplica *process) : QObject(process), m_process(process)
+        {
+            connect(process, &IpcProcessInterfaceReplica::readyReadStandardError, this, &Tun2SocksOutputReader::read,
+                    Qt::QueuedConnection);
+        }
+
+    signals:
+        void tunnelReady();
+
+    private:
+        void read()
+        {
+            if (m_readInFlight) {
+                m_readAgain = true;
+                return;
+            }
+            m_readInFlight = true;
+            m_readAgain = false;
+            auto *watcher = new QRemoteObjectPendingCallWatcher(m_process->readAllStandardError(), this);
+            connect(watcher, &QRemoteObjectPendingCallWatcher::finished, this,
+                    [this](QRemoteObjectPendingCallWatcher *call) {
+                        call->deleteLater();
+                        m_readInFlight = false;
+                        if (m_readAgain) {
+                            read();
+                        }
+                        if (call->error() != QRemoteObjectPendingCall::NoError) {
+                            qWarning() << "Failed to read output from tun2socks";
+                            return;
+                        }
+                        const QString line = QString::fromUtf8(call->returnValue().toByteArray());
+                        if (!line.isEmpty() && !line.contains("[TCP]") && !line.contains("[UDP]")) {
+                            qDebug() << "[tun2socks]:" << line;
+                        }
+                        if (!m_ready && line.contains("[STACK] tun://") && line.contains("<-> socks5://")) {
+                            m_ready = true;
+                            emit tunnelReady();
+                        }
+                    });
+        }
+
+        IpcProcessInterfaceReplica *const m_process;
+        bool m_readInFlight = false;
+        bool m_readAgain = false;
+        bool m_ready = false;
+    };
+}
 
 #ifdef Q_OS_MACOS
 static const QString tunName = "utun22";
@@ -162,7 +219,7 @@ void XrayProtocol::stop()
 ErrorCode XrayProtocol::startTun2Socks()
 {
     m_tun2socksProcess = IpcClient::CreatePrivilegedProcess();
-    if (!m_tun2socksProcess->waitForSource()) {
+    if (!m_tun2socksProcess) {
         return ErrorCode::AmneziaServiceConnectionFailed;
     }
 
@@ -171,36 +228,29 @@ ErrorCode XrayProtocol::startTun2Socks()
     m_tun2socksProcess->setProgram(PermittedProcess::Tun2Socks);
     m_tun2socksProcess->setArguments({ "-device", QString("tun://%1").arg(tunName), "-proxy", proxyUrl });
 
-    connect(
-            m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::readyReadStandardError, this, 
-            [this]() {
-                if (!m_tun2socksProcess) {
-                    return;
-                }
-
-                auto readAllStandardError = m_tun2socksProcess->readAllStandardError();
-                if (!readAllStandardError.waitForFinished()) {
-                    qWarning() << "Failed to read output from tun2socks";
-                    return;
-                }
-
-                const QString line = readAllStandardError.returnValue();
-
-                if (!line.contains("[TCP]") && !line.contains("[UDP]"))
-                    qDebug() << "[tun2socks]:" << line;
-
-                if (line.contains("[STACK] tun://") && line.contains("<-> socks5://")) {
-                    disconnect(m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::readyReadStandardOutput, this, nullptr);
-
-                    if (ErrorCode res = setupRouting(); res != ErrorCode::NoError) {
-                        stop();
-                        setLastError(res);
-                    } else {
-                        setConnectionState(Vpn::ConnectionState::Connected);
-                    }
-                }
-            },
-            Qt::QueuedConnection);
+    auto *reader = new Tun2SocksOutputReader(m_tun2socksProcess.data());
+    const auto currentAttempt = [self = QPointer<XrayProtocol>(this),
+                                 process = QPointer<IpcProcessInterfaceReplica>(m_tun2socksProcess.data())]() {
+        return self && !self->m_stopped && process && self->m_tun2socksProcess.data() == process.data();
+    };
+    connect(reader, &Tun2SocksOutputReader::tunnelReady, this, [this, currentAttempt]() {
+        if (!currentAttempt()) {
+            return;
+        }
+        const ErrorCode res = setupRouting();
+        if (!currentAttempt()) {
+            return;
+        }
+        if (res == ErrorCode::NoError) {
+            setConnectionState(Vpn::ConnectionState::Connected);
+        } else {
+            QPointer<XrayProtocol> self(this);
+            stop();
+            if (self && self->m_stopped) {
+                self->setLastError(res);
+            }
+        }
+    }, Qt::QueuedConnection);
 
     connect(
             m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::finished, this,
@@ -329,3 +379,5 @@ ErrorCode XrayProtocol::setupRouting()
             },
             []() { return ErrorCode::AmneziaServiceConnectionFailed; });
 }
+
+#include "xrayProtocol.moc"
