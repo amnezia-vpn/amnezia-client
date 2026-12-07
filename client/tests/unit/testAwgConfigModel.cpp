@@ -115,6 +115,11 @@ private slots:
         QCOMPARE(m_model.serverCookieReplyPacketJunkSize(), QString("40"));
         QCOMPARE(m_model.serverTransportPacketJunkSize(), QString("40"));
 
+        QCOMPARE(m_model.serverInitPacketMagicHeader(), QString("12345678"));
+        QCOMPARE(m_model.serverResponsePacketMagicHeader(), QString("87654321"));
+        QCOMPARE(m_model.serverUnderloadPacketMagicHeader(), QString("11111111"));
+        QCOMPARE(m_model.serverTransportPacketMagicHeader(), QString("22222222"));
+
         QCOMPARE(m_model.serverSpecialJunk1(), QString("1"));
         QCOMPARE(m_model.serverSpecialJunk2(), QString("2"));
         QCOMPARE(m_model.serverSpecialJunk3(), QString("3"));
