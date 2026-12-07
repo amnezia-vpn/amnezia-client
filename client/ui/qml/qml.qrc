@@ -185,6 +185,7 @@
         <file>Pages2/PageShareConnection.qml</file>
         <file>Pages2/PageStart.qml</file>
         <file>Components/RenameServerDrawer.qml</file>
+        <file>Components/RestoreResultSection.qml</file>
         <file>Controls2/ListViewType.qml</file>
         <file>Controls2/LinkButtonType.qml</file>
         <file>Controls2/SpinnerType.qml</file>

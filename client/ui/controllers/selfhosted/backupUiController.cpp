@@ -15,41 +15,33 @@ BackupUiController::BackupUiController(BackupController *backupController, Serve
 {
     connect(m_backupController, &BackupController::backupCreated, this, &BackupUiController::backupCreated);
     connect(m_backupController, &BackupController::backupDownloaded, this, &BackupUiController::onBackupDownloaded);
-    connect(m_backupController, &BackupController::backupRestored, this, &BackupUiController::backupRestored);
-    connect(m_backupController, &BackupController::defaultServerAndContainerSet, this,
-            &BackupUiController::defaultServerAndContainerSet);
+    connect(m_backupController, &BackupController::restoreFinished, this, &BackupUiController::onRestoreFinished);
     connect(m_backupController, &BackupController::progressChanged, this, &BackupUiController::progressChanged);
     connect(m_backupController, &BackupController::errorOccurred, this, &BackupUiController::errorOccurred);
 }
 
 void BackupUiController::createBackupWithDownload(bool downloadToDevice, bool deleteFromServer)
 {
-    ServerCredentials credentials;
-    if (serverCredentials(false, credentials)) {
-        m_backupController->createAndDownloadBackup(credentials, downloadToDevice, deleteFromServer);
+    const QString serverId = targetServerId(false);
+    if (!serverId.isEmpty()) {
+        m_backupController->createAndDownloadBackup(serverId, downloadToDevice, deleteFromServer);
     }
 }
 
 void BackupUiController::startRestore(const QString &backupFilePath, bool replaceMode)
 {
-    ServerCredentials credentials;
-    if (serverCredentials(true, credentials)) {
-        m_backupController->uploadAndRestore(credentials, backupFilePath, replaceMode);
+    const QString serverId = targetServerId(true);
+    if (!serverId.isEmpty()) {
+        m_backupController->restoreFromBackup(serverId, backupFilePath, replaceMode);
     }
 }
 
-void BackupUiController::setDefaultServerAfterRestore()
+void BackupUiController::removeProcessedServerWithoutContainers()
 {
-    const int serversCount = m_serversUiController->getServersCount();
-    if (serversCount > 0) {
-        m_serversUiController->setProcessedServerId(m_serversUiController->getServerId(serversCount - 1));
+    const QString serverId = m_serversUiController->getProcessedServerId();
+    if (m_serversController->indexOfServerId(serverId) >= 0 && !m_serversController->hasInstalledContainers(serverId)) {
+        m_serversController->removeServer(serverId);
     }
-    m_backupController->setDefaultServerAfterRestore();
-}
-
-QStringList BackupUiController::scanBackupForContainers(const QString &localPath)
-{
-    return m_backupController->scanBackupForContainers(localPath);
 }
 
 QVariantMap BackupUiController::getBackupFileInfo(const QString &backupFilePath)
@@ -66,7 +58,15 @@ void BackupUiController::onBackupDownloaded(const QString &localPath)
     emit backupDownloaded(localPath);
 }
 
-bool BackupUiController::serverCredentials(bool fallbackToDefault, ServerCredentials &credentials)
+void BackupUiController::onRestoreFinished(const BackupController::RestoreResult &result)
+{
+    emit restoreFinished({ { "restored", result.restored },
+                           { "removed", result.removed },
+                           { "skipped", result.skipped },
+                           { "serverAddressChanged", result.serverAddressChanged } });
+}
+
+QString BackupUiController::targetServerId(bool fallbackToDefault)
 {
     QString serverId = m_serversUiController->getProcessedServerId();
     if (m_serversController->indexOfServerId(serverId) < 0 && fallbackToDefault) {
@@ -75,9 +75,7 @@ bool BackupUiController::serverCredentials(bool fallbackToDefault, ServerCredent
 
     if (m_serversController->indexOfServerId(serverId) < 0) {
         emit errorOccurred(tr("No server selected"));
-        return false;
+        return QString();
     }
-
-    credentials = m_serversController->getServerCredentials(serverId);
-    return true;
+    return serverId;
 }

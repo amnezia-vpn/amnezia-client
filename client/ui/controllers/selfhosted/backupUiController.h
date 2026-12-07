@@ -19,22 +19,21 @@ public:
 public slots:
     void createBackupWithDownload(bool downloadToDevice = true, bool deleteFromServer = true);
     void startRestore(const QString &backupFilePath, bool replaceMode);
-    void setDefaultServerAfterRestore();
+    void removeProcessedServerWithoutContainers();
 
-    QStringList scanBackupForContainers(const QString &localPath);
     QVariantMap getBackupFileInfo(const QString &backupFilePath);
 
 signals:
     void backupCreated(const QString &backupFilename);
     void backupDownloaded(const QString &localPath);
-    void backupRestored();
-    void defaultServerAndContainerSet();
+    void restoreFinished(const QVariantMap &result);
     void progressChanged(int percent, const QString &message);
     void errorOccurred(const QString &errorMessage);
 
 private:
     void onBackupDownloaded(const QString &localPath);
-    bool serverCredentials(bool fallbackToDefault, ServerCredentials &credentials);
+    void onRestoreFinished(const BackupController::RestoreResult &result);
+    QString targetServerId(bool fallbackToDefault);
 
     BackupController *m_backupController;
     ServersController *m_serversController;

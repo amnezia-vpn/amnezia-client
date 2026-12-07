@@ -108,6 +108,244 @@
     </message>
 </context>
 <context>
+    <name>BackupController</name>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="63"/>
+        <source>Failed to create backup: %1</source>
+        <translation>Не удалось создать резервную копию: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="74"/>
+        <source>Failed to download backup: %1</source>
+        <translation>Не удалось скачать резервную копию: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="91"/>
+        <source>Preparing server...</source>
+        <translation>Подготовка сервера...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="94"/>
+        <source>Failed to prepare server: %1</source>
+        <translation>Не удалось подготовить сервер: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="100"/>
+        <source>Failed to upload backup: %1</source>
+        <translation>Не удалось загрузить резервную копию на сервер: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="104"/>
+        <source>Reading backup...</source>
+        <translation>Чтение резервной копии...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="107"/>
+        <source>Failed to read backup: %1</source>
+        <translation>Не удалось прочитать резервную копию: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="115"/>
+        <source>Failed to check installed protocols: %1</source>
+        <translation>Не удалось проверить установленные протоколы: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="121"/>
+        <source>Nothing was restored from the backup</source>
+        <translation>Из резервной копии ничего не восстановлено</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="129"/>
+        <source>%1: port %2 is busy</source>
+        <translation>%1: порт %2 занят</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="132"/>
+        <source>Checking ports...</source>
+        <translation>Проверка портов...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="148"/>
+        <source>Failed to check ports: %1</source>
+        <translation>Не удалось проверить порты: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="155"/>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="193"/>
+        <source>Nothing was restored from the backup: the required ports are busy</source>
+        <translation>Из резервной копии ничего не восстановлено: нужные порты заняты</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="162"/>
+        <source>Removing %1...</source>
+        <translation>Удаление %1...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="165"/>
+        <source>Failed to remove %1: %2</source>
+        <translation>Не удалось удалить %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="173"/>
+        <source>Installing %1 (%2/%3)...</source>
+        <translation>Установка %1 (%2/%3)...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="214"/>
+        <source>%1: installation failed (%2)</source>
+        <translation>%1: не удалось установить (%2)</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="199"/>
+        <source>Failed to restore backup: %1</source>
+        <translation>Не удалось восстановить резервную копию: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="204"/>
+        <source>Updating server state...</source>
+        <translation>Обновление состояния сервера...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="208"/>
+        <source>Failed to update server state: %1</source>
+        <translation>Не удалось обновить состояние сервера: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="225"/>
+        <source>%1: already installed</source>
+        <translation>%1: уже установлен</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="229"/>
+        <source>%1: no longer supported</source>
+        <translation>%1: больше не поддерживается</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="233"/>
+        <source>Backup restored successfully</source>
+        <translation>Резервная копия восстановлена</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="259"/>
+        <source>Starting backup creation...</source>
+        <translation>Начало создания резервной копии...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="275"/>
+        <source>No protocols to back up on the server</source>
+        <translation>На сервере нет протоколов для резервного копирования</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="294"/>
+        <source>Failed to parse backup filename from output: %1</source>
+        <translation>Не удалось определить имя файла резервной копии: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="299"/>
+        <source>Backup created successfully</source>
+        <translation>Резервная копия создана</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="307"/>
+        <source>Backup filename is empty</source>
+        <translation>Имя файла резервной копии пустое</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="311"/>
+        <source>Downloading backup...</source>
+        <translation>Скачивание резервной копии...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="315"/>
+        <source>Failed to create local directory: %1</source>
+        <translation>Не удалось создать локальную папку: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="331"/>
+        <source>Backup downloaded successfully</source>
+        <translation>Резервная копия скачана</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="353"/>
+        <source>Uploading backup...</source>
+        <translation>Загрузка резервной копии на сервер...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="375"/>
+        <source>Backup uploaded successfully</source>
+        <translation>Резервная копия загружена на сервер</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="381"/>
+        <source>Deleting backup...</source>
+        <translation>Удаление резервной копии...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="390"/>
+        <source>Backup deleted</source>
+        <translation>Резервная копия удалена</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="459"/>
+        <source>Starting backup...</source>
+        <translation>Начало резервного копирования...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="461"/>
+        <source>Backing up containers...</source>
+        <translation>Резервное копирование контейнеров...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="463"/>
+        <source>Finalizing...</source>
+        <translation>Завершение...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="465"/>
+        <source>Starting restore...</source>
+        <translation>Начало восстановления...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="467"/>
+        <source>Restoring containers...</source>
+        <translation>Восстановление контейнеров...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="469"/>
+        <source>Finalizing restore...</source>
+        <translation>Завершение восстановления...</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="507"/>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="519"/>
+        <source>Failed to read backup file from Android storage</source>
+        <translation>Не удалось прочитать файл резервной копии из хранилища Android</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="528"/>
+        <source>Local file does not exist: %1</source>
+        <translation>Локальный файл не существует: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="534"/>
+        <source>Failed to read backup file: %1</source>
+        <translation>Не удалось прочитать файл резервной копии: %1</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="149"/>
+        <source>%1: the backup has no settings to install it</source>
+        <translation>%1: в резервной копии нет настроек для установки</translation>
+    </message>
+</context>
+<context>
+    <name>BackupUiController</name>
+    <message>
+        <location filename="../ui/controllers/selfhosted/backupUiController.cpp" line="78"/>
+        <source>No server selected</source>
+        <translation>Сервер не выбран</translation>
+    </message>
+</context>
+<context>
     <name>CaptchaDialogType</name>
     <message>
         <location filename="../ui/qml/Controls2/CaptchaDialogType.qml" line="16"/>
@@ -778,7 +1016,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
@@ -833,17 +1071,17 @@ Already installed containers were found on the server. All installed containers 
         <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>Настройки сохранены</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
         <translation>Dev gateway environment</translation>
     </message>
@@ -987,42 +1225,42 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>Настройки сервера</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>Сохранить настройки?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Будут изменены настройки только для этого устройства</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
         <source>Unable change settings while there is an active connection</source>
         <translation>Невозможно изменить настройки во время активного соединения</translation>
     </message>
@@ -1170,7 +1408,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
@@ -1462,42 +1700,42 @@ Already installed containers were found on the server. All installed containers 
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>Настройки сервера</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>Сохранить настройки?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Будут изменены настройки только для этого устройства</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
         <source>Unable change settings while there is an active connection</source>
         <translation>Невозможно изменить настройки во время активного соединения</translation>
     </message>
@@ -1520,32 +1758,32 @@ Already installed containers were found on the server. All installed containers 
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>Сохранить настройки?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
         <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
         <translation>Все пользователи, с которыми вы поделились конфигурацией вашего VPN, больше не смогут к нему подключаться.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
         <source>Unable change settings while there is an active connection</source>
         <translation>Невозможно изменить настройки во время активного соединения</translation>
     </message>
@@ -1634,45 +1872,45 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
         <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>Имя сервера (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>Введите корректный IP-адрес или доменное имя</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>Сохранить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>Сохранить настройки?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
         <source>Unable change settings while there is an active connection</source>
         <translation>Невозможно изменить настройки во время активного соединения</translation>
     </message>
@@ -4091,32 +4329,32 @@ Create one from the current settings.</source>
         <translation>На Windows доступен только режим &quot;Приложения из списка не должны работать через VPN&quot;</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>Удалить </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>название приложения</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>Открыть исполняемый файл</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>Исполняемые файлы (*.*)</translation>
     </message>
@@ -4853,6 +5091,138 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
 </context>
 <context>
+    <name>PageSettingsServerBackup</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="36"/>
+        <source>Backup</source>
+        <translation>Резервное копирование</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="37"/>
+        <source>Local copy of VPN protocols, services, all server settings and users.</source>
+        <translation>Локальная копия VPN-протоколов, сервисов, всех настроек сервера и пользователей.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="44"/>
+        <source>More about backups</source>
+        <translation>Подробнее о резервных копиях</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="65"/>
+        <source>Create backup</source>
+        <translation>Создать резервную копию</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="75"/>
+        <source>Restore from backup</source>
+        <translation>Восстановить из резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="85"/>
+        <source>Create backup and download to device?</source>
+        <translation>Создать резервную копию и скачать на устройство?</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="88"/>
+        <source>Backup will be created on server and automatically downloaded to your device</source>
+        <translation>Резервная копия будет создана на сервере и автоматически скачана на ваше устройство</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="147"/>
+        <source>Backup downloaded successfully!
+
+Saved to:
+%1</source>
+        <translation>Резервная копия скачана!
+
+Сохранена в:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="86"/>
+        <source>Create server configuration backup?</source>
+        <translation>Создать резервную копию конфигурации сервера?</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="89"/>
+        <source>This will create a backup of your server containers configuration on the server</source>
+        <translation>На сервере будет создана резервная копия конфигурации контейнеров</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="90"/>
+        <source>Create</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="91"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="104"/>
+        <source>Select Backup to Restore</source>
+        <translation>Выберите файл резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="118"/>
+        <source>Server</source>
+        <translation>Сервер</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="142"/>
+        <source>Backup created successfully: %1</source>
+        <translation>Резервная копия успешно создана: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackup.qml" line="156"/>
+        <source>Backup error: %1</source>
+        <translation>Ошибка резервного копирования: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PageSettingsServerBackupRestored</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="47"/>
+        <source>%1 on &quot;%2&quot;</source>
+        <translation>%1 на &quot;%2&quot;</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="45"/>
+        <source>Backup restored</source>
+        <translation>Резервная копия восстановлена</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="64"/>
+        <source>The server address differs from the one in the backup name. Keys issued for the old IP address must be reissued</source>
+        <translation>Адрес сервера отличается от адреса в имени резервной копии. Ключи, выданные на старый IP-адрес, придётся перевыпустить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="73"/>
+        <source>Restored</source>
+        <translation>Восстановлено</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="83"/>
+        <source>Removed</source>
+        <translation>Удалено</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="93"/>
+        <source>Skipped</source>
+        <translation>Пропущено</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="111"/>
+        <source>To home</source>
+        <translation>На главную</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerBackupRestored.qml" line="121"/>
+        <source>To server settings</source>
+        <translation>К настройкам сервера</translation>
+    </message>
+</context>
+<context>
     <name>PageSettingsServerData</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="36"/>
@@ -4875,45 +5245,45 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Добавить их в приложение, если они не отображаются</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="111"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="118"/>
         <source>Backup</source>
         <translation>Резервное копирование</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="112"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="119"/>
         <source>Local copy of VPN protocols, services, all server settings and users</source>
         <translation>Локальная копия VPN-протоколов, сервисов, всех настроек сервера и пользователей</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="150"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="165"/>
         <source>Reboot server</source>
         <translation>Перезагрузить сервер</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="154"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="169"/>
         <source>Do you want to reboot the server?</source>
         <translation>Вы уверены, что хотите перезагрузить сервер?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="155"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="170"/>
         <source>The reboot process may take approximately 30 seconds. Are you sure you wish to proceed?</source>
         <translation>Процесс перезагрузки может занять около 30 секунд. Вы уверены, что хотите продолжить?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="125"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="156"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="178"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="211"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="140"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="171"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="193"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="258"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="126"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="157"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="179"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="212"/>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="244"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="141"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="172"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="194"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="227"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="259"/>
         <source>Cancel</source>
         <translation>Отменить</translation>
     </message>
@@ -4938,87 +5308,87 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Не сейчас</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="118"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="133"/>
         <source>Update server packages</source>
         <translation>Обновить пакеты на сервере</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="119"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="134"/>
         <source>Install system updates with the distribution&apos;s package manager</source>
         <translation>Установить системные обновления через пакетный менеджер дистрибутива</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="123"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="138"/>
         <source>Do you want to update packages on the server?</source>
         <translation>Вы хотите обновить пакеты на сервере?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="124"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="139"/>
         <source>The update may take several minutes. Amnezia services on the server may restart briefly. The server will not be rebooted.</source>
         <translation>Обновление может занять несколько минут. Сервисы Amnezia на сервере могут ненадолго перезапуститься. Сервер не будет перезагружен.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="130"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="145"/>
         <source>Updating packages on %1</source>
         <translation>Обновление пакетов на %1</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="131"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="146"/>
         <source>It may take several minutes</source>
         <translation>Это может занять несколько минут</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="172"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="187"/>
         <source>Remove server from application</source>
         <translation>Удалить сервер из приложения</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="191"/>
         <source>Do you want to remove the server from application?</source>
         <translation>Вы уверены, что хотите удалить сервер из приложения?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="177"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="192"/>
         <source>All installed AmneziaVPN services will still remain on the server.</source>
         <translation>Все установленные сервисы и протоколы Amnezia останутся на сервере.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="183"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="198"/>
         <source>Cannot remove server during active connection</source>
         <translation>Невозможно удалить сервер во время активного соединения</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="205"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="220"/>
         <source>Clear server from Amnezia software</source>
         <translation>Очистить сервер от протоколов и сервисов Amnezia</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="209"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="224"/>
         <source>Do you want to clear server from Amnezia software?</source>
         <translation>Вы хотите очистить сервер от всех сервисов Amnezia?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="210"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="225"/>
         <source>All users whom you shared a connection with will no longer be able to connect to it.</source>
         <translation>Все пользователи, с которыми вы поделились конфигурацией вашего VPN, больше не смогут к нему подключаться.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="216"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="231"/>
         <source>Cannot clear server from Amnezia software during active connection</source>
         <translation>Невозможно очистить сервер от сервисов Amnezia во время активного соединения</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="252"/>
         <source>Reset API config</source>
         <translation>Сбросить конфигурацию API</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="241"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="256"/>
         <source>Do you want to reset API config?</source>
         <translation>Вы хотите сбросить конфигурацию API?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="248"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="263"/>
         <source>Cannot reset API config during active connection</source>
         <translation>Невозможно сбросить конфигурацию API во время активного соединения</translation>
     </message>
@@ -5026,17 +5396,17 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>Протоколы</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>Сервисы</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>Управление</translation>
     </message>
@@ -5124,6 +5494,50 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="169"/>
         <source>Cannot remove active container</source>
         <translation>Невозможно удалить активный контейнер</translation>
+    </message>
+</context>
+<context>
+    <name>PageSettingsServerRestoreMode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="45"/>
+        <source>%1 on %2</source>
+        <translation>%1 на %2</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="44"/>
+        <source>Restore from backup</source>
+        <translation>Восстановление из резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="53"/>
+        <source>Add data from backup</source>
+        <translation>Добавить данные из резервной копии</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="54"/>
+        <source>Protocols and services from the backup that are not on the server will be installed. Already installed ones will not change</source>
+        <translation>Протоколы и сервисы из резервной копии, которых нет на сервере, будут установлены. Уже установленные не изменятся</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="67"/>
+        <source>All protocols and services on the server will be replaced with the backup contents. Issued access will stop working</source>
+        <translation>Все протоколы и сервисы на сервере будут заменены содержимым резервной копии. Выданные доступы перестанут работать</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="66"/>
+        <source>Replace</source>
+        <translation>Заменить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="99"/>
+        <source>Backup restore error: %1</source>
+        <translation>Ошибка восстановления из резервной копии: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="107"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerRestoreMode.qml" line="109"/>
+        <source>Server</source>
+        <translation>Сервер</translation>
     </message>
 </context>
 <context>
@@ -5647,55 +6061,52 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSetupWizardEasy</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="70"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="60"/>
+        <source>Server</source>
+        <translation>Сервер</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="76"/>
+        <source>Backup restore error: %1</source>
+        <translation>Ошибка восстановления из резервной копии: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="125"/>
         <source>Choose Installation Type</source>
         <translation>Выберите тип установки</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="111"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="166"/>
         <source>Manual</source>
         <translation>Ручная</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="112"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="167"/>
         <source>Choose a VPN protocol</source>
         <translation>Выбрать VPN-протокол</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="136"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="215"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="247"/>
         <source>Skip setup</source>
         <translation>Пропустить настройку</translation>
     </message>
     <message>
-        <source>No containers found in backup file</source>
-        <translation>В файле резервной копии не найдено контейнеров</translation>
-    </message>
-    <message>
-        <source>Installing %1 (%2/%3)...</source>
-        <translation>Устанавливается %1 (%2/%3)...</translation>
-    </message>
-    <message>
-        <source>backup.tgz</source>
-        <translation>backup.tgz</translation>
-    </message>
-    <message>
-        <source>RestoredServer</source>
-        <translation>Восстановленный сервер</translation>
-    </message>
-    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="177"/>
         <source>Restore from backup</source>
         <translation>Восстановить из резервной копии</translation>
     </message>
     <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="178"/>
         <source>Restoration of VPN protocols, services, all server settings and users</source>
         <translation>Восстановление VPN-протоколов, сервисов, всех настроек сервера и пользователей</translation>
     </message>
     <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="184"/>
         <source>Select Backup to Restore</source>
         <translation>Выберите файл резервной копии</translation>
     </message>
@@ -6213,22 +6624,22 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Логирование включено. Обратите внимание, что через 14 дней оно будет автоматически отключено, а все файлы логов будут удалены.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>Главная</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>Поделиться</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>Настройки</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>Добавить</translation>
     </message>
@@ -6801,19 +7212,19 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>IPsec</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -7056,29 +7467,29 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
         <translation>Неизвестная ошибка</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>SFTP-сервис</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
         <translation>Прокси-сервер SOCKS5</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (версия 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (версия 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (версия 1.5)</translation>
     </message>
@@ -7639,22 +8050,22 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
         <translation>Сервер сейчас не изменится. Новые настройки применятся при следующем подключении.</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>Порт должен быть в диапазоне от 1 до 65535</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI: введите действительный IP-адрес или доменное имя</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
         <translation>Хост: введите действительный IP-адрес или доменное имя</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: укажите maxConcurrency или maxConnections, но не оба</translation>
     </message>
@@ -7665,131 +8076,6 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
         <location filename="../ui/models/protocols/xrayConfigSnapshotsModel.cpp" line="144"/>
         <source>Invalid JSON format</source>
         <translation>Неверный формат JSON</translation>
-    </message>
-</context>
-<context>
-    <name>PageSettingsServerBackup</name>
-    <message>
-        <source>Backup</source>
-        <translation>Резервное копирование</translation>
-    </message>
-    <message>
-        <source>Local copy of VPN protocols, services, all server settings and users.</source>
-        <translation>Локальная копия VPN-протоколов, сервисов, всех настроек сервера и пользователей.</translation>
-    </message>
-    <message>
-        <source>More about backups</source>
-        <translation>Подробнее о резервных копиях</translation>
-    </message>
-    <message>
-        <source>Create backup</source>
-        <translation>Создать резервную копию</translation>
-    </message>
-    <message>
-        <source>Restore from backup</source>
-        <translation>Восстановить из резервной копии</translation>
-    </message>
-    <message>
-        <source>Create backup and download to device?</source>
-        <translation>Создать резервную копию и скачать на устройство?</translation>
-    </message>
-    <message>
-        <source>Backup will be created on server and automatically downloaded to your device</source>
-        <translation>Резервная копия будет создана на сервере и автоматически скачана на ваше устройство</translation>
-    </message>
-    <message>
-        <source>Create server configuration backup?</source>
-        <translation>Создать резервную копию конфигурации сервера?</translation>
-    </message>
-    <message>
-        <source>This will create a backup of your server containers configuration on the server</source>
-        <translation>На сервере будет создана резервная копия конфигурации контейнеров</translation>
-    </message>
-    <message>
-        <source>Create</source>
-        <translation>Создать</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Отмена</translation>
-    </message>
-    <message>
-        <source>Select Backup to Restore</source>
-        <translation>Выберите файл резервной копии</translation>
-    </message>
-    <message>
-        <source>Backup files (*.tar.gz *.backup *.tgz *.gz)</source>
-        <translation>Файлы резервных копий (*.tar.gz *.backup *.tgz *.gz)</translation>
-    </message>
-    <message>
-        <source>Server</source>
-        <translation>Сервер</translation>
-    </message>
-    <message>
-        <source>Backup created successfully: %1</source>
-        <translation>Резервная копия успешно создана: %1</translation>
-    </message>
-    <message>
-        <source>Backup downloaded successfully!\n\nSaved to:\n%1</source>
-        <translation>Резервная копия успешно скачана!\n\nСохранена в:\n%1</translation>
-    </message>
-    <message>
-        <source>Backup error: %1</source>
-        <translation>Ошибка резервного копирования: %1</translation>
-    </message>
-</context>
-<context>
-    <name>PageSettingsServerRestoreMode</name>
-    <message>
-        <source>%1 on %2</source>
-        <translation>%1 на %2</translation>
-    </message>
-    <message>
-        <source>Restore from backup</source>
-        <translation>Восстановление из резервной копии</translation>
-    </message>
-    <message>
-        <source>Add data from backup</source>
-        <translation>Добавить данные из резервной копии</translation>
-    </message>
-    <message>
-        <source>If the same protocols are already installed on the server, they will be updated. Created users and access will be saved</source>
-        <translation>Если на сервере уже установлены такие же протоколы, они будут обновлены. Созданные пользователи и доступы сохранятся</translation>
-    </message>
-    <message>
-        <source>Replace</source>
-        <translation>Заменить</translation>
-    </message>
-    <message>
-        <source>All installed protocols, users and their access will not be saved</source>
-        <translation>Все установленные протоколы, пользователи и их доступы не будут сохранены</translation>
-    </message>
-    <message>
-        <source>Backup restore error: %1</source>
-        <translation>Ошибка восстановления из резервной копии: %1</translation>
-    </message>
-    <message>
-        <source>Server</source>
-        <translation>Сервер</translation>
-    </message>
-</context>
-<context>
-    <name>PageSettingsServerBackupRestored</name>
-    <message>
-        <source>%1 on &quot;%2&quot;</source>
-        <translation>%1 на &quot;%2&quot;</translation>
-    </message>
-    <message>
-        <source>Backup restored</source>
-        <translation>Резервная копия восстановлена</translation>
-    </message>
-    <message>
-        <source>To home</source>
-        <translation>На главную</translation>
-    </message>
-    <message>
-        <source>To server settings</source>
-        <translation>К настройкам сервера</translation>
     </message>
 </context>
 <context>

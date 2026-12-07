@@ -9,6 +9,7 @@ import "./"
 import "../Controls2"
 import "../Controls2/TextTypes"
 import "../Config"
+import "../Components"
 
 PageType {
     id: root
@@ -17,6 +18,7 @@ PageType {
     property string serverName: ""
     property string serverIp: ""
     property bool isFromSetupWizard: false
+    property var restoreResult: ({})
 
     FlickableType {
         id: flickable
@@ -48,6 +50,48 @@ PageType {
                     }
                     return baseText
                 }
+            }
+
+            BodyTextType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 16
+
+                visible: root.restoreResult.serverAddressChanged === true
+
+                color: AmneziaStyle.color.statusWarning
+                text: qsTr("The server address differs from the one in the backup name. Keys issued for the old IP address must be reissued")
+            }
+
+            RestoreResultSection {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 16
+
+                title: qsTr("Restored")
+                names: root.restoreResult.restored || []
+            }
+
+            RestoreResultSection {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 16
+
+                title: qsTr("Removed")
+                names: root.restoreResult.removed || []
+            }
+
+            RestoreResultSection {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 16
+
+                title: qsTr("Skipped")
+                names: root.restoreResult.skipped || []
             }
         }
     }

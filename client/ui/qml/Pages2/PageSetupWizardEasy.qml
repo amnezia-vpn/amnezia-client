@@ -26,119 +26,54 @@ PageType {
     property string backupFilePath: ""
     property bool waitingForServerToAdd: false
 
-    property var containersToInstall: []
-    property int currentContainerIndex: 0
-    property bool isInstallingContainers: false
-
     Connections {
         target: InstallController
 
         function onInstallServerFinished(finishedMessage) {
-            if (root.waitingForServerToAdd && root.isRestoreFromBackup && root.backupFilePath.length > 0) {
+            if (root.waitingForServerToAdd) {
                 root.waitingForServerToAdd = false
                 ServersUiController.setProcessedServerId(ServersUiController.getServerId(ServersUiController.getServersCount() - 1))
-                root.isInstallingContainers = true
-                installNextContainer()
-            }
-        }
-
-        function onInstallContainerFinished(finishedMessage, isServiceInstall) {
-            if (root.isInstallingContainers) {
-                root.currentContainerIndex++
-
-                if (root.currentContainerIndex < root.containersToInstall.length) {
-                    installNextContainer()
-                } else {
-                    root.isInstallingContainers = false
-                    PageController.showBusyIndicator(false)
-                    navigationTimer.start()
-                }
+                PageController.showBusyIndicator(true)
+                BackupController.startRestore(root.backupFilePath, false)
             }
         }
     }
 
-    function installNextContainer() {
-        if (root.currentContainerIndex >= root.containersToInstall.length) {
-            return
-        }
+    Connections {
+        target: BackupController
+        enabled: root.isRestoreFromBackup
 
-        var containerName = root.containersToInstall[root.currentContainerIndex]
-        var dockerContainer = ContainerProps.containerFromString(containerName)
+        function onRestoreFinished(result) {
+            root.isRestoreFromBackup = false
+            PageController.showBusyIndicator(false)
 
-        if (dockerContainer === 0) {
-            console.log("Unknown container:", containerName, "skipping...")
-            root.currentContainerIndex++
-            installNextContainer()
-            return
-        }
+            var fileInfo = BackupController.getBackupFileInfo(root.backupFilePath)
+            var serverId = ServersUiController.processedServerId
 
-        var defaultProtocol = ContainerProps.defaultProtocol(dockerContainer)
-        var defaultPort = InstallController.getPortForInstall(defaultProtocol)
-        var defaultTransport = InstallController.defaultTransportProto(defaultProtocol)
-
-        var serverId = ServersUiController.processedServerId
-
-        PageController.showBusyIndicator(true)
-        PageController.showNotificationMessage(qsTr("Installing %1 (%2/%3)...")
-            .arg(containerName)
-            .arg(root.currentContainerIndex + 1)
-            .arg(root.containersToInstall.length))
-
-        console.log("Installing container:", containerName, "serverId:", serverId)
-        ServersUiController.processedContainerIndex = dockerContainer
-        InstallController.install(dockerContainer, defaultPort, defaultTransport, serverId)
-    }
-
-    Timer {
-        id: navigationTimer
-        interval: 500
-        repeat: false
-        onTriggered: {
-            if (root.backupFilePath.length > 0 && root.isRestoreFromBackup) {
-                var fileName = SystemController.getFileNameFromPath(root.backupFilePath)
-                if (!fileName || fileName === undefined || fileName.length === 0) {
-                    var fallbackName = root.backupFilePath.split('/').pop()
-                    fileName = (fallbackName && fallbackName.length > 0) ? fallbackName : qsTr("backup.tgz")
-                }
-                fileName = String(fileName)
-
-                var serverIp = ""
-                var ipMatch = fileName.match(/^([\d_]+)\s*-/)
-                if (ipMatch && ipMatch.length > 1) {
-                    serverIp = ipMatch[1].replace(/_/g, ".")
-                }
-                if (!serverIp || serverIp.length === 0) {
-                    serverIp = ServersUiController.serverHostName(ServersUiController.processedServerId)
-                }
-
-                PageController.goToPage(PageEnum.PageSetupWizardInstalling)
-
-                Qt.callLater(function() {
-                    var pagePath = "qrc:/ui/qml/Pages2/PageSettingsServerRestoreMode.qml"
-
-                    // Walk up to the containing StackView instead of a recursive downward search,
-                    // which overflows the JS stack on iOS with a large component tree.
-                    var stackView = root.parent
-                    while (stackView) {
-                        if (typeof stackView.push === "function" && stackView.hasOwnProperty("depth")) {
-                            break
-                        }
-                        stackView = stackView.parent
-                    }
-
-                    if (stackView) {
-                        stackView.push(pagePath, {
-                            "backupFilePath": root.backupFilePath,
-                            "backupFileName": fileName,
-                            "serverName": "",
-                            "serverIp": serverIp,
-                            "isFromSetupWizard": true
-                        })
-                    } else {
-                        console.error("Could not find StackView")
-                    }
+            var stackView = root.parent
+            while (stackView && typeof stackView.push !== "function") {
+                stackView = stackView.parent
+            }
+            if (stackView) {
+                stackView.push(PageController.getPagePath(PageEnum.PageSettingsServerBackupRestored), {
+                    "backupFileName": fileInfo.fileName,
+                    "serverName": ServersUiController.serverName(serverId) || qsTr("Server"),
+                    "serverIp": ServersUiController.serverHostName(serverId) || "",
+                    "isFromSetupWizard": true,
+                    "restoreResult": result
                 })
             }
+        }
+
+        function onProgressChanged(percent, message) {
+            PageController.showNotificationMessage(message)
+        }
+
+        function onErrorOccurred(errorMessage) {
+            root.isRestoreFromBackup = false
+            BackupController.removeProcessedServerWithoutContainers()
+            PageController.showBusyIndicator(false)
+            PageController.showErrorMessage(qsTr("Backup restore error: %1").arg(errorMessage))
         }
     }
 
@@ -254,16 +189,6 @@ PageType {
 
                         root.backupFilePath = localPath
                         root.isRestoreFromBackup = true
-
-                        var foundContainers = BackupController.scanBackupForContainers(localPath)
-                        if (foundContainers.length === 0) {
-                            PageController.showErrorMessage(qsTr("No containers found in backup file"))
-                            root.isRestoreFromBackup = false
-                            return
-                        }
-
-                        root.containersToInstall = foundContainers
-                        root.currentContainerIndex = 0
 
                         root.waitingForServerToAdd = true
                         InstallController.addEmptyServer()

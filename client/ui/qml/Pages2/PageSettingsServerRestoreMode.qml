@@ -51,7 +51,7 @@ PageType {
                 Layout.rightMargin: 16
 
                 text: qsTr("Add data from backup")
-                subtitle: qsTr("If the same protocols are already installed on the server, they will be updated. Created users and access will be saved")
+                subtitle: qsTr("Protocols and services from the backup that are not on the server will be installed. Already installed ones will not change")
                 maximumLineCount: 3
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
@@ -64,7 +64,8 @@ PageType {
                 Layout.rightMargin: 16
 
                 text: qsTr("Replace")
-                subtitle: qsTr("All installed protocols, users and their access will not be saved")
+                subtitle: qsTr("All protocols and services on the server will be replaced with the backup contents. Issued access will stop working")
+                maximumLineCount: 3
                 destructive: true
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
                 showSeparator: false
@@ -84,18 +85,13 @@ PageType {
     Connections {
         target: BackupController
 
-        function onBackupRestored() {
-            if (isFromSetupWizard) {
-                BackupController.setDefaultServerAfterRestore()
-            } else {
-                PageController.showBusyIndicator(false)
-                navigateToRestoredPage()
-            }
+        function onRestoreFinished(result) {
+            PageController.showBusyIndicator(false)
+            navigateToRestoredPage(result)
         }
 
-        function onDefaultServerAndContainerSet() {
-            PageController.showBusyIndicator(false)
-            navigateToRestoredPage()
+        function onProgressChanged(percent, message) {
+            PageController.showNotificationMessage(message)
         }
 
         function onErrorOccurred(errorMessage) {
@@ -104,7 +100,7 @@ PageType {
         }
     }
 
-    function navigateToRestoredPage() {
+    function navigateToRestoredPage(result) {
         var actualServerName = serverName
         if (root.isFromSetupWizard && ServersUiController.getServersCount() > 0) {
             var lastServerId = ServersUiController.getServerId(ServersUiController.getServersCount() - 1)
@@ -124,7 +120,8 @@ PageType {
                     "backupFileName": backupFileName,
                     "serverName": actualServerName,
                     "serverIp": serverIp,
-                    "isFromSetupWizard": true
+                    "isFromSetupWizard": true,
+                    "restoreResult": result
                 })
             }
         } else {
@@ -136,7 +133,8 @@ PageType {
                     "backupFileName": backupFileName,
                     "serverName": actualServerName,
                     "serverIp": serverIp,
-                    "isFromSetupWizard": false
+                    "isFromSetupWizard": false,
+                    "restoreResult": result
                 })
             } else {
                 console.warn("Could not find StackView to navigate to restored page")

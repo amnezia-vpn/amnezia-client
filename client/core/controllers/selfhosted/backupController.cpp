@@ -5,18 +5,14 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
-#include <QSet>
 #include <QStandardPaths>
-#include <QTimer>
 #include <QUrl>
-#if !defined(Q_OS_IOS)
-#include <QProcess>
-#endif
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
 #include "platforms/android/android_controller.h"
 #endif
 
+#include "core/controllers/selfhosted/installController.h"
 #include "core/controllers/serversController.h"
 #include "core/utils/containers/containerUtils.h"
 #include "core/utils/errorStrings.h"
@@ -27,18 +23,55 @@ namespace
 {
     // Backup file name produced by the scripts: "IP_ADDRESS - DD-MM-YYYY_HH-MM-SS.tgz"
     const char *kBackupNamePattern = "([\\d_]+)\\s+-\\s+(\\d{2}-\\d{2}-\\d{4})_(\\d{2}-\\d{2}-\\d{2})\\.tgz";
+    const char *kRestoreCompletedMarker = "Restore completed successfully";
+    const char *kSnapshotCompletedMarker = "[SNAPSHOT_DONE]";
+
+    QString humanName(DockerContainer container)
+    {
+        return ContainerUtils::containerHumanNames().value(container);
+    }
+
+    QString shellQuoted(QString value)
+    {
+        return value.replace("'", "'\\''");
+    }
+
+    QString quotedContainerNames(const QList<DockerContainer> &containers)
+    {
+        QStringList names;
+        for (DockerContainer container : containers) {
+            names.append(QString("    \"%1\"").arg(ContainerUtils::containerToString(container)));
+        }
+        return names.join('\n');
+    }
+
+    QString quotedDataPaths(const QList<DockerContainer> &containers)
+    {
+        QStringList entries;
+        for (DockerContainer container : containers) {
+            for (const QString &path : backupRestore::dataPaths(container)) {
+                entries.append(QString("    \"%1:%2\"").arg(ContainerUtils::containerToString(container), path));
+            }
+        }
+        return entries.join('\n');
+    }
 }
 
-BackupController::BackupController(ServersController *serversController, QObject *parent)
-    : QObject(parent), m_serversController(serversController), m_backupDir("/var/backups/amnezia")
+BackupController::BackupController(ServersController *serversController, InstallController *installController,
+                                   QObject *parent)
+    : QObject(parent),
+      m_serversController(serversController),
+      m_installController(installController),
+      m_backupDir("/var/backups/amnezia")
 {
 }
 
-void BackupController::createAndDownloadBackup(const ServerCredentials &credentials, bool downloadToDevice,
-                                               bool deleteFromServer)
+void BackupController::createAndDownloadBackup(const QString &serverId, bool downloadToDevice, bool deleteFromServer)
 {
+    const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
+
     QString backupFilename;
-    if (createBackup(credentials, backupFilename) != ErrorCode::NoError) {
+    if (createBackup(serverId, backupFilename) != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to create backup: %1").arg(m_lastError));
         return;
     }
@@ -61,68 +94,240 @@ void BackupController::createAndDownloadBackup(const ServerCredentials &credenti
     emit backupDownloaded(localPath);
 }
 
-void BackupController::uploadAndRestore(const ServerCredentials &credentials, const QString &localPath, bool replaceMode)
+void BackupController::restoreFromBackup(const QString &serverId, const QString &localPath, bool replaceMode)
 {
+    using namespace backupRestore;
+
+    const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
+
+    emit progressChanged(0, tr("Preparing server..."));
+    ErrorCode error = m_installController->prepareServerTools(credentials, m_sshSession);
+    if (error != ErrorCode::NoError) {
+        emit errorOccurred(tr("Failed to prepare server: %1").arg(errorString(error)));
+        return;
+    }
+
     QString remoteFilename;
     if (uploadBackup(credentials, localPath, remoteFilename) != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to upload backup: %1").arg(m_lastError));
         return;
     }
 
-    if (restoreBackup(credentials, remoteFilename, replaceMode) != ErrorCode::NoError) {
-        emit errorOccurred(tr("Failed to restore backup: %1").arg(m_lastError));
+    emit progressChanged(20, tr("Reading backup..."));
+    error = runHostScript(credentials, snapshotScript(m_backupDir, remoteFilename));
+    if (error != ErrorCode::NoError || m_output.contains("[ERROR]") || !m_output.contains(kSnapshotCompletedMarker)) {
+        emit errorOccurred(tr("Failed to read backup: %1").arg(scriptFailureText(error)));
+        return;
+    }
+    const ServerSnapshot snapshot = parseSnapshot(m_output);
+
+    QList<ContainerEndpoint> installed;
+    error = installedEndpoints(credentials, installed);
+    if (error != ErrorCode::NoError) {
+        emit errorOccurred(tr("Failed to check installed protocols: %1").arg(errorString(error)));
         return;
     }
 
-    emit backupRestored();
-}
-
-void BackupController::setDefaultServerAfterRestore()
-{
-    const int serversCount = m_serversController->getServersCount();
-    if (serversCount == 0) {
-        emit defaultServerAndContainerSet();
+    RestorePlan plan = buildRestorePlan(snapshot.archive, installed, snapshot.stopped, replaceMode);
+    if (plan.isEmpty()) {
+        emit errorOccurred(tr("Nothing was restored from the backup"));
         return;
     }
 
-    m_serversController->setDefaultServer(m_serversController->getServerId(serversCount - 1));
+    RestoreResult result;
+    QList<DockerContainer> skippedContainers;
+    const auto skipBusyPort = [&](const ContainerEndpoint &endpoint) {
+        skippedContainers.append(endpoint.container);
+        result.skipped.append(tr("%1: port %2 is busy").arg(humanName(endpoint.container)).arg(endpoint.port));
+    };
 
-    m_containerRetryCount = 0;
-    QTimer::singleShot(500, this, &BackupController::trySetDefaultContainer);
-}
+    const QList<ContainerEndpoint> requestedInstalls = plan.toInstall;
+    for (const ContainerEndpoint &endpoint : requestedInstalls) {
+        if (!isInstallable(endpoint)) {
+            cancelInstall(plan, endpoint.container);
+            skippedContainers.append(endpoint.container);
+            result.skipped.append(
+                    tr("%1: the backup has no settings to install it").arg(humanName(endpoint.container)));
+        }
+    }
+    if (plan.isEmpty()) {
+        emit errorOccurred(
+                QStringLiteral("%1\n%2").arg(tr("Nothing was restored from the backup"), result.skipped.join('\n')));
+        return;
+    }
 
-void BackupController::trySetDefaultContainer()
-{
-    const QString serverId = m_serversController->getServerId(m_serversController->getServersCount() - 1);
-    const auto containers = m_serversController->getServerContainersMap(serverId);
+    emit progressChanged(30, tr("Checking ports..."));
+    ErrorCode portCheckError = ErrorCode::NoError;
+    const QList<ContainerEndpoint> busyEndpoints =
+            cancelInstallsWithBusyPorts(plan, installed, [&](const ContainerEndpoint &endpoint) {
+                if (portCheckError != ErrorCode::NoError) {
+                    return false;
+                }
+                const ErrorCode checkError = m_installController->checkPortAvailable(
+                        credentials, endpoint.container, installConfig(endpoint), m_sshSession);
+                if (checkError == ErrorCode::ServerPortAlreadyAllocatedError) {
+                    return true;
+                }
+                portCheckError = checkError;
+                return false;
+            });
+    if (portCheckError != ErrorCode::NoError) {
+        emit errorOccurred(tr("Failed to check ports: %1").arg(errorString(portCheckError)));
+        return;
+    }
+    for (const ContainerEndpoint &endpoint : busyEndpoints) {
+        skipBusyPort(endpoint);
+    }
+    if (plan.isEmpty()) {
+        emit errorOccurred(tr("Nothing was restored from the backup: the required ports are busy"));
+        return;
+    }
 
-    for (auto it = containers.cbegin(); it != containers.cend(); ++it) {
-        if (it.key() != DockerContainer::None) {
-            m_serversController->setDefaultContainer(serverId, it.key());
-            break;
+    const DockerContainer previousDefaultContainer = m_serversController->getDefaultContainer(serverId);
+
+    for (DockerContainer container : std::as_const(plan.toRemove)) {
+        emit progressChanged(40, tr("Removing %1...").arg(humanName(container)));
+        error = m_installController->removeContainer(serverId, container);
+        if (error != ErrorCode::NoError) {
+            failAfterServerChanges(serverId, tr("Failed to remove %1: %2").arg(humanName(container), errorString(error)));
+            return;
         }
     }
 
-    if (!containers.isEmpty()) {
-        emit defaultServerAndContainerSet();
+    QList<DockerContainer> restoredContainers = plan.toClear;
+    for (int i = 0; i < plan.toInstall.size(); ++i) {
+        const ContainerEndpoint &endpoint = plan.toInstall.at(i);
+        emit progressChanged(50, tr("Installing %1 (%2/%3)...")
+                                         .arg(humanName(endpoint.container))
+                                         .arg(i + 1)
+                                         .arg(plan.toInstall.size()));
+
+        ContainerConfig config = installConfig(endpoint);
+        error = m_installController->setupContainer(credentials, endpoint.container, config);
+        if (error == ErrorCode::ServerPortAlreadyAllocatedError) {
+            skipBusyPort(endpoint);
+            continue;
+        }
+        if (error != ErrorCode::NoError) {
+            skippedContainers.append(endpoint.container);
+            result.skipped.append(
+                    tr("%1: installation failed (%2)").arg(humanName(endpoint.container), errorString(error)));
+            continue;
+        }
+        restoredContainers.append(endpoint.container);
+    }
+    if (restoredContainers.isEmpty()) {
+        failAfterServerChanges(serverId, QStringLiteral("%1\n%2").arg(tr("Nothing was restored from the backup"),
+                                                                      result.skipped.join('\n')));
         return;
     }
 
-    // The containers map is filled asynchronously after restore, poll a few times before giving up
-    m_containerRetryCount++;
-    if (m_containerRetryCount < m_maxContainerRetries) {
-        QTimer::singleShot(500, this, &BackupController::trySetDefaultContainer);
-    } else {
-        m_containerRetryCount = 0;
-        emit defaultServerAndContainerSet();
+    error = runHostScript(credentials, restoreScript(m_backupDir, remoteFilename, restoredContainers));
+    if (error != ErrorCode::NoError || !m_output.contains(kRestoreCompletedMarker)) {
+        failAfterServerChanges(serverId, tr("Failed to restore backup: %1").arg(scriptFailureText(error)),
+                               restoredContainers);
+        return;
     }
+
+    emit progressChanged(90, tr("Updating server state..."));
+    m_installController->forgetContainers(serverId, restoredContainers);
+    error = m_installController->scanServerForInstalledContainers(serverId);
+    if (error != ErrorCode::NoError) {
+        emit errorOccurred(tr("Failed to update server state: %1").arg(errorString(error)));
+        return;
+    }
+    if (restoredContainers.contains(previousDefaultContainer)) {
+        m_serversController->setDefaultContainer(serverId, previousDefaultContainer);
+    }
+
+    for (DockerContainer container : std::as_const(restoredContainers)) {
+        result.restored.append(humanName(container));
+    }
+    for (DockerContainer container : std::as_const(plan.toRemove)) {
+        if (!restoredContainers.contains(container)) {
+            result.removed.append(humanName(container));
+        }
+    }
+    for (const ContainerEndpoint &archived : snapshot.archive) {
+        if (plan.untouched.contains(archived.container) && !skippedContainers.contains(archived.container)) {
+            result.skipped.append(tr("%1: already installed").arg(humanName(archived.container)));
+        }
+    }
+    for (const QString &name : snapshot.skippedArchiveNames) {
+        result.skipped.append(tr("%1: no longer supported").arg(name));
+    }
+    result.serverAddressChanged = isBackupFromAnotherAddress(localPath, credentials.hostName);
+
+    emit progressChanged(100, tr("Backup restored successfully"));
+    emit restoreFinished(result);
 }
 
-ErrorCode BackupController::createBackup(const ServerCredentials &credentials, QString &backupFilename)
+ContainerConfig BackupController::installConfig(const backupRestore::ContainerEndpoint &endpoint)
 {
+    ContainerConfig config =
+            m_installController->generateConfig(endpoint.container, endpoint.port, endpoint.transportProto);
+    backupRestore::applyInstallSettings(endpoint, config);
+    return config;
+}
+
+QString BackupController::scriptFailureText(ErrorCode error) const
+{
+    if (!m_error.trimmed().isEmpty()) {
+        return m_error.trimmed();
+    }
+    if (error != ErrorCode::NoError) {
+        return errorString(error);
+    }
+    return m_output.trimmed().right(300);
+}
+
+void BackupController::failAfterServerChanges(const QString &serverId, const QString &errorMessage,
+                                              const QList<DockerContainer> &containersWithChangedData)
+{
+    m_installController->forgetContainers(serverId, containersWithChangedData);
+    m_installController->scanServerForInstalledContainers(serverId);
+    emit errorOccurred(errorMessage);
+}
+
+ErrorCode BackupController::createBackup(const QString &serverId, QString &backupFilename)
+{
+    const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
+
     m_sshSession.resetConnection();
     emit progressChanged(0, tr("Starting backup creation..."));
-    return runBackupScript(credentials, backupScript(ipForFilename(credentials.hostName)), backupFilename);
+
+    QList<backupRestore::ContainerEndpoint> installed;
+    ErrorCode error = installedEndpoints(credentials, installed);
+    if (error != ErrorCode::NoError) {
+        m_lastError = errorString(error);
+        return error;
+    }
+
+    error = runHostScript(credentials, stoppedContainersScript());
+    if (error != ErrorCode::NoError || !m_output.contains(kSnapshotCompletedMarker)) {
+        m_lastError = tr("Failed to check installed protocols: %1").arg(scriptFailureText(error));
+        return error != ErrorCode::NoError ? error : ErrorCode::InternalError;
+    }
+
+    QList<DockerContainer> stopped = backupRestore::parseSnapshot(m_output).stopped;
+    for (const backupRestore::ContainerEndpoint &endpoint : installed) {
+        stopped.removeAll(endpoint.container);
+    }
+    installed.append(backupRestore::stoppedEndpoints(stopped, m_serversController->getServerContainersMap(serverId)));
+
+    QList<backupRestore::ContainerEndpoint> containers;
+    for (const backupRestore::ContainerEndpoint &endpoint : installed) {
+        if (backupRestore::isBackupable(endpoint.container)) {
+            containers.append(endpoint);
+        }
+    }
+    if (containers.isEmpty()) {
+        m_lastError = tr("No protocols to back up on the server");
+        return ErrorCode::InternalError;
+    }
+
+    return runBackupScript(credentials, backupScript(m_backupDir, ipForFilename(credentials.hostName), containers),
+                           backupFilename);
 }
 
 ErrorCode BackupController::runBackupScript(const ServerCredentials &credentials, const QString &script,
@@ -142,30 +347,6 @@ ErrorCode BackupController::runBackupScript(const ServerCredentials &credentials
 
     backupFilename = match.captured(1) + " - " + match.captured(2) + "_" + match.captured(3) + ".tgz";
     emit progressChanged(100, tr("Backup created successfully"));
-    return ErrorCode::NoError;
-}
-
-ErrorCode BackupController::restoreBackup(const ServerCredentials &credentials, const QString &backupFilename,
-                                          bool replaceMode)
-{
-    emit progressChanged(0, tr("Starting restore from %1...").arg(backupFilename));
-
-    ErrorCode error = runHostScript(credentials, restoreScript(backupFilename, replaceMode));
-
-    // The script may exit with 0 and still report a failure, so inspect its output too
-    const bool hasError = m_output.contains("[ERROR]") || m_error.contains("[ERROR]")
-            || m_output.contains("Failed to extract backup") || m_error.contains("Failed to extract backup");
-    if (error != ErrorCode::NoError || hasError) {
-        m_lastError = hasError ? m_output + "\n" + m_error : (m_error.isEmpty() ? errorString(error) : m_error);
-        return error != ErrorCode::NoError ? error : ErrorCode::InternalError;
-    }
-
-    if (!m_output.contains("Restore completed successfully")) {
-        m_lastError = tr("Backup restore did not complete successfully. Output: %1").arg(m_output);
-        return ErrorCode::InternalError;
-    }
-
-    emit progressChanged(100, tr("Backup restored successfully"));
     return ErrorCode::NoError;
 }
 
@@ -249,10 +430,8 @@ ErrorCode BackupController::deleteBackup(const ServerCredentials &credentials, c
 {
     emit progressChanged(0, tr("Deleting backup..."));
 
-    QString escapedFilename = backupFilename;
-    escapedFilename.replace("'", "'\\''");
-
-    ErrorCode error = runHostScript(credentials, QString("sudo rm -f '%1/%2'").arg(m_backupDir, escapedFilename));
+    ErrorCode error =
+            runHostScript(credentials, QString("sudo rm -f '%1/%2'").arg(m_backupDir, shellQuoted(backupFilename)));
     if (error != ErrorCode::NoError) {
         m_lastError = m_error.isEmpty() ? errorString(error) : m_error;
         return error;
@@ -260,66 +439,6 @@ ErrorCode BackupController::deleteBackup(const ServerCredentials &credentials, c
 
     emit progressChanged(100, tr("Backup deleted"));
     return ErrorCode::NoError;
-}
-
-QStringList BackupController::scanBackupForContainers(const QString &localPath)
-{
-    QStringList containers;
-
-#ifdef Q_OS_IOS
-    Q_UNUSED(localPath);
-    // The iOS sandbox cannot spawn tar; the server-side restore only touches what is in the archive anyway
-    containers << QStringLiteral("amnezia-awg2") << QStringLiteral("amnezia-wireguard") << QStringLiteral("amnezia-xray");
-    return containers;
-#else
-    QString actualPath = localPath;
-
-#ifdef Q_OS_ANDROID
-    if (localPath.startsWith("content://")) {
-        QByteArray data;
-        if (readLocalFile(localPath, data) != ErrorCode::NoError) {
-            return containers;
-        }
-
-        actualPath = QDir::temp().filePath("backup_scan_temp.tgz");
-        QFile tempFile(actualPath);
-        if (!tempFile.open(QIODevice::WriteOnly)) {
-            qWarning() << "Failed to create temp file for scanning";
-            return containers;
-        }
-        tempFile.write(data);
-        tempFile.close();
-    }
-#endif
-
-    QProcess process;
-    process.start("tar", QStringList() << "-tzf" << actualPath);
-    process.waitForFinished(5000);
-
-    if (process.exitCode() != 0) {
-        qWarning() << "Failed to read backup archive:" << process.readAllStandardError();
-        return containers;
-    }
-
-    const QString legacyAwgContainer = ContainerUtils::containerToString(DockerContainer::Awg);
-    QSet<QString> foundContainers;
-    const QStringList lines = QString(process.readAllStandardOutput()).split('\n', Qt::SkipEmptyParts);
-    for (const QString &line : lines) {
-        const QStringList parts = line.split('/');
-        for (const QString &part : parts) {
-            if (part.startsWith("amnezia-")) {
-                if (part != legacyAwgContainer) {
-                    foundContainers.insert(part);
-                }
-                break;
-            }
-        }
-    }
-
-    containers = foundContainers.values();
-    qDebug() << "Found containers in backup:" << containers;
-    return containers;
-#endif
 }
 
 BackupController::BackupFileInfo BackupController::backupFileInfo(const QString &backupFilePath)
@@ -335,6 +454,20 @@ BackupController::BackupFileInfo BackupController::backupFileInfo(const QString 
         info.serverIp = match.captured(1).replace('_', '.');
     }
     return info;
+}
+
+bool BackupController::isBackupFromAnotherAddress(const QString &backupFilePath, const QString &hostName)
+{
+    const QString backupIp = backupFileInfo(backupFilePath).serverIp;
+    if (backupIp.isEmpty()) {
+        return false;
+    }
+
+    QString serverIp = NetworkUtilities::getIPAddress(hostName);
+    if (serverIp.isEmpty()) {
+        serverIp = hostName;
+    }
+    return backupIp != serverIp;
 }
 
 QString BackupController::defaultDownloadPath(const QString &backupFilename)
@@ -357,10 +490,20 @@ QString BackupController::defaultDownloadPath(const QString &backupFilename)
 #endif
 }
 
+QStringList BackupController::loggableLines(QString &pending, const QString &chunk)
+{
+    pending += chunk;
+    QStringList lines = pending.split('\n');
+    pending = lines.takeLast();
+    lines.removeIf([](const QString &line) { return line.startsWith("[MANIFEST]"); });
+    return lines;
+}
+
 ErrorCode BackupController::runHostScript(const ServerCredentials &credentials, const QString &script)
 {
     m_output.clear();
     m_error.clear();
+    m_pendingLogLine.clear();
 
     const QString fileName = "/tmp/amnezia_" + Utils::getRandomString(16) + ".sh";
     ErrorCode error = m_sshSession.uploadFileToHost(credentials, script.toUtf8(), fileName);
@@ -370,7 +513,9 @@ ErrorCode BackupController::runHostScript(const ServerCredentials &credentials, 
 
     auto onStdOut = [this](const QString &data, libssh::Client &) -> ErrorCode {
         m_output += data;
-        qDebug().noquote() << "[BACKUP]" << data;
+        for (const QString &line : loggableLines(m_pendingLogLine, data)) {
+            qDebug().noquote() << "[BACKUP]" << line;
+        }
 
         if (data.contains("Starting backup")) {
             emit progressChanged(10, tr("Starting backup..."));
@@ -382,7 +527,7 @@ ErrorCode BackupController::runHostScript(const ServerCredentials &credentials, 
             emit progressChanged(10, tr("Starting restore..."));
         } else if (data.contains("Restoring")) {
             emit progressChanged(50, tr("Restoring containers..."));
-        } else if (data.contains("Restore completed successfully")) {
+        } else if (data.contains(kRestoreCompletedMarker)) {
             emit progressChanged(90, tr("Finalizing restore..."));
         }
         return ErrorCode::NoError;
@@ -396,7 +541,27 @@ ErrorCode BackupController::runHostScript(const ServerCredentials &credentials, 
 
     error = m_sshSession.runScript(credentials, QString("sudo bash %1").arg(fileName), onStdOut, onStdErr);
     m_sshSession.runScript(credentials, QString("sudo rm -f %1").arg(fileName));
+    for (const QString &line : loggableLines(m_pendingLogLine, "\n")) {
+        qDebug().noquote() << "[BACKUP]" << line;
+    }
     return error;
+}
+
+ErrorCode BackupController::installedEndpoints(const ServerCredentials &credentials,
+                                               QList<backupRestore::ContainerEndpoint> &endpoints)
+{
+    QMap<DockerContainer, ContainerConfig> installed;
+    const ErrorCode error = m_installController->getAlreadyInstalledContainers(credentials, installed, m_sshSession);
+    if (error != ErrorCode::NoError) {
+        return error;
+    }
+
+    for (auto it = installed.cbegin(); it != installed.cend(); ++it) {
+        endpoints.append({ it.key(), it.value().protocolConfig.port().toInt(),
+                           ProtocolUtils::transportProtoFromString(it.value().protocolConfig.transportProto()),
+                           backupRestore::installSettings(it.key(), it.value()) });
+    }
+    return ErrorCode::NoError;
 }
 
 ErrorCode BackupController::readLocalFile(const QString &localPath, QByteArray &data)
@@ -473,8 +638,14 @@ QString BackupController::ipForFilename(const QString &hostName)
     return serverIp.replace(".", "_");
 }
 
-QString BackupController::backupScript(const QString &ipAddress) const
+QString BackupController::backupScript(const QString &backupDir, const QString &ipAddress,
+                                       const QList<backupRestore::ContainerEndpoint> &containers)
 {
+    QList<DockerContainer> backedUpContainers;
+    for (const backupRestore::ContainerEndpoint &endpoint : containers) {
+        backedUpContainers.append(endpoint.container);
+    }
+
     return QString(R"(
 #!/bin/bash
 set -e
@@ -485,124 +656,154 @@ DATE=$(date +%d-%m-%Y)
 TIME=$(date +%H-%M-%S)
 BACKUP_FILENAME="$IP_ADDRESS - ${DATE}_${TIME}.tgz"
 BACKUP_SUBDIR="$BACKUP_DIR/backup_temp_$$"
+trap 'rm -rf "$BACKUP_SUBDIR"' EXIT
 
 echo "[INFO] Starting backup..."
 
 mkdir -p "$BACKUP_SUBDIR"
 
+cat > "$BACKUP_SUBDIR/manifest.txt" <<'AMNEZIA_MANIFEST'
+%3AMNEZIA_MANIFEST
+
 CONTAINERS=(
-    "amnezia-awg2"
-    "amnezia-openvpn"
-    "amnezia-xray"
-    "amnezia-wireguard"
-    "amnezia-ipsec"
+%4
+)
+
+DATA_PATHS=(
+%5
 )
 
 for container in "${CONTAINERS[@]}"; do
-    if sudo docker ps -a --format '{{.Names}}' | grep -q "^$container$"; then
-        echo "[INFO] Backing up $container..."
-        mkdir -p "$BACKUP_SUBDIR/$container"
-        sudo docker cp "$container:/opt/amnezia" "$BACKUP_SUBDIR/$container/" 2>/dev/null || true
-        sudo docker inspect "$container" > "$BACKUP_SUBDIR/$container/container_inspect.json" 2>/dev/null || true
-    fi
+    echo "[INFO] Backing up $container..."
+    mkdir -p "$BACKUP_SUBDIR/$container"
+    sudo docker inspect "$container" > "$BACKUP_SUBDIR/$container/container_inspect.json"
 done
 
-cd "$BACKUP_DIR"
-tar -czf "$BACKUP_FILENAME" -C "$BACKUP_SUBDIR" . 2>/dev/null
-rm -rf "$BACKUP_SUBDIR"
+for entry in "${DATA_PATHS[@]}"; do
+    container="${entry%%:*}"
+    sudo docker cp -a "$container:${entry#*:}" "$BACKUP_SUBDIR/$container/"
+done
+
+tar --numeric-owner -czf "$BACKUP_DIR/$BACKUP_FILENAME" -C "$BACKUP_SUBDIR" .
 
 echo "[INFO] Backup created: $BACKUP_FILENAME"
 )")
-            .arg(m_backupDir, ipAddress);
+            .arg(backupDir, ipAddress, backupRestore::manifestText(containers),
+                 quotedContainerNames(backedUpContainers), quotedDataPaths(backedUpContainers));
 }
 
-QString BackupController::restoreScript(const QString &backupFilename, bool replaceMode) const
+QString BackupController::stoppedContainersScript()
 {
-    QString escapedFilename = backupFilename;
-    escapedFilename.replace("'", "'\\''");
+    return QStringLiteral(R"(
+RUNNING=$(sudo docker ps --format '{{.Names}}') || exit 1
+ALL=$(sudo docker ps -a --format '{{.Names}}') || exit 1
+echo "$ALL" | grep '^amnezia-' | while read -r name; do
+    if ! echo "$RUNNING" | grep -qx "$name"; then
+        echo "[STOPPED] $name"
+    fi
+done
 
+echo "[SNAPSHOT_DONE]"
+)");
+}
+
+QString BackupController::snapshotScript(const QString &backupDir, const QString &backupFilename)
+{
+    return QString(R"(
+#!/bin/bash
+
+BACKUP_PATH=%1/'%2'
+
+if [ ! -f "$BACKUP_PATH" ]; then
+    echo "[ERROR] Backup file not found"
+    exit 1
+fi
+
+if ! ENTRIES=$(tar -tzf "$BACKUP_PATH" 2>/dev/null); then
+    echo "[ERROR] Failed to extract backup archive"
+    exit 1
+fi
+
+MANIFEST_ENTRY=$(echo "$ENTRIES" | grep -m1 -E '^(\./)?manifest.txt$')
+if [ -n "$MANIFEST_ENTRY" ]; then
+    tar -xzOf "$BACKUP_PATH" "$MANIFEST_ENTRY" | sed 's/^/[MANIFEST] /'
+else
+    echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/amnezia/.*#\3#p' | sort -u | sed 's/^/[MANIFEST] /'
+fi
+echo
+
+%3
+)")
+            .arg(backupDir, shellQuoted(backupFilename), stoppedContainersScript().trimmed());
+}
+
+QString BackupController::restoreScript(const QString &backupDir, const QString &backupFilename,
+                                        const QList<DockerContainer> &containers)
+{
     return QString(R"(
 #!/bin/bash
 set -e
 
-BACKUP_DIR=%1
-BACKUP_FILE='%2'
-REPLACE_MODE=%3
-SKIPPED_CONTAINER=%4
+BACKUP_PATH=%1/'%2'
 TEMP_DIR="/tmp/amnezia_restore_$$"
+trap 'rm -rf "$TEMP_DIR"' EXIT
 
-echo "[INFO] Starting restore from $BACKUP_FILE..."
-if [ "$REPLACE_MODE" = "1" ]; then
-    echo "[INFO] Using replace mode: containers will be cleared before restore"
-else
-    echo "[INFO] Using add mode: data will be added to existing containers"
-fi
+CONTAINERS=(
+%3
+)
 
-if [ ! -f "$BACKUP_DIR/$BACKUP_FILE" ]; then
-    echo "[ERROR] Backup file not found: $BACKUP_DIR/$BACKUP_FILE"
+DATA_PATHS=(
+%4
+)
+
+echo "[INFO] Starting restore..."
+
+if [ ! -f "$BACKUP_PATH" ]; then
+    echo "[ERROR] Backup file not found"
     exit 1
 fi
 
 mkdir -p "$TEMP_DIR"
-EXTRACT_OUTPUT=$(tar -xzf "$BACKUP_DIR/$BACKUP_FILE" -C "$TEMP_DIR" 2>&1)
-EXTRACT_EXIT_CODE=$?
-if [ $EXTRACT_EXIT_CODE -ne 0 ]; then
-    echo "[ERROR] Failed to extract backup archive: $EXTRACT_OUTPUT"
-    rm -rf "$TEMP_DIR"
+if ! tar --numeric-owner -xzf "$BACKUP_PATH" -C "$TEMP_DIR"; then
+    echo "[ERROR] Failed to extract backup archive"
     exit 1
 fi
 
-# Archive root is either backup_temp_* or the container directories themselves
-BACKUP_SUBDIR=$(ls -d "$TEMP_DIR"/backup_* 2>/dev/null | head -1)
+BACKUP_SUBDIR=$(find "$TEMP_DIR" -maxdepth 1 -type d -name 'backup_*' | head -1)
 if [ -z "$BACKUP_SUBDIR" ]; then
-    if ls -d "$TEMP_DIR"/amnezia-* 2>/dev/null | head -1 > /dev/null; then
-        BACKUP_SUBDIR="$TEMP_DIR"
-    else
-        echo "[ERROR] Failed to extract backup: backup directory not found in archive"
-        ls -la "$TEMP_DIR" || true
-        rm -rf "$TEMP_DIR"
-        exit 1
-    fi
+    BACKUP_SUBDIR="$TEMP_DIR"
 fi
 
-for container_dir in "$BACKUP_SUBDIR"/*; do
-    if [ ! -d "$container_dir" ]; then
-        continue
+for entry in "${DATA_PATHS[@]}"; do
+    container="${entry%%:*}"
+    path="${entry#*:}"
+    if [ ! -d "$BACKUP_SUBDIR/$container/${path##*/}" ]; then
+        echo "[ERROR] No data for $container in the backup"
+        exit 1
     fi
-
-    container_name=$(basename "$container_dir")
-
-    if [ "$container_name" = "$SKIPPED_CONTAINER" ]; then
-        continue
-    fi
-
-    if sudo docker ps -a --format '{{.Names}}' | grep -q "^$container_name$"; then
-        echo "[INFO] Restoring $container_name..."
-
-        sudo docker stop "$container_name" 2>/dev/null || true
-
-        if [ "$REPLACE_MODE" = "1" ]; then
-            echo "[INFO] Clearing container $container_name before restore..."
-            TEMP_CLEAR_DIR="/tmp/clear_amnezia_$$"
-            mkdir -p "$TEMP_CLEAR_DIR/amnezia"
-            sudo docker cp "$TEMP_CLEAR_DIR/amnezia" "$container_name:/opt/" 2>/dev/null || true
-            rm -rf "$TEMP_CLEAR_DIR"
-        fi
-
-        if [ -d "$container_dir/amnezia" ]; then
-            sudo docker cp "$container_dir/amnezia" "$container_name:/opt/" 2>/dev/null || true
-        fi
-
-        sudo docker start "$container_name" 2>/dev/null || true
-
-        echo "[INFO] $container_name restored"
+    if ! sudo docker exec "$container" sh -c 'command -v find' >/dev/null; then
+        echo "[ERROR] Cannot clear old data in $container: find is not available"
+        exit 1
     fi
 done
 
-rm -rf "$TEMP_DIR"
+for container in "${CONTAINERS[@]}"; do
+    HAS_PATHS=0
+    echo "[INFO] Restoring $container..."
+    for entry in "${DATA_PATHS[@]}"; do
+        [ "${entry%%:*}" = "$container" ] || continue
+        HAS_PATHS=1
+        path="${entry#*:}"
+        sudo docker exec "$container" find "$path" -mindepth 1 \( -type f -o -type l \) -delete
+        sudo docker cp -a "$BACKUP_SUBDIR/$container/${path##*/}/." "$container:$path/"
+    done
+    if [ "$HAS_PATHS" = 1 ]; then
+        sudo docker restart "$container"
+    fi
+    echo "[INFO] $container restored"
+done
 
 echo "[INFO] Restore completed successfully"
 )")
-            .arg(m_backupDir, escapedFilename, replaceMode ? "1" : "0",
-                 ContainerUtils::containerToString(DockerContainer::Awg));
+            .arg(backupDir, shellQuoted(backupFilename), quotedContainerNames(containers), quotedDataPaths(containers));
 }
