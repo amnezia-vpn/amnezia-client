@@ -20,11 +20,7 @@
   "\\pipe\\ProtectedPrefix\\Administrators\\AmneziaWG\\AmneziaVPN"
 
 constexpr uint32_t WINDOWS_TUNNEL_MONITOR_TIMEOUT_MSEC = 2000;
-constexpr int WINDOWS_TUNNEL_START_ATTEMPTS = 2;
-constexpr uint32_t WINDOWS_TUNNEL_START_RETRY_MSEC = 2000;
 constexpr DWORD WINTUN_CREATION_EXIT_CODE = 3;
-constexpr int SERVICE_CREATE_ATTEMPTS = 5;
-constexpr uint32_t SERVICE_CREATE_RETRY_MSEC = 500;
 
 namespace {
 Logger logger("WindowsTunnelService");
@@ -32,32 +28,6 @@ Logger logger("WindowsTunnelService");
 
 static bool stopAndDeleteTunnelService(SC_HANDLE service);
 static bool waitForServiceStatus(SC_HANDLE service, DWORD expectedStatus);
-
-// The name stays reserved for a moment after the tunnel unregisters itself,
-// so creating it again right away can fail with ERROR_SERVICE_MARKED_FOR_DELETE
-static SC_HANDLE createTunnelService(SC_HANDLE scm, const QString& cmdline) {
-  for (int attempt = 1; attempt <= SERVICE_CREATE_ATTEMPTS; ++attempt) {
-    SC_HANDLE service =
-        CreateService(scm, TUNNEL_SERVICE_NAME, L"Amnezia VPN (tunnel)",
-                      SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS,
-                      SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL,
-                      (const wchar_t*)cmdline.utf16(), nullptr, 0,
-                      TEXT("Nsi\0TcpIp\0"), nullptr, nullptr);
-    if (service != nullptr) {
-      return service;
-    }
-
-    if (GetLastError() != ERROR_SERVICE_MARKED_FOR_DELETE ||
-        attempt == SERVICE_CREATE_ATTEMPTS) {
-      return nullptr;
-    }
-
-    logger.debug() << "The tunnel service is still being deleted, waiting";
-    Sleep(SERVICE_CREATE_RETRY_MSEC);
-  }
-
-  return nullptr;
-}
 
 WindowsTunnelService::WindowsTunnelService(QObject* parent) : QObject(parent) {
   MZ_COUNT_CTOR(WindowsTunnelService);
@@ -159,6 +129,17 @@ bool WindowsTunnelService::start(const QString& configData) {
     m_logworker = nullptr;
   });
 
+  // Let's see if we have to delete a previous instance.
+  service = OpenService(scm, TUNNEL_SERVICE_NAME, SERVICE_ALL_ACCESS);
+  if (service) {
+    logger.debug() << "An existing service has been detected. Let's close it.";
+    if (!stopAndDeleteTunnelService(service)) {
+      return false;
+    }
+    CloseServiceHandle(service);
+    service = nullptr;
+  }
+
   QString serviceCmdline;
   {
     QTextStream out(&serviceCmdline);
@@ -168,84 +149,62 @@ bool WindowsTunnelService::start(const QString& configData) {
 
   logger.debug() << "Service:" << qApp->applicationFilePath();
 
-  for (int attempt = 1; attempt <= WINDOWS_TUNNEL_START_ATTEMPTS; ++attempt) {
-    // The tunnel service unregisters itself when it exits, so every attempt
-    // has to register it again rather than reuse the previous handle.
-    service = OpenService(scm, TUNNEL_SERVICE_NAME, SERVICE_ALL_ACCESS);
-    if (service) {
-      logger.debug() << "An existing service has been detected. Let's close it.";
-      if (!stopAndDeleteTunnelService(service)) {
-        return false;
-      }
-      CloseServiceHandle(service);
-      service = nullptr;
-    }
-
-    service = createTunnelService(scm, serviceCmdline);
-    if (!service) {
-      WindowsUtils::windowsLog("Failed to create the tunnel service");
-      return false;
-    }
-
-    SERVICE_DESCRIPTION sd = {
-        (wchar_t*)L"Manages the Amnezia VPN tunnel connection"};
-
-    if (!ChangeServiceConfig2(service, SERVICE_CONFIG_DESCRIPTION, &sd)) {
-      WindowsUtils::windowsLog(
-          "Failed to set the description to the tunnel service");
-      return false;
-    }
-
-    SERVICE_SID_INFO ssi;
-    ssi.dwServiceSidType = SERVICE_SID_TYPE_UNRESTRICTED;
-    if (!ChangeServiceConfig2(service, SERVICE_CONFIG_SERVICE_SID_INFO, &ssi)) {
-      WindowsUtils::windowsLog("Failed to set the SID to the tunnel service");
-      return false;
-    }
-
-    if (!StartService(service, 0, nullptr)) {
-      WindowsUtils::windowsLog("Failed to start the service");
-      return false;
-    }
-
-    if (waitForServiceStatus(service, SERVICE_RUNNING)) {
-      logger.debug() << "The tunnel service is up and running";
-      guard.dismiss();
-      m_service = service;
-      m_timer.start(WINDOWS_TUNNEL_MONITOR_TIMEOUT_MSEC);
-      return true;
-    }
-
-    SERVICE_STATUS status;
-    if (!QueryServiceStatus(service, &status)) {
-      WindowsUtils::windowsLog("Failed to retrieve the service status");
-      return false;
-    }
-
-    logger.error() << "The tunnel service exited with status:"
-                   << status.dwWin32ExitCode << "-" << exitCodeToFailure(&status);
-
-    bool adapterCreationFailed =
-        status.dwWin32ExitCode == ERROR_SERVICE_SPECIFIC_ERROR &&
-        status.dwServiceSpecificExitCode == WINTUN_CREATION_EXIT_CODE;
-    if (adapterCreationFailed) {
-      WindowsUtils::logNetworkStackDiagnostics();
-    }
-
-    if (!adapterCreationFailed || attempt == WINDOWS_TUNNEL_START_ATTEMPTS) {
-      logger.error() << "Failed to run the tunnel service";
-      emit backendFailure();
-      return false;
-    }
-
-    CloseServiceHandle(service);
-    service = nullptr;
-
-    logger.warning() << "Retrying the tunnel service, attempt" << attempt + 1
-                     << "of" << WINDOWS_TUNNEL_START_ATTEMPTS;
-    Sleep(WINDOWS_TUNNEL_START_RETRY_MSEC);
+  service = CreateService(scm, TUNNEL_SERVICE_NAME, L"Amnezia VPN (tunnel)",
+                          SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS,
+                          SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL,
+                          (const wchar_t*)serviceCmdline.utf16(), nullptr, 0,
+                          TEXT("Nsi\0TcpIp\0"), nullptr, nullptr);
+  if (!service) {
+    WindowsUtils::windowsLog("Failed to create the tunnel service");
+    return false;
   }
 
+  SERVICE_DESCRIPTION sd = {
+      (wchar_t*)L"Manages the Amnezia VPN tunnel connection"};
+
+  if (!ChangeServiceConfig2(service, SERVICE_CONFIG_DESCRIPTION, &sd)) {
+    WindowsUtils::windowsLog(
+        "Failed to set the description to the tunnel service");
+    return false;
+  }
+
+  SERVICE_SID_INFO ssi;
+  ssi.dwServiceSidType = SERVICE_SID_TYPE_UNRESTRICTED;
+  if (!ChangeServiceConfig2(service, SERVICE_CONFIG_SERVICE_SID_INFO, &ssi)) {
+    WindowsUtils::windowsLog("Failed to set the SID to the tunnel service");
+    return false;
+  }
+
+  if (!StartService(service, 0, nullptr)) {
+    WindowsUtils::windowsLog("Failed to start the service");
+    return false;
+  }
+
+  if (waitForServiceStatus(service, SERVICE_RUNNING)) {
+    logger.debug() << "The tunnel service is up and running";
+    guard.dismiss();
+    m_service = service;
+    m_timer.start(WINDOWS_TUNNEL_MONITOR_TIMEOUT_MSEC);
+    return true;
+  }
+
+  logger.error() << "Failed to run the tunnel service";
+
+  SERVICE_STATUS status;
+  if (!QueryServiceStatus(service, &status)) {
+    WindowsUtils::windowsLog("Failed to retrieve the service status");
+    return false;
+  }
+
+  logger.error() << "The tunnel service exited with status:"
+                 << status.dwWin32ExitCode << "-" << exitCodeToFailure(&status);
+
+  if (status.dwWin32ExitCode == ERROR_SERVICE_SPECIFIC_ERROR &&
+      status.dwServiceSpecificExitCode == WINTUN_CREATION_EXIT_CODE) {
+    WindowsUtils::logNetworkStackDiagnostics();
+  }
+
+  emit backendFailure();
   return false;
 }
 

@@ -11,7 +11,6 @@
 
 #include <QCryptographicHash>
 #include <QJsonDocument>
-#include <QTimer>
 #include <QJsonObject>
 #include <QNetworkInterface>
 #include <QtCore/qlogging.h>
@@ -226,40 +225,15 @@ ErrorCode XrayProtocol::startTun2Socks()
             [this](int exitCode, QProcess::ExitStatus exitStatus) {
                 m_tun2socksFinished = true;
 
-                const bool adapterCreationFailed = m_tun2socksErrorOutput.contains("Error creating interface");
-                const bool deviceBusy = m_tun2socksErrorOutput.contains("resource busy");
-
-                const int maxRetries = adapterCreationFailed ? maxTun2SocksAdapterRetries : maxTun2SocksRetries;
-                const int retryDelayMs = adapterCreationFailed ? tun2socksAdapterRetryDelayMs : tun2socksRetryDelayMs;
-
-                if ((adapterCreationFailed || deviceBusy) && m_tun2socksRetryCount < maxRetries) {
-                    m_tun2socksRetryCount++;
-                    qWarning() << QString("Tun2socks: failed to open the tun device, retrying (%1/%2) in %3ms...")
-                                          .arg(m_tun2socksRetryCount)
-                                          .arg(maxRetries)
-                                          .arg(retryDelayMs);
-                    QTimer::singleShot(retryDelayMs, this, [this]() {
-                        if (m_stopped) {
-                            return;
-                        }
-                        if (ErrorCode err = startTun2Socks(); err != ErrorCode::NoError) {
-                            stop();
-                            setLastError(err);
-                        }
-                    });
-                    return;
-                }
-
-                m_tun2socksRetryCount = 0;
-
                 if (exitStatus == QProcess::ExitStatus::CrashExit) {
                     qCritical() << "Tun2socks process crashed!";
                 } else {
                     qCritical() << QString("Tun2socks process was closed with %1 exit code").arg(exitCode);
                 }
 
-                const ErrorCode error = adapterCreationFailed ? ErrorCode::Tun2SockAdapterCreationFailed
-                                                              : ErrorCode::Tun2SockExecutableCrashed;
+                const ErrorCode error = m_tun2socksErrorOutput.contains("Error creating interface")
+                        ? ErrorCode::Tun2SockAdapterCreationFailed
+                        : ErrorCode::Tun2SockExecutableCrashed;
                 stop();
                 setLastError(error);
             },

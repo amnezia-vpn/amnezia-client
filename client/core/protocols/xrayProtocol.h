@@ -37,11 +37,6 @@ private:
     QSharedPointer<IpcProcessInterfaceReplica> m_tun2socksProcess;
     QString m_tun2socksErrorOutput;
     bool m_tun2socksFinished = false;
-    int m_tun2socksRetryCount = 0;
-    static constexpr int maxTun2SocksRetries = 5;
-    static constexpr int maxTun2SocksAdapterRetries = 1;
-    static constexpr int tun2socksRetryDelayMs = 400;
-    static constexpr int tun2socksAdapterRetryDelayMs = 2000;
     static constexpr int tun2socksShutdownTimeoutMs = 2000;
     static constexpr int tun2socksErrorBufferSize = 4096;
 
