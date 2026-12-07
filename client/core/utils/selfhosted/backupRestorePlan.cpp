@@ -83,9 +83,10 @@ namespace
         endpoint.port = port > 0 ? port : ProtocolUtils::defaultPort(protocol);
 
         const QString transport = fields.value(2).toLower();
-        if (transport == ProtocolUtils::transportProtoToString(TransportProto::Udp)) {
+        const bool isTransportSelectable = ProtocolUtils::defaultTransportProtoChangeable(protocol);
+        if (isTransportSelectable && transport == ProtocolUtils::transportProtoToString(TransportProto::Udp)) {
             endpoint.transportProto = TransportProto::Udp;
-        } else if (transport == ProtocolUtils::transportProtoToString(TransportProto::Tcp)) {
+        } else if (isTransportSelectable && transport == ProtocolUtils::transportProtoToString(TransportProto::Tcp)) {
             endpoint.transportProto = TransportProto::Tcp;
         } else {
             endpoint.transportProto = ProtocolUtils::defaultTransportProto(protocol);
@@ -162,6 +163,17 @@ namespace amnezia::backupRestore
         return settings;
     }
 
+    ContainerEndpoint endpointFromConfig(DockerContainer container, const ContainerConfig &config)
+    {
+        const Proto protocol = ContainerUtils::defaultProtocol(container);
+        const int port = config.protocolConfig.port().toInt();
+        const QString transport = config.protocolConfig.transportProto();
+        return { container, port > 0 ? port : ProtocolUtils::defaultPort(protocol),
+                 transport.isEmpty() ? ProtocolUtils::defaultTransportProto(protocol)
+                                     : ProtocolUtils::transportProtoFromString(transport),
+                 installSettings(container, config) };
+    }
+
     QList<ContainerEndpoint> stoppedEndpoints(const QList<DockerContainer> &stopped,
                                               const QMap<DockerContainer, ContainerConfig> &savedConfigs)
     {
@@ -171,18 +183,12 @@ namespace amnezia::backupRestore
             if (!isBackupable(container) || saved == savedConfigs.cend()) {
                 continue;
             }
-            const int savedPort = saved->protocolConfig.port().toInt();
-            const QString savedTransport = saved->protocolConfig.transportProto();
             const bool needsSavedPort =
                     hasPublishedPort(container) && ContainerUtils::fixedPortsForContainer(container).isEmpty();
-            if (needsSavedPort && savedPort <= 0) {
+            if (needsSavedPort && saved->protocolConfig.port().toInt() <= 0) {
                 continue;
             }
-            const Proto protocol = ContainerUtils::defaultProtocol(container);
-            endpoints.append({ container, savedPort > 0 ? savedPort : ProtocolUtils::defaultPort(protocol),
-                               savedTransport.isEmpty() ? ProtocolUtils::defaultTransportProto(protocol)
-                                                        : ProtocolUtils::transportProtoFromString(savedTransport),
-                               installSettings(container, *saved) });
+            endpoints.append(endpointFromConfig(container, *saved));
         }
         return endpoints;
     }

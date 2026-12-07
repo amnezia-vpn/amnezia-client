@@ -444,6 +444,34 @@ private slots:
         QVERIFY(script.trimmed().endsWith("echo \"[SNAPSHOT_DONE]\""));
     }
 
+    void endpointFromConfigUsesDefaultTransportWhenConfigHasNone()
+    {
+        InstallerBase installer;
+        const ContainerConfig socks5Config =
+                installer.createBaseConfig(DockerContainer::Socks5Proxy, 34097, TransportProto::Tcp);
+        QVERIFY(socks5Config.protocolConfig.transportProto().isEmpty());
+
+        const ContainerEndpoint endpoint = endpointFromConfig(DockerContainer::Socks5Proxy, socks5Config);
+        QCOMPARE(endpoint.port, 34097);
+        QCOMPARE(endpoint.transportProto, TransportProto::Tcp);
+    }
+
+    void endpointFromConfigKeepsConfiguredTransport()
+    {
+        InstallerBase installer;
+        const ContainerConfig openVpnConfig =
+                installer.createBaseConfig(DockerContainer::OpenVpn, 1194, TransportProto::Tcp);
+        QCOMPARE(endpointFromConfig(DockerContainer::OpenVpn, openVpnConfig).transportProto, TransportProto::Tcp);
+    }
+
+    void manifestTransportIsIgnoredForFixedTransportProtocols()
+    {
+        const ServerSnapshot snapshot = parseSnapshot("[MANIFEST] amnezia-socks5proxy 34097 udp\n"
+                                                      "[MANIFEST] amnezia-openvpn 1194 tcp\n");
+        QCOMPARE(snapshot.archive.at(0).transportProto, TransportProto::Tcp);
+        QCOMPARE(snapshot.archive.at(1).transportProto, TransportProto::Tcp);
+    }
+
     void stoppedContainerIsBackedUpFromSavedConfig()
     {
         InstallerBase installer;

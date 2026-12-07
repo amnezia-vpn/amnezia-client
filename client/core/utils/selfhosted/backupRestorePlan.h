@@ -47,6 +47,7 @@ namespace amnezia
         QStringList dataPaths(DockerContainer container);
         bool hasPublishedPort(DockerContainer container);
         QMap<QString, QString> installSettings(DockerContainer container, const ContainerConfig &config);
+        ContainerEndpoint endpointFromConfig(DockerContainer container, const ContainerConfig &config);
         QList<ContainerEndpoint> stoppedEndpoints(const QList<DockerContainer> &stopped,
                                                   const QMap<DockerContainer, ContainerConfig> &savedConfigs);
         void applyInstallSettings(const ContainerEndpoint &endpoint, ContainerConfig &config);

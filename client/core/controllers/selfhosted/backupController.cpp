@@ -557,9 +557,7 @@ ErrorCode BackupController::installedEndpoints(const ServerCredentials &credenti
     }
 
     for (auto it = installed.cbegin(); it != installed.cend(); ++it) {
-        endpoints.append({ it.key(), it.value().protocolConfig.port().toInt(),
-                           ProtocolUtils::transportProtoFromString(it.value().protocolConfig.transportProto()),
-                           backupRestore::installSettings(it.key(), it.value()) });
+        endpoints.append(backupRestore::endpointFromConfig(it.key(), it.value()));
     }
     return ErrorCode::NoError;
 }
