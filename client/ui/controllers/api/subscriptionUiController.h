@@ -12,7 +12,6 @@
 #include "core/controllers/api/servicesCatalogController.h"
 #include "core/controllers/api/storePurchaseController.h"
 #include "core/controllers/api/subscriptionController.h"
-#include "core/controllers/api/accountController.h"
 #include "ui/models/api/apiSubscriptionPlansModel.h"
 #include "ui/models/api/apiBenefitsModel.h"
 #include "ui/models/api/apiServicesModel.h"
@@ -29,7 +28,6 @@ public:
                          ServicesCatalogController* servicesCatalogController,
                          SubscriptionController* subscriptionController,
                          StorePurchaseController* storePurchaseController,
-                         AccountController* accountController,
                          ApiSubscriptionPlansModel* apiSubscriptionPlansModel,
                          ApiBenefitsModel* apiBenefitsModel,
                          ApiAccountInfoModel* apiAccountInfoModel,
@@ -58,8 +56,6 @@ public slots:
     bool importTrialFromGateway(const QString &email);
     bool startFreeAccountLogin();
     bool startFreeAccountLoginForServer(const QString &serverId);
-    void refreshFreeAccountCaptcha();
-    bool solveFreeAccountCaptcha(const QString &solution);
     bool requestFreeEmailCode(const QString &email);
     bool resendFreeEmailCode();
     bool confirmFreeEmailCode(const QString &code);
@@ -96,7 +92,6 @@ signals:
     void configValidated(bool isValid);
     void errorOccurred(ErrorCode errorCode);
     void trialEmailError(const QString &message);
-    void freeAccountCaptchaRequired(const QString &captchaId, const QString &captchaImageBase64, const QString &hint);
     void freeEmailCodeSent(int retryAfterSec);
     void freeAccountLoginFailed(const QString &kind, int retryAfterSec);
     void freeAccountLoginFinished();
@@ -124,7 +119,8 @@ signals:
 private:
     enum class CaptchaFlow {
         Import,
-        Update
+        Update,
+        FreeAccount
     };
 
     struct CaptchaState {
@@ -163,6 +159,8 @@ private:
 
     bool beginFreeAccountLogin();
     bool sendFreeEmailCode(bool refreshCaptcha);
+    bool showFreeAccountCaptcha(const SubscriptionController::CaptchaInfo &captchaInfo);
+    void failFreeAccountLogin(ErrorCode errorCode, int retryAfterSec);
     bool importFreeAccountConfig();
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
@@ -192,7 +190,7 @@ private:
         QString consumeCode;
         QString consumeIdempotencyKey;
         int retryAfterSec = 0;
-        AccountController::Session session;
+        QString accessToken;
     } m_freeAccount;
 
     QList<QString> m_qrCodes;
@@ -203,7 +201,6 @@ private:
     ServicesCatalogController* m_servicesCatalogController;
     SubscriptionController* m_subscriptionController;
     StorePurchaseController* m_storePurchaseController;
-    AccountController* m_accountController;
     ApiSubscriptionPlansModel* m_apiSubscriptionPlansModel;
     ApiBenefitsModel* m_apiBenefitsModel;
     ApiAccountInfoModel* m_apiAccountInfoModel;

@@ -232,15 +232,57 @@ ErrorCode SubscriptionController::importServiceFromGateway(const QString &userCo
     return applyImportedServiceConfig(userCountryCode, serviceType, serviceProtocol, protocolData, responseBody);
 }
 
+ErrorCode SubscriptionController::requestEmailCode(const QString &email, const QString &userCountryCode,
+                                                   const QString &idempotencyKey, const QString &captchaId,
+                                                   const QString &captchaSolution, bool refreshCaptcha,
+                                                   CaptchaInfo &captchaInfo, int &retryAfterSec)
+{
+    GatewayPayloadBuilder builder(m_appSettingsRepository);
+    builder.addField(apiDefs::key::email, email)
+            .addField(apiDefs::key::userCountryCode, userCountryCode)
+            .addField(apiDefs::key::idempotencyKey, idempotencyKey)
+            .addField(apiDefs::key::captchaId, captchaId)
+            .addField(apiDefs::key::captchaSolution, normalizeCaptchaSolution(captchaSolution));
+    if (refreshCaptcha) {
+        builder.addField(apiDefs::key::refreshCaptcha, true);
+    }
+
+    QByteArray responseBody;
+    const ErrorCode errorCode = executeRequest(QString("%1v1/email_code"), builder.build(), responseBody);
+    retryAfterSec = QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::retryAfter).toInt();
+    if (errorCode != ErrorCode::NoError) {
+        fillCaptchaInfoFromResponse(responseBody, captchaInfo);
+    }
+    return errorCode;
+}
+
+ErrorCode SubscriptionController::consumeEmailCode(const QString &email, const QString &code, const QString &userCountryCode,
+                                                   const QString &idempotencyKey, QString &accessToken, int &retryAfterSec)
+{
+    const QJsonObject apiPayload = GatewayPayloadBuilder(m_appSettingsRepository)
+                                           .addField(apiDefs::key::email, email)
+                                           .addField(apiDefs::key::code, code)
+                                           .addField(apiDefs::key::userCountryCode, userCountryCode)
+                                           .addField(apiDefs::key::idempotencyKey, idempotencyKey)
+                                           .build();
+
+    QByteArray responseBody;
+    const ErrorCode errorCode = executeRequest(QString("%1v1/email_code_consume"), apiPayload, responseBody);
+    const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
+    retryAfterSec = response.value(apiDefs::key::retryAfter).toInt();
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    accessToken = response.value(apiDefs::key::accessToken).toString();
+    return accessToken.isEmpty() ? ErrorCode::ApiAccountSessionError : ErrorCode::NoError;
+}
+
 ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &userCountryCode, const QString &serviceType,
                                                                const QString &accessToken, const QString &captchaId,
                                                                const QString &captchaSolution, CaptchaInfo &captchaInfo,
                                                                const QString &bindServerId)
 {
-    if (accessToken.isEmpty()) {
-        return ErrorCode::ApiAccountSessionError;
-    }
-
     const QJsonObject apiPayload = GatewayPayloadBuilder(m_appSettingsRepository)
                                            .addField(apiDefs::key::accessToken, accessToken)
                                            .addField(apiDefs::key::userCountryCode, userCountryCode)
@@ -251,62 +293,25 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
 
     QByteArray responseBody;
     const ErrorCode errorCode = executeRequest(QString("%1v1/free_account"), apiPayload, responseBody);
-    if (errorCode == ErrorCode::ApiCaptchaRequiredError || errorCode == ErrorCode::ApiCaptchaInvalidError
-        || errorCode == ErrorCode::ApiCaptchaRefreshError) {
-        fillCaptchaInfoFromResponse(responseBody, captchaInfo);
-        qInfo().noquote() << "[FreeAccount] Captcha required for account request, errorCode =" << static_cast<int>(errorCode);
-        return errorCode;
+    if (errorCode == ErrorCode::NoError) {
+        return applyFreeAccountConfig(responseBody, bindServerId);
     }
-    if (errorCode != ErrorCode::NoError) {
-        const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
-        qWarning().noquote() << "[FreeAccount] Account request failed, errorCode =" << static_cast<int>(errorCode)
-                             << "http status =" << response.value(apiDefs::key::httpStatus).toInt()
-                             << "message:" << response.value(apiDefs::key::message).toString();
+    if (fillCaptchaInfoFromResponse(responseBody, captchaInfo)) {
         return errorCode;
     }
 
-    const int accountStatus = QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::status).toInt();
-    if (accountStatus == 401 || accountStatus == 403) {
-        qWarning().noquote() << "[FreeAccount] Account request rejected the session, status =" << accountStatus;
-        return ErrorCode::ApiAccountSessionError;
-    }
-    if (accountStatus == 501) {
-        return ErrorCode::ApiUpdateRequestError;
-    }
-    if (accountStatus >= 400) {
-        qWarning().noquote() << "[FreeAccount] Account request failed, status =" << accountStatus;
-        return ErrorCode::ApiConfigDownloadError;
-    }
-
-    return applyFreeAccountConfig(responseBody, bindServerId);
+    const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
+    const int httpStatus = response.value(apiDefs::key::httpStatus).toInt(response.value(apiDefs::key::status).toInt());
+    return httpStatus == 401 || httpStatus == 403 ? ErrorCode::ApiAccountSessionError : errorCode;
 }
 
 ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId)
 {
-    const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
-
-    QString vpnKey;
-    QJsonObject configObject;
-    const QJsonValue keyValue = response.value(QStringLiteral("key")).isString() ? response.value(QStringLiteral("key"))
-                                                                                  : response.value(configKey::config);
-    if (keyValue.isString()) {
-        vpnKey = keyValue.toString();
-        vpnKey.replace(QStringLiteral("vpn://"), QString());
-        configObject = QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object();
-        if (configObject.isEmpty()) {
-            configObject = QJsonDocument::fromJson(keyValue.toString().toUtf8()).object();
-            vpnKey.clear();
-        }
-    } else if (response.contains(configKey::configVersion)) {
-        configObject = response;
-    } else if (keyValue.isObject()) {
-        configObject = keyValue.toObject();
-    }
-
+    QString vpnKey = QJsonDocument::fromJson(responseBody).object().value(configKey::config).toString();
+    vpnKey.replace(QStringLiteral("vpn://"), QString());
+    const QJsonObject configObject = QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object();
     if (configObject.isEmpty()) {
-        qWarning().noquote() << "[FreeAccount] Account response has no config, keys =" << response.keys()
-                             << "config =" << (keyValue.isString() ? keyValue.toString().left(40) : QString());
-        return ErrorCode::ApiConfigDownloadError;
+        return ErrorCode::ApiConfigEmptyError;
     }
 
     ApiV2ServerConfig apiV2ServerConfig;
@@ -317,23 +322,22 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
     apiV2ServerConfig.apiConfig.vpnKey = vpnKey;
     apiV2ServerConfig.crc = qChecksum(QJsonDocument(configObject).toJson());
 
-    if (!bindServerId.isEmpty()) {
-        const auto existingConfig = m_serversRepository->apiV2Config(bindServerId);
-        if (!existingConfig.has_value()) {
-            return ErrorCode::InternalError;
-        }
-        ApiV2ServerConfig boundConfig = *existingConfig;
-        boundConfig.authData = apiV2ServerConfig.authData;
-        if (boundConfig.apiConfig.vpnKey.isEmpty()) {
-            boundConfig.apiConfig.vpnKey = vpnKey;
-        }
-        m_serversRepository->editServer(bindServerId, boundConfig.toJson(),
-                                       serverConfigUtils::configTypeFromJson(boundConfig.toJson()));
+    if (bindServerId.isEmpty()) {
+        m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
+                                       serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
         return ErrorCode::NoError;
     }
 
-    m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
-                                   serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
+    const auto existingConfig = m_serversRepository->apiV2Config(bindServerId);
+    if (!existingConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+    ApiV2ServerConfig boundConfig = *existingConfig;
+    boundConfig.authData = apiV2ServerConfig.authData;
+    if (boundConfig.apiConfig.vpnKey.isEmpty()) {
+        boundConfig.apiConfig.vpnKey = vpnKey;
+    }
+    m_serversRepository->editServer(bindServerId, boundConfig.toJson(), serverConfigUtils::configTypeFromJson(boundConfig.toJson()));
     return ErrorCode::NoError;
 }
 

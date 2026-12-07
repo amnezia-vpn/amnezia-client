@@ -5243,6 +5243,10 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Введите код из письма</translation>
     </message>
     <message>
+        <source>The code has expired. Request a new one</source>
+        <translation>Код устарел. Запросите новый</translation>
+    </message>
+    <message>
         <source>Too many attempts. Try again later</source>
         <translation>Слишком много попыток. Попробуйте позже</translation>
     </message>
@@ -5277,14 +5281,6 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <source>Resend code</source>
         <translation>Отправить код повторно</translation>
-    </message>
-    <message>
-        <source>CAPTCHA was incorrect. Please try again</source>
-        <translation>Капча введена неверно. Попробуйте ещё раз</translation>
-    </message>
-    <message>
-        <source>Please solve the new CAPTCHA to continue</source>
-        <translation>Решите новую капчу, чтобы продолжить</translation>
     </message>
     <message>
         <source>No connection. Check your internet and try again</source>
@@ -5348,14 +5344,6 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <source>Something went wrong. Try again later</source>
         <translation>Что-то пошло не так. Попробуйте позже</translation>
-    </message>
-    <message>
-        <source>CAPTCHA was incorrect. Please try again</source>
-        <translation>Капча введена неверно. Попробуйте ещё раз</translation>
-    </message>
-    <message>
-        <source>Please solve the new CAPTCHA to continue</source>
-        <translation>Решите новую капчу, чтобы продолжить</translation>
     </message>
 </context>
 <context>
@@ -6688,14 +6676,6 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/errorStrings.cpp" line="140"/>
         <source>Too many requests. Please try again later</source>
         <translation>Слишком много запросов. Пожалуйста, попробуйте еще раз позже</translation>
-    </message>
-    <message>
-        <source>Unable to send the sign-in code. Please try again in a minute</source>
-        <translation>Не удалось отправить код для входа. Попробуйте через минуту</translation>
-    </message>
-    <message>
-        <source>The code is invalid or has expired. Request a new one</source>
-        <translation>Код неверный или истёк. Запросите новый</translation>
     </message>
     <message>
         <source>Unable to sign in to the account. Please try again</source>

@@ -46,6 +46,11 @@ public:
                                       CaptchaInfo &captchaInfo);
     ErrorCode importTrialFromGateway(const QString &userCountryCode, const QString &serviceType,
                                      const QString &serviceProtocol, const QString &email);
+    ErrorCode requestEmailCode(const QString &email, const QString &userCountryCode, const QString &idempotencyKey,
+                               const QString &captchaId, const QString &captchaSolution, bool refreshCaptcha,
+                               CaptchaInfo &captchaInfo, int &retryAfterSec);
+    ErrorCode consumeEmailCode(const QString &email, const QString &code, const QString &userCountryCode,
+                               const QString &idempotencyKey, QString &accessToken, int &retryAfterSec);
     ErrorCode importFreeAccountFromGateway(const QString &userCountryCode, const QString &serviceType,
                                            const QString &accessToken, const QString &captchaId,
                                            const QString &captchaSolution, CaptchaInfo &captchaInfo,

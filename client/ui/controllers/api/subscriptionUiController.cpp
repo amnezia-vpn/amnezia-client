@@ -27,15 +27,12 @@ namespace
 {
 constexpr char premiumServiceType[] = "amnezia-premium";
 
-QString freeAccountErrorKind(AccountController::Error error)
+QString freeAccountErrorKind(ErrorCode errorCode)
 {
-    using Error = AccountController::Error;
-    switch (error) {
-    case Error::NoNetwork: return QStringLiteral("noNetwork");
-    case Error::RateLimited: return QStringLiteral("rateLimited");
-    case Error::CaptchaRequired: return QStringLiteral("captchaRetry");
-    case Error::InvalidCode: return QStringLiteral("invalidCode");
-    case Error::Conflict: return QStringLiteral("retry");
+    switch (errorCode) {
+    case ErrorCode::ApiConfigTimeoutError: return QStringLiteral("noNetwork");
+    case ErrorCode::ApiRateLimitError: return QStringLiteral("rateLimited");
+    case ErrorCode::ApiNotFoundError: return QStringLiteral("invalidCode");
     default: return QStringLiteral("failed");
     }
 }
@@ -51,7 +48,6 @@ SubscriptionUiController::SubscriptionUiController(ServersController* serversCon
                                            ServicesCatalogController* servicesCatalogController,
                                            SubscriptionController* subscriptionController,
                                            StorePurchaseController* storePurchaseController,
-                                           AccountController* accountController,
                                            ApiSubscriptionPlansModel* apiSubscriptionPlansModel,
                                            ApiBenefitsModel* apiBenefitsModel,
                                            ApiAccountInfoModel* apiAccountInfoModel,
@@ -66,7 +62,6 @@ SubscriptionUiController::SubscriptionUiController(ServersController* serversCon
       m_servicesCatalogController(servicesCatalogController),
       m_subscriptionController(subscriptionController),
       m_storePurchaseController(storePurchaseController),
-      m_accountController(accountController),
       m_apiSubscriptionPlansModel(apiSubscriptionPlansModel),
       m_apiBenefitsModel(apiBenefitsModel),
       m_apiAccountInfoModel(apiAccountInfoModel),
@@ -492,6 +487,17 @@ void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const Q
         return;
     }
 
+    if (m_captchaState.flow == CaptchaFlow::FreeAccount) {
+        m_freeAccount.captchaId = captchaId;
+        m_freeAccount.captchaSolution = solution;
+        if (m_freeAccount.accessToken.isEmpty()) {
+            sendFreeEmailCode(false);
+        } else {
+            importFreeAccountConfig();
+        }
+        return;
+    }
+
     SubscriptionController::ProtocolData protocolData;
     protocolData.certPrivKey = m_captchaState.openvpnPrivKey;
     protocolData.wireGuardClientPrivKey = m_captchaState.wireguardClientPrivKey;
@@ -536,6 +542,17 @@ void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const Q
 void SubscriptionUiController::onRefreshCaptchaRequested()
 {
     if (!m_captchaState.isPending) {
+        return;
+    }
+
+    if (m_captchaState.flow == CaptchaFlow::FreeAccount) {
+        m_freeAccount.captchaSolution.clear();
+        if (m_freeAccount.accessToken.isEmpty()) {
+            sendFreeEmailCode(true);
+        } else {
+            m_freeAccount.captchaId.clear();
+            importFreeAccountConfig();
+        }
         return;
     }
 
@@ -685,30 +702,34 @@ bool SubscriptionUiController::beginFreeAccountLogin()
     return true;
 }
 
-void SubscriptionUiController::refreshFreeAccountCaptcha()
+bool SubscriptionUiController::showFreeAccountCaptcha(const SubscriptionController::CaptchaInfo &captchaInfo)
 {
-    m_freeAccount.captchaSolution.clear();
-    if (m_freeAccount.session.isValid()) {
-        m_freeAccount.captchaId.clear();
-        importFreeAccountConfig();
-        return;
-    }
-    sendFreeEmailCode(true);
-}
-
-bool SubscriptionUiController::solveFreeAccountCaptcha(const QString &solution)
-{
-    const QString trimmedSolution = solution.trimmed();
-    if (m_freeAccount.captchaId.isEmpty() || trimmedSolution.isEmpty()) {
-        emit freeAccountLoginFailed(QStringLiteral("captchaInvalid"), 0);
+    const bool isCaptchaShown = m_captchaState.isPending && m_captchaState.flow == CaptchaFlow::FreeAccount;
+    if (!captchaInfo.isRequired) {
+        if (isCaptchaShown) {
+            finishCaptchaFlow();
+        }
         return false;
     }
 
-    m_freeAccount.captchaSolution = trimmedSolution;
-    if (m_freeAccount.session.isValid()) {
-        return importFreeAccountConfig();
+    m_captchaState = CaptchaState{};
+    m_captchaState.flow = CaptchaFlow::FreeAccount;
+    m_captchaState.isPending = true;
+    m_freeAccount.captchaId = captchaInfo.captchaId;
+    m_freeAccount.captchaSolution.clear();
+    emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
+                         captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
+    return true;
+}
+
+void SubscriptionUiController::failFreeAccountLogin(ErrorCode errorCode, int retryAfterSec)
+{
+    if (errorCode == ErrorCode::ApiUpdateRequestError) {
+        emit errorOccurred(errorCode);
+        emit freeAccountLoginFailed(QString(), 0);
+        return;
     }
-    return sendFreeEmailCode(false);
+    emit freeAccountLoginFailed(freeAccountErrorKind(errorCode), retryAfterSec);
 }
 
 bool SubscriptionUiController::requestFreeEmailCode(const QString &email)
@@ -739,37 +760,16 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
         return false;
     }
 
-    AccountController::EmailCodeRequest request;
-    request.email = m_freeAccount.email;
-    request.userCountryCode = m_freeAccount.userCountryCode;
-    request.idempotencyKey = newIdempotencyKey();
-    request.captchaId = m_freeAccount.captchaId;
-    request.captchaSolution = refreshCaptcha ? QString() : m_freeAccount.captchaSolution;
-    request.refreshCaptcha = refreshCaptcha;
-
-    SubscriptionController::CaptchaInfo captcha;
-    AccountController::Error error = AccountController::Error::None;
+    SubscriptionController::CaptchaInfo captchaInfo;
     int retryAfterSec = 0;
-    const ErrorCode errorCode = m_accountController->requestEmailCode(request, captcha, error, retryAfterSec);
-    if (error == AccountController::Error::CaptchaRequired) {
-        m_freeAccount.captchaId = captcha.captchaId;
-        m_freeAccount.captchaSolution.clear();
-        emit freeAccountCaptchaRequired(captcha.captchaId, captcha.captchaImageBase64,
-                                        captcha.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captcha.hint);
-        if (errorCode == ErrorCode::ApiCaptchaInvalidError) {
-            emit freeAccountLoginFailed(QStringLiteral("captchaInvalid"), 0);
-        }
+    const ErrorCode errorCode = m_subscriptionController->requestEmailCode(
+            m_freeAccount.email, m_freeAccount.userCountryCode, newIdempotencyKey(), m_freeAccount.captchaId,
+            refreshCaptcha ? QString() : m_freeAccount.captchaSolution, refreshCaptcha, captchaInfo, retryAfterSec);
+    if (showFreeAccountCaptcha(captchaInfo)) {
         return false;
     }
     if (errorCode != ErrorCode::NoError) {
-        qWarning().noquote() << "[FreeAccount] Code request failed, errorCode =" << static_cast<int>(errorCode)
-                             << "retry after =" << retryAfterSec;
-        if (errorCode == ErrorCode::ApiUpdateRequestError) {
-            emit errorOccurred(errorCode);
-            emit freeAccountLoginFailed(QString(), 0);
-            return false;
-        }
-        emit freeAccountLoginFailed(freeAccountErrorKind(error), retryAfterSec);
+        failFreeAccountLogin(errorCode, retryAfterSec);
         return false;
     }
 
@@ -777,7 +777,7 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
     m_freeAccount.captchaSolution.clear();
     m_freeAccount.consumeCode.clear();
     m_freeAccount.consumeIdempotencyKey.clear();
-    m_freeAccount.session = AccountController::Session{};
+    m_freeAccount.accessToken.clear();
     m_freeAccount.retryAfterSec = retryAfterSec;
     emit freeEmailCodeSent(retryAfterSec);
     return true;
@@ -790,7 +790,7 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
         return false;
     }
 
-    if (!m_freeAccount.session.isValid()) {
+    if (m_freeAccount.accessToken.isEmpty()) {
         const QString trimmedCode = code.trimmed().toUpper();
         if (trimmedCode.isEmpty()) {
             emit freeAccountLoginFailed(QStringLiteral("invalidCode"), 0);
@@ -803,24 +803,15 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
             m_freeAccount.consumeIdempotencyKey = newIdempotencyKey();
         }
 
-        AccountController::Error error = AccountController::Error::None;
         int retryAfterSec = 0;
-        AccountController::Session session;
-        const ErrorCode errorCode = m_accountController->consumeEmailCode(m_freeAccount.email, trimmedCode,
-                                                                          m_freeAccount.userCountryCode,
-                                                                          m_freeAccount.consumeIdempotencyKey,
-                                                                          session, error, retryAfterSec);
+        const ErrorCode errorCode = m_subscriptionController->consumeEmailCode(m_freeAccount.email, trimmedCode,
+                                                                               m_freeAccount.userCountryCode,
+                                                                               m_freeAccount.consumeIdempotencyKey,
+                                                                               m_freeAccount.accessToken, retryAfterSec);
         if (errorCode != ErrorCode::NoError) {
-            qWarning().noquote() << "[FreeAccount] Code confirmation failed, errorCode =" << static_cast<int>(errorCode);
-            if (errorCode == ErrorCode::ApiUpdateRequestError) {
-                emit errorOccurred(errorCode);
-                emit freeAccountLoginFailed(QString(), 0);
-                return false;
-            }
-            emit freeAccountLoginFailed(freeAccountErrorKind(error), retryAfterSec);
+            failFreeAccountLogin(errorCode, retryAfterSec);
             return false;
         }
-        m_freeAccount.session = session;
     }
 
     return importFreeAccountConfig();
@@ -830,23 +821,15 @@ bool SubscriptionUiController::importFreeAccountConfig()
 {
     SubscriptionController::CaptchaInfo captchaInfo;
     const ErrorCode importError = m_subscriptionController->importFreeAccountFromGateway(
-            m_freeAccount.userCountryCode, m_freeAccount.serviceType, m_freeAccount.session.accessToken,
+            m_freeAccount.userCountryCode, m_freeAccount.serviceType, m_freeAccount.accessToken,
             m_freeAccount.captchaId, m_freeAccount.captchaSolution, captchaInfo, m_freeAccount.serverId);
-    if (captchaInfo.isRequired) {
-        m_freeAccount.captchaId = captchaInfo.captchaId;
-        m_freeAccount.captchaSolution.clear();
-        emit freeAccountCaptchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
-                                        captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
-        if (importError == ErrorCode::ApiCaptchaInvalidError) {
-            emit freeAccountLoginFailed(QStringLiteral("captchaInvalid"), 0);
-        }
+    if (showFreeAccountCaptcha(captchaInfo)) {
         return false;
     }
     if (importError != ErrorCode::NoError) {
-        qWarning().noquote() << "[FreeAccount] Account import failed, errorCode =" << static_cast<int>(importError);
         emit errorOccurred(importError);
         if (importError == ErrorCode::ApiAccountSessionError) {
-            m_freeAccount.session = AccountController::Session{};
+            m_freeAccount.accessToken.clear();
             m_freeAccount.consumeCode.clear();
             m_freeAccount.consumeIdempotencyKey.clear();
             emit freeAccountLoginFailed(QStringLiteral("sessionExpired"), 0);
@@ -883,6 +866,7 @@ bool SubscriptionUiController::importFreeAccountConfig()
 
 void SubscriptionUiController::cancelFreeAccountLogin()
 {
+    showFreeAccountCaptcha({});
     m_freeAccount = FreeAccountState{};
 }
 

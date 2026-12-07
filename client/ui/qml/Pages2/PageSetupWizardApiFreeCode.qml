@@ -18,11 +18,13 @@ PageType {
 
     property string email: ""
     property int resendCooldownSec: 0
+    property int codeTtlSec: 0
     property bool locked: false
     property bool busy: false
     property bool resending: false
 
     readonly property int defaultResendCooldownSec: 60
+    readonly property int defaultCodeTtlSec: 300
     readonly property int codeLength: 8
 
     function runBusy(action) {
@@ -45,6 +47,7 @@ PageType {
         codeField.textField.text = ""
         codeField.errorText = ""
         root.locked = false
+        root.codeTtlSec = root.defaultCodeTtlSec
         root.resendCooldownSec = retryAfterSec > 0 ? retryAfterSec : root.defaultResendCooldownSec
         codeField.textField.forceActiveFocus()
     }
@@ -81,8 +84,6 @@ PageType {
 
     function errorMessage(kind, retryAfterSec) {
         switch (kind) {
-        case "captchaInvalid": return qsTr("CAPTCHA was incorrect. Please try again")
-        case "captchaRetry": return qsTr("Please solve the new CAPTCHA to continue")
         case "noNetwork": return qsTr("No connection. Check your internet and try again")
         case "rateLimited": return retryAfterSec > 0 ? qsTr("Too many requests. Try again in %1 s").arg(retryAfterSec)
                                                      : qsTr("Too many requests. Try again later")
@@ -95,12 +96,25 @@ PageType {
         root.startCodeSession(SubscriptionUiController.freeAccountRetryAfterSec())
     }
 
+    onCodeTtlSecChanged: {
+        if (root.codeTtlSec <= 0 && !root.locked && codeField.errorText === "") {
+            codeField.errorText = qsTr("The code has expired. Request a new one")
+        }
+    }
+
     Timer {
         interval: 1000
         repeat: true
-        running: root.visible && root.resendCooldownSec > 0
+        running: root.visible && (root.resendCooldownSec > 0 || root.codeTtlSec > 0)
 
-        onTriggered: root.resendCooldownSec -= 1
+        onTriggered: {
+            if (root.resendCooldownSec > 0) {
+                root.resendCooldownSec -= 1
+            }
+            if (root.codeTtlSec > 0) {
+                root.codeTtlSec -= 1
+            }
+        }
     }
 
     Connections {
@@ -142,10 +156,6 @@ PageType {
                 break
             }
         }
-    }
-
-    FreeAccountCaptchaDialog {
-        active: root.visible
     }
 
     FlickableType {
