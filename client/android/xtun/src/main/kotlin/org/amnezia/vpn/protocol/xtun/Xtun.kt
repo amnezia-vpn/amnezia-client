@@ -50,7 +50,6 @@ class Xtun : Protocol() {
             )
             tunnel = newTunnel
             newTunnel.attachProxy(newProxy)
-            newTunnel.start()
         } catch (e: XtunException) {
             fail(e)
         }

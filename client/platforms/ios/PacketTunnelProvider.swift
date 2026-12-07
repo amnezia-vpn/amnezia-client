@@ -75,7 +75,6 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                                               excludeRoutes: excludeRoutes, mtu: mtu)
                 }
                 try tunnel.attach(proxy)
-                try tunnel.start()
 
                 self.proxy = proxy
                 self.tunnel = tunnel

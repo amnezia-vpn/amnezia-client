@@ -121,12 +121,6 @@ ErrorCode XtunController::up(const TunnelConfig &config)
         return error;
     }
 
-    if (const int error = libxtun_tunnel_start(&m_tunnel); error != LIBXTUN_OK) {
-        qCritical() << "XtunController::up: failed to start tunnel:" << libxtun_strerror(error);
-        down();
-        return errorCode(error);
-    }
-
     return ErrorCode::NoError;
 }
 
