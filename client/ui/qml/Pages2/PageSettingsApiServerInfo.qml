@@ -317,6 +317,8 @@ PageType {
                     Layout.fillWidth: true
 
                     visible: root.isVisibleForAmneziaFree && SettingsController.isCameraPresent()
+
+                    serverIds: [ServersUiController.processedServerId]
                 }
 
                 ListItemType {

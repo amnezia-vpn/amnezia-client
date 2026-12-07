@@ -5,6 +5,7 @@
         <file>Components/ConfigContentSheet.qml</file>
         <file>Components/QrCodeCard.qml</file>
         <file>Components/SendToDeviceListItem.qml</file>
+        <file>Components/SendToDeviceServerCheckBox.qml</file>
         <file>Components/ShareClientInfoSheet.qml</file>
         <file>Components/CountryListItem.qml</file>
         <file>Components/FavoriteButton.qml</file>

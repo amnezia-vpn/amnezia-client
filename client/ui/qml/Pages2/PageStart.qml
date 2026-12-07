@@ -222,6 +222,18 @@ PageType {
     }
 
     Connections {
+        target: DeviceTransferController
+
+        function onCodeScanned() {
+            PageController.goToPage(PageEnum.PageSendToDeviceConfirm)
+        }
+
+        function onCameraAccessDenied() {
+            PageController.showNotificationMessage(qsTr("Allow camera access for %1 in Settings to scan the code").arg(Qt.application.displayName))
+        }
+    }
+
+    Connections {
         target: SubscriptionUiController
 
         function onApiConfigRemoved(message) {

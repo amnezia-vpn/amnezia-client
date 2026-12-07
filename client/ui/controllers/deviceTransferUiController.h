@@ -13,12 +13,14 @@ class DeviceTransferUiController : public QObject
 
     Q_PROPERTY(QString receiveQrCode READ receiveQrCode NOTIFY receiveQrCodeChanged)
     Q_PROPERTY(QString scannedDeviceName READ scannedDeviceName NOTIFY scannedDeviceNameChanged)
+    Q_PROPERTY(QStringList offeredServerIds READ offeredServerIds NOTIFY offeredServerIdsChanged)
 
 public:
     explicit DeviceTransferUiController(DeviceTransferController *deviceTransferController, QObject *parent = nullptr);
 
     QString receiveQrCode() const;
     QString scannedDeviceName() const;
+    QStringList offeredServerIds() const;
 
 #if defined Q_OS_ANDROID
     static bool decodeQrCode(const QString &code);
@@ -29,14 +31,15 @@ public slots:
     void stopReceiving();
     void openNetworkAccessSettings();
 
-    void startScanning(const QString &title, const QString &hint);
+    void startScanning(const QStringList &serverIds, const QString &title, const QString &hint);
     bool processScannedCode(const QString &code);
-    void send(const QString &serverId);
+    void send(const QStringList &serverIds);
     void cancelSending();
 
 signals:
     void receiveQrCodeChanged();
     void scannedDeviceNameChanged();
+    void offeredServerIdsChanged();
     void codeScanned();
     void cameraAccessDenied();
     void packageReceived();
@@ -55,6 +58,7 @@ private:
 
     QString m_receiveQrCode;
     std::optional<deviceTransfer::TransferCode> m_scannedCode;
+    QStringList m_offeredServerIds;
 
 #if defined Q_OS_ANDROID
     static DeviceTransferUiController *mInstance;

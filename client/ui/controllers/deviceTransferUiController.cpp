@@ -43,6 +43,11 @@ QString DeviceTransferUiController::scannedDeviceName() const
     return m_scannedCode ? m_scannedCode->deviceName : QString();
 }
 
+QStringList DeviceTransferUiController::offeredServerIds() const
+{
+    return m_offeredServerIds;
+}
+
 void DeviceTransferUiController::startReceiving()
 {
     const amnezia::ErrorCode errorCode = m_deviceTransferController->startReceiving();
@@ -70,8 +75,11 @@ void DeviceTransferUiController::openNetworkAccessSettings()
 #endif
 }
 
-void DeviceTransferUiController::startScanning(const QString &title, const QString &hint)
+void DeviceTransferUiController::startScanning(const QStringList &serverIds, const QString &title, const QString &hint)
 {
+    m_offeredServerIds = serverIds;
+    emit offeredServerIdsChanged();
+
 #if defined Q_OS_ANDROID
     AndroidController::instance()->startDeviceTransferQrReaderActivity(title, hint);
 #elif defined Q_OS_IOS
@@ -97,13 +105,13 @@ bool DeviceTransferUiController::processScannedCode(const QString &code)
     return true;
 }
 
-void DeviceTransferUiController::send(const QString &serverId)
+void DeviceTransferUiController::send(const QStringList &serverIds)
 {
     if (!m_scannedCode) {
         emit sendFailed(amnezia::ErrorCode::DeviceTransferInvalidCodeError);
         return;
     }
-    m_deviceTransferController->send(*m_scannedCode, { serverId });
+    m_deviceTransferController->send(*m_scannedCode, serverIds);
 }
 
 void DeviceTransferUiController::cancelSending()

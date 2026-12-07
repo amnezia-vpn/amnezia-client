@@ -97,6 +97,8 @@ PageType {
                 Layout.rightMargin: 16
 
                 visible: root.isServerWithWriteAccess && SettingsController.isCameraPresent()
+
+                serverIds: [ServersUiController.processedServerId]
             }
 
             ListItemType {
