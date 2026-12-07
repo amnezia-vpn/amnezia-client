@@ -29,6 +29,7 @@ namespace amnezia
         struct ServerSnapshot
         {
             QList<ContainerEndpoint> archive;
+            QMap<DockerContainer, QStringList> archiveEntries;
             QStringList skippedArchiveNames;
             QList<DockerContainer> stopped;
         };
@@ -46,6 +47,7 @@ namespace amnezia
         bool isBackupable(DockerContainer container);
         QStringList dataPaths(DockerContainer container);
         bool hasPublishedPort(DockerContainer container);
+        bool hasArchiveData(const ServerSnapshot &snapshot, DockerContainer container);
         QMap<QString, QString> installSettings(DockerContainer container, const ContainerConfig &config);
         ContainerEndpoint endpointFromConfig(DockerContainer container, const ContainerConfig &config);
         QList<ContainerEndpoint> stoppedEndpoints(const QList<DockerContainer> &stopped,

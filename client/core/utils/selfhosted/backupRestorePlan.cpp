@@ -15,6 +15,7 @@ namespace
 
     const QLatin1String manifestPrefix("[MANIFEST]");
     const QLatin1String stoppedPrefix("[STOPPED]");
+    const QLatin1String dataPrefix("[DATA]");
 
     const ContainerEndpoint *findEndpoint(const QList<ContainerEndpoint> &endpoints, DockerContainer container)
     {
@@ -143,11 +144,22 @@ namespace amnezia::backupRestore
         case DockerContainer::Telemt:
         case DockerContainer::TProxy: return { "/opt/amnezia", "/data" };
         case DockerContainer::TorWebSite: return { "/var/lib/tor/hidden_service" };
+        case DockerContainer::Ipsec:
+            return { "/opt/amnezia",          "/etc/ipsec.d",            "/etc/ipsec.conf", "/etc/ipsec.secrets",
+                     "/etc/ppp/chap-secrets", "/etc/ppp/options.xl2tpd", "/etc/xl2tpd/xl2tpd.conf" };
         case DockerContainer::Sftp:
         case DockerContainer::Dns:
         case DockerContainer::None: return {};
         default: return { "/opt/amnezia" };
         }
+    }
+
+    bool hasArchiveData(const ServerSnapshot &snapshot, DockerContainer container)
+    {
+        const QStringList entries = snapshot.archiveEntries.value(container);
+        const QStringList paths = dataPaths(container);
+        return std::all_of(paths.cbegin(), paths.cend(),
+                           [&entries](const QString &path) { return entries.contains(path.section('/', -1)); });
     }
 
     bool hasPublishedPort(DockerContainer container)
@@ -271,6 +283,12 @@ namespace amnezia::backupRestore
                     snapshot.skippedArchiveNames.append(fields.first());
                 } else if (!findEndpoint(snapshot.archive, container)) {
                     snapshot.archive.append(endpointFromManifestFields(container, fields));
+                }
+            } else if (line.startsWith(dataPrefix)) {
+                const QStringList fields = line.mid(dataPrefix.size()).split(' ', Qt::SkipEmptyParts);
+                const DockerContainer container = ContainerUtils::containerFromString(fields.value(0));
+                if (container != DockerContainer::None && fields.size() == 2) {
+                    snapshot.archiveEntries[container].append(fields.at(1));
                 }
             } else if (line.startsWith(stoppedPrefix)) {
                 const DockerContainer container =

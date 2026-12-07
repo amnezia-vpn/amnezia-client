@@ -440,6 +440,44 @@ private slots:
         QVERIFY(pending.isEmpty());
     }
 
+    void ipsecIdentityIsPartOfItsData()
+    {
+        QCOMPARE(dataPaths(DockerContainer::Ipsec),
+                 (QStringList { "/opt/amnezia", "/etc/ipsec.d", "/etc/ipsec.conf", "/etc/ipsec.secrets",
+                                "/etc/ppp/chap-secrets", "/etc/ppp/options.xl2tpd", "/etc/xl2tpd/xl2tpd.conf" }));
+
+        const ContainerEndpoint ipsec { DockerContainer::Ipsec, 500, TransportProto::Udp };
+        const QString backup = BackupController::backupScript("/var/backups/amnezia", "1_2_3_4", { ipsec });
+        QVERIFY(backup.contains("\"amnezia-ipsec:/etc/ipsec.d\""));
+        QVERIFY(backup.contains("\"amnezia-ipsec:/etc/ipsec.secrets\""));
+    }
+
+    void restoreScriptCopiesFilesAndFolders()
+    {
+        const QString script =
+                BackupController::restoreScript("/var/backups/amnezia", "a.tgz", { DockerContainer::Ipsec });
+        QVERIFY(script.contains("\"amnezia-ipsec:/etc/ipsec.conf\""));
+        QVERIFY(script.contains("if [ -d \"$source\" ]; then"));
+        QCOMPARE(script.count("-delete"), 1);
+    }
+
+    void archiveDataIsCompleteOnlyWithEveryPath()
+    {
+        const ServerSnapshot snapshot = parseSnapshot(
+                "[DATA] amnezia-awg2 amnezia\n[DATA] amnezia-awg2 container_inspect.json\n"
+                "[DATA] amnezia-ipsec amnezia\n[DATA] amnezia-ipsec ipsec.d\n"
+                "[MANIFEST] amnezia-awg2 51820 udp\n[MANIFEST] amnezia-ipsec 500 udp\n[MANIFEST] amnezia-dns 53 udp\n");
+        QVERIFY(hasArchiveData(snapshot, DockerContainer::Awg2));
+        QVERIFY(!hasArchiveData(snapshot, DockerContainer::Ipsec));
+        QVERIFY(hasArchiveData(snapshot, DockerContainer::Dns));
+        QVERIFY(!hasArchiveData(snapshot, DockerContainer::Xray));
+    }
+
+    void snapshotScriptListsArchiveData()
+    {
+        QVERIFY(BackupController::snapshotScript("/var/backups/amnezia", "a.tgz").contains("[DATA] "));
+    }
+
     void restoreScriptValidatesEverythingBeforeFirstChange()
     {
         const QString script = BackupController::restoreScript("/var/backups/amnezia", "a.tgz",

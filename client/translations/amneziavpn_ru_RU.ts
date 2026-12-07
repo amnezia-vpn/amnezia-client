@@ -332,6 +332,11 @@
         <translation>Не удалось прочитать файл резервной копии: %1</translation>
     </message>
     <message>
+        <location filename="../core/controllers/selfhosted/backupController.cpp" line="131"/>
+        <source>%1: the backup has no data for it</source>
+        <translation>%1: в резервной копии нет данных</translation>
+    </message>
+    <message>
         <location filename="../core/controllers/selfhosted/backupController.cpp" line="149"/>
         <source>%1: the backup has no settings to install it</source>
         <translation>%1: в резервной копии нет настроек для установки</translation>

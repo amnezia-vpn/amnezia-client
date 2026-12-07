@@ -121,6 +121,17 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
     }
     const ServerSnapshot snapshot = parseSnapshot(m_output);
 
+    RestoreResult result;
+    QList<DockerContainer> skippedContainers;
+    QList<ContainerEndpoint> archive;
+    for (const ContainerEndpoint &archived : snapshot.archive) {
+        if (hasArchiveData(snapshot, archived.container)) {
+            archive.append(archived);
+        } else {
+            result.skipped.append(tr("%1: the backup has no data for it").arg(humanName(archived.container)));
+        }
+    }
+
     QList<ContainerEndpoint> installed;
     error = installedEndpoints(credentials, installed);
     if (error != ErrorCode::NoError) {
@@ -128,14 +139,12 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         return;
     }
 
-    RestorePlan plan = buildRestorePlan(snapshot.archive, installed, snapshot.stopped, replaceMode);
+    RestorePlan plan = buildRestorePlan(archive, installed, snapshot.stopped, replaceMode);
     if (plan.isEmpty()) {
         emit errorOccurred(tr("Nothing was restored from the backup"));
         return;
     }
 
-    RestoreResult result;
-    QList<DockerContainer> skippedContainers;
     const auto skipBusyPort = [&](const ContainerEndpoint &endpoint) {
         skippedContainers.append(endpoint.container);
         result.skipped.append(tr("%1: port %2 is busy").arg(humanName(endpoint.container)).arg(endpoint.port));
@@ -248,7 +257,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
             result.removed.append(humanName(container));
         }
     }
-    for (const ContainerEndpoint &archived : snapshot.archive) {
+    for (const ContainerEndpoint &archived : std::as_const(archive)) {
         if (plan.untouched.contains(archived.container) && !skippedContainers.contains(archived.container)) {
             result.skipped.append(tr("%1: already installed").arg(humanName(archived.container)));
         }
@@ -728,6 +737,8 @@ if [ -n "$MANIFEST_ENTRY" ]; then
 else
     echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/amnezia/.*#\3#p' | sort -u | sed 's/^/[MANIFEST] /'
 fi
+echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/([^/]+)(/.*)?$#[DATA] \3 \4#p' |
+    sort -u
 echo
 
 %3
@@ -775,7 +786,7 @@ fi
 for entry in "${DATA_PATHS[@]}"; do
     container="${entry%%:*}"
     path="${entry#*:}"
-    if [ ! -d "$BACKUP_SUBDIR/$container/${path##*/}" ]; then
+    if [ ! -e "$BACKUP_SUBDIR/$container/${path##*/}" ]; then
         echo "[ERROR] No data for $container in the backup"
         exit 1
     fi
@@ -792,8 +803,13 @@ for container in "${CONTAINERS[@]}"; do
         [ "${entry%%:*}" = "$container" ] || continue
         HAS_PATHS=1
         path="${entry#*:}"
-        sudo docker exec "$container" find "$path" -mindepth 1 \( -type f -o -type l \) -delete
-        sudo docker cp -a "$BACKUP_SUBDIR/$container/${path##*/}/." "$container:$path/"
+        source="$BACKUP_SUBDIR/$container/${path##*/}"
+        if [ -d "$source" ]; then
+            sudo docker exec "$container" find "$path" -mindepth 1 \( -type f -o -type l \) -delete
+            sudo docker cp -a "$source/." "$container:$path/"
+        else
+            sudo docker cp -a "$source" "$container:$path"
+        fi
     done
     if [ "$HAS_PATHS" = 1 ]; then
         sudo docker restart "$container"
