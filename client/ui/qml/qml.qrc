@@ -174,7 +174,6 @@
         <file>Pages2/PageSetupWizardInstalling.qml</file>
         <file>Pages2/PageSetupWizardProtocols.qml</file>
         <file>Pages2/PageSetupWizardProtocolSettings.qml</file>
-        <file>Pages2/PageSetupWizardQrReader.qml</file>
         <file>Pages2/PageSetupWizardReceiveFromPhone.qml</file>
         <file>Pages2/PageSetupWizardStart.qml</file>
         <file>Pages2/PageSetupWizardTextKey.qml</file>

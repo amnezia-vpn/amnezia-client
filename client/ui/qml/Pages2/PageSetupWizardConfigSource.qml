@@ -22,10 +22,11 @@ PageType {
         target: ImportController
 
         function onQrDecodingFinished() {
-            if (Qt.platform.os === "ios") {
-                PageController.closePage()
-            }
             PageController.goToPage(PageEnum.PageSetupWizardViewConfig)
+        }
+
+        function onCameraAccessDenied() {
+            PageController.showNotificationMessage(qsTr("Allow camera access for %1 in Settings to scan the code").arg(Qt.application.displayName))
         }
     }
 
@@ -227,10 +228,8 @@ PageType {
                 enabled: !root.isRestoringBackup
 
                 onClicked: {
-                    ImportController.startDecodingQr()
-                    if (Qt.platform.os === "ios") {
-                        PageController.goToPage(PageEnum.PageSetupWizardQrReader)
-                    }
+                    ImportController.startDecodingQr(qsTr("QR code"),
+                                                     qsTr("Point the camera at the QR code and hold for a couple of seconds."))
                 }
             }
 

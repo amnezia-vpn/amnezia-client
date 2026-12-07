@@ -278,7 +278,7 @@ namespace
 - (void)updateRectOfInterest
 {
     AVCaptureMetadataOutput *output = _metadataOutput;
-    if (!output || CGRectIsEmpty(_scanRect)) {
+    if (!output || !_session.isRunning || CGRectIsEmpty(_scanRect)) {
         return;
     }
     const CGRect rectOfInterest = [_previewLayer metadataOutputRectOfInterestForRect:_scanRect];

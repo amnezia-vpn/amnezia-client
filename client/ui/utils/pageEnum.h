@@ -60,7 +60,6 @@ namespace PageLoader
         PageSetupWizardConfigSource,
         PageSetupWizardTextKey,
         PageSetupWizardViewConfig,
-        PageSetupWizardQrReader,
         PageSetupWizardApiServicesList,
         PageSetupWizardApiFreeInfo,
 

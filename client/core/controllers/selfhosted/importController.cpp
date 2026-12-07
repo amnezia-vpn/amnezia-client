@@ -393,16 +393,6 @@ bool ImportController::isQrDecodingActive() const
     return m_isQrCodeProcessed;
 }
 
-int ImportController::qrChunksReceived() const
-{
-    return m_receivedQrCodeChunksCount;
-}
-
-int ImportController::qrChunksTotal() const
-{
-    return m_totalQrCodeChunksCount;
-}
-
 void ImportController::importConfig(const QJsonObject &config)
 {
     if (!serverConfigUtils::isConfigFormatVersionSupported(config)) {
@@ -421,20 +411,21 @@ void ImportController::importConfig(const QJsonObject &config)
         emit importFinished();
     } else if (config.contains(configKey::configVersion)) {
         quint16 crc = qChecksum(QJsonDocument(config).toJson());
-        bool hasServerWithCrc = false;
+        const QString apiKey = config.value(apiDefs::key::authData).toObject().value(apiDefs::key::apiKey).toString();
+        bool isAlreadyAdded = false;
         const QVector<QString> ids = m_serversRepository->orderedServerIds();
         for (const QString &id : ids) {
             const auto apiV2 = m_serversRepository->apiV2Config(id);
             if (!apiV2.has_value()) {
                 continue;
             }
-            if (static_cast<quint16>(apiV2->crc) == crc) {
-                hasServerWithCrc = true;
+            if (static_cast<quint16>(apiV2->crc) == crc || (!apiKey.isEmpty() && apiV2->authData.apiKey == apiKey)) {
+                isAlreadyAdded = true;
                 break;
             }
         }
 
-        if (hasServerWithCrc) {
+        if (isAlreadyAdded) {
             emit importErrorOccurred(ErrorCode::ApiConfigAlreadyAdded, true);
         } else {
             QJsonObject configWithCrc = config;
