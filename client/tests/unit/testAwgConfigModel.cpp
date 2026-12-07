@@ -167,13 +167,70 @@ private slots:
         m_model.setServerJunkPacketCount("5");
         QCOMPARE(m_model.serverJunkPacketCount(), QString("5"));
 
+        m_model.setServerJunkPacketMinSize("11");
+        QCOMPARE(m_model.serverJunkPacketMinSize(), QString("11"));
+
+        m_model.setServerJunkPacketMaxSize("51");
+        QCOMPARE(m_model.serverJunkPacketMaxSize(), QString("51"));
+
+        m_model.setServerInitPacketJunkSize("41");
+        QCOMPARE(m_model.serverInitPacketJunkSize(), QString("41"));
+
+        m_model.setServerResponsePacketJunkSize("42");
+        QCOMPARE(m_model.serverResponsePacketJunkSize(), QString("42"));
+
+        m_model.setServerCookieReplyPacketJunkSize("43");
+        QCOMPARE(m_model.serverCookieReplyPacketJunkSize(), QString("43"));
+
+        m_model.setServerTransportPacketJunkSize("44");
+        QCOMPARE(m_model.serverTransportPacketJunkSize(), QString("44"));
+
         m_model.setServerInitPacketMagicHeader("33333333");
         QCOMPARE(m_model.serverInitPacketMagicHeader(), QString("33333333"));
 
-        m_model.setServerSpecialJunk1("99");
-        QCOMPARE(m_model.serverSpecialJunk1(), QString("99"));
+        m_model.setServerResponsePacketMagicHeader("44444444");
+        QCOMPARE(m_model.serverResponsePacketMagicHeader(), QString("44444444"));
 
-        QVERIFY(spy.count() == 5);
+        m_model.setServerUnderloadPacketMagicHeader("55555555");
+        QCOMPARE(m_model.serverUnderloadPacketMagicHeader(), QString("55555555"));
+
+        m_model.setServerTransportPacketMagicHeader("66666666");
+        QCOMPARE(m_model.serverTransportPacketMagicHeader(), QString("66666666"));
+
+        m_model.setServerSpecialJunk1("91");
+        QCOMPARE(m_model.serverSpecialJunk1(), QString("91"));
+
+        m_model.setServerSpecialJunk2("92");
+        QCOMPARE(m_model.serverSpecialJunk2(), QString("92"));
+
+        m_model.setServerSpecialJunk3("93");
+        QCOMPARE(m_model.serverSpecialJunk3(), QString("93"));
+
+        m_model.setServerSpecialJunk4("94");
+        QCOMPARE(m_model.serverSpecialJunk4(), QString("94"));
+
+        m_model.setServerSpecialJunk5("95");
+        QCOMPARE(m_model.serverSpecialJunk5(), QString("95"));
+
+        m_model.setServerContentPaddingAddition("32");
+        QCOMPARE(m_model.serverContentPaddingAddition(), QString("32"));
+
+        m_model.setServerRekeyAfterTime("300");
+        QCOMPARE(m_model.serverRekeyAfterTime(), QString("300"));
+
+        m_model.setServerRekeyTimeout("20");
+        QCOMPARE(m_model.serverRekeyTimeout(), QString("20"));
+
+        m_model.setServerRejectAfterTime("360");
+        QCOMPARE(m_model.serverRejectAfterTime(), QString("360"));
+
+        m_model.setServerKeepaliveTimeout("30");
+        QCOMPARE(m_model.serverKeepaliveTimeout(), QString("30"));
+
+        m_model.setServerMaxHandshakeAttempts("10");
+        QCOMPARE(m_model.serverMaxHandshakeAttempts(), QString("10"));
+
+        QCOMPARE(spy.count(), 24);
     }
 
     void settersUpdateClientProperties()
@@ -181,19 +238,72 @@ private slots:
         QSignalSpy spy(&m_model, &AwgConfigModel::changed);
         QVERIFY(spy.isValid());
 
+        m_model.setClientCascadeEndpoint("client.example.com");
+        QCOMPARE(m_model.clientCascadeEndpoint(), QString("client.example.com"));
+
+        m_model.setClientCascadePort("8443");
+        QCOMPARE(m_model.clientCascadePort(), QString("8443"));
+
         m_model.setClientMtu("1420");
         QCOMPARE(m_model.clientMtu(), QString("1420"));
 
         m_model.setClientJunkPacketCount("6");
         QCOMPARE(m_model.clientJunkPacketCount(), QString("6"));
 
-        m_model.setClientSpecialJunk1("99");
-        QCOMPARE(m_model.clientSpecialJunk1(), QString("99"));
+        m_model.setClientJunkPacketMinSize("11");
+        QCOMPARE(m_model.clientJunkPacketMinSize(), QString("11"));
+
+        m_model.setClientJunkPacketMaxSize("51");
+        QCOMPARE(m_model.clientJunkPacketMaxSize(), QString("51"));
+
+        m_model.setClientSpecialJunk1("91");
+        QCOMPARE(m_model.clientSpecialJunk1(), QString("91"));
+
+        m_model.setClientSpecialJunk2("92");
+        QCOMPARE(m_model.clientSpecialJunk2(), QString("92"));
+
+        m_model.setClientSpecialJunk3("93");
+        QCOMPARE(m_model.clientSpecialJunk3(), QString("93"));
+
+        m_model.setClientSpecialJunk4("94");
+        QCOMPARE(m_model.clientSpecialJunk4(), QString("94"));
+
+        m_model.setClientSpecialJunk5("95");
+        QCOMPARE(m_model.clientSpecialJunk5(), QString("95"));
+
+        m_model.setClientContentPaddingAddition("32");
+        QCOMPARE(m_model.clientContentPaddingAddition(), QString("32"));
 
         m_model.setClientRekeyAfterTime("300");
         QCOMPARE(m_model.clientRekeyAfterTime(), QString("300"));
 
-        QCOMPARE(spy.count(), 4);
+        m_model.setClientRekeyTimeout("20");
+        QCOMPARE(m_model.clientRekeyTimeout(), QString("20"));
+
+        m_model.setClientRejectAfterTime("360");
+        QCOMPARE(m_model.clientRejectAfterTime(), QString("360"));
+
+        m_model.setClientKeepaliveTimeout("30");
+        QCOMPARE(m_model.clientKeepaliveTimeout(), QString("30"));
+
+        m_model.setClientMaxHandshakeAttempts("10");
+        QCOMPARE(m_model.clientMaxHandshakeAttempts(), QString("10"));
+
+        QCOMPARE(spy.count(), 17);
+    }
+
+    void settersUpdateCascadeProperties()
+    {
+        QSignalSpy spy(&m_model, &AwgConfigModel::changed);
+        QVERIFY(spy.isValid());
+
+        m_model.setCascadeEndpoint("cascade.example.com");
+        QCOMPARE(m_model.cascadeEndpoint(), QString("cascade.example.com"));
+
+        m_model.setCascadePort("443");
+        QCOMPARE(m_model.cascadePort(), QString("443"));
+
+        QCOMPARE(spy.count(), 2);
     }
 
     void settingSameValueDoesNotEmitChanged()
