@@ -62,7 +62,9 @@ private slots:
     void updateModelEmitsChanged()
     {
         WireGuardConfigModel model;
+
         QSignalSpy spy(&model, &WireGuardConfigModel::changed);
+        QVERIFY(spy.isValid());
 
         model.updateModel(DockerContainer::WireGuard, createConfig());
 
@@ -89,6 +91,7 @@ private slots:
     void serverSettersUpdateValuesAndEmitChanged()
     {
         QSignalSpy spy(&m_model, &WireGuardConfigModel::changed);
+        QVERIFY(spy.isValid());
 
         m_model.setSubnetAddress("10.9.0.0");
         QCOMPARE(m_model.subnetAddress(), QString("10.9.0.0"));
@@ -108,6 +111,7 @@ private slots:
     void settingSameServerValueDoesNotEmitChanged()
     {
         QSignalSpy spy(&m_model, &WireGuardConfigModel::changed);
+        QVERIFY(spy.isValid());
 
         m_model.setSubnetAddress("10.8.1.0");
         m_model.setPort("51820");
@@ -120,6 +124,7 @@ private slots:
     void clientSettersUpdateValuesAndEmitChanged()
     {
         QSignalSpy spy(&m_model, &WireGuardConfigModel::changed);
+        QVERIFY(spy.isValid());
 
         m_model.setClientCascadeEndpoint("client-cascade.example.com");
         QCOMPARE(m_model.clientCascadeEndpoint(), QString("client-cascade.example.com"));
@@ -136,6 +141,7 @@ private slots:
     void settingSameClientValueDoesNotEmitChanged()
     {
         QSignalSpy spy(&m_model, &WireGuardConfigModel::changed);
+        QVERIFY(spy.isValid());
 
         m_model.setClientCascadeEndpoint("server-cascade.example.com");
         m_model.setClientCascadePort("51821");
