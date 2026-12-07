@@ -56,6 +56,7 @@ namespace amnezia
         ServerSnapshot parseSnapshot(const QString &scriptOutput);
         RestorePlan buildRestorePlan(const QList<ContainerEndpoint> &archive, const QList<ContainerEndpoint> &installed,
                                      const QList<DockerContainer> &stopped, bool replaceMode);
+        ContainerEndpoint portCheckEndpoint(const ContainerEndpoint &endpoint);
         QList<ContainerEndpoint> installsNeedingPortCheck(const RestorePlan &plan,
                                                           const QList<ContainerEndpoint> &installed);
         void cancelInstall(RestorePlan &plan, DockerContainer container);

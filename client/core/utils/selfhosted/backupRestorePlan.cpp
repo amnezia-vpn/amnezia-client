@@ -40,9 +40,19 @@ namespace
 
     using PublishedPort = QPair<int, TransportProto>;
 
+    bool publishesBothTransports(DockerContainer container)
+    {
+        return container == DockerContainer::Xray || container == DockerContainer::SSXray;
+    }
+
     QList<PublishedPort> publishedPorts(const ContainerEndpoint &endpoint)
     {
-        QList<PublishedPort> ports { { endpoint.port, endpoint.transportProto } };
+        QList<PublishedPort> ports;
+        if (publishesBothTransports(endpoint.container)) {
+            ports = { { endpoint.port, TransportProto::Tcp }, { endpoint.port, TransportProto::Udp } };
+        } else {
+            ports = { { endpoint.port, endpoint.transportProto } };
+        }
         const auto httpPort = endpoint.installSettings.constFind("http_port");
         if (httpPort != endpoint.installSettings.cend()) {
             ports.append({ httpPort->toInt(), TransportProto::Tcp });
@@ -312,6 +322,15 @@ namespace amnezia::backupRestore
             }
         }
         return plan;
+    }
+
+    ContainerEndpoint portCheckEndpoint(const ContainerEndpoint &endpoint)
+    {
+        ContainerEndpoint checked = endpoint;
+        if (publishesBothTransports(endpoint.container)) {
+            checked.transportProto = TransportProto::TcpAndUdp;
+        }
+        return checked;
     }
 
     QList<ContainerEndpoint> installsNeedingPortCheck(const RestorePlan &plan,

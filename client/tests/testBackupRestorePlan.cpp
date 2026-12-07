@@ -270,6 +270,35 @@ private slots:
         QCOMPARE(installsNeedingPortCheck(plan, installed), (QList<ContainerEndpoint> { xray }));
     }
 
+    void xrayPortFreedOnOneTransportOnlyIsChecked()
+    {
+        const ContainerEndpoint openVpnTcp { DockerContainer::OpenVpn, 8443, TransportProto::Tcp };
+        const ContainerEndpoint xrayOnSamePort { DockerContainer::Xray, 8443, TransportProto::Tcp };
+        const QList<ContainerEndpoint> installed { openVpnTcp };
+        const RestorePlan plan = buildRestorePlan({ xrayOnSamePort }, installed, {}, true);
+        QCOMPARE(installsNeedingPortCheck(plan, installed), (QList<ContainerEndpoint> { xrayOnSamePort }));
+    }
+
+    void removedXrayFreesBothTransports()
+    {
+        const ContainerEndpoint xrayOnAwgPort { DockerContainer::Xray, 51820, TransportProto::Tcp };
+        const QList<ContainerEndpoint> installed { xrayOnAwgPort };
+        const RestorePlan plan = buildRestorePlan({ awg2 }, installed, {}, true);
+        QVERIFY(installsNeedingPortCheck(plan, installed).isEmpty());
+    }
+
+    void xrayPortIsCheckedOnBothTransports()
+    {
+        QCOMPARE(portCheckEndpoint(xray).transportProto, TransportProto::TcpAndUdp);
+        QCOMPARE(portCheckEndpoint(xray).port, xray.port);
+        QCOMPARE(portCheckEndpoint(awg2), awg2);
+
+        InstallerBase installer;
+        const ContainerConfig config =
+                installer.createBaseConfig(DockerContainer::Xray, xray.port, portCheckEndpoint(xray).transportProto);
+        QCOMPARE(config.protocolConfig.transportProto(), QStringLiteral("tcpandudp"));
+    }
+
     void sameNumberOtherTransportIsChecked()
     {
         const ContainerEndpoint openVpnTcp { DockerContainer::OpenVpn, 51820, TransportProto::Tcp };

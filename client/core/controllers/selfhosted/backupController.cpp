@@ -164,7 +164,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
                     return false;
                 }
                 const ErrorCode checkError = m_installController->checkPortAvailable(
-                        credentials, endpoint.container, installConfig(endpoint), m_sshSession);
+                        credentials, endpoint.container, installConfig(portCheckEndpoint(endpoint)), m_sshSession);
                 if (checkError == ErrorCode::ServerPortAlreadyAllocatedError) {
                     return true;
                 }
