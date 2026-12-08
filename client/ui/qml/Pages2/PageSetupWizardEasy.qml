@@ -177,8 +177,6 @@ PageType {
                     text: qsTr("Restore from backup")
                     subtitle: qsTr("Restoration of VPN protocols, services, all server settings and users")
 
-                    ButtonGroup.group: buttonGroup
-
                     onClicked: {
                         var filter = GC.isMobile() ? "*.gz *.tgz *.tar.gz" : "Backup files (*.tar.gz *.backup *.tgz *.gz)"
                         var localPath = SystemController.getFileName(qsTr("Select Backup to Restore"), filter, "", false, "")

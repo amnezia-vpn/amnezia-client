@@ -204,7 +204,10 @@ ErrorCode SshSession::uploadFileToHost(const ServerCredentials &credentials, con
     }
 
     QTemporaryFile localFile;
-    localFile.open();
+    if (!localFile.open()) {
+        qCritical() << "Failed to create temporary file in" << QDir::tempPath() << ":" << localFile.errorString();
+        return ErrorCode::OpenError;
+    }
     localFile.write(data);
     localFile.close();
 
