@@ -32,6 +32,7 @@ namespace amnezia
             QMap<DockerContainer, QStringList> archiveEntries;
             QStringList skippedArchiveNames;
             QList<DockerContainer> stopped;
+            QList<ContainerEndpoint> running;
         };
 
         struct RestorePlan
@@ -56,6 +57,8 @@ namespace amnezia
         bool isInstallable(const ContainerEndpoint &endpoint);
         QString manifestText(const QList<ContainerEndpoint> &containers);
         ServerSnapshot parseSnapshot(const QString &scriptOutput);
+        QList<ContainerEndpoint> withMissingEndpoints(QList<ContainerEndpoint> installed,
+                                                      const QList<ContainerEndpoint> &running);
         RestorePlan buildRestorePlan(const QList<ContainerEndpoint> &archive, const QList<ContainerEndpoint> &installed,
                                      const QList<DockerContainer> &stopped, bool replaceMode);
         ContainerEndpoint portCheckEndpoint(const ContainerEndpoint &endpoint);

@@ -138,6 +138,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         emit errorOccurred(tr("Failed to check installed protocols: %1").arg(errorString(error)));
         return;
     }
+    installed = withMissingEndpoints(installed, snapshot.running);
 
     RestorePlan plan = buildRestorePlan(archive, installed, snapshot.stopped, replaceMode);
     if (plan.isEmpty()) {
@@ -740,6 +741,10 @@ fi
 echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/([^/]+)(/.*)?$#[DATA] \3 \4#p' |
     sort -u
 echo
+
+PUBLISHED=$(sudo docker ps --format '{{.Names}} {{.Ports}}') || exit 1
+echo "$PUBLISHED" | sed -nE -e 's#^(amnezia-[^ ]+) .*:([0-9]+)->[0-9]+/(tcp|udp).*#[RUNNING] \1 \2 \3#p' -e t \
+    -e 's#^(amnezia-[^ ]+).*#[RUNNING] \1#p'
 
 %3
 )")

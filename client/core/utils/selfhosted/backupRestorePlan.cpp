@@ -15,6 +15,7 @@ namespace
 
     const QLatin1String manifestPrefix("[MANIFEST]");
     const QLatin1String stoppedPrefix("[STOPPED]");
+    const QLatin1String runningPrefix("[RUNNING]");
     const QLatin1String dataPrefix("[DATA]");
 
     const ContainerEndpoint *findEndpoint(const QList<ContainerEndpoint> &endpoints, DockerContainer container)
@@ -296,9 +297,27 @@ namespace amnezia::backupRestore
                 if (container != DockerContainer::None && !snapshot.stopped.contains(container)) {
                     snapshot.stopped.append(container);
                 }
+            } else if (line.startsWith(runningPrefix)) {
+                const QStringList fields = line.mid(runningPrefix.size()).split(' ', Qt::SkipEmptyParts);
+                const DockerContainer container = ContainerUtils::containerFromString(fields.value(0));
+                if (container != DockerContainer::None && !findEndpoint(snapshot.running, container)) {
+                    snapshot.running.append({ container, fields.value(1).toInt(),
+                                              ProtocolUtils::transportProtoFromString(fields.value(2)), {} });
+                }
             }
         }
         return snapshot;
+    }
+
+    QList<ContainerEndpoint> withMissingEndpoints(QList<ContainerEndpoint> installed,
+                                                  const QList<ContainerEndpoint> &running)
+    {
+        for (const ContainerEndpoint &endpoint : running) {
+            if (!findEndpoint(installed, endpoint.container)) {
+                installed.append(endpoint);
+            }
+        }
+        return installed;
     }
 
     RestorePlan buildRestorePlan(const QList<ContainerEndpoint> &archive, const QList<ContainerEndpoint> &installed,

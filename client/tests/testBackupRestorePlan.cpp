@@ -205,6 +205,49 @@ private slots:
         QCOMPARE(parseSnapshot("[STOPPED] amnezia-xray\n").stopped, (QList<DockerContainer> { DockerContainer::Xray }));
     }
 
+    void runningContainersAreParsedWithPublishedPort()
+    {
+        const ServerSnapshot snapshot = parseSnapshot("[RUNNING] amnezia-openvpn-cloak 443 tcp\n[RUNNING] amnezia-dns\n"
+                                                      "[RUNNING] nginx 80 tcp\n");
+        QCOMPARE(snapshot.running, (QList<ContainerEndpoint> { { DockerContainer::Cloak, 443, TransportProto::Tcp },
+                                                                { DockerContainer::Dns, 0, TransportProto::Udp } }));
+    }
+
+    void runningContainerMissedByScanIsAddedOnce()
+    {
+        const ContainerEndpoint cloak { DockerContainer::Cloak, 443, TransportProto::Tcp };
+        const ContainerEndpoint awg2FromSnapshot { DockerContainer::Awg2, 51820, TransportProto::Tcp };
+        QCOMPARE(withMissingEndpoints({ awg2 }, { awg2FromSnapshot, cloak }), (QList<ContainerEndpoint> { awg2, cloak }));
+    }
+
+    void replaceRemovesRunningDeprecatedContainerAndReusesItsPort()
+    {
+        const ContainerEndpoint cloak { DockerContainer::Cloak, 443, TransportProto::Tcp };
+        const ContainerEndpoint openVpnOnCloakPort { DockerContainer::OpenVpn, 443, TransportProto::Tcp };
+        const QList<ContainerEndpoint> installed = withMissingEndpoints({ awg2 }, { cloak });
+
+        const RestorePlan plan = buildRestorePlan({ awg2, openVpnOnCloakPort }, installed, {}, true);
+        QCOMPARE(plan.toRemove, (QList<DockerContainer> { DockerContainer::Cloak }));
+        QCOMPARE(plan.toClear, (QList<DockerContainer> { DockerContainer::Awg2 }));
+        QCOMPARE(plan.toInstall, (QList<ContainerEndpoint> { openVpnOnCloakPort }));
+        QVERIFY(installsNeedingPortCheck(plan, installed).isEmpty());
+    }
+
+    void addKeepsRunningDeprecatedContainer()
+    {
+        const ContainerEndpoint cloak { DockerContainer::Cloak, 443, TransportProto::Tcp };
+        const RestorePlan plan = buildRestorePlan({ awg2 }, withMissingEndpoints({}, { cloak }), {}, false);
+        QVERIFY(plan.toRemove.isEmpty());
+        QCOMPARE(plan.untouched, (QList<DockerContainer> { DockerContainer::Cloak }));
+    }
+
+    void snapshotScriptReportsRunningContainers()
+    {
+        const QString script = BackupController::snapshotScript("/var/backups/amnezia", "a.tgz");
+        QVERIFY(script.contains("[RUNNING] \\1 \\2 \\3"));
+        QVERIFY(script.indexOf("PUBLISHED=$(sudo docker ps") < script.indexOf("[RUNNING]"));
+    }
+
     void addInstallsMissingAndKeepsExisting()
     {
         const RestorePlan plan = buildRestorePlan({ awg2, xray }, { awg2, wg }, {}, false);
