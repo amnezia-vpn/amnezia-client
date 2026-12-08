@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QFile>
+#include <QMutex>
 
 #include <fcntl.h>
 
@@ -21,6 +22,15 @@ namespace libssh {
         /*! Append new content if the file already exists */
         ScpAppendToExisting = O_APPEND
     };
+
+    struct HostKeyRejection
+    {
+        QString hostName;
+        int port = 0;
+        QString pinnedHostKey;
+        QString seenHostKey;
+    };
+
     class Client : public QObject
     {
         Q_OBJECT
@@ -39,7 +49,14 @@ namespace libssh {
                                const QString &remotePath,
                                const QString &fileDesc);
         ErrorCode getDecryptedPrivateKey(const ServerCredentials &credentials, QString &decryptedPrivateKey, const std::function<QString()> &passphraseCallback);
+
+        static HostKeyRejection lastHostKeyRejection();
+
     private:
+        ErrorCode connectSession(const ServerCredentials &credentials, const QString &hostKeyAlgorithms);
+        QString serverHostKey();
+        static QString hostKeyAlgorithms(const QString &hostKey);
+        static ErrorCode rejectHostKey(const ServerCredentials &credentials, const QString &seenHostKey);
         ErrorCode closeChannel();
         void closeScpSession();
         ErrorCode fromLibsshErrorCode();
@@ -51,6 +68,9 @@ namespace libssh {
         ssh_scp m_scpSession = nullptr;
 
         static std::function<QString()> m_passphraseCallback;
+
+        static QMutex m_hostKeyRejectionMutex;
+        static HostKeyRejection m_lastHostKeyRejection;
     signals:
         void writeToChannelFinished();
         void scpFileCopyFinished();

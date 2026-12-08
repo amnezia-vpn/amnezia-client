@@ -30,6 +30,7 @@ struct SelfHostedAdminServerConfig {
     QString userName;
     QString password;
     int port = 0;
+    QString sshHostKey;
 
     bool hasCredentials() const;
     bool isReadOnly() const;

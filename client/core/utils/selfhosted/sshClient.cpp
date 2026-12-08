@@ -11,8 +11,12 @@ const uint32_t S_IRWXU = 0644;
 
 namespace libssh {
     constexpr auto libsshTimeoutError{"Timeout connecting to"};
+    constexpr auto libsshHostKeyAlgorithmMismatchError{"no match for method server host key algo"};
 
     std::function<QString()> Client::m_passphraseCallback;
+
+    QMutex Client::m_hostKeyRejectionMutex;
+    HostKeyRejection Client::m_lastHostKeyRejection;
 
     int Client::callback(const char *prompt, char *buf, size_t len, int echo, int verify, void *userdata)
     {
@@ -31,37 +35,23 @@ namespace libssh {
         }
 
         if (m_session == nullptr) {
-            m_session = ssh_new();
-
-            if (m_session == nullptr) {
-                qDebug() << "Failed to create ssh session";
-                return ErrorCode::InternalError;
+            ErrorCode errorCode = connectSession(credentials, hostKeyAlgorithms(credentials.hostKey));
+            if (errorCode == ErrorCode::SshHostKeyMismatchError) {
+                disconnectFromHost();
+                errorCode = connectSession(credentials, QString());
+            }
+            if (errorCode != ErrorCode::NoError) {
+                return errorCode;
             }
 
-            int port = credentials.port;
-            int logVerbosity = SSH_LOG_NOLOG;
-            std::string hostIp = credentials.hostName.toStdString();
-            std::string hostUsername = credentials.userName.toStdString() + "@" + hostIp;
-
-            ssh_options_set(m_session, SSH_OPTIONS_HOST, hostIp.c_str());
-            ssh_options_set(m_session, SSH_OPTIONS_PORT, &port);
-            ssh_options_set(m_session, SSH_OPTIONS_USER, hostUsername.c_str());
-            ssh_options_set(m_session, SSH_OPTIONS_LOG_VERBOSITY, &logVerbosity);
-
-            QFutureWatcher<int> watcher;
-            QFuture<int> future = QtConcurrent::run([this]() {
-                return ssh_connect(m_session);
-            });
-
-            QEventLoop wait;
-            connect(&watcher, &QFutureWatcher<ErrorCode>::finished, &wait, &QEventLoop::quit);
-            watcher.setFuture(future);
-            wait.exec(QEventLoop::ExcludeUserInputEvents);
-
-            int connectionResult = watcher.result();
-
-            if (connectionResult != SSH_OK) {
-                return fromLibsshErrorCode();
+            const QString seenHostKey = serverHostKey();
+            if (seenHostKey.isEmpty()) {
+                disconnectFromHost();
+                return ErrorCode::SshInternalError;
+            }
+            if (seenHostKey != credentials.hostKey) {
+                disconnectFromHost();
+                return rejectHostKey(credentials, seenHostKey);
             }
 
             std::string authUsername = credentials.userName.toStdString();
@@ -105,6 +95,103 @@ namespace libssh {
             }
         }
         return ErrorCode::NoError;
+    }
+
+    ErrorCode Client::connectSession(const ServerCredentials &credentials, const QString &hostKeyAlgorithms)
+    {
+        m_session = ssh_new();
+
+        if (m_session == nullptr) {
+            qDebug() << "Failed to create ssh session";
+            return ErrorCode::InternalError;
+        }
+
+        int port = credentials.port;
+        int logVerbosity = SSH_LOG_NOLOG;
+        std::string hostIp = credentials.hostName.toStdString();
+        std::string hostUsername = credentials.userName.toStdString() + "@" + hostIp;
+
+        ssh_options_set(m_session, SSH_OPTIONS_HOST, hostIp.c_str());
+        ssh_options_set(m_session, SSH_OPTIONS_PORT, &port);
+        ssh_options_set(m_session, SSH_OPTIONS_USER, hostUsername.c_str());
+        ssh_options_set(m_session, SSH_OPTIONS_LOG_VERBOSITY, &logVerbosity);
+
+        if (!hostKeyAlgorithms.isEmpty()) {
+            // ssh_connect would parse ~/.ssh/config later and its HostKeyAlgorithms would replace the pinned type
+            ssh_options_parse_config(m_session, nullptr);
+            ssh_options_set(m_session, SSH_OPTIONS_HOSTKEYS, hostKeyAlgorithms.toStdString().c_str());
+        }
+
+        QFutureWatcher<int> watcher;
+        QFuture<int> future = QtConcurrent::run([this]() {
+            return ssh_connect(m_session);
+        });
+
+        QEventLoop wait;
+        connect(&watcher, &QFutureWatcher<ErrorCode>::finished, &wait, &QEventLoop::quit);
+        watcher.setFuture(future);
+        wait.exec(QEventLoop::ExcludeUserInputEvents);
+
+        if (watcher.result() == SSH_OK) {
+            return ErrorCode::NoError;
+        }
+
+        if (!hostKeyAlgorithms.isEmpty()
+            && QString(ssh_get_error(m_session)).contains(libsshHostKeyAlgorithmMismatchError)) {
+            return ErrorCode::SshHostKeyMismatchError;
+        }
+        return fromLibsshErrorCode();
+    }
+
+    QString Client::serverHostKey()
+    {
+        ssh_key key = nullptr;
+        if (ssh_get_server_publickey(m_session, &key) != SSH_OK) {
+            return QString();
+        }
+
+        QString hostKey;
+        unsigned char *hash = nullptr;
+        size_t hashLength = 0;
+        if (ssh_get_publickey_hash(key, SSH_PUBLICKEY_HASH_SHA256, &hash, &hashLength) == SSH_OK) {
+            const char *type = ssh_key_type_to_char(ssh_key_type(key));
+            char *fingerprint = ssh_get_fingerprint_hash(SSH_PUBLICKEY_HASH_SHA256, hash, hashLength);
+            if (type != nullptr && fingerprint != nullptr) {
+                hostKey = QString("%1 %2").arg(type, fingerprint);
+            }
+            ssh_string_free_char(fingerprint);
+            ssh_clean_pubkey_hash(&hash);
+        }
+        ssh_key_free(key);
+        return hostKey;
+    }
+
+    QString Client::hostKeyAlgorithms(const QString &hostKey)
+    {
+        const QString type = hostKey.section(' ', 0, 0);
+        if (type == "ssh-rsa") {
+            return "rsa-sha2-512,rsa-sha2-256";
+        }
+        return type;
+    }
+
+    ErrorCode Client::rejectHostKey(const ServerCredentials &credentials, const QString &seenHostKey)
+    {
+        QMutexLocker locker(&m_hostKeyRejectionMutex);
+        m_lastHostKeyRejection = { credentials.hostName, credentials.port, credentials.hostKey, seenHostKey };
+
+        if (credentials.hostKey.isEmpty()) {
+            qWarning() << "SSH server host key is not trusted yet";
+            return ErrorCode::SshHostKeyUnknownError;
+        }
+        qWarning() << "SSH server host key has changed";
+        return ErrorCode::SshHostKeyMismatchError;
+    }
+
+    HostKeyRejection Client::lastHostKeyRejection()
+    {
+        QMutexLocker locker(&m_hostKeyRejectionMutex);
+        return m_lastHostKeyRejection;
     }
 
     void Client::disconnectFromHost()

@@ -99,6 +99,7 @@ ExportController::ExportResult ExportController::generateConnectionConfig(const 
     adminConfig->userName.clear();
     adminConfig->password.clear();
     adminConfig->port = 0;
+    adminConfig->sshHostKey.clear();
 
     adminConfig->dns1 = dns.first;
     adminConfig->dns2 = dns.second;
