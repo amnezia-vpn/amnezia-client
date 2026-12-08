@@ -20,7 +20,6 @@
   "\\pipe\\ProtectedPrefix\\Administrators\\AmneziaWG\\AmneziaVPN"
 
 constexpr uint32_t WINDOWS_TUNNEL_MONITOR_TIMEOUT_MSEC = 2000;
-constexpr DWORD WINTUN_CREATION_EXIT_CODE = 3;
 
 namespace {
 Logger logger("WindowsTunnelService");
@@ -198,13 +197,8 @@ bool WindowsTunnelService::start(const QString& configData) {
     return false;
   }
 
-  logger.error() << "The tunnel service exited with status:"
+  logger.debug() << "The tunnel service exited with status:"
                  << status.dwWin32ExitCode << "-" << exitCodeToFailure(&status);
-
-  if (status.dwWin32ExitCode == ERROR_SERVICE_SPECIFIC_ERROR &&
-      status.dwServiceSpecificExitCode == WINTUN_CREATION_EXIT_CODE) {
-    WindowsUtils::logNetworkStackDiagnostics();
-  }
 
   emit backendFailure();
   return false;
@@ -303,11 +297,6 @@ static bool waitForServiceStatus(SC_HANDLE service, DWORD expectedStatus) {
 
     if (status.dwCurrentState == expectedStatus) {
       return true;
-    }
-
-    if (expectedStatus == SERVICE_RUNNING &&
-        status.dwCurrentState == SERVICE_STOPPED) {
-      return false;
     }
 
     logger.warning() << "The service is not in the right status yet.";

@@ -102,9 +102,7 @@ QString errorString(ErrorCode code) {
     case (ErrorCode::OpenVpnAdaptersInUseError): errorMessage = QObject::tr("Can't connect: another VPN connection is active"); break;
     case (ErrorCode::OpenVpnTapAdapterError): errorMessage = QObject::tr("Can't setup OpenVPN TAP network adapter"); break;
     case (ErrorCode::AddressPoolError): errorMessage = QObject::tr("VPN pool error: no available addresses"); break;
-    case (ErrorCode::XrayExecutableCrashed): errorMessage = QObject::tr("Can't start the XRay process"); break;
-    case (ErrorCode::Tun2SockExecutableCrashed): errorMessage = QObject::tr("The tun2socks process stopped unexpectedly"); break;
-    case (ErrorCode::Tun2SockAdapterCreationFailed): errorMessage = QObject::tr("Windows could not finish setting up the virtual network adapter. This usually means another program has broken the system network settings. Send the service log to support"); break;
+    case (ErrorCode::Tun2SockExecutableCrashed): errorMessage = QObject::tr("The tun2socks process stopped unexpectedly. Send the service log to support"); break;
 
     case (ErrorCode::ImportInvalidConfigError): errorMessage = QObject::tr("The config does not contain any containers and credentials for connecting to the server"); break;
     case (ErrorCode::ImportBackupFileUseRestoreInstead): errorMessage = QObject::tr("Backup files cannot be imported here. Use 'Restore from backup' instead."); break;

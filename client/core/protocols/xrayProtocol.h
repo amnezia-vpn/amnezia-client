@@ -35,10 +35,9 @@ private:
     int m_socksPort = 10808;
 
     QSharedPointer<IpcProcessInterfaceReplica> m_tun2socksProcess;
-    QString m_tun2socksErrorOutput;
-    bool m_tun2socksFinished = false;
-    static constexpr int tun2socksShutdownTimeoutMs = 2000;
-    static constexpr int tun2socksErrorBufferSize = 4096;
+    int m_tun2socksRetryCount = 0;
+    static constexpr int maxTun2SocksRetries = 5;
+    static constexpr int tun2socksRetryDelayMs = 400;
 
     // Owner token of the shared xray engine; a late stop with a stale token
     // won't kill an engine restarted by another consumer (e.g. the local proxy).

@@ -24,15 +24,6 @@ IpcServerProcess::IpcServerProcess(QObject *parent) :
         qDebug() << "IpcServerProcess errorOccurred " << error;
     });
 
-#ifdef Q_OS_WIN
-    connect(m_process.data(), QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-            [&](int exitCode, QProcess::ExitStatus){
-        if (exitCode != 0 && m_program == amnezia::PermittedProcess::Tun2Socks) {
-            WindowsUtils::logNetworkStackDiagnostics();
-        }
-    });
-#endif
-
 }
 
 IpcServerProcess::~IpcServerProcess()
