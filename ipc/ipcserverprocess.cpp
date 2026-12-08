@@ -47,6 +47,13 @@ void IpcServerProcess::start()
     }
 
     Utils::killProcessByName(m_process->program());
+
+#ifdef Q_OS_WIN
+    if (m_program == amnezia::PermittedProcess::Tun2Socks) {
+        WindowsUtils::ensureNetworkSetupService();
+    }
+#endif
+
     m_process->start();
     qDebug() << "IpcServerProcess started, " << m_process->program() << m_process->arguments();
 

@@ -18,6 +18,8 @@ class WindowsUtils final {
 
   static void logNetworkStackDiagnostics();
 
+  static bool ensureNetworkSetupService();
+
   // Force an application crash for testing
   static void forceCrash();
 };
