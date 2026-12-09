@@ -151,7 +151,7 @@ PageType {
 
                 onClicked: {
                     PageController.showBusyIndicator(true)
-                    InstallController.mountSftpDrive(ServersUiController.processedServerId, SftpConfigModel.port, SftpConfigModel.password, SftpConfigModel.username)
+                    InstallController.mountSftpDrive(ServersUiController.processedServerId)
                     PageController.showBusyIndicator(false)
                 }
             }

@@ -11,6 +11,7 @@ struct SftpProtocolConfig {
     QString port;
     QString userName;
     QString password;
+    QString hostPublicKey;
     
     QJsonObject toJson() const;
     static SftpProtocolConfig fromJson(const QJsonObject& json);

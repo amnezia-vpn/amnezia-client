@@ -1,5 +1,7 @@
 #include "sftpInstaller.h"
 
+#include <QRegularExpression>
+
 #include "core/utils/containerEnum.h"
 #include "core/utils/containers/containerUtils.h"
 #include "core/utils/protocolEnum.h"
@@ -47,7 +49,7 @@ ErrorCode SftpInstaller::extractConfigFromContainer(DockerContainer container, c
     };
 
     QString containerName = ContainerUtils::containerToString(container);
-    QString script = QString("sudo docker inspect --format '{{.Config.Cmd}}' %1").arg(containerName);
+    QString script = QString("sudo docker inspect --format '{{join .Config.Cmd \" \"}}' %1").arg(containerName);
 
     errorCode = sshSession->runScript(credentials, script, cbReadStdOut, cbReadStdErr);
     if (errorCode != ErrorCode::NoError) {
@@ -62,8 +64,40 @@ ErrorCode SftpInstaller::extractConfigFromContainer(DockerContainer container, c
     if (auto* sftpConfig = config.getSftpProtocolConfig()) {
         sftpConfig->userName = sftpInfo.at(0).trimmed();
         sftpConfig->password = sftpInfo.at(1).trimmed();
+        readHostPublicKey(container, credentials, sshSession, sftpConfig->hostPublicKey);
     }
-    
+
+    return ErrorCode::NoError;
+}
+
+QString SftpInstaller::parseHostPublicKey(const QString &output)
+{
+    static const QRegularExpression hostPublicKeyRegExp(QStringLiteral(R"((?:^|\n)\s*(ssh-ed25519 [A-Za-z0-9+/]+=*))"));
+    return hostPublicKeyRegExp.match(output).captured(1);
+}
+
+ErrorCode SftpInstaller::readHostPublicKey(DockerContainer container, const ServerCredentials &credentials,
+                                           SshSession *sshSession, QString &hostPublicKey)
+{
+    QString stdOut;
+    auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
+        stdOut += data + "\n";
+        return ErrorCode::NoError;
+    };
+
+    const QString script = QString("sudo docker exec %1 cat /etc/ssh/ssh_host_ed25519_key.pub")
+                                   .arg(ContainerUtils::containerToString(container));
+    const ErrorCode errorCode = sshSession->runScript(credentials, script, cbReadStdOut);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    const QString parsedHostPublicKey = parseHostPublicKey(stdOut);
+    if (parsedHostPublicKey.isEmpty()) {
+        return ErrorCode::ServerContainerMissingError;
+    }
+
+    hostPublicKey = parsedHostPublicKey;
     return ErrorCode::NoError;
 }
 

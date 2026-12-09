@@ -51,4 +51,15 @@ target_link_libraries(test_ssh_host_key PRIVATE
 
 add_test(NAME SshHostKeyTest COMMAND test_ssh_host_key)
 
+add_executable(test_sftp_host_key
+    testSftpHostKey.cpp
+)
+
+target_link_libraries(test_sftp_host_key PRIVATE
+    Qt6::Test
+    test_common
+)
+
+add_test(NAME SftpHostKeyTest COMMAND test_sftp_host_key)
+
 amnezia_copy_runtime_dlls()
