@@ -110,6 +110,9 @@ void CoreSignalHandlers::initErrorMessagesHandler()
 
     connect(m_coreController->m_installUiController, &InstallUiController::sshHostKeyRejected,
             m_coreController->m_pageController, qOverload<ErrorCode>(&PageController::showErrorMessage));
+
+    connect(m_coreController->m_installUiController, &InstallUiController::sshHostKeyConfirmationRequested,
+            m_coreController->m_pageController, &PageController::showSshHostKeyDrawer);
 }
 
 void CoreSignalHandlers::initSettingsSplitTunnelingHandler()

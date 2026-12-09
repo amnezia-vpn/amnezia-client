@@ -128,22 +128,17 @@ private slots:
         QCOMPARE(lastServerHostKey(), QString());
     }
 
-    void hostKeyErrorsOpenTheDrawer_data()
+    void hostKeyErrorsPointToServerManagement_data()
     {
         QTest::addColumn<ErrorCode>("errorCode");
-        QTest::addColumn<int>("drawerCount");
-        QTest::addColumn<int>("errorMessageCount");
 
-        QTest::newRow("changed key") << ErrorCode::SshHostKeyMismatchError << 1 << 0;
-        QTest::newRow("unknown key") << ErrorCode::SshHostKeyUnknownError << 1 << 0;
-        QTest::newRow("other ssh error") << ErrorCode::SshTimeoutError << 0 << 1;
+        QTest::newRow("changed key") << ErrorCode::SshHostKeyMismatchError;
+        QTest::newRow("unknown key") << ErrorCode::SshHostKeyUnknownError;
     }
 
-    void hostKeyErrorsOpenTheDrawer()
+    void hostKeyErrorsPointToServerManagement()
     {
         QFETCH(ErrorCode, errorCode);
-        QFETCH(int, drawerCount);
-        QFETCH(int, errorMessageCount);
 
         PageController *pageController = m_coreController->pageController();
         QSignalSpy drawerSpy(pageController, &PageController::showSshHostKeyDrawer);
@@ -151,17 +146,52 @@ private slots:
 
         emit pageController->showErrorMessage(errorCode);
 
-        QCOMPARE(drawerSpy.count(), drawerCount);
-        QCOMPARE(errorMessageSpy.count(), errorMessageCount);
+        QCOMPARE(drawerSpy.count(), 0);
+        QCOMPARE(errorMessageSpy.count(), 1);
+        QVERIFY(errorMessageSpy.at(0).at(0).toString().contains("server Management"));
     }
 
-    void containerStatusHostKeyErrorOpensTheDrawer()
+    void containerStatusHostKeyErrorShowsAMessage()
     {
-        QSignalSpy drawerSpy(m_coreController->pageController(), &PageController::showSshHostKeyDrawer);
+        PageController *pageController = m_coreController->pageController();
+        QSignalSpy drawerSpy(pageController, &PageController::showSshHostKeyDrawer);
+        QSignalSpy errorMessageSpy(pageController, qOverload<const QString &>(&PageController::showErrorMessage));
 
         emit m_coreController->m_installUiController->sshHostKeyRejected(ErrorCode::SshHostKeyUnknownError);
 
+        QCOMPARE(drawerSpy.count(), 0);
+        QCOMPARE(errorMessageSpy.count(), 1);
+    }
+
+    void hostKeyConfirmationRequestOpensTheDrawer()
+    {
+        QSignalSpy drawerSpy(m_coreController->pageController(), &PageController::showSshHostKeyDrawer);
+
+        emit m_coreController->m_installUiController->sshHostKeyConfirmationRequested();
+
         QCOMPARE(drawerSpy.count(), 1);
+    }
+
+    void trustedSshHostKeyOfServer()
+    {
+        InstallUiController *installUiController = m_coreController->m_installUiController;
+        m_coreController->m_installController->addEmptyServer(credentials(hostName, port));
+        const QString serverId = m_coreController->m_serversRepository->orderedServerIds().last();
+
+        QCOMPARE(installUiController->trustedSshHostKey(serverId), QString());
+        installUiController->trustSshHostKey(hostName, port, trustedHostKey);
+        QCOMPARE(installUiController->trustedSshHostKey(serverId), trustedHostKey);
+        QCOMPARE(installUiController->trustedSshHostKey(QStringLiteral("missing-server")), QString());
+    }
+
+    void trustingHostKeyIsAnnounced()
+    {
+        InstallUiController *installUiController = m_coreController->m_installUiController;
+        QSignalSpy trustedSpy(installUiController, &InstallUiController::sshHostKeyTrusted);
+
+        installUiController->trustSshHostKey(hostName, port, trustedHostKey);
+
+        QCOMPARE(trustedSpy.count(), 1);
     }
 };
 

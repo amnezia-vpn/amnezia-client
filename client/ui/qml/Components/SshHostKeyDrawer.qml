@@ -9,6 +9,7 @@ QuestionDrawer {
         const trustHostKey = function() {
             root.close()
             InstallController.trustSshHostKey(rejection.hostName, rejection.port, rejection.seenHostKey)
+            PageController.showNotificationMessage(qsTr("Server SSH key confirmed"))
         }
         const cancel = function() {
             root.close()

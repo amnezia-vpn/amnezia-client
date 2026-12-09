@@ -39,6 +39,7 @@ namespace libssh {
         ~Client() = default;
 
         ErrorCode connectToHost(const ServerCredentials &credentials);
+        ErrorCode checkHostKey(const ServerCredentials &credentials);
         void disconnectFromHost();
         ErrorCode executeCommand(const QString &data,
                                  const std::function<ErrorCode (const QString &, Client &)> &cbReadStdOut,
@@ -53,6 +54,7 @@ namespace libssh {
         static HostKeyRejection lastHostKeyRejection();
 
     private:
+        ErrorCode connectAndVerifyHostKey(const ServerCredentials &credentials);
         ErrorCode connectSession(const ServerCredentials &credentials, const QString &hostKeyAlgorithms);
         QString serverHostKey();
         static QString hostKeyAlgorithms(const QString &hostKey);

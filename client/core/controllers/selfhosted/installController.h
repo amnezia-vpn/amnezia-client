@@ -79,6 +79,7 @@ public:
 
     QString trustedSshHostKey(const QString &hostName, int port) const;
     void trustSshHostKey(const QString &hostName, int port, const QString &hostKey);
+    ErrorCode checkSshHostKey(const QString &serverId);
     
     ErrorCode mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password, const QString &username);
     void stopAllSftpMounts();

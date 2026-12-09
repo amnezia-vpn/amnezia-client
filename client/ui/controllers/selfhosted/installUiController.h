@@ -91,6 +91,8 @@ public slots:
 
     QVariantMap sshHostKeyRejection() const;
     void trustSshHostKey(const QString &hostName, int port, const QString &hostKey);
+    void checkSshHostKey(const QString &serverId);
+    QString trustedSshHostKey(const QString &serverId) const;
 
     void setEncryptedPassphrase(QString passphrase);
 
@@ -130,6 +132,9 @@ signals:
 
     void installationErrorOccurred(ErrorCode errorCode);
     void sshHostKeyRejected(ErrorCode errorCode);
+    void sshHostKeyTrusted();
+    void sshHostKeyConfirmationRequested();
+    void sshHostKeyMatched();
     void wrongInstallationUser(const QString &message);
 
     void xrayKeyMigrationNeedsConfirm(const QString &message);

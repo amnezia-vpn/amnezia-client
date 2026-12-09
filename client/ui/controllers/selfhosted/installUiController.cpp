@@ -666,7 +666,10 @@ bool InstallUiController::checkSshConnection()
     QString output;
     ErrorCode errorCode = m_installController->checkSshConnection(m_processedServerCredentials, output, passphraseCallback);
 
-    if (errorCode != ErrorCode::NoError) {
+    if (isSshHostKeyError(errorCode)) {
+        emit sshHostKeyConfirmationRequested();
+        return false;
+    } else if (errorCode != ErrorCode::NoError) {
         emit installationErrorOccurred(errorCode);
         return false;
     } else {
@@ -700,6 +703,32 @@ void InstallUiController::trustSshHostKey(const QString &hostName, int port, con
     if (m_processedServerCredentials.hostName == hostName && m_processedServerCredentials.port == port) {
         m_processedServerCredentials.hostKey = hostKey;
     }
+    emit sshHostKeyTrusted();
+}
+
+void InstallUiController::checkSshHostKey(const QString &serverId)
+{
+    InstallController *installController = m_installController;
+    auto *watcher = new QFutureWatcher<ErrorCode>(this);
+    QObject::connect(watcher, &QFutureWatcher<ErrorCode>::finished, this, [this, watcher]() {
+        const ErrorCode errorCode = watcher->result();
+        watcher->deleteLater();
+        if (isSshHostKeyError(errorCode)) {
+            emit sshHostKeyConfirmationRequested();
+        } else if (errorCode != ErrorCode::NoError) {
+            emit installationErrorOccurred(errorCode);
+        } else {
+            emit sshHostKeyMatched();
+        }
+    });
+    watcher->setFuture(
+            QtConcurrent::run([installController, serverId]() { return installController->checkSshHostKey(serverId); }));
+}
+
+QString InstallUiController::trustedSshHostKey(const QString &serverId) const
+{
+    const auto adminConfig = m_serversController->selfHostedAdminConfig(serverId);
+    return adminConfig.has_value() ? adminConfig->sshHostKey : QString();
 }
 
 void InstallUiController::setEncryptedPassphrase(QString passphrase)

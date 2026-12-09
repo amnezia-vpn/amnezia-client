@@ -163,6 +163,18 @@ private slots:
         QCOMPARE(rejection.seenHostKey, m_serverHostKey);
     }
 
+    void checkHostKeyDoesNotAuthenticate()
+    {
+        ServerCredentials credentials = credentialsWithHostKey(m_serverHostKey);
+        credentials.secretData = m_credentials.secretData + "-wrong";
+
+        libssh::Client client;
+        QCOMPARE(client.checkHostKey(credentials), ErrorCode::NoError);
+        QCOMPARE(client.checkHostKey(credentialsWithHostKey(QString())), ErrorCode::SshHostKeyUnknownError);
+        QCOMPARE(client.checkHostKey(credentialsWithHostKey(forgedHostKey(keyTypeOf(m_serverHostKey)))),
+                 ErrorCode::SshHostKeyMismatchError);
+    }
+
     void pinnedHostKeyTypeIsNegotiated()
     {
         const QString pinnedHostKey = forgedHostKey("ecdsa-sha2-nistp256");

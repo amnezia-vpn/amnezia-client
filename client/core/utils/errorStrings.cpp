@@ -85,8 +85,8 @@ QString errorString(ErrorCode code) {
     case(ErrorCode::SshPrivateKeyError): errorMessage = QObject::tr("Invalid private key or invalid passphrase entered"); break;
     case(ErrorCode::SshPrivateKeyFormatError): errorMessage = QObject::tr("The selected private key format is not supported, use openssh ED25519 key types or PEM key types"); break;
     case(ErrorCode::SshTimeoutError): errorMessage = QObject::tr("Timeout connecting to server"); break;
-    case(ErrorCode::SshHostKeyMismatchError): errorMessage = QObject::tr("The server's SSH host key has changed"); break;
-    case(ErrorCode::SshHostKeyUnknownError): errorMessage = QObject::tr("The server's SSH host key is not trusted yet"); break;
+    case(ErrorCode::SshHostKeyMismatchError): errorMessage = QObject::tr("The server's SSH key has changed. Check it in server Management"); break;
+    case(ErrorCode::SshHostKeyUnknownError): errorMessage = QObject::tr("The server's SSH key is not confirmed. Confirm it in server Management"); break;
 
     // Ssh scp errors
     case(ErrorCode::SshScpFailureError): errorMessage = QObject::tr("SCP error: Generic failure"); break;

@@ -35,23 +35,9 @@ namespace libssh {
         }
 
         if (m_session == nullptr) {
-            ErrorCode errorCode = connectSession(credentials, hostKeyAlgorithms(credentials.hostKey));
-            if (errorCode == ErrorCode::SshHostKeyMismatchError) {
-                disconnectFromHost();
-                errorCode = connectSession(credentials, QString());
-            }
+            const ErrorCode errorCode = connectAndVerifyHostKey(credentials);
             if (errorCode != ErrorCode::NoError) {
                 return errorCode;
-            }
-
-            const QString seenHostKey = serverHostKey();
-            if (seenHostKey.isEmpty()) {
-                disconnectFromHost();
-                return ErrorCode::SshInternalError;
-            }
-            if (seenHostKey != credentials.hostKey) {
-                disconnectFromHost();
-                return rejectHostKey(credentials, seenHostKey);
             }
 
             std::string authUsername = credentials.userName.toStdString();
@@ -93,6 +79,37 @@ namespace libssh {
                     return fromLibsshErrorCode();
                 }
             }
+        }
+        return ErrorCode::NoError;
+    }
+
+    ErrorCode Client::checkHostKey(const ServerCredentials &credentials)
+    {
+        disconnectFromHost();
+        const ErrorCode errorCode = connectAndVerifyHostKey(credentials);
+        disconnectFromHost();
+        return errorCode;
+    }
+
+    ErrorCode Client::connectAndVerifyHostKey(const ServerCredentials &credentials)
+    {
+        ErrorCode errorCode = connectSession(credentials, hostKeyAlgorithms(credentials.hostKey));
+        if (errorCode == ErrorCode::SshHostKeyMismatchError) {
+            disconnectFromHost();
+            errorCode = connectSession(credentials, QString());
+        }
+        if (errorCode != ErrorCode::NoError) {
+            return errorCode;
+        }
+
+        const QString seenHostKey = serverHostKey();
+        if (seenHostKey.isEmpty()) {
+            disconnectFromHost();
+            return ErrorCode::SshInternalError;
+        }
+        if (seenHostKey != credentials.hostKey) {
+            disconnectFromHost();
+            return rejectHostKey(credentials, seenHostKey);
         }
         return ErrorCode::NoError;
     }

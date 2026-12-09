@@ -1765,6 +1765,17 @@ void InstallController::trustSshHostKey(const QString &hostName, int port, const
     }
 }
 
+ErrorCode InstallController::checkSshHostKey(const QString &serverId)
+{
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+
+    libssh::Client client;
+    return client.checkHostKey(adminConfig->credentials());
+}
+
 ErrorCode InstallController::mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password,
                                             const QString &username)
 {

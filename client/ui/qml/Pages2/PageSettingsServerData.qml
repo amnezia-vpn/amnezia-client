@@ -16,6 +16,7 @@ PageType {
     id: root
 
     property bool isServerWithWriteAccess: ServersUiController.isProcessedServerHasWriteAccess()
+    property string trustedSshHostKey: InstallController.trustedSshHostKey(ServersUiController.processedServerId)
 
     function rebootServer() {
         if (ServersUiController.isDefaultServerCurrentlyProcessed() && ConnectionController.isConnected) {
@@ -45,6 +46,15 @@ PageType {
             PageController.showNotificationMessage(finishedMessage)
         }
 
+        function onSshHostKeyTrusted() {
+            root.trustedSshHostKey = InstallController.trustedSshHostKey(ServersUiController.processedServerId)
+        }
+
+        function onSshHostKeyMatched() {
+            PageController.showBusyIndicator(false)
+            PageController.showNotificationMessage(qsTr("The server's SSH key matches the confirmed one"))
+        }
+
         function onUpdateServerPackagesFinished(finishedMessage) {
             PageController.closePage()
 
@@ -72,6 +82,7 @@ PageType {
 
         function onProcessedServerIdChanged() {
             root.isServerWithWriteAccess = ServersUiController.isProcessedServerHasWriteAccess()
+            root.trustedSshHostKey = InstallController.trustedSshHostKey(ServersUiController.processedServerId)
         }
     }
 
@@ -90,6 +101,22 @@ PageType {
             anchors.right: parent.right
 
             spacing: 0
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: root.isServerWithWriteAccess
+
+                text: qsTr("Server SSH key")
+                subtitle: root.trustedSshHostKey !== "" ? qsTr("Confirmed") : qsTr("Not confirmed")
+
+                onClicked: {
+                    PageController.showBusyIndicator(true)
+                    InstallController.checkSshHostKey(ServersUiController.processedServerId)
+                }
+            }
 
             ListItemType {
                 Layout.fillWidth: true
