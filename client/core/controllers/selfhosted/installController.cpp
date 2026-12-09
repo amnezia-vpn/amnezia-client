@@ -46,7 +46,9 @@
 #include "core/utils/utilities.h"
 #include <QDesktopServices>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QSysInfo>
@@ -1543,9 +1545,20 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
 
     QMap<DockerContainer, ContainerConfig> containers = adminConfig->containers;
     bool hasNewContainers = false;
+    bool hasUpdatedSftpHostPublicKey = false;
 
     QString clientName = QString("Admin [%1]").arg(QSysInfo::prettyProductName());
     for (auto iterator = installedContainers.begin(); iterator != installedContainers.end(); iterator++) {
+        if (iterator.key() == DockerContainer::Sftp && containers.contains(iterator.key())) {
+            auto *storedSftpConfig = containers[iterator.key()].getSftpProtocolConfig();
+            const auto *scannedSftpConfig = iterator.value().getSftpProtocolConfig();
+            if (storedSftpConfig && scannedSftpConfig && !scannedSftpConfig->hostPublicKey.isEmpty()
+                && storedSftpConfig->hostPublicKey != scannedSftpConfig->hostPublicKey) {
+                storedSftpConfig->hostPublicKey = scannedSftpConfig->hostPublicKey;
+                hasUpdatedSftpHostPublicKey = true;
+            }
+        }
+
         if (!containers.contains(iterator.key())) {
             ContainerConfig containerConfig = iterator.value();
             errorCode = processContainerForAdmin(iterator.key(), containerConfig, credentials, sshSession,
@@ -1565,7 +1578,7 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
         }
     }
 
-    if (hasNewContainers) {
+    if (hasNewContainers || hasUpdatedSftpHostPublicKey) {
         adminConfig->containers = containers;
         m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
     }
@@ -1776,67 +1789,185 @@ ErrorCode InstallController::checkSshHostKey(const QString &serverId)
     return client.checkHostKey(adminConfig->credentials());
 }
 
-ErrorCode InstallController::mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password,
-                                            const QString &username)
+#ifdef AMNEZIA_DESKTOP
+namespace
 {
-    QString mountPath;
-    QString cmd;
-    QString hostname = credentials.hostName;
+    const QString sftpHostKeyAlias = QStringLiteral("amnezia-sftp");
 
-#ifdef Q_OS_WINDOWS
-    mountPath = Utils::getNextDriverLetter() + ":";
-    cmd = "C:\\Program Files\\SSHFS-Win\\bin\\sshfs.exe";
-#elif defined AMNEZIA_DESKTOP
-    mountPath = QString("%1/sftp:%2:%3").arg(QStandardPaths::writableLocation(QStandardPaths::HomeLocation), hostname, port);
-    QDir dir(mountPath);
-    if (!dir.exists()) {
-        dir.mkpath(mountPath);
+    QString sshfsExecutablePath()
+    {
+    #ifdef Q_OS_WINDOWS
+        const QString path = QStringLiteral("C:\\Program Files\\SSHFS-Win\\bin\\sshfs.exe");
+        return QFileInfo::exists(path) ? path : QString();
+    #elif defined(Q_OS_MACOS)
+        return QStandardPaths::findExecutable(QStringLiteral("sshfs"), { QStringLiteral("/usr/local/bin") });
+    #else
+        return QStandardPaths::findExecutable(QStringLiteral("sshfs"));
+    #endif
     }
 
-    cmd = "/usr/local/bin/sshfs";
+    QString writeSftpKnownHosts(const QString &hostName, const QString &port, const QString &hostPublicKey)
+    {
+        const QDir knownHostsDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                                 + QStringLiteral("/sftp_known_hosts"));
+        if (!knownHostsDir.mkpath(QStringLiteral("."))) {
+            return QString();
+        }
+
+        static const QRegularExpression unsafeFileNameChars(QStringLiteral("[^A-Za-z0-9._-]"));
+        const QString fileName = QString("%1_%2").arg(hostName, port).replace(unsafeFileNameChars, QStringLiteral("_"));
+
+        QSaveFile file(knownHostsDir.filePath(fileName));
+        if (!file.open(QIODevice::WriteOnly)) {
+            return QString();
+        }
+        file.write(QString("%1 %2\n").arg(sftpHostKeyAlias, hostPublicKey).toUtf8());
+        if (!file.commit()) {
+            return QString();
+        }
+        return QDir::fromNativeSeparators(file.fileName());
+    }
+
+    QString quotedIfContainsSpaces(const QString &value)
+    {
+        static const QRegularExpression whitespace(QStringLiteral("\\s"));
+        return value.contains(whitespace) ? QString("\"%1\"").arg(value) : value;
+    }
+
+    ErrorCode sshfsConnectionFailure(const QString &output)
+    {
+        if (output.contains(QLatin1String("Host key verification failed"))
+            || output.contains(QLatin1String("no matching host key type found"))) {
+            return ErrorCode::SftpHostKeyMismatchError;
+        }
+        if (output.contains(QLatin1String("Permission denied ("))) {
+            return ErrorCode::SftpMountError;
+        }
+        return ErrorCode::NoError;
+    }
+}
+#endif
+
+ErrorCode InstallController::mountSftpDrive(const QString &serverId)
+{
+#ifdef AMNEZIA_DESKTOP
+    auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value() || !adminConfig->containers.contains(DockerContainer::Sftp)) {
+        return ErrorCode::InternalError;
+    }
+    const ServerCredentials credentials = adminConfig->credentials();
+    SftpProtocolConfig *sftpConfig = adminConfig->containers[DockerContainer::Sftp].getSftpProtocolConfig();
+    if (!sftpConfig) {
+        return ErrorCode::InternalError;
+    }
+
+    if (sftpConfig->hostPublicKey.isEmpty()
+        || SftpInstaller::parseHostPublicKey(sftpConfig->hostPublicKey) != sftpConfig->hostPublicKey) {
+        SshSession sshSession;
+        const ErrorCode errorCode = SftpInstaller::readHostPublicKey(DockerContainer::Sftp, credentials, &sshSession,
+                                                                     sftpConfig->hostPublicKey);
+        if (errorCode != ErrorCode::NoError) {
+            return errorCode;
+        }
+        m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
+    }
+
+    const QString sshfsPath = sshfsExecutablePath();
+    if (sshfsPath.isEmpty()) {
+        return ErrorCode::SshfsExecutableMissing;
+    }
+
+    const QString knownHostsPath = writeSftpKnownHosts(credentials.hostName, sftpConfig->port, sftpConfig->hostPublicKey);
+    if (knownHostsPath.isEmpty()) {
+        return ErrorCode::SftpMountError;
+    }
+
+    #ifdef Q_OS_WINDOWS
+    const QString mountPath = Utils::getNextDriverLetter() + ":";
+    #else
+    const QString mountPath = QString("%1/sftp:%2:%3")
+                                      .arg(QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
+                                           credentials.hostName, sftpConfig->port);
+    QDir().mkpath(mountPath);
+    #endif
+
+    for (const QSharedPointer<QProcess> &runningProcess : m_sftpMountProcesses) {
+        if (runningProcess->state() != QProcess::NotRunning && runningProcess->arguments().value(1) == mountPath) {
+            return ErrorCode::NoError;
+        }
+    }
+
+    QStringList arguments = { QString("%1@%2:/").arg(sftpConfig->userName, credentials.hostName),
+                              mountPath,
+                              QStringLiteral("-f"),
+                              QStringLiteral("-o"),
+                              QStringLiteral("port=") + sftpConfig->port,
+                              QStringLiteral("-o"),
+                              QStringLiteral("reconnect"),
+                              QStringLiteral("-o"),
+                              QStringLiteral("password_stdin"),
+                              QStringLiteral("-o"),
+                              QStringLiteral("StrictHostKeyChecking=yes"),
+                              QStringLiteral("-o"),
+                              QStringLiteral("UserKnownHostsFile=") + quotedIfContainsSpaces(knownHostsPath),
+                              QStringLiteral("-o"),
+                              QStringLiteral("GlobalKnownHostsFile=/dev/null"),
+                              QStringLiteral("-o"),
+                              QStringLiteral("HostKeyAlias=") + sftpHostKeyAlias,
+                              QStringLiteral("-o"),
+                              QStringLiteral("HostKeyAlgorithms=ssh-ed25519") };
+    #ifdef Q_OS_WINDOWS
+    arguments << QStringLiteral("-o") << QStringLiteral("rellinks") << QStringLiteral("-o")
+              << QStringLiteral("fstypename=SSHFS") << QStringLiteral("-o")
+              << QStringLiteral("ssh_command=/usr/bin/ssh.exe");
+    #endif
 
     QSharedPointer<QProcess> process(new QProcess(this));
-    process->setProcessChannelMode(QProcess::MergedChannels);
+    QProcess *mountProcess = process.get();
+    auto output = QSharedPointer<QString>::create();
+    auto failureReported = QSharedPointer<bool>::create(false);
+    mountProcess->setProcessChannelMode(QProcess::MergedChannels);
+    mountProcess->setProgram(sshfsPath);
+    mountProcess->setArguments(arguments);
 
-    connect(process.get(), &QProcess::readyRead, this, [process, mountPath]() {
-        QString s = process->readAll();
-        if (s.contains("The service sshfs has been started")) {
+    const QString password = sftpConfig->password;
+    connect(mountProcess, &QProcess::started, this,
+            [mountProcess, password]() { mountProcess->write((password + "\n").toUtf8()); });
+    connect(mountProcess, &QProcess::readyRead, this, [this, mountProcess, output, failureReported, mountPath]() {
+        const QString chunk = QString::fromUtf8(mountProcess->readAll());
+        output->append(chunk);
+        if (chunk.contains("The service sshfs has been started")) {
             QDesktopServices::openUrl(QUrl("file:///" + mountPath));
         }
-        qDebug() << s;
+        const ErrorCode connectionFailure = *failureReported ? ErrorCode::NoError : sshfsConnectionFailure(*output);
+        if (connectionFailure != ErrorCode::NoError) {
+            *failureReported = true;
+            logger.warning() << "sshfs failed to connect to SFTP, error" << static_cast<int>(connectionFailure);
+            emit sftpMountFailed(connectionFailure);
+            mountProcess->terminate();
+        }
     });
+    connect(mountProcess, &QProcess::errorOccurred, this, [this, failureReported](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart && !*failureReported) {
+            *failureReported = true;
+            emit sftpMountFailed(ErrorCode::SftpMountError);
+        }
+    });
+    connect(mountProcess, &QProcess::finished, this,
+            [this, failureReported](int exitCode, QProcess::ExitStatus exitStatus) {
+                // fuse-t sshfs dies with SIGPIPE when the user unmounts the drive, so a crash is a normal end
+                if (*failureReported || exitStatus == QProcess::CrashExit || exitCode == 0) {
+                    return;
+                }
+                *failureReported = true;
+                logger.warning() << "sshfs exited with code" << exitCode;
+                emit sftpMountFailed(ErrorCode::SftpMountError);
+            });
 
-    process->setProgram(cmd);
-
-    QString args = QString("%1@%2:/ %3 "
-                           "-o port=%4 "
-                           "-f "
-                           "-o reconnect "
-                           "-o rellinks "
-                           "-o fstypename=SSHFS "
-                           "-o ssh_command=/usr/bin/ssh.exe "
-                           "-o UserKnownHostsFile=/dev/null "
-                           "-o StrictHostKeyChecking=no "
-                           "-o password_stdin")
-                           .arg(username, hostname, mountPath, port);
-
-    process->setArguments(args.split(" ", Qt::SkipEmptyParts));
-    process->start();
-    process->waitForStarted(50);
-    if (process->state() != QProcess::Running) {
-        qDebug() << "mountSftpDrive process not started";
-        qDebug() << args;
-        return ErrorCode::ServerContainerMissingError;
-    } else {
-        process->write((password + "\n").toUtf8());
-    }
-
+    mountProcess->start();
     m_sftpMountProcesses.append(process);
 #else
-    Q_UNUSED(mountPath);
-    Q_UNUSED(cmd);
-    Q_UNUSED(password);
-    return ErrorCode::NoError;
+    Q_UNUSED(serverId);
 #endif
 
     return ErrorCode::NoError;
@@ -1844,8 +1975,16 @@ ErrorCode InstallController::mountSftpDrive(const ServerCredentials &credentials
 
 void InstallController::stopAllSftpMounts()
 {
+#ifdef AMNEZIA_DESKTOP
+    for (const QSharedPointer<QProcess> &process : m_sftpMountProcesses) {
+        process->disconnect(this);
+    }
+#endif
 #ifdef Q_OS_WINDOWS
     for (QSharedPointer<QProcess> process : m_sftpMountProcesses) {
+        if (process->state() == QProcess::NotRunning) {
+            continue;
+        }
         Utils::signalCtrl(process->processId(), CTRL_C_EVENT);
         process->kill();
         process->waitForFinished();
@@ -1943,6 +2082,10 @@ void InstallController::updateContainerConfigAfterInstallation(DockerContainer c
             if (mHost.hasMatch() && tProxyConfig->hostname.isEmpty()) {
                 tProxyConfig->hostname = mHost.captured(1);
             }
+        }
+    } else if (container == DockerContainer::Sftp) {
+        if (auto *sftpConfig = containerConfig.getSftpProtocolConfig()) {
+            sftpConfig->hostPublicKey = SftpInstaller::parseHostPublicKey(stdOut);
         }
     }
 }

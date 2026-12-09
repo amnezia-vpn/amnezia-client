@@ -23,6 +23,9 @@ QJsonObject SftpProtocolConfig::toJson() const
     if (!password.isEmpty()) {
         obj[configKey::password] = password;
     }
+    if (!hostPublicKey.isEmpty()) {
+        obj[configKey::hostPublicKey] = hostPublicKey;
+    }
     
     return obj;
 }
@@ -34,6 +37,7 @@ SftpProtocolConfig SftpProtocolConfig::fromJson(const QJsonObject& json)
     config.port = json.value(configKey::port).toString();
     config.userName = json.value(configKey::userName).toString();
     config.password = json.value(configKey::password).toString();
+    config.hostPublicKey = json.value(configKey::hostPublicKey).toString();
     
     return config;
 }

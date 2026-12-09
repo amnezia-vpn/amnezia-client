@@ -87,6 +87,8 @@ QString errorString(ErrorCode code) {
     case(ErrorCode::SshTimeoutError): errorMessage = QObject::tr("Timeout connecting to server"); break;
     case(ErrorCode::SshHostKeyMismatchError): errorMessage = QObject::tr("The server's SSH key has changed. Check it in server Management"); break;
     case(ErrorCode::SshHostKeyUnknownError): errorMessage = QObject::tr("The server's SSH key is not confirmed. Confirm it in server Management"); break;
+    case(ErrorCode::SftpHostKeyMismatchError): errorMessage = QObject::tr("The SFTP server key does not match the saved one. If SFTP was reinstalled, check the server for previously installed Amnezia services to update the key"); break;
+    case(ErrorCode::SftpMountError): errorMessage = QObject::tr("Failed to mount the SFTP folder"); break;
 
     // Ssh scp errors
     case(ErrorCode::SshScpFailureError): errorMessage = QObject::tr("SCP error: Generic failure"); break;
@@ -98,6 +100,7 @@ QString errorString(ErrorCode code) {
     // Distro errors
     case (ErrorCode::OpenVpnExecutableMissing): errorMessage = QObject::tr("OpenVPN executable missing"); break;
     case (ErrorCode::AmneziaServiceConnectionFailed): errorMessage = QObject::tr("Amnezia helper service error"); break;
+    case (ErrorCode::SshfsExecutableMissing): errorMessage = QObject::tr("SSHFS is not installed. Install it following the instructions on this page"); break;
     case (ErrorCode::OpenSslFailed): errorMessage = QObject::tr("OpenSSL failed"); break;
 
     // VPN errors

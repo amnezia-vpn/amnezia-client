@@ -81,7 +81,7 @@ public:
     void trustSshHostKey(const QString &hostName, int port, const QString &hostKey);
     ErrorCode checkSshHostKey(const QString &serverId);
     
-    ErrorCode mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password, const QString &username);
+    ErrorCode mountSftpDrive(const QString &serverId);
     void stopAllSftpMounts();
 
     void cancelInstallation();
@@ -97,6 +97,7 @@ public:
 signals:
     void configValidated(bool isValid);
     void validationErrorOccurred(ErrorCode errorCode);
+    void sftpMountFailed(ErrorCode errorCode);
 
     void serverIsBusy(const bool isBusy);
     void cancelInstallationRequested();

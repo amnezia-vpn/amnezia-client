@@ -85,7 +85,7 @@ public slots:
 
     QRegularExpression ipAddressRegExp();
 
-    void mountSftpDrive(const QString &serverId, const QString &port, const QString &password, const QString &username);
+    void mountSftpDrive(const QString &serverId);
 
     bool checkSshConnection();
 
@@ -132,6 +132,7 @@ signals:
 
     void installationErrorOccurred(ErrorCode errorCode);
     void sshHostKeyRejected(ErrorCode errorCode);
+    void sftpMountFailed(ErrorCode errorCode);
     void sshHostKeyTrusted();
     void sshHostKeyConfirmationRequested();
     void sshHostKeyMatched();

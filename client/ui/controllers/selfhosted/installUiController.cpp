@@ -81,6 +81,7 @@ InstallUiController::InstallUiController(InstallController *installController,
 {
     connect(m_installController, &InstallController::configValidated, this, &InstallUiController::configValidated);
     connect(m_installController, &InstallController::validationErrorOccurred, this, &InstallUiController::installationErrorOccurred);
+    connect(m_installController, &InstallController::sftpMountFailed, this, &InstallUiController::sftpMountFailed);
 }
 
 InstallUiController::~InstallUiController()
@@ -637,10 +638,9 @@ void InstallUiController::setProcessedServerCredentials(const QString &hostName,
     }
 }
 
-void InstallUiController::mountSftpDrive(const QString &serverId, const QString &port, const QString &password, const QString &username)
+void InstallUiController::mountSftpDrive(const QString &serverId)
 {
-    ServerCredentials serverCredentials = m_serversController->getServerCredentials(serverId);
-    ErrorCode errorCode = m_installController->mountSftpDrive(serverCredentials, port, password, username);
+    ErrorCode errorCode = m_installController->mountSftpDrive(serverId);
     if (errorCode != ErrorCode::NoError) {
         emit installationErrorOccurred(errorCode);
     }

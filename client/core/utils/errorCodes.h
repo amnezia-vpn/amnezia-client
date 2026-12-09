@@ -58,6 +58,8 @@ namespace amnezia
         SshTimeoutError = 305,
         SshHostKeyMismatchError = 306,
         SshHostKeyUnknownError = 307,
+        SftpHostKeyMismatchError = 308,
+        SftpMountError = 309,
 
         // Ssh scp errors
         SshScpFailureError = 400,
@@ -72,6 +74,7 @@ namespace amnezia
         ExecutableMissing = 604,
         XrayExecutableMissing = 605,
         Tun2SockExecutableMissing = 606,
+        SshfsExecutableMissing = 607,
 
         // VPN errors
         OpenVpnAdaptersInUseError = 700,

@@ -13,6 +13,7 @@ namespace amnezia
         constexpr QLatin1String password("password");
         constexpr QLatin1String port("port");
         constexpr QLatin1String sshHostKey("sshHostKey");
+        constexpr QLatin1String hostPublicKey("hostPublicKey");
         constexpr QLatin1String localPort("local_port");
         constexpr QLatin1String cascadeEndpoint("cascade_endpoint");
         constexpr QLatin1String cascadePort("cascade_port");
