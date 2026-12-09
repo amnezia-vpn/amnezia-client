@@ -405,8 +405,13 @@ bool WindowsRouteMonitor::addExclusionRoutes(
     InitializeIpForwardEntry(data);
     if (ipv6) {
       Q_IPV6ADDR buf = addr.toIPv6Address();
-      memcpy(&data->DestinationPrefix.Prefix.Ipv6.sin6_addr, &buf,
-             sizeof(buf));
+      if (memcpy_s(&data->DestinationPrefix.Prefix.Ipv6.sin6_addr,
+                   sizeof(data->DestinationPrefix.Prefix.Ipv6.sin6_addr), &buf,
+                   sizeof(buf)) != 0) {
+        delete data;
+        success = false;
+        continue;
+      }
       data->DestinationPrefix.Prefix.Ipv6.sin6_family = AF_INET6;
     } else {
       data->DestinationPrefix.Prefix.Ipv4.sin_addr.s_addr =
