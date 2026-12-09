@@ -10,6 +10,13 @@
     #include <unistd.h>
 #endif
 
+#if defined(Q_OS_WIN) && defined(Q_PROCESSOR_X86_64)
+    #include <QCoreApplication>
+    #include <QDir>
+
+    #include <windows.h>
+#endif
+
 using namespace amnezia;
 
 namespace
@@ -66,6 +73,43 @@ namespace
         }
     }
 
+#if defined(Q_OS_WIN) && defined(Q_PROCESSOR_X86_64)
+    const QString splitTunnelServiceName = QStringLiteral("AmneziaVPNSplitTunnel");
+
+    QStringList excludedAppPaths(const TunnelConfig &config)
+    {
+        if (static_cast<AppsRouteMode>(config.appsRouteMode()) == AppsRouteMode::VpnAllExceptApps) {
+            return config.apps();
+        }
+        if (!config.apps().isEmpty()) {
+            qWarning() << "XtunController: xtun supports only excluding apps from the VPN";
+        }
+        return {};
+    }
+
+    void installSplitTunnelDriver()
+    {
+        const SC_HANDLE manager = ::OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CREATE_SERVICE);
+        if (!manager) {
+            qWarning() << "XtunController: failed to open the service manager:" << ::GetLastError();
+            return;
+        }
+
+        const QString driverPath =
+                QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + "/mullvad-split-tunnel.sys");
+        const SC_HANDLE service = ::CreateServiceW(
+                manager, reinterpret_cast<LPCWSTR>(splitTunnelServiceName.utf16()), L"Amnezia Split Tunnel Service",
+                SERVICE_QUERY_STATUS, SERVICE_KERNEL_DRIVER, SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL,
+                reinterpret_cast<LPCWSTR>(driverPath.utf16()), nullptr, nullptr, nullptr, nullptr, nullptr);
+        if (service) {
+            ::CloseServiceHandle(service);
+        } else if (const DWORD error = ::GetLastError(); error != ERROR_SERVICE_EXISTS) {
+            qWarning() << "XtunController: failed to install the split tunnel driver:" << error;
+        }
+        ::CloseServiceHandle(manager);
+    }
+#endif
+
     ErrorCode errorCode(int xtunError)
     {
         return xtunError == LIBXTUN_ERR_UNSUPPORTED ? ErrorCode::NotImplementedError : ErrorCode::InternalError;
@@ -112,6 +156,21 @@ ErrorCode XtunController::up(const TunnelConfig &config)
     opts.macos_group = static_cast<int>(::getegid());
 #endif
 
+#if defined(Q_OS_WIN) && defined(Q_PROCESSOR_X86_64)
+    const std::vector<std::string> excludedApps = toStdStrings(excludedAppPaths(config));
+    const std::vector<const char *> excludedAppsArgv = toArgv(excludedApps);
+    const std::string splitServiceName = splitTunnelServiceName.toStdString();
+    if (!excludedApps.empty()) {
+        installSplitTunnelDriver();
+        opts.excluded_apps = excludedAppsArgv.data();
+        opts.split_service_name = splitServiceName.c_str();
+    }
+#else
+    if (!config.apps().isEmpty()) {
+        qWarning() << "XtunController::up: xtun supports app split tunneling only on Windows x64";
+    }
+#endif
+
     if (const int error = libxtun_tunnel_new(&m_tunnel, &opts); error != LIBXTUN_OK) {
         qCritical() << "XtunController::up: failed to create tunnel:" << libxtun_strerror(error);
         return errorCode(error);
@@ -155,10 +214,6 @@ ErrorCode XtunController::createProxy(const TunnelConfig &config, std::unique_pt
     if (!proto) {
         qWarning() << "XtunController::createProxy: xtun does not support protocol" << config.proto();
         return ErrorCode::NotImplementedError;
-    }
-
-    if (!config.apps().isEmpty()) {
-        qWarning() << "XtunController::createProxy: xtun does not support app split tunneling yet";
     }
 
     auto created = std::make_unique<Proxy>();

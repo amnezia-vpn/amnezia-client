@@ -115,6 +115,17 @@ if(WIN32)
         DESTINATION ${CMAKE_INSTALL_BINDIR}
         COMPONENT AmneziaVPN
     )
+
+    find_package(win-split-tunnel REQUIRED)
+    add_custom_command(TARGET ${PROJECT} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${WIN_SPLIT_TUNNEL_BIN}"
+            "$<TARGET_FILE_DIR:${PROJECT}>"
+    )
+    install(DIRECTORY "${WIN_SPLIT_TUNNEL_BIN}/"
+        DESTINATION ${CMAKE_INSTALL_BINDIR}
+        COMPONENT AmneziaVPN
+    )
 endif()
 
 # install target
