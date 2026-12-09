@@ -365,71 +365,82 @@ void WindowsRouteMonitor::updateCapturedRoutes(int family, void* ptable) {
   }
 }
 
+bool WindowsRouteMonitor::addExclusionRoutes(
+    const QList<IPAddress>& prefixes) {
+  PMIB_IPFORWARD_TABLE2 tables[2] = {nullptr, nullptr};
+  bool success = true;
+
+  auto tableFor = [&](int family) -> PMIB_IPFORWARD_TABLE2 {
+    const int index = family == AF_INET ? 0 : 1;
+    if (tables[index] == nullptr) {
+      DWORD result = GetIpForwardTable2(family, &tables[index]);
+      if (result != NO_ERROR) {
+        logger.error() << "Failed to fetch routing table:" << result;
+        tables[index] = nullptr;
+        return nullptr;
+      }
+      updateInterfaceMetrics(family);
+      updateCapturedRoutes(family, tables[index]);
+    }
+    return tables[index];
+  };
+
+  for (const IPAddress& prefix : prefixes) {
+    QHostAddress addr = prefix.address();
+    if (addr.isLoopback() || addr.isBroadcast() || addr.isLinkLocal() ||
+        addr.isMulticast() || m_exclusionRoutes.contains(prefix)) {
+      continue;
+    }
+
+    const bool ipv6 = addr.protocol() == QAbstractSocket::IPv6Protocol;
+    const int family = ipv6 ? AF_INET6 : AF_INET;
+    PMIB_IPFORWARD_TABLE2 table = tableFor(family);
+    if (table == nullptr) {
+      success = false;
+      continue;
+    }
+
+    MIB_IPFORWARD_ROW2* data = new MIB_IPFORWARD_ROW2;
+    InitializeIpForwardEntry(data);
+    if (ipv6) {
+      Q_IPV6ADDR buf = addr.toIPv6Address();
+      memcpy(&data->DestinationPrefix.Prefix.Ipv6.sin6_addr, &buf,
+             sizeof(buf));
+      data->DestinationPrefix.Prefix.Ipv6.sin6_family = AF_INET6;
+    } else {
+      data->DestinationPrefix.Prefix.Ipv4.sin_addr.s_addr =
+          htonl(addr.toIPv4Address());
+      data->DestinationPrefix.Prefix.Ipv4.sin_family = AF_INET;
+    }
+    data->DestinationPrefix.PrefixLength = prefix.prefixLength();
+    data->NextHop.si_family = data->DestinationPrefix.Prefix.si_family;
+
+    data->ValidLifetime = 0xffffffff;
+    data->PreferredLifetime = 0xffffffff;
+    data->Metric = EXCLUSION_ROUTE_METRIC;
+    data->Protocol = MIB_IPPROTO_NETMGMT;
+    data->Loopback = false;
+    data->AutoconfigureAddress = false;
+    data->Publish = false;
+    data->Immortal = false;
+    data->Age = 0;
+
+    updateExclusionRoute(data, table);
+    m_exclusionRoutes[prefix] = data;
+  }
+
+  for (PMIB_IPFORWARD_TABLE2 table : tables) {
+    if (table != nullptr) {
+      FreeMibTable(table);
+    }
+  }
+  return success;
+}
+
 bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
-  logger.debug() << "Adding exclusion route for" << prefix.toString();
-
-  // Silently ignore non-routeable addresses.
-  QHostAddress addr = prefix.address();
-  if (addr.isLoopback() || addr.isBroadcast() || addr.isLinkLocal() ||
-      addr.isMulticast()) {
-    return true;
-  }
-
-  if (m_exclusionRoutes.contains(prefix)) {
-    logger.warning() << "Exclusion route already exists";
-    return false;
-  }
-
-  // Allocate and initialize the MIB routing table row.
-  MIB_IPFORWARD_ROW2* data = new MIB_IPFORWARD_ROW2;
-  InitializeIpForwardEntry(data);
-  if (prefix.address().protocol() == QAbstractSocket::IPv6Protocol) {
-    Q_IPV6ADDR buf = prefix.address().toIPv6Address();
-
-    memcpy(&data->DestinationPrefix.Prefix.Ipv6.sin6_addr, &buf, sizeof(buf));
-    data->DestinationPrefix.Prefix.Ipv6.sin6_family = AF_INET6;
-    data->DestinationPrefix.PrefixLength = prefix.prefixLength();
-  } else {
-    quint32 buf = prefix.address().toIPv4Address();
-
-    data->DestinationPrefix.Prefix.Ipv4.sin_addr.s_addr = htonl(buf);
-    data->DestinationPrefix.Prefix.Ipv4.sin_family = AF_INET;
-    data->DestinationPrefix.PrefixLength = prefix.prefixLength();
-  }
-  data->NextHop.si_family = data->DestinationPrefix.Prefix.si_family;
-
-  // Set the rest of the flags for a static route.
-  data->ValidLifetime = 0xffffffff;
-  data->PreferredLifetime = 0xffffffff;
-  data->Metric = EXCLUSION_ROUTE_METRIC;
-  data->Protocol = MIB_IPPROTO_NETMGMT;
-  data->Loopback = false;
-  data->AutoconfigureAddress = false;
-  data->Publish = false;
-  data->Immortal = false;
-  data->Age = 0;
-
-  PMIB_IPFORWARD_TABLE2 table;
-  int family;
-  if (prefix.address().protocol() == QAbstractSocket::IPv6Protocol) {
-    family = AF_INET6;
-  } else {
-    family = AF_INET;
-  }
-
-  DWORD result = GetIpForwardTable2(family, &table);
-  if (result != NO_ERROR) {
-    logger.error() << "Failed to fetch routing table:" << result;
-    delete data;
-    return false;
-  }
-  updateInterfaceMetrics(family);
-  updateCapturedRoutes(family, table);
-  updateExclusionRoute(data, table);
-  FreeMibTable(table);
-
-  m_exclusionRoutes[prefix] = data;
-  return true;
+  QList<IPAddress> prefixes;
+  prefixes.append(prefix);
+  return addExclusionRoutes(prefixes);
 }
 
 bool WindowsRouteMonitor::deleteExclusionRoute(const IPAddress& prefix) {

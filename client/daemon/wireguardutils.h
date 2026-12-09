@@ -47,6 +47,16 @@ class WireguardUtils : public QObject {
   virtual bool addExclusionRoute(const IPAddress& prefix) = 0;
   virtual bool deleteExclusionRoute(const IPAddress& prefix) = 0;
 
+  virtual bool addExclusionRoutes(const QList<IPAddress>& prefixes) {
+    bool success = true;
+    for (const IPAddress& prefix : prefixes) {
+      if (!addExclusionRoute(prefix)) {
+        success = false;
+      }
+    }
+    return success;
+  }
+
   virtual bool excludeLocalNetworks(const QList<IPAddress>& addresses) = 0;
 };
 
