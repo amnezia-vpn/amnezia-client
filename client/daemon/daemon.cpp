@@ -209,7 +209,20 @@ bool Daemon::parseStringList(const QJsonObject& obj, const QString& name,
   return true;
 }
 
+bool Daemon::addExclusionRoute(const IPAddress& prefix) {
+  if (m_excludedAddrSet.contains(prefix)) {
+    m_excludedAddrSet[prefix]++;
+    return true;
+  }
+  if (!wgutils()->addExclusionRoute(prefix)) {
+    return false;
+  }
+  m_excludedAddrSet[prefix] = 1;
+  return true;
+}
+
 bool Daemon::addExclusionRoutes(const QStringList& addresses) {
+#ifdef Q_OS_WIN
   QHash<IPAddress, int> pending;
   for (const QString& address : addresses) {
     IPAddress prefix(address);
@@ -231,6 +244,15 @@ bool Daemon::addExclusionRoutes(const QStringList& addresses) {
     m_excludedAddrSet[i.key()] = i.value();
   }
   return true;
+#else
+  bool success = true;
+  for (const QString& address : addresses) {
+    if (!addExclusionRoute(IPAddress(address))) {
+      success = false;
+    }
+  }
+  return success;
+#endif
 }
 
 bool Daemon::delExclusionRoute(const IPAddress& prefix) {
