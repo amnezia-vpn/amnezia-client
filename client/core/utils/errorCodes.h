@@ -76,6 +76,13 @@ namespace amnezia
         OpenVpnUnknownError = 701,
         OpenVpnTapAdapterError = 702,
         AddressPoolError = 703,
+        TunDriverUnavailable = 704,
+        TunDeviceCreateFailed = 705,
+        KillSwitchFailed = 706,
+        DnsConfigurationFailed = 707,
+        SplitTunnelBusy = 708,
+        SplitTunnelDriverFailed = 709,
+        VpnAccessDenied = 710,
 
         // 3rd party utils errors
         OpenSslFailed = 800,

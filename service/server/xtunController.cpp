@@ -112,7 +112,17 @@ namespace
 
     ErrorCode errorCode(int xtunError)
     {
-        return xtunError == LIBXTUN_ERR_UNSUPPORTED ? ErrorCode::NotImplementedError : ErrorCode::InternalError;
+        switch (xtunError) {
+        case LIBXTUN_ERR_UNSUPPORTED: return ErrorCode::NotImplementedError;
+        case LIBXTUN_ERR_DRIVER_UNAVAILABLE: return ErrorCode::TunDriverUnavailable;
+        case LIBXTUN_ERR_DEVICE_CREATE: return ErrorCode::TunDeviceCreateFailed;
+        case LIBXTUN_ERR_KILLSWITCH: return ErrorCode::KillSwitchFailed;
+        case LIBXTUN_ERR_DNS: return ErrorCode::DnsConfigurationFailed;
+        case LIBXTUN_ERR_SPLIT_BUSY: return ErrorCode::SplitTunnelBusy;
+        case LIBXTUN_ERR_SPLIT_DRIVER: return ErrorCode::SplitTunnelDriverFailed;
+        case LIBXTUN_ERR_ACCESS_DENIED: return ErrorCode::VpnAccessDenied;
+        default: return ErrorCode::InternalError;
+        }
     }
 }
 
