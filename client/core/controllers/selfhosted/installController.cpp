@@ -1982,6 +1982,9 @@ void InstallController::stopAllSftpMounts()
 #endif
 #ifdef Q_OS_WINDOWS
     for (QSharedPointer<QProcess> process : m_sftpMountProcesses) {
+        if (process->state() == QProcess::NotRunning) {
+            continue;
+        }
         Utils::signalCtrl(process->processId(), CTRL_C_EVENT);
         process->kill();
         process->waitForFinished();

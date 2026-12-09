@@ -1,4 +1,6 @@
+#include <QDesktopServices>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTest>
@@ -44,6 +46,10 @@ private:
     InstallController *installController() const
     {
         return m_coreController->m_installController;
+    }
+
+    Q_INVOKABLE void ignoreFolderOpening(const QUrl &) const
+    {
     }
 
     SftpProtocolConfig storedSftpConfig() const
@@ -92,12 +98,22 @@ private:
 
     bool isMounted() const
     {
+#ifdef Q_OS_WINDOWS
+        return !m_mountPath.isEmpty() && QFileInfo::exists(m_mountPath + QStringLiteral("/"));
+#else
         return runAndRead(QStringLiteral("mount"), {}).contains(QStringLiteral(" on %1 ").arg(m_mountPath));
+#endif
     }
 
     void unmount() const
     {
-#ifdef Q_OS_MACOS
+#if defined(Q_OS_WINDOWS)
+        for (QProcess *process : installController()->findChildren<QProcess *>(Qt::FindDirectChildrenOnly)) {
+            if (process->state() != QProcess::NotRunning) {
+                process->kill();
+            }
+        }
+#elif defined(Q_OS_MACOS)
         QProcess::execute(QStringLiteral("umount"), { m_mountPath });
 #else
         if (QProcess::execute(QStringLiteral("fusermount3"), { QStringLiteral("-u"), m_mountPath }) != 0) {
@@ -115,14 +131,16 @@ private:
 
     void startMount()
     {
-#ifdef Q_OS_WINDOWS
-        QSKIP("The mount check needs the mount and umount commands of macOS or Linux");
-#endif
         const ErrorCode errorCode = installController()->mountSftpDrive(m_serverId);
         if (errorCode == ErrorCode::SshfsExecutableMissing) {
             QSKIP("sshfs is not installed");
         }
         QCOMPARE(errorCode, ErrorCode::NoError);
+#ifdef Q_OS_WINDOWS
+        const QList<QProcess *> processes = installController()->findChildren<QProcess *>(Qt::FindDirectChildrenOnly);
+        QVERIFY(!processes.isEmpty());
+        m_mountPath = processes.last()->arguments().value(1);
+#endif
     }
 
     static ErrorCode firstFailure(const QSignalSpy &failures)
@@ -201,11 +219,16 @@ private slots:
         const SftpProtocolConfig sftpConfig = storedSftpConfig();
         m_sftpPassword = sftpConfig.password;
         QVERIFY(!m_sftpPassword.isEmpty());
+#ifndef Q_OS_WINDOWS
         m_mountPath = QStringLiteral("%1/sftp:%2:%3").arg(QDir::homePath(), m_credentials.hostName, sftpConfig.port);
+#endif
+
+        QDesktopServices::setUrlHandler(QStringLiteral("file"), this, "ignoreFolderOpening");
     }
 
     void cleanupTestCase()
     {
+        QDesktopServices::unsetUrlHandler(QStringLiteral("file"));
         if (!m_coreController) {
             return;
         }
@@ -213,9 +236,11 @@ private slots:
             unmount();
             QTest::qWaitFor([this]() { return !isMounted() && sshfsProcessesFinished(); }, mountTimeoutMs);
         }
+#ifndef Q_OS_WINDOWS
         if (!m_mountPath.isEmpty()) {
             QDir().rmdir(m_mountPath);
         }
+#endif
         ssh_finalize();
         m_settings->clearSettings();
         delete m_coreController;
