@@ -303,9 +303,7 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
         return errorCode;
     }
 
-    const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
-    const int httpStatus = response.value(apiDefs::key::httpStatus).toInt(response.value(apiDefs::key::status).toInt());
-    return httpStatus == 401 || httpStatus == 403 || httpStatus == 404 ? ErrorCode::ApiAccountSessionError : errorCode;
+    return errorCode == ErrorCode::ApiNotFoundError ? ErrorCode::ApiAccountSessionError : errorCode;
 }
 
 ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId)

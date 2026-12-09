@@ -116,6 +116,7 @@ bool apiUtils::isSubscriptionExpiringSoon(const QString &subscriptionEndDate, in
 
 amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBody)
 {
+    const int httpStatusCodeUnauthorized = 401;
     const int httpStatusCodeConflict = 409;
     const int httpStatusCodeNotFound = 404;
     const int httpStatusCodeNotImplemented = 501;
@@ -142,6 +143,9 @@ amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBo
 
     if (httpStatusFromBody == httpStatusCodeTooManyRequests) {
         return amnezia::ErrorCode::ApiRateLimitError;
+    }
+    if (httpStatusFromBody == httpStatusCodeUnauthorized) {
+        return amnezia::ErrorCode::ApiAccountSessionError;
     }
     if (httpStatusFromBody == httpStatusCodeConflict) {
         if (apiErrorMessageFromJson(jsonObj).contains(trialAlreadyUsedMessage, Qt::CaseInsensitive)) {
