@@ -12,6 +12,7 @@ namespace amnezia
         QString userName;
         QString secretData;
         int port = 22;
+        QString hostKey;
 
         bool isValid() const
         {

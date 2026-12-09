@@ -315,6 +315,7 @@ private slots:
         auto vpnConnection = QSharedPointer<VpnConnection>::create(nullptr, nullptr);
         m_coreController = new TestCoreController(vpnConnection, m_settings, nullptr, this);
         ssh_init();
+        trustServerHostKey(m_credentials);
 
         int port = getEnvValue("XRAY_E2E_PORT").toInt();
         if (port <= 0)

@@ -1086,6 +1086,7 @@ jobs:
         filter:
           - MultipleImportsTest
           - ServerEditTest
+          - SshHostKeyStorageTest
           - DefaultServerChangeTest
           - ServerEdgeCasesTest
           - SignalOrderTest
@@ -1289,7 +1290,7 @@ jobs:
 
           ctest --test-dir deploy/build/client/tests --output-on-failure -VV \
             --timeout 3600 \
-            -R "^(SelfHostedServerSetupTest|MultipleExportsTest|AdminSelfHostedExportTest|XrayVpsMatrixTest)$"
+            -R "^(SshHostKeyTest|SelfHostedServerSetupTest|MultipleExportsTest|AdminSelfHostedExportTest|XrayVpsMatrixTest)$"
 
 # ------------------------------------------------------
 
@@ -1303,6 +1304,7 @@ jobs:
         filter:
           - MultipleImportsTest
           - ServerEditTest
+          - SshHostKeyStorageTest
           - DefaultServerChangeTest
           - ServerEdgeCasesTest
           - SignalOrderTest
@@ -1426,6 +1428,7 @@ jobs:
         filter:
           - MultipleImportsTest
           - ServerEditTest
+          - SshHostKeyStorageTest
           - DefaultServerChangeTest
           - ServerEdgeCasesTest
           - SignalOrderTest

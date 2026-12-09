@@ -58,6 +58,7 @@ private:
         logEnvValueState("SELF_HOSTED_SERVER_PASSWORD");
         logEnvValueState("SELF_HOSTED_SERVER_SSH_PORT");
 
+        trustServerHostKey(credentials);
         return credentials;
     }
 

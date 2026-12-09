@@ -107,6 +107,12 @@ void CoreSignalHandlers::initErrorMessagesHandler()
 
     connect(m_coreController->m_settingsUiController, &SettingsUiController::errorOccurred, m_coreController->m_pageController,
             qOverload<ErrorCode>(&PageController::showErrorMessage));
+
+    connect(m_coreController->m_installUiController, &InstallUiController::sshHostKeyRejected,
+            m_coreController->m_pageController, qOverload<ErrorCode>(&PageController::showErrorMessage));
+
+    connect(m_coreController->m_installUiController, &InstallUiController::sshHostKeyConfirmationRequested,
+            m_coreController->m_pageController, &PageController::showSshHostKeyDrawer);
 }
 
 void CoreSignalHandlers::initSettingsSplitTunnelingHandler()
@@ -148,7 +154,10 @@ void CoreSignalHandlers::initExportControllerHandler()
             });
     connect(m_coreController->m_exportController, &ExportController::updateClientsRequested, this,
             [this](const QString &serverId, DockerContainer container) {
-                m_coreController->m_usersController->updateClients(serverId, container);
+                const ErrorCode errorCode = m_coreController->m_usersController->updateClients(serverId, container);
+                if (isSshHostKeyError(errorCode)) {
+                    emit m_coreController->m_pageController->showErrorMessage(errorCode);
+                }
             });
     connect(m_coreController->m_exportController, &ExportController::revokeClientRequested, this,
             [this](const QString &serverId, int row, DockerContainer container) {
@@ -158,7 +167,11 @@ void CoreSignalHandlers::initExportControllerHandler()
             });
     connect(m_coreController->m_exportController, &ExportController::renameClientRequested, this,
             [this](const QString &serverId, int row, const QString &clientName, DockerContainer container) {
-                m_coreController->m_usersController->renameClient(serverId, row, clientName, container);
+                const ErrorCode errorCode =
+                        m_coreController->m_usersController->renameClient(serverId, row, clientName, container);
+                if (isSshHostKeyError(errorCode)) {
+                    emit m_coreController->m_pageController->showErrorMessage(errorCode);
+                }
             });
 }
 
@@ -293,7 +306,11 @@ void CoreSignalHandlers::initAdminConfigRevokedHandler()
 {
     connect(m_coreController->m_installController, &InstallController::clientRevocationRequested, this,
             [this](const QString &serverId, const ContainerConfig &containerConfig, DockerContainer container) {
-                m_coreController->m_usersController->revokeClient(serverId, containerConfig, container);
+                const ErrorCode errorCode =
+                        m_coreController->m_usersController->revokeClient(serverId, containerConfig, container);
+                if (isSshHostKeyError(errorCode)) {
+                    emit m_coreController->m_pageController->showErrorMessage(errorCode);
+                }
             }, Qt::DirectConnection);
 
     connect(m_coreController->m_installController, &InstallController::clientAppendRequested, this,

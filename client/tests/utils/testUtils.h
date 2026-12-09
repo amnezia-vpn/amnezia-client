@@ -5,6 +5,8 @@
 
 #include <QString>
 
+#include "core/utils/commonStructs.h"
+
 class SecureServersRepository;
 
 namespace amnezia::test
@@ -20,6 +22,8 @@ void logEnvValueState(const QString &key);
 
 std::optional<QString> serverDescription(SecureServersRepository *repo, const QString &serverId);
 std::optional<QString> serverDescriptionAt(SecureServersRepository *repo, int index);
+
+void trustServerHostKey(ServerCredentials &credentials);
 
 } // namespace amnezia::test
 

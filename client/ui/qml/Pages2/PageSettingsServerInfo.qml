@@ -40,6 +40,13 @@ PageType {
 
     property var processedServer
 
+    Component.onCompleted: {
+        if (ServersUiController.isProcessedServerHasWriteAccess()
+                && InstallController.trustedSshHostKey(ServersUiController.processedServerId) === "") {
+            PageController.showNotificationMessage(qsTr("The SSH key of this server is not confirmed. Confirm it in Management"))
+        }
+    }
+
     Connections {
         target: PageController
 

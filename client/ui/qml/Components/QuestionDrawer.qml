@@ -18,6 +18,7 @@ SheetType {
     property string descriptionText
     property string yesButtonText
     property string noButtonText
+    property var copyableValues: []
 
     property var yesButtonFunction
     property var noButtonFunction
@@ -42,6 +43,20 @@ SheetType {
 
             headerText: root.headerText
             descriptionText: root.descriptionText
+        }
+
+        Repeater {
+            model: root.copyableValues
+
+            delegate: CopyableValueRow {
+                required property var modelData
+
+                Layout.fillWidth: true
+
+                label: modelData.label
+                value: modelData.value
+                copiedText: qsTr("Copied")
+            }
         }
 
         ButtonType {

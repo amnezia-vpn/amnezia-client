@@ -76,6 +76,10 @@ public:
                                  std::function<QString()> passphraseCallback = nullptr);
     
     bool isServerAlreadyExists(const ServerCredentials &credentials, int &existingServerIndex);
+
+    QString trustedSshHostKey(const QString &hostName, int port) const;
+    void trustSshHostKey(const QString &hostName, int port, const QString &hostKey);
+    ErrorCode checkSshHostKey(const QString &serverId);
     
     ErrorCode mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password, const QString &username);
     void stopAllSftpMounts();
@@ -100,6 +104,8 @@ signals:
     void clientAppendRequested(const QString &serverId, const QString &clientId, const QString &clientName, DockerContainer container);
 
 private:
+    QVector<QString> adminServerIdsForHost(const QString &hostName, int port) const;
+
     ErrorCode installDockerWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
     ErrorCode prepareHostWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
     ErrorCode buildContainerWorker(const ServerCredentials &credentials, DockerContainer container, const ContainerConfig &config, SshSession &sshSession);
