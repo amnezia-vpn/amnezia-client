@@ -116,6 +116,10 @@ bool SubscriptionUiController::exportNativeConfig(const QString &serverId, const
 
     QString nativeConfig;
     ErrorCode errorCode = m_subscriptionController->exportNativeConfig(serverId, serverCountryCode, nativeConfig);
+    if (errorCode == ErrorCode::ApiEmailSignInRequiredError && startFreeAccountLoginForServer(serverId)) {
+        emit freeAccountLoginRequired();
+        return false;
+    }
     if (errorCode != ErrorCode::NoError) {
         emit errorOccurred(errorCode);
         return false;
