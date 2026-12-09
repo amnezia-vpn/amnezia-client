@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import PageEnum 1.0
+import ErrorCode 1.0
 import Style 1.0
 
 import "./"
@@ -82,13 +83,12 @@ PageType {
         codeField.errorText = message
     }
 
-    function errorMessage(kind, retryAfterSec) {
-        switch (kind) {
-        case "noNetwork": return qsTr("No connection. Check your internet and try again")
-        case "rateLimited": return retryAfterSec > 0 ? qsTr("Too many requests. Try again in %1 s").arg(retryAfterSec)
-                                                     : qsTr("Too many requests. Try again later")
-        default: return qsTr("Something went wrong. Try again later")
+    function showError(errorCode, retryAfterSec) {
+        if (errorCode === ErrorCode.ApiRateLimitError && retryAfterSec > 0) {
+            PageController.showErrorMessage(qsTr("Too many requests. Try again in %1 s").arg(retryAfterSec))
+            return
         }
+        PageController.showErrorMessage(errorCode)
     }
 
     Component.onCompleted: {
@@ -126,33 +126,29 @@ PageType {
             root.startCodeSession(retryAfterSec)
         }
 
-        function onFreeAccountLoginFailed(kind, retryAfterSec) {
-            if (kind === "" || kind === "config") {
-                root.resending = false
-                return
-            }
-
+        function onFreeAccountLoginFailed(errorCode, retryAfterSec) {
             if (root.resending) {
                 root.resending = false
-                if (kind === "rateLimited" && retryAfterSec > 0) {
+                if (errorCode === ErrorCode.ApiRateLimitError && retryAfterSec > 0) {
                     root.resendCooldownSec = retryAfterSec
                 }
-                PageController.showErrorMessage(root.errorMessage(kind, retryAfterSec))
+                root.showError(errorCode, retryAfterSec)
                 return
             }
 
-            switch (kind) {
-            case "invalidCode":
+            switch (errorCode) {
+            case ErrorCode.ApiNotFoundError:
                 codeField.errorText = qsTr("Incorrect code. Check it and try again")
                 break
-            case "sessionExpired":
+            case ErrorCode.ApiAccountSessionError:
+                PageController.showErrorMessage(errorCode)
                 PageController.closePage()
                 break
-            case "rateLimited":
+            case ErrorCode.ApiRateLimitError:
                 root.lock(qsTr("Too many attempts. Try again later"))
                 break
             default:
-                PageController.showErrorMessage(root.errorMessage(kind, retryAfterSec))
+                root.showError(errorCode, retryAfterSec)
                 break
             }
         }

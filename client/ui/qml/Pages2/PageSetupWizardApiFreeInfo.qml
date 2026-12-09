@@ -37,9 +37,8 @@ PageType {
         target: SubscriptionUiController
         enabled: root.visible
 
-        function onFreeEmailSignInRequired() {
+        function onFreeAccountLoginRequired() {
             root.emailSignInRequested = true
-            root.startEmailSignIn()
         }
     }
 

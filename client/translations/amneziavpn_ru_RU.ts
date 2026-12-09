@@ -5283,27 +5283,15 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Отправить код повторно</translation>
     </message>
     <message>
-        <source>No connection. Check your internet and try again</source>
-        <translation>Нет соединения. Проверьте интернет и попробуйте снова</translation>
-    </message>
-    <message>
         <source>Too many requests. Try again in %1 s</source>
         <translation>Слишком много запросов. Попробуйте через %1 с</translation>
-    </message>
-    <message>
-        <source>Too many requests. Try again later</source>
-        <translation>Слишком много запросов. Попробуйте позже</translation>
-    </message>
-    <message>
-        <source>Something went wrong. Try again later</source>
-        <translation>Что-то пошло не так. Попробуйте позже</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeEmail</name>
     <message>
-        <source>Invalid email address. Check it and try again</source>
-        <translation>Неверный email</translation>
+        <source>Enter a valid email address</source>
+        <translation>Введите корректный адрес электронной почты</translation>
     </message>
     <message>
         <source>Sign in or sign up</source>
@@ -5330,20 +5318,8 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Не удается войти?</translation>
     </message>
     <message>
-        <source>No connection. Check your internet and try again</source>
-        <translation>Нет соединения. Проверьте интернет и попробуйте снова</translation>
-    </message>
-    <message>
         <source>Too many requests. Try again in %1 s</source>
         <translation>Слишком много запросов. Попробуйте через %1 с</translation>
-    </message>
-    <message>
-        <source>Too many requests. Try again later</source>
-        <translation>Слишком много запросов. Попробуйте позже</translation>
-    </message>
-    <message>
-        <source>Something went wrong. Try again later</source>
-        <translation>Что-то пошло не так. Попробуйте позже</translation>
     </message>
 </context>
 <context>

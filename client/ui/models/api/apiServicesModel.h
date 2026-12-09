@@ -92,7 +92,6 @@ public slots:
     QVariant getSelectedServiceData(const QString roleString);
 
     Q_INVOKABLE int serviceIndexForType(const QString &type) const;
-    Q_INVOKABLE bool isEmailRegistrationRequired(const QString &type) const;
 
 signals:
     void serviceSelectionChanged();

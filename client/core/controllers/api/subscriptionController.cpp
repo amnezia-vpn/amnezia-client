@@ -69,20 +69,7 @@ QString normalizeCaptchaSolution(const QString &captchaSolution)
     return normalizedSolution.isEmpty() ? captchaSolution.trimmed() : normalizedSolution;
 }
 
-ErrorCode parseGatewayConfig(const QJsonObject &configObject, ApiV2ServerConfig &serverConfig)
-{
-    if (!serverConfigUtils::isConfigFormatVersionSupported(configObject)) {
-        return ErrorCode::ConfigFormatVersionNotSupportedError;
-    }
-    if (configObject.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
-        return ErrorCode::InternalError;
-    }
-    serverConfig = ApiV2ServerConfig::fromJson(configObject);
-    return ErrorCode::NoError;
-}
-}
-
-bool SubscriptionController::fillCaptchaInfoFromResponse(const QByteArray &responseBody, CaptchaInfo &captchaInfo)
+bool fillCaptchaInfoFromResponse(const QByteArray &responseBody, SubscriptionController::CaptchaInfo &captchaInfo)
 {
     const QJsonDocument jsonDoc = QJsonDocument::fromJson(responseBody);
     if (!jsonDoc.isObject()) {
@@ -97,6 +84,22 @@ bool SubscriptionController::fillCaptchaInfoFromResponse(const QByteArray &respo
     captchaInfo.hint = jsonObj.value(QStringLiteral("hint")).toString();
     captchaInfo.isRequired = true;
     return true;
+}
+
+ErrorCode parseGatewayConfig(const QJsonObject &configObject, ApiV2ServerConfig &serverConfig)
+{
+    if (configObject.isEmpty()) {
+        return ErrorCode::ApiConfigEmptyError;
+    }
+    if (!serverConfigUtils::isConfigFormatVersionSupported(configObject)) {
+        return ErrorCode::ConfigFormatVersionNotSupportedError;
+    }
+    if (configObject.value(configKey::configVersion).toInt() != serverConfigUtils::ConfigSource::AmneziaGateway) {
+        return ErrorCode::InternalError;
+    }
+    serverConfig = ApiV2ServerConfig::fromJson(configObject);
+    return ErrorCode::NoError;
+}
 }
 
 
@@ -302,18 +305,15 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
 
     const QJsonObject response = QJsonDocument::fromJson(responseBody).object();
     const int httpStatus = response.value(apiDefs::key::httpStatus).toInt(response.value(apiDefs::key::status).toInt());
-    return httpStatus == 401 || httpStatus == 403 ? ErrorCode::ApiAccountSessionError : errorCode;
+    return httpStatus == 401 || httpStatus == 403 || httpStatus == 404 ? ErrorCode::ApiAccountSessionError : errorCode;
 }
 
 ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId)
 {
     QString vpnKey = QJsonDocument::fromJson(responseBody).object().value(configKey::config).toString();
     vpnKey.replace(QStringLiteral("vpn://"), QString());
-    const QJsonObject configObject = QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object();
-    if (configObject.isEmpty()) {
-        return ErrorCode::ApiConfigEmptyError;
-    }
 
+    const QJsonObject configObject = QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object();
     ApiV2ServerConfig apiV2ServerConfig;
     const ErrorCode errorCode = parseGatewayConfig(configObject, apiV2ServerConfig);
     if (errorCode != ErrorCode::NoError) {
@@ -387,13 +387,9 @@ ErrorCode SubscriptionController::importTrialFromGateway(const QString &userCoun
         return errorCode;
     }
 
-    const QByteArray configBytes = apiUtils::decodeVpnKey(QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::config).toString());
-    if (configBytes.isEmpty()) {
-        return ErrorCode::ApiConfigEmptyError;
-    }
-
+    const QString vpnKey = QJsonDocument::fromJson(responseBody).object().value(apiDefs::key::config).toString();
     ApiV2ServerConfig apiV2ServerConfig;
-    errorCode = parseGatewayConfig(QJsonDocument::fromJson(configBytes).object(), apiV2ServerConfig);
+    errorCode = parseGatewayConfig(QJsonDocument::fromJson(apiUtils::decodeVpnKey(vpnKey)).object(), apiV2ServerConfig);
     if (errorCode != ErrorCode::NoError) {
         return errorCode;
     }

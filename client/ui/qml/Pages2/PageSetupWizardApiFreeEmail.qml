@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import PageEnum 1.0
+import ErrorCode 1.0
 import Style 1.0
 
 import "./"
@@ -18,10 +19,6 @@ PageType {
 
     property string email: ""
 
-    function isValidEmail(value) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-    }
-
     function runBusy(action) {
         PageController.showBusyIndicator(true)
         Qt.callLater(function() {
@@ -32,11 +29,10 @@ PageType {
 
     function submit() {
         var value = emailField.textField.text.trim()
-        if (!root.isValidEmail(value)) {
-            emailField.errorText = qsTr("Invalid email address. Check it and try again")
+        if (value.length === 0 || value.indexOf("@") < 0) {
+            PageController.showNotificationMessage(qsTr("Enter a valid email address"))
             return
         }
-        emailField.errorText = ""
         root.email = value
         root.runBusy(function() {
             SubscriptionUiController.requestFreeEmailCode(value)
@@ -51,15 +47,6 @@ PageType {
         Qt.openUrlExternally("mailto:support@amnezia.org")
     }
 
-    function errorMessage(kind, retryAfterSec) {
-        switch (kind) {
-        case "noNetwork": return qsTr("No connection. Check your internet and try again")
-        case "rateLimited": return retryAfterSec > 0 ? qsTr("Too many requests. Try again in %1 s").arg(retryAfterSec)
-                                                     : qsTr("Too many requests. Try again later")
-        default: return qsTr("Something went wrong. Try again later")
-        }
-    }
-
     Connections {
         target: SubscriptionUiController
         enabled: root.visible
@@ -68,11 +55,12 @@ PageType {
             PageController.goToPage(PageEnum.PageSetupWizardApiFreeCode)
         }
 
-        function onFreeAccountLoginFailed(kind, retryAfterSec) {
-            if (kind === "" || kind === "config") {
+        function onFreeAccountLoginFailed(errorCode, retryAfterSec) {
+            if (errorCode === ErrorCode.ApiRateLimitError && retryAfterSec > 0) {
+                PageController.showErrorMessage(qsTr("Too many requests. Try again in %1 s").arg(retryAfterSec))
                 return
             }
-            PageController.showErrorMessage(root.errorMessage(kind, retryAfterSec))
+            PageController.showErrorMessage(errorCode)
         }
     }
 
@@ -111,12 +99,6 @@ PageType {
                 headerText: qsTr("Email")
                 textField.placeholderText: qsTr("Enter your email")
                 textField.inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-
-                textField.onTextChanged: {
-                    if (emailField.errorText !== "") {
-                        emailField.errorText = ""
-                    }
-                }
 
                 textField.onAccepted: root.submit()
             }

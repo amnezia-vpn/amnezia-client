@@ -27,16 +27,6 @@ namespace
 {
 constexpr char premiumServiceType[] = "amnezia-premium";
 
-QString freeAccountErrorKind(ErrorCode errorCode)
-{
-    switch (errorCode) {
-    case ErrorCode::ApiConfigTimeoutError: return QStringLiteral("noNetwork");
-    case ErrorCode::ApiRateLimitError: return QStringLiteral("rateLimited");
-    case ErrorCode::ApiNotFoundError: return QStringLiteral("invalidCode");
-    default: return QStringLiteral("failed");
-    }
-}
-
 QString newIdempotencyKey()
 {
     return QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -467,7 +457,9 @@ bool SubscriptionUiController::importFreeFromGateway()
                              captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
         return false;
     } else if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
-        emit freeEmailSignInRequired();
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
         return false;
     } else {
         emit errorOccurred(errorCode);
@@ -521,9 +513,10 @@ void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const Q
     }
 
     if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
-        m_captchaState.isPending = false;
-        emit captchaFlowDismissRequested();
-        emit freeEmailSignInRequired();
+        finishCaptchaFlow();
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
         return;
     }
 
@@ -602,9 +595,10 @@ void SubscriptionUiController::onRefreshCaptchaRequested()
         emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
                              captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
     } else if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
-        m_captchaState.isPending = false;
-        emit captchaFlowDismissRequested();
-        emit freeEmailSignInRequired();
+        finishCaptchaFlow();
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
     } else if (errorCode != ErrorCode::NoError) {
         finishCaptchaFlow();
         emit errorOccurred(errorCode);
@@ -672,7 +666,13 @@ bool SubscriptionUiController::startFreeAccountLogin()
     m_freeAccount.serviceType = m_apiServicesModel->getSelectedServiceType();
     m_freeAccount.serviceProtocol = m_apiServicesModel->getSelectedServiceProtocol();
     m_freeAccount.serviceName = m_apiServicesModel->getSelectedServiceName();
-    return beginFreeAccountLogin();
+
+    if (m_serversController->isServerFromApiAlreadyExists(m_freeAccount.userCountryCode, m_freeAccount.serviceType,
+                                                          m_freeAccount.serviceProtocol)) {
+        emit errorOccurred(ErrorCode::ApiConfigAlreadyAdded);
+        return false;
+    }
+    return true;
 }
 
 bool SubscriptionUiController::startFreeAccountLoginForServer(const QString &serverId)
@@ -688,17 +688,6 @@ bool SubscriptionUiController::startFreeAccountLoginForServer(const QString &ser
     m_freeAccount.serviceType = apiV2->apiConfig.serviceType;
     m_freeAccount.serviceProtocol = apiV2->apiConfig.serviceProtocol;
     m_freeAccount.serviceName = apiV2->name.isEmpty() ? QStringLiteral("Amnezia Free") : apiV2->name;
-    return true;
-}
-
-bool SubscriptionUiController::beginFreeAccountLogin()
-{
-    if (m_serversController->isServerFromApiAlreadyExists(m_freeAccount.userCountryCode, m_freeAccount.serviceType,
-                                                          m_freeAccount.serviceProtocol)) {
-        emit errorOccurred(ErrorCode::ApiConfigAlreadyAdded);
-        emit freeAccountLoginFailed(QString(), 0);
-        return false;
-    }
     return true;
 }
 
@@ -722,21 +711,11 @@ bool SubscriptionUiController::showFreeAccountCaptcha(const SubscriptionControll
     return true;
 }
 
-void SubscriptionUiController::failFreeAccountLogin(ErrorCode errorCode, int retryAfterSec)
-{
-    if (errorCode == ErrorCode::ApiUpdateRequestError) {
-        emit errorOccurred(errorCode);
-        emit freeAccountLoginFailed(QString(), 0);
-        return;
-    }
-    emit freeAccountLoginFailed(freeAccountErrorKind(errorCode), retryAfterSec);
-}
-
 bool SubscriptionUiController::requestFreeEmailCode(const QString &email)
 {
     const QString trimmedEmail = email.trimmed();
     if (trimmedEmail.isEmpty()) {
-        emit freeAccountLoginFailed(QStringLiteral("failed"), 0);
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
         return false;
     }
 
@@ -756,7 +735,7 @@ bool SubscriptionUiController::resendFreeEmailCode()
 bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
 {
     if (m_freeAccount.email.isEmpty()) {
-        emit freeAccountLoginFailed(QStringLiteral("failed"), 0);
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
         return false;
     }
 
@@ -769,7 +748,7 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
         return false;
     }
     if (errorCode != ErrorCode::NoError) {
-        failFreeAccountLogin(errorCode, retryAfterSec);
+        emit freeAccountLoginFailed(errorCode, retryAfterSec);
         return false;
     }
 
@@ -786,17 +765,12 @@ bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
 bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
 {
     if (m_freeAccount.email.isEmpty()) {
-        emit freeAccountLoginFailed(QStringLiteral("failed"), 0);
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
         return false;
     }
 
     if (m_freeAccount.accessToken.isEmpty()) {
         const QString trimmedCode = code.trimmed().toUpper();
-        if (trimmedCode.isEmpty()) {
-            emit freeAccountLoginFailed(QStringLiteral("invalidCode"), 0);
-            return false;
-        }
-
         // Same email + code reuses the key, so a retry replays the issued session instead of spending a new code
         if (trimmedCode != m_freeAccount.consumeCode || m_freeAccount.consumeIdempotencyKey.isEmpty()) {
             m_freeAccount.consumeCode = trimmedCode;
@@ -809,7 +783,7 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
                                                                                m_freeAccount.consumeIdempotencyKey,
                                                                                m_freeAccount.accessToken, retryAfterSec);
         if (errorCode != ErrorCode::NoError) {
-            failFreeAccountLogin(errorCode, retryAfterSec);
+            emit freeAccountLoginFailed(errorCode, retryAfterSec);
             return false;
         }
     }
@@ -827,29 +801,19 @@ bool SubscriptionUiController::importFreeAccountConfig()
         return false;
     }
     if (importError != ErrorCode::NoError) {
-        emit errorOccurred(importError);
         if (importError == ErrorCode::ApiAccountSessionError) {
             m_freeAccount.accessToken.clear();
             m_freeAccount.consumeCode.clear();
             m_freeAccount.consumeIdempotencyKey.clear();
-            emit freeAccountLoginFailed(QStringLiteral("sessionExpired"), 0);
-            return false;
         }
-        emit freeAccountLoginFailed(QStringLiteral("config"), 0);
+        emit freeAccountLoginFailed(importError, 0);
         return false;
     }
 
     const QString serverId = m_freeAccount.serverId.isEmpty()
             ? m_serversController->getServerId(m_serversController->getServersCount() - 1)
             : m_freeAccount.serverId;
-    QJsonObject accountInfo;
-    const ErrorCode accountInfoError = m_subscriptionController->getAccountInfo(serverId, accountInfo);
-    const auto apiV2 = m_serversController->apiV2Config(serverId);
-    if (accountInfoError != ErrorCode::NoError || !apiV2.has_value()) {
-        qWarning().noquote() << "[FreeAccount] Account info request failed, errorCode =" << static_cast<int>(accountInfoError);
-    } else {
-        m_apiAccountInfoModel->updateModel(accountInfo, apiV2->toJson());
-    }
+    getAccountInfo(serverId, false);
 
     const QString serviceName = m_freeAccount.serviceName;
     const bool boundToExistingServer = !m_freeAccount.serverId.isEmpty();

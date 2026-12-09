@@ -93,9 +93,8 @@ signals:
     void errorOccurred(ErrorCode errorCode);
     void trialEmailError(const QString &message);
     void freeEmailCodeSent(int retryAfterSec);
-    void freeAccountLoginFailed(const QString &kind, int retryAfterSec);
+    void freeAccountLoginFailed(ErrorCode errorCode, int retryAfterSec);
     void freeAccountLoginFinished();
-    void freeEmailSignInRequired();
     void freeAccountLoginRequired();
     void subscriptionExpiredOnServer();
     void renewalLinkReceived(const QString &url);
@@ -157,10 +156,8 @@ private:
     bool selectPremiumServiceQuietly();
     void applyDefaultServerAfterInstall(int preferredDefaultServerIndex);
 
-    bool beginFreeAccountLogin();
     bool sendFreeEmailCode(bool refreshCaptcha);
     bool showFreeAccountCaptcha(const SubscriptionController::CaptchaInfo &captchaInfo);
-    void failFreeAccountLogin(ErrorCode errorCode, int retryAfterSec);
     bool importFreeAccountConfig();
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)

@@ -235,16 +235,6 @@ int ApiServicesModel::serviceIndexForType(const QString &type) const
     return -1;
 }
 
-bool ApiServicesModel::isEmailRegistrationRequired(const QString &type) const
-{
-    for (const auto &service : m_services) {
-        if (service.type.compare(type, Qt::CaseInsensitive) == 0 && service.emailRegistrationRequired) {
-            return true;
-        }
-    }
-    return false;
-}
-
 QHash<int, QByteArray> ApiServicesModel::roleNames() const
 {
     QHash<int, QByteArray> roles;
