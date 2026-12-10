@@ -117,21 +117,12 @@ PageType {
 
         var serverName = ServersUiController.serverName(ServersUiController.processedServerId) || qsTr("Server")
 
-        var parentItem = root.parent
-        while (parentItem && parentItem.objectName !== "tabBarStackView") {
-            parentItem = parentItem.parent
-        }
-
-        if (parentItem && typeof parentItem.push === "function") {
-            parentItem.push(PageController.getPagePath(PageEnum.PageSettingsServerRestoreMode), {
-                "backupFilePath": localPath,
-                "backupFileName": fileName,
-                "serverName": serverName,
-                "serverIp": serverIp
-            })
-        } else {
-            console.warn("Could not find StackView to navigate to restore mode page")
-        }
+        PageController.goToPage(PageEnum.PageSettingsServerRestoreMode, true, {
+                                    "backupFilePath": localPath,
+                                    "backupFileName": fileName,
+                                    "serverName": serverName,
+                                    "serverIp": serverIp
+                                })
     }
 
     Connections {

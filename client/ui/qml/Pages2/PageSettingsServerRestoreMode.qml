@@ -109,36 +109,12 @@ PageType {
             actualServerName = ServersUiController.serverName(ServersUiController.processedServerId) || qsTr("Server")
         }
 
-        var parentItem = root.parent
-
-        if (root.isFromSetupWizard) {
-            while (parentItem && typeof parentItem.push !== "function") {
-                parentItem = parentItem.parent
-            }
-            if (parentItem && typeof parentItem.push === "function") {
-                parentItem.push(PageController.getPagePath(PageEnum.PageSettingsServerBackupRestored), {
-                    "backupFileName": backupFileName,
-                    "serverName": actualServerName,
-                    "serverIp": serverIp,
-                    "isFromSetupWizard": true,
-                    "restoreResult": result
-                })
-            }
-        } else {
-            while (parentItem && parentItem.objectName !== "tabBarStackView") {
-                parentItem = parentItem.parent
-            }
-            if (parentItem && typeof parentItem.push === "function") {
-                parentItem.push(PageController.getPagePath(PageEnum.PageSettingsServerBackupRestored), {
-                    "backupFileName": backupFileName,
-                    "serverName": actualServerName,
-                    "serverIp": serverIp,
-                    "isFromSetupWizard": false,
-                    "restoreResult": result
-                })
-            } else {
-                console.warn("Could not find StackView to navigate to restored page")
-            }
-        }
+        PageController.goToPage(PageEnum.PageSettingsServerBackupRestored, true, {
+                                    "backupFileName": backupFileName,
+                                    "serverName": actualServerName,
+                                    "serverIp": serverIp,
+                                    "isFromSetupWizard": root.isFromSetupWizard,
+                                    "restoreResult": result
+                                })
     }
 }
