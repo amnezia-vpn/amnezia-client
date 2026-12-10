@@ -299,7 +299,7 @@ amnezia::ScriptVars amnezia::genSocks5ProxyVars(const ContainerConfig &container
             ? QString("users %1:CL:%2").arg(socks5ProxyProtocolConfig->userName, socks5ProxyProtocolConfig->password) 
             : "";
         vars.append({ { "$SOCKS5_USER", socks5user } });
-        vars.append({ { "$SOCKS5_AUTH_TYPE", socks5user.isEmpty() ? "none" : "strong" } });
+        vars.append({ { "$SOCKS5_AUTH_TYPE", socks5user.isEmpty() ? "iponly" : "strong" } });
     }
     
     return vars;
