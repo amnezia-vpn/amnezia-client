@@ -63,6 +63,7 @@ public:
     bool isQrDecodingActive() const;
 
     void importConfig(const QJsonObject &config);
+    bool isApiConfigAlreadyAdded(const QJsonObject &config) const;
     QJsonObject processNativeWireGuardConfig(const QJsonObject &config);
 
 signals:

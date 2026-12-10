@@ -75,6 +75,12 @@ PageType {
             deliveryFailedDialog.show(deliveryFailedDialog.reasonLocalNetworkDenied)
         }
 
+        function onCodeExpired() {
+            PageController.showBusyIndicator(false)
+            PageController.showNotificationMessage(qsTr("The code has expired. Reopen the receiving screen on the device and scan the new code"))
+            PageController.closePage()
+        }
+
         function onSendFailed(errorCode) {
             PageController.showBusyIndicator(false)
             PageController.showErrorMessage(errorCode)

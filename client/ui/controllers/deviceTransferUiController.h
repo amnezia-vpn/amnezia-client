@@ -41,13 +41,17 @@ signals:
     void scannedDeviceNameChanged();
     void offeredServerIdsChanged();
     void codeScanned();
+    void invalidCodeScanned();
     void cameraAccessDenied();
     void packageReceived();
+    void configsImported(const QStringList &serverIds);
+    void alreadyOnDevice();
     void errorOccurred(amnezia::ErrorCode errorCode);
     void sent();
     void deviceUnreachable();
     void localNetworkDenied();
     void deviceRejected();
+    void codeExpired();
     void sendFailed(amnezia::ErrorCode errorCode);
 
 private:

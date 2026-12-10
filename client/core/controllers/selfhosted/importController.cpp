@@ -85,6 +85,16 @@ namespace
         }
         return ConfigTypes::Invalid;
     }
+
+    bool isSelfHostedConfig(const QJsonObject &config)
+    {
+        ServerCredentials credentials;
+        credentials.hostName = config.value(configKey::hostName).toString();
+        credentials.port = config.value(configKey::port).toInt();
+        credentials.userName = config.value(configKey::userName).toString();
+        credentials.secretData = config.value(configKey::password).toString();
+        return credentials.isValid() || config.contains(configKey::containers);
+    }
 } // namespace
 
 ImportController::ImportController(SecureServersRepository* serversRepository,
@@ -400,36 +410,15 @@ void ImportController::importConfig(const QJsonObject &config)
         return;
     }
 
-    ServerCredentials credentials;
-    credentials.hostName = config.value(configKey::hostName).toString();
-    credentials.port = config.value(configKey::port).toInt();
-    credentials.userName = config.value(configKey::userName).toString();
-    credentials.secretData = config.value(configKey::password).toString();
-
-    if (credentials.isValid() || config.contains(configKey::containers)) {
+    if (isSelfHostedConfig(config)) {
         m_serversRepository->addServer(QString(), config, serverConfigUtils::configTypeFromJson(config));
         emit importFinished();
     } else if (config.contains(configKey::configVersion)) {
-        quint16 crc = qChecksum(QJsonDocument(config).toJson());
-        const QString apiKey = config.value(apiDefs::key::authData).toObject().value(apiDefs::key::apiKey).toString();
-        bool isAlreadyAdded = false;
-        const QVector<QString> ids = m_serversRepository->orderedServerIds();
-        for (const QString &id : ids) {
-            const auto apiV2 = m_serversRepository->apiV2Config(id);
-            if (!apiV2.has_value()) {
-                continue;
-            }
-            if (static_cast<quint16>(apiV2->crc) == crc || (!apiKey.isEmpty() && apiV2->authData.apiKey == apiKey)) {
-                isAlreadyAdded = true;
-                break;
-            }
-        }
-
-        if (isAlreadyAdded) {
+        if (isApiConfigAlreadyAdded(config)) {
             emit importErrorOccurred(ErrorCode::ApiConfigAlreadyAdded, true);
         } else {
             QJsonObject configWithCrc = config;
-            configWithCrc.insert(configKey::crc, crc);
+            configWithCrc.insert(configKey::crc, qChecksum(QJsonDocument(config).toJson()));
             m_serversRepository->addServer(QString(), configWithCrc, serverConfigUtils::configTypeFromJson(configWithCrc));
             emit importFinished();
         }
@@ -438,6 +427,27 @@ void ImportController::importConfig(const QJsonObject &config)
         qDebug().noquote() << QJsonDocument(config).toJson();
         emit importErrorOccurred(ErrorCode::ImportInvalidConfigError, false);
     }
+}
+
+bool ImportController::isApiConfigAlreadyAdded(const QJsonObject &config) const
+{
+    if (isSelfHostedConfig(config) || !config.contains(configKey::configVersion)) {
+        return false;
+    }
+
+    const quint16 crc = qChecksum(QJsonDocument(config).toJson());
+    const QString apiKey = config.value(apiDefs::key::authData).toObject().value(apiDefs::key::apiKey).toString();
+    const QVector<QString> ids = m_serversRepository->orderedServerIds();
+    for (const QString &id : ids) {
+        const auto apiV2 = m_serversRepository->apiV2Config(id);
+        if (!apiV2.has_value()) {
+            continue;
+        }
+        if (static_cast<quint16>(apiV2->crc) == crc || (!apiKey.isEmpty() && apiV2->authData.apiKey == apiKey)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 QJsonObject ImportController::processNativeWireGuardConfig(const QJsonObject &config)

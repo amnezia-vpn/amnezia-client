@@ -27,6 +27,10 @@ DeviceTransferUiController::DeviceTransferUiController(DeviceTransferController 
         emit receiveQrCodeChanged();
         emit packageReceived();
     });
+    connect(m_deviceTransferController, &DeviceTransferController::configsImported, this,
+            &DeviceTransferUiController::configsImported);
+    connect(m_deviceTransferController, &DeviceTransferController::alreadyOnDevice, this,
+            &DeviceTransferUiController::alreadyOnDevice);
     connect(m_deviceTransferController, &DeviceTransferController::importFailed, this,
             &DeviceTransferUiController::errorOccurred);
     connect(m_deviceTransferController, &DeviceTransferController::sendFinished, this,
@@ -96,7 +100,8 @@ bool DeviceTransferUiController::processScannedCode(const QString &code)
 {
     const auto transferCode = deviceTransfer::TransferCode::parse(code);
     if (!transferCode) {
-        return false;
+        emit invalidCodeScanned();
+        return true;
     }
 
     m_scannedCode = transferCode;
@@ -142,6 +147,7 @@ void DeviceTransferUiController::handleSendFinished(amnezia::ErrorCode errorCode
     case amnezia::ErrorCode::NoError: emit sent(); break;
     case amnezia::ErrorCode::DeviceTransferUnreachableError: reportUnreachable(); break;
     case amnezia::ErrorCode::DeviceTransferRejectedError: emit deviceRejected(); break;
+    case amnezia::ErrorCode::DeviceTransferRefusedError: emit codeExpired(); break;
     default: emit sendFailed(errorCode); break;
     }
 }
@@ -149,7 +155,7 @@ void DeviceTransferUiController::handleSendFinished(amnezia::ErrorCode errorCode
 #if defined Q_OS_ANDROID
 bool DeviceTransferUiController::decodeQrCode(const QString &code)
 {
-    if (!mInstance || !deviceTransfer::TransferCode::parse(code)) {
+    if (!mInstance) {
         return false;
     }
     QMetaObject::invokeMethod(mInstance, [code]() { mInstance->processScannedCode(code); }, Qt::QueuedConnection);

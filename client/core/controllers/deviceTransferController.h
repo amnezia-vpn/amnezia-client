@@ -32,6 +32,8 @@ public:
 
 signals:
     void packageReceived();
+    void configsImported(const QStringList &serverIds);
+    void alreadyOnDevice();
     void importFailed(amnezia::ErrorCode errorCode);
     void sendFinished(amnezia::ErrorCode errorCode);
 

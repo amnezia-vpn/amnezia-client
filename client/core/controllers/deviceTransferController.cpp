@@ -108,6 +108,8 @@ ErrorCode DeviceTransferController::exportServerConfig(const QString &serverId, 
 
 void DeviceTransferController::importConfigs(const QStringList &configs)
 {
+    const QVector<QString> serverIdsBefore = m_serversRepository->orderedServerIds();
+    int alreadyAddedCount = 0;
     for (const QString &config : configs) {
         const ImportController::ImportResult result = m_importController->extractConfigFromData(config);
         if (result.errorCode != ErrorCode::NoError) {
@@ -115,6 +117,24 @@ void DeviceTransferController::importConfigs(const QStringList &configs)
             emit importFailed(result.errorCode);
             continue;
         }
+        if (m_importController->isApiConfigAlreadyAdded(result.config)) {
+            ++alreadyAddedCount;
+            continue;
+        }
         m_importController->importConfig(result.config);
+    }
+
+    QStringList addedServerIds;
+    const QVector<QString> serverIdsAfter = m_serversRepository->orderedServerIds();
+    for (const QString &serverId : serverIdsAfter) {
+        if (!serverIdsBefore.contains(serverId)) {
+            addedServerIds.append(serverId);
+        }
+    }
+
+    if (!addedServerIds.isEmpty()) {
+        emit configsImported(addedServerIds);
+    } else if (alreadyAddedCount > 0) {
+        emit alreadyOnDevice();
     }
 }

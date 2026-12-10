@@ -30,6 +30,11 @@ PageType {
             root.isPackageReceived = true
         }
 
+        function onAlreadyOnDevice() {
+            PageController.showNotificationMessage(qsTr("Already on this device"))
+            PageController.goToPageHome()
+        }
+
         function onErrorOccurred(errorCode) {
             PageController.showErrorMessage(errorCode)
             root.restartAfterFailedImport()
@@ -89,7 +94,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: qsTr("1. Connect your phone to the same network as this device\n2. On your phone, open the server settings and tap “Send to device”\n3. Point the camera at this code")
+                text: qsTr("1. Connect your phone to the same network as this device\n2. On your phone, open the server settings and tap “Send to device”\n3. Point your phone's camera at the QR code")
             }
         }
     }
