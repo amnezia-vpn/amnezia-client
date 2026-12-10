@@ -1,6 +1,7 @@
 #include "coreSignalHandlers.h"
 
 #include <QCoreApplication>
+#include <QNetworkInformation>
 #include <QTimer>
 #include <QtConcurrent>
 
@@ -347,8 +348,48 @@ void CoreSignalHandlers::initAutoConnectHandler()
 {
     if (m_coreController->m_settingsUiController->isAutoConnectEnabled()
         && !m_coreController->m_serversController->getDefaultServerId().isEmpty()) {
-        QTimer::singleShot(1000, this, [this]() { m_coreController->m_connectionUiController->toggleConnection(); });
+        QTimer::singleShot(1000, this, &CoreSignalHandlers::tryStartupAutoConnect);
     }
+}
+
+void CoreSignalHandlers::tryStartupAutoConnect()
+{
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    auto *network = QNetworkInformation::instance();
+    if (network && network->supports(QNetworkInformation::Feature::Reachability)) {
+        using Reachability = QNetworkInformation::Reachability;
+        const auto state = network->reachability();
+        if (state == Reachability::Disconnected || state == Reachability::Unknown
+            || (state == Reachability::Local && m_coreController->m_serversUiController->isDefaultServerFromApi())) {
+            if (!m_startupNetworkTimeout.isActive()) {
+                connect(network, &QNetworkInformation::reachabilityChanged, this,
+                        &CoreSignalHandlers::tryStartupAutoConnect);
+                connect(&m_startupNetworkTimeout, &QTimer::timeout, this, &CoreSignalHandlers::startAutoConnect);
+                m_startupNetworkTimeout.setSingleShot(true);
+                m_startupNetworkTimeout.setTimerType(Qt::PreciseTimer);
+                m_startupNetworkTimeout.start(std::chrono::seconds(10));
+            }
+            return;
+        }
+    }
+#endif
+    startAutoConnect();
+}
+
+void CoreSignalHandlers::startAutoConnect()
+{
+    auto *connection = m_coreController->m_connectionUiController;
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    m_startupNetworkTimeout.stop();
+    if (auto *network = QNetworkInformation::instance()) {
+        disconnect(network, &QNetworkInformation::reachabilityChanged, this, &CoreSignalHandlers::tryStartupAutoConnect);
+    }
+    if (!m_coreController->m_settingsUiController->isAutoConnectEnabled() || connection->isConnected()
+        || connection->isConnectionInProgress()) {
+        return;
+    }
+#endif
+    connection->toggleConnection();
 }
 
 void CoreSignalHandlers::initAmneziaDnsToggledHandler()
