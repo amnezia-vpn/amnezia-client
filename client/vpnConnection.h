@@ -1,6 +1,7 @@
 #ifndef VPNCONNECTION_H
 #define VPNCONNECTION_H
 
+#include <QFutureWatcher>
 #include <QObject>
 #include <QMetaObject>
 #include <QString>
@@ -61,6 +62,7 @@ public slots:
 signals:
     void bytesChanged(quint64 receivedBytes, quint64 sentBytes);
     void connectionStateChanged(Vpn::ConnectionState state);
+    void connectionPingMeasured(int milliseconds);
     void vpnProtocolError(amnezia::ErrorCode error);
 
     void serviceIsNotReady();
@@ -79,6 +81,7 @@ private:
     QJsonObject m_vpnConfiguration;
     QJsonObject m_routeMode;
     QString m_remoteAddress;
+    QFutureWatcher<int> m_connectionPingWatcher { this };
 
     // Only for iOS for now, check counters
     QTimer m_checkTimer;
