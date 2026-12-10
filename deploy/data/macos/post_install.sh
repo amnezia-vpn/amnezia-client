@@ -73,6 +73,6 @@ run_cmd launchctl enable "system/$APP_NAME-service" || true
 run_cmd launchctl kickstart -k "system/$APP_NAME-service" || true
 run_cmd launchctl print "system/$APP_NAME-service" || true
 log "Launching ${APP_NAME} application"
-run_cmd open -a "$APP_PATH" || true
+run_cmd env -u TMPDIR open -a "$APP_PATH" || true
 
 log "Script finished"
