@@ -22,6 +22,13 @@ namespace
         }
         return item->window()->contentItem();
     }
+
+    bool isFirstInFlickable(QQuickItem *item, const QQuickItem *contentItem, const QQuickItem *stickyHeader)
+    {
+        const QQuickItem *previous = item->nextItemInFocusChain(false);
+        return !previous || !contentItem->isAncestorOf(previous)
+                || (stickyHeader && stickyHeader->isAncestorOf(previous));
+    }
 }
 
 FocusController::FocusController(QQmlApplicationEngine *engine, QObject *parent) : QObject { parent }
@@ -153,24 +160,36 @@ void FocusController::ensureVisible(QQuickItem *item)
         }
 
         const QRectF rect = item->mapRectToItem(contentItem, item->boundingRect());
-        scrollToRange(flickable, rect.top(), rect.bottom(), flickable->height(), "contentY", "originY",
-                      "contentHeight", "topMargin", "bottomMargin");
-        scrollToRange(flickable, rect.left(), rect.right(), flickable->width(), "contentX", "originX",
+        const auto *stickyHeader = flickable->property("stickyHeader").value<QQuickItem *>();
+        const qreal stickyHeight = stickyHeader ? stickyHeader->height() : 0;
+        const qreal beginning = flickable->property("originY").toReal() - flickable->property("topMargin").toReal();
+        const bool inStickyHeader = stickyHeader && stickyHeader->isAncestorOf(item);
+        const bool firstOnFirstScreen = rect.bottom() <= beginning + flickable->height()
+                && isFirstInFlickable(item, contentItem, stickyHeader);
+
+        if (inStickyHeader || firstOnFirstScreen) {
+            flickable->setProperty("contentY", beginning);
+        } else {
+            scrollToRange(flickable, rect.top(), rect.bottom(), flickable->height(), stickyHeight, "contentY",
+                          "originY", "contentHeight", "topMargin", "bottomMargin");
+        }
+        scrollToRange(flickable, rect.left(), rect.right(), flickable->width(), 0, "contentX", "originX",
                       "contentWidth", "leftMargin", "rightMargin");
     }
 }
 
-void FocusController::scrollToRange(QQuickItem *flickable, qreal start, qreal end, qreal viewSize, const char *position,
-                                   const char *origin, const char *contentSize, const char *startMargin,
-                                   const char *endMargin)
+void FocusController::scrollToRange(QQuickItem *flickable, qreal start, qreal end, qreal viewSize, qreal startInset,
+                                   const char *position, const char *origin, const char *contentSize,
+                                   const char *startMargin, const char *endMargin)
 {
     const qreal current = flickable->property(position).toReal();
+    const qreal startTarget = start - startInset - ensureVisibleMargin;
 
     qreal target = current;
-    if (start < current) {
-        target = start - ensureVisibleMargin;
+    if (start < current + startInset) {
+        target = startTarget;
     } else if (end > current + viewSize) {
-        target = std::min(end - viewSize + ensureVisibleMargin, start - ensureVisibleMargin);
+        target = std::min(end - viewSize + ensureVisibleMargin, startTarget);
     }
 
     if (target != current) {
