@@ -232,6 +232,8 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         return;
     }
 
+    // The session idles while containers are installed and libssh does not notice a dropped connection
+    m_sshSession.resetConnection();
     error = runHostScript(credentials, restoreScript(m_backupDir, remoteFilename, restoredContainers));
     if (error != ErrorCode::NoError || !m_output.contains(kRestoreCompletedMarker)) {
         failAfterServerChanges(serverId, tr("Failed to restore backup: %1").arg(scriptFailureText(error)),
