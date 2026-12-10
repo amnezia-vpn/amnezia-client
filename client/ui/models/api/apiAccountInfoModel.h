@@ -17,6 +17,7 @@ public:
     enum Roles {
         SubscriptionStatusRole = Qt::UserRole + 1,
         ConnectedDevicesRole,
+        AvailableDeviceSlotsRole,
         ServiceDescriptionRole,
         EndDateRole,
         IsComponentVisibleRole,

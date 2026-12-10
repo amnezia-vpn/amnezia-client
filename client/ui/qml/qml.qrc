@@ -4,6 +4,8 @@
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>
         <file>Components/QrCodeCard.qml</file>
+        <file>Components/SendToDeviceListItem.qml</file>
+        <file>Components/SendToDeviceServerCheckBox.qml</file>
         <file>Components/ShareClientInfoSheet.qml</file>
         <file>Components/CountryListItem.qml</file>
         <file>Components/FavoriteButton.qml</file>
@@ -173,7 +175,7 @@
         <file>Pages2/PageSetupWizardInstalling.qml</file>
         <file>Pages2/PageSetupWizardProtocols.qml</file>
         <file>Pages2/PageSetupWizardProtocolSettings.qml</file>
-        <file>Pages2/PageSetupWizardQrReader.qml</file>
+        <file>Pages2/PageSetupWizardReceiveFromPhone.qml</file>
         <file>Pages2/PageSetupWizardStart.qml</file>
         <file>Pages2/PageSetupWizardTextKey.qml</file>
         <file>Pages2/PageSetupWizardViewConfig.qml</file>
@@ -191,6 +193,7 @@
         <file>Pages2/PageSettingsApiDevices.qml</file>
         <file>Components/AwgTextField.qml</file>
         <file>Pages2/PageSettingsApiSubscriptionKey.qml</file>
+        <file>Pages2/PageSendToDeviceConfirm.qml</file>
         <file>Components/SmartScroll.qml</file>
     </qresource>
 </RCC>

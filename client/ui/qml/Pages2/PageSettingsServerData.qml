@@ -91,6 +91,16 @@ PageType {
 
             spacing: 0
 
+            SendToDeviceListItem {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: root.isServerWithWriteAccess && SettingsController.isCameraPresent()
+
+                serverIds: [ServersUiController.processedServerId]
+            }
+
             ListItemType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16

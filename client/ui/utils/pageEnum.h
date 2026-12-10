@@ -60,7 +60,6 @@ namespace PageLoader
         PageSetupWizardConfigSource,
         PageSetupWizardTextKey,
         PageSetupWizardViewConfig,
-        PageSetupWizardQrReader,
         PageSetupWizardApiServicesList,
         PageSetupWizardApiFreeInfo,
 
@@ -93,6 +92,9 @@ namespace PageLoader
         PageSettingsLanguage,
 
         PageUpdate,
+
+        PageSetupWizardReceiveFromPhone,
+        PageSendToDeviceConfirm,
     };
     Q_ENUM_NS(PageEnum)
 

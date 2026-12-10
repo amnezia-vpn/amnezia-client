@@ -12,6 +12,10 @@
     #include "platforms/android/android_controller.h"
 #endif
 
+#ifdef Q_OS_IOS
+    #include "platforms/ios/iosQrScanner.h"
+#endif
+
 #if defined Q_OS_ANDROID
 ImportUiController* ImportUiController::mInstance = nullptr;
 static QMutex qrDecodeMutex;
@@ -143,11 +147,17 @@ void ImportUiController::clearConfigFileName()
 }
 
 #if defined Q_OS_ANDROID || defined Q_OS_IOS
-void ImportUiController::startDecodingQr()
+void ImportUiController::startDecodingQr(const QString &title, const QString &hint)
 {
     m_importController->startDecodingQr();
 #if defined Q_OS_ANDROID
+    Q_UNUSED(title);
+    Q_UNUSED(hint);
     AndroidController::instance()->startQrReaderActivity();
+#else
+    iosQrScanner::present(
+            title, hint, [this](const QString &code) { return parseQrCodeChunk(code); },
+            [this]() { emit cameraAccessDenied(); });
 #endif
 }
 
@@ -169,20 +179,6 @@ bool ImportUiController::parseQrCodeChunk(const QString &code)
         return true;
     }
     return false;
-}
-
-double ImportUiController::getQrCodeScanProgressBarValue()
-{
-    const int total = m_importController->qrChunksTotal();
-    if (total == 0) {
-        return 0.0;
-    }
-    return (1.0 / total) * m_importController->qrChunksReceived();
-}
-
-QString ImportUiController::getQrCodeScanProgressString()
-{
-    return tr("Scanned %1 of %2.").arg(m_importController->qrChunksReceived()).arg(m_importController->qrChunksTotal());
 }
 #endif
 

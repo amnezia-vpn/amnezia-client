@@ -31,11 +31,8 @@ public slots:
     QString readTextFile(const QString &fileName);
 
 #if defined Q_OS_ANDROID || defined Q_OS_IOS
-    void startDecodingQr();
+    void startDecodingQr(const QString &title, const QString &hint);
     bool parseQrCodeChunk(const QString &code);
-
-    double getQrCodeScanProgressBarValue();
-    QString getQrCodeScanProgressString();
 #endif
 
 #if defined Q_OS_ANDROID
@@ -46,6 +43,7 @@ signals:
     void importFinished();
     void importErrorOccurred(ErrorCode errorCode, bool goToPageHome);
     void qrDecodingFinished();
+    void cameraAccessDenied();
     void restoreAppConfig(const QByteArray &data);
     void importConfigChanged();
 

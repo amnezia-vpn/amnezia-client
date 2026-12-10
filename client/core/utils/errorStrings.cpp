@@ -105,6 +105,9 @@ QString errorString(ErrorCode code) {
 
     case (ErrorCode::ImportInvalidConfigError): errorMessage = QObject::tr("The config does not contain any containers and credentials for connecting to the server"); break;
     case (ErrorCode::ImportBackupFileUseRestoreInstead): errorMessage = QObject::tr("Backup files cannot be imported here. Use 'Restore from backup' instead."); break;
+    case (ErrorCode::DeviceTransferInvalidCodeError): errorMessage = QObject::tr( "This QR code is not for sending a configuration. Scan the code on the screen of the receiving device"); break;
+    case (ErrorCode::DeviceTransferRefusedError): errorMessage = QObject::tr("The device did not accept the configuration. Reopen the receiving screen on the device and scan the new code"); break;
+    case (ErrorCode::DeviceTransferNoLocalNetworkError): errorMessage = QObject::tr("Connect this device to a Wi-Fi or local network to receive a configuration"); break;
     case (ErrorCode::ImportXraySettingsFileUseXrayPage): errorMessage = QObject::tr("This is an XRay settings file, not a connection config. Import it on the XRay Configurations page using 'Import settings'."); break;
     case (ErrorCode::RestoreBackupInvalidError): errorMessage = QObject::tr("Backup file is corrupted or has invalid format"); break;
     case (ErrorCode::LegacyApiV1NotSupportedError): errorMessage = QObject::tr("This legacy Amnezia subscription format is no longer supported"); break;

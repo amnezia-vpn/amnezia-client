@@ -51,6 +51,11 @@ set(HEADERS ${HEADERS}
     ${CLIENT_ROOT_DIR}/core/controllers/api/subscriptionController.h
     ${CLIENT_ROOT_DIR}/core/controllers/api/newsController.h
     ${CLIENT_ROOT_DIR}/core/controllers/updateController.h
+    ${CLIENT_ROOT_DIR}/core/controllers/deviceTransferController.h
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferCode.h
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferPackage.h
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferReceiver.h
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferSender.h
     ${CLIENT_ROOT_DIR}/core/repositories/secureServersRepository.h
     ${CLIENT_ROOT_DIR}/core/repositories/secureAppSettingsRepository.h
     ${CLIENT_ROOT_DIR}/core/protocols/qmlRegisterProtocols.h
@@ -87,12 +92,6 @@ set(HEADERS ${HEADERS}
     ${CLIENT_ROOT_DIR}/mozilla/shared/leakdetector.h
     ${CLIENT_ROOT_DIR}/mozilla/controllerimpl.h
 )
-
-if(NOT IOS AND NOT MACOS_NE)
-    set(HEADERS ${HEADERS}
-        ${CLIENT_ROOT_DIR}/platforms/ios/QRCodeReaderBase.h
-    )
-endif()
 
 if(NOT ANDROID)
     set(HEADERS ${HEADERS}
@@ -141,6 +140,11 @@ set(SOURCES ${SOURCES}
     ${CLIENT_ROOT_DIR}/core/controllers/api/subscriptionController.cpp
     ${CLIENT_ROOT_DIR}/core/controllers/api/newsController.cpp
     ${CLIENT_ROOT_DIR}/core/controllers/updateController.cpp
+    ${CLIENT_ROOT_DIR}/core/controllers/deviceTransferController.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferCode.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferPackage.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferReceiver.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/deviceTransfer/deviceTransferSender.cpp
     ${CLIENT_ROOT_DIR}/core/repositories/secureServersRepository.cpp
     ${CLIENT_ROOT_DIR}/core/repositories/secureAppSettingsRepository.cpp
     ${CLIENT_ROOT_DIR}/ui/utils/qAutoStart.cpp
@@ -176,12 +180,6 @@ set(SOURCES ${SOURCES}
     ${CLIENT_ROOT_DIR}/mozilla/shared/ipaddress.cpp
     ${CLIENT_ROOT_DIR}/mozilla/shared/leakdetector.cpp
 )
-
-if(NOT IOS AND NOT MACOS_NE)
-    set(SOURCES ${SOURCES}
-        ${CLIENT_ROOT_DIR}/platforms/ios/QRCodeReaderBase.cpp
-    )
-endif()
 
 # Include native macOS platform helpers (dock/status-item)
 if(APPLE AND NOT IOS)

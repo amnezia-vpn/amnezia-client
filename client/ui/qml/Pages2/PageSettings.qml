@@ -10,6 +10,7 @@ import "./"
 import "../Controls2"
 import "../Controls2/TextTypes"
 import "../Config"
+import "../Components"
 
 PageType {
     id: root
@@ -61,6 +62,18 @@ PageType {
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: PageController.goToPage(PageEnum.PageSettingsServersList)
+            }
+
+            SendToDeviceListItem {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: ServersUiController.transferableServerIds.length > 0 && SettingsController.isCameraPresent()
+
+                subtitle: ""
+                icon.source: "qrc:/images/controls/monitor.svg"
+                serverIds: ServersUiController.transferableServerIds
             }
 
             ListItemType {
