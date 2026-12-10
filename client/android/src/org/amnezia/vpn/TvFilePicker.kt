@@ -16,7 +16,20 @@ import org.amnezia.vpn.util.Log
 import java.io.File
 
 private const val TAG = "TvFilePicker"
-private const val READ_STORAGE_REQUEST_CODE = 1001
+private const val STORAGE_REQUEST_CODE = 1001
+
+internal fun PackageManager.hasDocumentPicker(intent: Intent): Boolean {
+    val activities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+    } else {
+        @Suppress("DEPRECATION")
+        queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+    }
+    return !activities.all {
+        val name = it.activityInfo.packageName
+        name.startsWith("com.google.android.tv.frameworkpackagestubs") || name.startsWith("com.android.tv.frameworkpackagestubs")
+    }
+}
 
 class TvFilePicker : ComponentActivity() {
 
@@ -24,16 +37,7 @@ class TvFilePicker : ComponentActivity() {
     private val safLauncher = registerForActivityResult(object : ActivityResultContracts.OpenDocument() {
         override fun createIntent(context: Context, input: Array<String>): Intent {
             val intent = super.createIntent(context, input)
-            val activities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
-            } else {
-                @Suppress("DEPRECATION")
-                context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            }
-            if (activities.all {
-                    val name = it.activityInfo.packageName
-                    name.startsWith("com.google.android.tv.frameworkpackagestubs") || name.startsWith("com.android.tv.frameworkpackagestubs")
-                }) {
+            if (!context.packageManager.hasDocumentPicker(intent)) {
                 throw ActivityNotFoundException()
             }
             return intent
@@ -48,10 +52,16 @@ class TvFilePicker : ComponentActivity() {
 
     private val directoryStack = ArrayDeque<File>()
 
+    private val saveFileName: String? by lazy { intent.getStringExtra(Intent.EXTRA_TITLE) }
+
+    private val storagePermission: String
+        get() = if (saveFileName != null) Manifest.permission.WRITE_EXTERNAL_STORAGE
+                else Manifest.permission.READ_EXTERNAL_STORAGE
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.v(TAG, "onCreate")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (saveFileName == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             launchSaf()
         } else {
             checkPermissionAndBrowse()
@@ -78,8 +88,8 @@ class TvFilePicker : ComponentActivity() {
     }
 
     private fun checkPermissionAndBrowse() {
-        if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), READ_STORAGE_REQUEST_CODE)
+        if (checkSelfPermission(storagePermission) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(storagePermission), STORAGE_REQUEST_CODE)
         } else {
             showRootDirectory()
         }
@@ -87,7 +97,7 @@ class TvFilePicker : ComponentActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == READ_STORAGE_REQUEST_CODE &&
+        if (requestCode == STORAGE_REQUEST_CODE &&
             grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             showRootDirectory()
         } else {
@@ -122,8 +132,10 @@ class TvFilePicker : ComponentActivity() {
         directoryStack.addLast(dir)
         Log.v(TAG, "Showing directory: ${dir.absolutePath}")
 
+        val fileName = saveFileName
         val entries = try {
             dir.listFiles()
+                ?.filter { fileName == null || it.isDirectory }
                 ?.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
                 ?: emptyList()
         } catch (e: Exception) {
@@ -137,7 +149,7 @@ class TvFilePicker : ComponentActivity() {
             .setTitle(dir.absolutePath)
 
         if (entries.isEmpty()) {
-            builder.setMessage("No files available")
+            if (fileName == null) builder.setMessage("No files available")
         } else {
             builder.setItems(names) { dialog, which ->
                 dialog.dismiss()
@@ -152,6 +164,15 @@ class TvFilePicker : ComponentActivity() {
                     })
                     finish()
                 }
+            }
+        }
+
+        if (fileName != null && dir.canWrite()) {
+            builder.setPositiveButton("Save here") { _, _ ->
+                val target = uniqueFile(dir, fileName)
+                Log.v(TAG, "Selected target: ${target.absolutePath}")
+                setResult(RESULT_OK, Intent().apply { data = Uri.fromFile(target) })
+                finish()
             }
         }
 
@@ -173,5 +194,14 @@ class TvFilePicker : ComponentActivity() {
         }
 
         builder.show()
+    }
+
+    private fun uniqueFile(dir: File, name: String): File {
+        val dot = name.lastIndexOf('.')
+        val base = if (dot > 0) name.substring(0, dot) else name
+        val extension = if (dot > 0) name.substring(dot) else ""
+        return generateSequence(0) { it + 1 }
+            .map { if (it == 0) File(dir, name) else File(dir, "$base ($it)$extension") }
+            .first { !it.exists() }
     }
 }
