@@ -1,6 +1,7 @@
 #include "localProxyController.h"
 
 #include "core/controllers/api/subscriptionController.h"
+#include "core/models/protocols/xrayProtocolConfig.h"
 #include "core/repositories/secureAppSettingsRepository.h"
 #include "core/repositories/secureServersRepository.h"
 #include "core/utils/api/apiUtils.h"
@@ -45,6 +46,16 @@ LocalProxyController::~LocalProxyController()
 bool LocalProxyController::isEnabled() const
 {
     return m_isEnabled;
+}
+
+bool LocalProxyController::isApiRunning() const
+{
+    return m_isApiRunning;
+}
+
+int LocalProxyController::apiPort() const
+{
+    return localProxy::apiPort;
 }
 
 int LocalProxyController::port() const
@@ -101,7 +112,10 @@ bool LocalProxyController::enable(const QString &ownerId, int port)
         return false;
     }
 
-    if (!isPortAvailable(port) && m_appSettingsRepository->isLocalProxyPortUserDefined()) {
+    const bool isOwnRunningPort = m_isEnabled && isXrayEngineRunning() && m_activePort == port;
+    const auto isAvailable = [this](int p) { return isPortAvailable(p); };
+    if (!isOwnRunningPort && m_appSettingsRepository->isLocalProxyPortUserDefined()
+        && !portUtils::waitForPort(port, localProxy::portReleaseWaitMs, isAvailable)) {
         return false;
     }
 
@@ -114,7 +128,7 @@ bool LocalProxyController::enable(const QString &ownerId, int port)
     emit stateChanged();
 
     start();
-    return true;
+    return m_isEnabled;
 }
 
 void LocalProxyController::disable()
@@ -131,22 +145,28 @@ void LocalProxyController::disable()
 
 void LocalProxyController::start()
 {
-    if (!startApi(localProxy::apiPort)) {
-        disableWithError(tr("Local proxy failed to start. Check if the port is available"));
-        return;
-    }
-
     if (!syncXray()) {
         disableWithError(tr("Couldn’t start the proxy due to an internal error. Try restarting the app"));
         return;
     }
 
-    qDebug() << "Local proxy is running on 127.0.0.1:" << m_apiPort;
+    const bool wasApiRunning = m_isApiRunning;
+    m_isApiRunning = startApi(localProxy::apiPort);
+    if (m_isApiRunning != wasApiRunning) {
+        emit stateChanged();
+    }
+
+    if (m_isApiRunning) {
+        qDebug() << "Local proxy is running on 127.0.0.1:" << m_activePort << "(control API on 127.0.0.1:" << m_apiPort << ")";
+    } else {
+        qWarning() << "Local proxy is running on 127.0.0.1:" << m_activePort << "without control API on port"
+                   << localProxy::apiPort;
+    }
 }
 
 void LocalProxyController::onServerEdited(const QString &serverId)
 {
-    if (m_apiPort == 0 || m_appSettingsRepository->localProxyOwnerId() != serverId) {
+    if (!m_isEnabled || m_appSettingsRepository->localProxyOwnerId() != serverId) {
         return;
     }
 
@@ -186,6 +206,7 @@ void LocalProxyController::stop()
 {
     stopXray();
     stopApi();
+    m_isApiRunning = false;
     m_appliedProxyPort = 0;
 }
 
@@ -302,8 +323,10 @@ std::optional<LocalProxyController::XrayConfig> LocalProxyController::buildXrayC
         }
     }
 
+    const QString sanitizedConfig = amnezia::sanitizeNativeConfig(*serializedConfig);
+
     QJsonParseError parseError;
-    const QJsonDocument doc = QJsonDocument::fromJson(serializedConfig->toUtf8(), &parseError);
+    const QJsonDocument doc = QJsonDocument::fromJson(sanitizedConfig.toUtf8(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         qWarning() << "Failed to parse Xray config JSON:" << parseError.errorString();
         return std::nullopt;
@@ -316,8 +339,8 @@ std::optional<LocalProxyController::XrayConfig> LocalProxyController::buildXrayC
 
     QJsonObject xrayConfig = doc.object();
     if (!xrayConfigUtils::setInboundPort(xrayConfig, *proxyPort)) {
-        qWarning() << "Failed to override local proxy inbound port, using original config";
-        return XrayConfig { *serializedConfig, 0 };
+        qWarning() << "Failed to override local proxy inbound port";
+        return std::nullopt;
     }
 
     return XrayConfig { QString::fromUtf8(QJsonDocument(xrayConfig).toJson(QJsonDocument::Compact)), *proxyPort };
@@ -359,6 +382,10 @@ std::optional<int> LocalProxyController::selectProxyPort() const
 
 std::optional<QString> LocalProxyController::fetchXrayConfigFromGateway(const QString &serverId) const
 {
+    if (!m_subscriptionController) {
+        return std::nullopt;
+    }
+
     QJsonObject serverConfig;
     const ErrorCode errorCode = m_subscriptionController->fetchServiceConfig(serverId, configKey::vless, serverConfig);
     if (errorCode != ErrorCode::NoError) {
@@ -410,8 +437,14 @@ bool LocalProxyController::startApi(quint16 port)
     });
 
     auto tcpServer = new QTcpServer(httpServer);
-    if (!tcpServer->listen(QHostAddress::LocalHost, port) || !httpServer->bind(tcpServer)) {
-        qWarning() << "Failed to start HTTP API server on port" << port;
+    if (!tcpServer->listen(QHostAddress::LocalHost, port)) {
+        qWarning() << "Failed to start HTTP API server on port" << port << ":" << tcpServer->serverError()
+                   << tcpServer->errorString();
+        delete httpServer;
+        return false;
+    }
+    if (!httpServer->bind(tcpServer)) {
+        qWarning() << "Failed to bind HTTP API server on port" << port;
         delete httpServer;
         return false;
     }
