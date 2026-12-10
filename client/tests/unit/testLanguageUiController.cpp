@@ -131,12 +131,12 @@ private slots:
         controller()->changeLanguage(Language::Russian);
 
         QCOMPARE(controller()->getCurrentSiteUrl(), QStringLiteral("https://storage.googleapis.com/amnezia/" "amnezia.org?utm_source=app&utm_campaign=amnezia_hello"));
-        QCOMPARE(controller()->getCurrentSiteUrl(QStringLiteral("test")), QStringLiteral("https://storage.googleapis.com/amnezia/" "amnezia.org?utm_source=app&utm_campaign=amnezia_hello" "?m-path=/test"));
+        QCOMPARE(controller()->getCurrentSiteUrl(QStringLiteral("test")), QStringLiteral("https://storage.googleapis.com/amnezia/amnezia.org?m-path=test&utm_source=app&utm_campaign=amnezia_hello"));
 
         controller()->changeLanguage(Language::English);
 
         QCOMPARE(controller()->getCurrentSiteUrl(), QStringLiteral("https://amnezia.org?utm_source=app" "&utm_campaign=amnezia_hello"));
-        QCOMPARE(controller()->getCurrentSiteUrl(QStringLiteral("test")), QStringLiteral("https://amnezia.org?utm_source=app" "&utm_campaign=amnezia_hello/test"));
+        QCOMPARE(controller()->getCurrentSiteUrl(QStringLiteral("test")), QStringLiteral("https://amnezia.org/test?utm_source=app" "&utm_campaign=amnezia_hello"));
     }
 
     void testDocumentationUrls()
