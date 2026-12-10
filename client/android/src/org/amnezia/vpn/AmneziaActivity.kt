@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.ContentValues
 import android.content.Intent
 import android.content.Intent.EXTRA_MIME_TYPES
 import android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
@@ -24,6 +25,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.InputDevice
@@ -747,39 +749,93 @@ class AmneziaActivity : QtActivity() {
 
     private fun createFile(fileName: String, mime: String, write: (OutputStream) -> Unit) {
         mainScope.launch {
-            Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = mime
                 putExtra(Intent.EXTRA_TITLE, fileName)
-            }.also {
-                try {
-                    startActivityForResult(it, CREATE_FILE_ACTION_CODE, ActivityResultHandler(
-                        onSuccess = {
-                            val uri = it?.data
-                            var saved = false
-                            if (uri != null) {
-                                Log.v(TAG, "Save file to $uri")
-                                try {
-                                    contentResolver.openOutputStream(uri)?.use { os ->
-                                        write(os)
-                                        saved = true
-                                    }
-                                } catch (e: IOException) {
-                                    Log.e(TAG, "Failed to save file $uri: $e")
-                                }
-                            }
-                            QtAndroidController.onFileSaved(saved, false)
-                        },
-                        onFail = {
-                            QtAndroidController.onFileSaved(false, true)
-                        }
-                    ))
-                } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(this@AmneziaActivity, "Unsupported", Toast.LENGTH_LONG).show()
-                    QtAndroidController.onFileSaved(false, false)
+            }
+            val resultHandler = ActivityResultHandler(
+                onSuccess = {
+                    val saved = it?.data?.let { uri -> writeToUri(uri, write) } ?: false
+                    QtAndroidController.onFileSaved(saved, false)
+                },
+                onFail = {
+                    QtAndroidController.onFileSaved(false, true)
                 }
+            )
+            if (!packageManager.hasDocumentPicker(intent)) {
+                saveWithoutPicker(fileName, mime, write, resultHandler)
+                return@launch
+            }
+            try {
+                startActivityForResult(intent, CREATE_FILE_ACTION_CODE, resultHandler)
+            } catch (e: ActivityNotFoundException) {
+                Log.e(TAG, "Failed to start document picker: $e")
+                actionResultHandlers.remove(CREATE_FILE_ACTION_CODE)
+                Toast.makeText(this@AmneziaActivity, "Unsupported", Toast.LENGTH_LONG).show()
+                QtAndroidController.onFileSaved(false, false)
             }
         }
+    }
+
+    private fun writeToUri(uri: Uri, write: (OutputStream) -> Unit): Boolean {
+        Log.v(TAG, "Save file to $uri")
+        return try {
+            contentResolver.openOutputStream(uri)?.use { os ->
+                write(os)
+                true
+            } ?: false
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to save file $uri: $e")
+            if (uri.scheme == "file") uri.path?.let { File(it).delete() }
+            false
+        }
+    }
+
+    private fun saveWithoutPicker(
+        fileName: String,
+        mime: String,
+        write: (OutputStream) -> Unit,
+        resultHandler: ActivityResultHandler
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveToDownloads(fileName, mime, write)
+        } else {
+            startActivityForResult(
+                Intent(this, TvFilePicker::class.java).putExtra(Intent.EXTRA_TITLE, fileName),
+                CREATE_FILE_ACTION_CODE,
+                resultHandler
+            )
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveToDownloads(fileName: String, mime: String, write: (OutputStream) -> Unit) {
+        val concreteMime = mime.takeUnless { '*' in it }
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(fileName.substringAfterLast('.', ""))
+            ?: "application/octet-stream"
+        val uri = try {
+            contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                put(MediaStore.Downloads.MIME_TYPE, concreteMime)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            })
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to create $fileName in Downloads: $e")
+            null
+        }
+        val saved = uri != null && writeToUri(uri, write)
+        if (uri != null) {
+            if (saved) {
+                contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+                val savedName = contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
+                    ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: fileName
+                Toast.makeText(this, "Saved to Download/$savedName", Toast.LENGTH_LONG).show()
+            } else {
+                contentResolver.delete(uri, null, null)
+            }
+        }
+        QtAndroidController.onFileSaved(saved, false)
     }
 
     @Suppress("unused")
