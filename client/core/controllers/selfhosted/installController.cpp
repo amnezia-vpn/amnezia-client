@@ -914,6 +914,9 @@ ErrorCode InstallController::isServerPortBusy(const ServerCredentials &credentia
     if (transportProto.isEmpty()) {
         transportProto = ProtocolUtils::transportProtoToString(ProtocolUtils::defaultTransportProto(protocol), protocol);
     }
+    if (container == DockerContainer::Xray || container == DockerContainer::SSXray) {
+        transportProto = ProtocolUtils::transportProtoToString(TransportProto::TcpAndUdp, protocol);
+    }
 
     // Match exact host ports in lsof output (e.g. *:80) but not prefixes like *:8025 or *:8080.
     QStringList portsToCheck;
@@ -924,17 +927,20 @@ ErrorCode InstallController::isServerPortBusy(const ServerCredentials &credentia
         }
     }
     QStringList portRegexParts;
+    QStringList localPortRegexParts;
     for (const QString &p : portsToCheck) {
         portRegexParts << QString(":%1([^0-9]|$)").arg(p);
+        localPortRegexParts << QString("[[:space:]][^[:space:]>]*:%1(->|[[:space:]]|$)").arg(p);
     }
     const QString portRegex = portRegexParts.join(QLatin1Char('|'));
 
-    QString script = QString("which lsof > /dev/null 2>&1 || true && sudo lsof -i -P -n 2>/dev/null | grep -E '%1'")
-                               .arg(portRegex);
+    const QString scriptTemplate =
+            QString("which lsof > /dev/null 2>&1 || true && sudo lsof -i -P -n 2>/dev/null | grep -E '%1'");
+    QString script = scriptTemplate.arg(portRegex);
 
     if (transportProto == "tcpandudp") {
         QString tcpProtoScript = script;
-        QString udpProtoScript = script;
+        QString udpProtoScript = scriptTemplate.arg(localPortRegexParts.join(QLatin1Char('|')));
         tcpProtoScript.append(" | grep -i tcp");
         udpProtoScript.append(" | grep -i udp");
         tcpProtoScript.append(" | grep LISTEN");
