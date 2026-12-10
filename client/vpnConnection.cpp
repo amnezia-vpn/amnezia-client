@@ -10,6 +10,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#include <QtConcurrentRun>
 
 #include <core/configurators/openVpnConfigurator.h>
 #include <core/configurators/wireguardConfigurator.h>
@@ -30,6 +31,7 @@
     #include "platforms/ios/ios_controller.h"
 #endif
 
+#include "core/utils/connectionPing.h"
 #include "core/utils/networkUtilities.h"
 #include "core/utils/serverConfigUtils.h"
 #include "vpnConnection.h"
@@ -43,6 +45,15 @@ VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureA
       m_checkTimer(this),
       m_connectionState(Vpn::ConnectionState::Disconnected)
 {
+    connect(&m_connectionPingWatcher, &QFutureWatcher<int>::finished, this, [this] {
+        if (m_connectionState != Vpn::ConnectionState::Connected || m_connectionPingWatcher.isCanceled()) {
+            return;
+        }
+        const int milliseconds = m_connectionPingWatcher.result();
+        if (milliseconds >= 0) {
+            emit connectionPingMeasured(milliseconds);
+        }
+    });
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     m_checkTimer.setInterval(1000);
     connect(IosController::Instance(), &IosController::connectionStateChanged, this, &VpnConnection::setConnectionState);
@@ -52,6 +63,7 @@ VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureA
 
 VpnConnection::~VpnConnection()
 {
+    m_connectionPingWatcher.cancel();
 }
 
 void VpnConnection::onBytesChanged(quint64 receivedBytes, quint64 sentBytes)
@@ -617,6 +629,19 @@ void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
     if (state == Vpn::Disconnected && m_connectionState == Vpn::Reconnecting)
         return;
 
+    const auto previousState = m_connectionState;
     m_connectionState = state;
     emit connectionStateChanged(state);
+
+    if (state == previousState) {
+        return;
+    }
+    if (state != Vpn::ConnectionState::Connected) {
+        m_connectionPingWatcher.cancel();
+        return;
+    }
+    const QHostAddress address(m_remoteAddress);
+    if (!address.isNull()) {
+        m_connectionPingWatcher.setFuture(QtConcurrent::run(ConnectionPing::measure, address));
+    }
 }
