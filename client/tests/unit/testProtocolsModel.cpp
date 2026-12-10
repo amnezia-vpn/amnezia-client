@@ -35,10 +35,13 @@ private slots:
 void TestProtocolsModel::initialState()
 {
     TestableProtocolsModel model;
+    ContainerConfig config {};
+
+    config.container = DockerContainer::None;
+    model.updateModel(config);
 
     QCOMPARE(model.rowCount(), 0);
     QCOMPARE(model.rowCount(QModelIndex()), 0);
-
     QVERIFY(!model.index(0, 0).isValid());
 }
 
