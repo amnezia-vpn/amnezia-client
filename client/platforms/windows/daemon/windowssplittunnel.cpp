@@ -237,12 +237,15 @@ std::unique_ptr<WindowsSplitTunnel> WindowsSplitTunnel::create(
       return nullptr;
     }
   }
+  auto closeDriver = qScopeGuard([driverFile] { CloseHandle(driverFile); });
   if (!initDriver(driverFile)) {
     logger.error() << "Failed to init driver";
     return nullptr;
   }
   // We're ready to talk to the driver, it's alive and setup.
-  return std::make_unique<WindowsSplitTunnel>(driverFile);
+  auto splitTunnel = std::make_unique<WindowsSplitTunnel>(driverFile);
+  closeDriver.dismiss();
+  return splitTunnel;
 }
 
 bool WindowsSplitTunnel::initDriver(HANDLE driverIO) {
