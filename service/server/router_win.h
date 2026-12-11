@@ -63,6 +63,7 @@ private:
     BOOL SuspendProcess(BOOL fSuspend, DWORD dwProcessId);
 
     QNetworkInterface findLoopbackIface();
+    void logInterfaces(const QString &namePrefix);
 
 private:
     RouterWin() {m_dnsUtil = new DnsUtilsWindows(this);}
