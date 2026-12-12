@@ -249,6 +249,12 @@ ErrorCode InstallController::setupContainer(const ServerCredentials &credentials
     if (e)
         return e;
 
+    if (container == DockerContainer::Sftp) {
+        e = SftpInstaller::writeUsersConfig(sshSession, credentials, config);
+        if (e)
+            return e;
+    }
+
     e = runContainerWorker(credentials, container, config, sshSession);
     if (e)
         return e;
@@ -1378,9 +1384,12 @@ ErrorCode InstallController::removeContainer(const QString &serverId, DockerCont
         removeOut += data + "\n";
         return ErrorCode::NoError;
     };
-    ErrorCode errorCode = sshSession.runScript(
-            credentials, buildRemoveContainerScript(removeContainerVars, removeDataVolume), collectRemoveOut,
-            collectRemoveOut);
+    QString removeScript = buildRemoveContainerScript(removeContainerVars, removeDataVolume);
+    if (container == DockerContainer::Sftp) {
+        removeScript += SshSession::replaceVars(QStringLiteral("\nsudo rm -f $DOCKERFILE_FOLDER/users.conf"),
+                                                removeContainerVars);
+    }
+    ErrorCode errorCode = sshSession.runScript(credentials, removeScript, collectRemoveOut, collectRemoveOut);
 
     if (errorCode == ErrorCode::NoError && removeDataVolume && dataVolumeSurvivedRemoval(removeOut)) {
         errorCode = ErrorCode::ServerDataVolumeNotRemoved;
@@ -1405,6 +1414,40 @@ ErrorCode InstallController::removeContainer(const QString &serverId, DockerCont
     }
 
     return errorCode;
+}
+
+ErrorCode InstallController::changeSftpPassword(const QString &serverId)
+{
+    auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+    ServerCredentials credentials = adminConfig->credentials();
+    if (!credentials.isValid()) {
+        return ErrorCode::InternalError;
+    }
+
+    ContainerConfig config = adminConfig->containers.value(DockerContainer::Sftp);
+    auto *sftpConfig = config.getSftpProtocolConfig();
+    if (!sftpConfig) {
+        return ErrorCode::InternalError;
+    }
+    sftpConfig->userName = protocols::sftp::defaultUserName;
+    sftpConfig->password = Utils::getRandomString(16);
+
+    SshSession sshSession;
+    ErrorCode errorCode = SftpInstaller::writeUsersConfig(sshSession, credentials, config);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+    errorCode = SftpInstaller::applyUsersConfigPassword(sshSession, credentials);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    adminConfig->updateContainerConfig(DockerContainer::Sftp, config);
+    m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
+    return ErrorCode::NoError;
 }
 
 QScopedPointer<InstallerBase> InstallController::createInstaller(DockerContainer container)

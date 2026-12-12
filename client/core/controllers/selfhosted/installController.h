@@ -78,6 +78,7 @@ public:
     bool isServerAlreadyExists(const ServerCredentials &credentials, int &existingServerIndex);
     
     ErrorCode mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password, const QString &username);
+    ErrorCode changeSftpPassword(const QString &serverId);
     void stopAllSftpMounts();
 
     void cancelInstallation();
