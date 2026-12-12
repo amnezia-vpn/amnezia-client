@@ -734,14 +734,22 @@ if ! ENTRIES=$(tar -tzf "$BACKUP_PATH" 2>/dev/null); then
     exit 1
 fi
 
-MANIFEST_ENTRY=$(echo "$ENTRIES" | grep -m1 -E '^(\./)?manifest.txt$')
+NAMES=$(echo "$ENTRIES" | sed -E 's#^\./##')
+TOP_LEVEL=$(echo "$NAMES" | cut -d/ -f1 | grep -vE '^(\..*)?$' | sort -u)
+TOP_LEVEL_COUNT=$(echo "$TOP_LEVEL" | wc -l)
+WRAPPER=""
+if [ "$TOP_LEVEL_COUNT" -eq 1 ] && [[ "$TOP_LEVEL" != amnezia-* ]] && [ "$TOP_LEVEL" != manifest.txt ]; then
+    WRAPPER="$TOP_LEVEL/"
+    NAMES=$(echo "$NAMES" | awk -v w="$WRAPPER" 'index($0, w) == 1 { print substr($0, length(w) + 1) }')
+fi
+
+MANIFEST_ENTRY=$(echo "$ENTRIES" | awk -v m="${WRAPPER}manifest.txt" '$0 == m || $0 == "./" m { print; exit }')
 if [ -n "$MANIFEST_ENTRY" ]; then
     tar -xzOf "$BACKUP_PATH" "$MANIFEST_ENTRY" | sed 's/^/[MANIFEST] /'
 else
-    echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/amnezia/.*#\3#p' | sort -u | sed 's/^/[MANIFEST] /'
+    echo "$NAMES" | sed -nE 's#^(amnezia-[^/]+)/amnezia/.*#\1#p' | sort -u | sed 's/^/[MANIFEST] /'
 fi
-echo "$ENTRIES" | sed -nE 's#^(\./)?(backup_[^/]*/)?(amnezia-[^/]+)/([^/]+)(/.*)?$#[DATA] \3 \4#p' |
-    sort -u
+echo "$NAMES" | sed -nE 's#^(amnezia-[^/]+)/([^/]+)(/.*)?$#[DATA] \1 \2#p' | sort -u
 echo
 
 PUBLISHED=$(sudo docker ps --format '{{.Names}} {{.Ports}}') || exit 1
@@ -785,9 +793,13 @@ if ! tar --numeric-owner -xzf "$BACKUP_PATH" -C "$TEMP_DIR"; then
     exit 1
 fi
 
-BACKUP_SUBDIR=$(find "$TEMP_DIR" -maxdepth 1 -type d -name 'backup_*' | head -1)
-if [ -z "$BACKUP_SUBDIR" ]; then
-    BACKUP_SUBDIR="$TEMP_DIR"
+BACKUP_SUBDIR="$TEMP_DIR"
+if ! ls -d "$TEMP_DIR"/amnezia-* >/dev/null 2>&1; then
+    WRAPPERS=$(find "$TEMP_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '.*')
+    WRAPPERS_COUNT=$(echo "$WRAPPERS" | grep -c . || true)
+    if [ "$WRAPPERS_COUNT" -eq 1 ]; then
+        BACKUP_SUBDIR="$WRAPPERS"
+    fi
 fi
 
 for entry in "${DATA_PATHS[@]}"; do
