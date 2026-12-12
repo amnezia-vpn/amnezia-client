@@ -11,6 +11,7 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QUrl>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include "amneziaApplication.h"
 #include "logger.h"
@@ -247,6 +248,7 @@ void UpdateController::checkForUpdates()
                 if (m_downloadBaseUrl.endsWith('/')) {
                     m_downloadBaseUrl.chop(1);
                 }
+                const QByteArray previousInstallerSha256 = m_installerSha256;
 #if !defined(Q_OS_IOS) && !defined(MACOS_NE)
                 m_installerSha256 = gatewayData.value(apiDefs::key::checksums)
                                             .toObject()
@@ -263,7 +265,11 @@ void UpdateController::checkForUpdates()
                 }
 
                 logger.info() << "Application update available:" << m_version;
-                setUpdateState(UpdateState::State::Idle);
+                if (m_updateState == UpdateState::State::DownloadError
+                    || (m_updateState == UpdateState::State::ReadyToInstall
+                        && m_installerSha256 != previousInstallerSha256)) {
+                    setUpdateState(UpdateState::State::Idle);
+                }
                 emit updateFound();
             });
     });
@@ -325,61 +331,83 @@ void UpdateController::downloadInstaller()
         return;
     }
 
-    if (installerMatchesSha256(m_installerSha256)) {
-        logger.info() << "Installer already downloaded and verified";
-        setUpdateState(UpdateState::State::ReadyToInstall);
+    setUpdateState(UpdateState::State::Downloading);
+
+    QtConcurrent::run(installerMatchesSha256, m_installerSha256).then(this, [this, downloadUrl](bool matches) {
+        if (matches) {
+            logger.info() << "Installer already downloaded and verified";
+            setUpdateState(UpdateState::State::ReadyToInstall);
+            return;
+        }
+        startInstallerDownload(downloadUrl);
+    });
+#endif
+}
+
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
+void UpdateController::startInstallerDownload(const QString &downloadUrl)
+{
+    const QString localPath = installerLocalPath();
+    QFile::remove(localPath);
+    QDir().mkpath(QFileInfo(localPath).absolutePath());
+
+    auto *file = new QFile(localPath);
+    if (!file->open(QIODevice::WriteOnly)) {
+        logger.error() << "Failed to open installer file for writing:" << localPath << "Error:" << file->errorString();
+        delete file;
+        setUpdateState(UpdateState::State::DownloadError);
         return;
     }
-    QFile::remove(installerLocalPath());
-    QDir().mkpath(QFileInfo(installerLocalPath()).absolutePath());
-
-    setUpdateState(UpdateState::State::Downloading);
 
     QNetworkRequest request;
     request.setTransferTimeout(30000);
     request.setUrl(QUrl(downloadUrl));
 
     QNetworkReply *reply = amnApp->networkManager()->get(request);
+    file->setParent(reply);
 
-    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    QObject::connect(reply, &QNetworkReply::readyRead, this, [reply, file]() {
+        if (file->write(reply->readAll()) == -1) {
+            logger.error() << "Failed to write installer data to file:" << file->fileName()
+                           << "Error:" << file->errorString();
+            reply->abort();
+        }
+    });
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, reply, file]() {
         reply->deleteLater();
 
         if (reply->error() != QNetworkReply::NoError) {
             logger.error() << "Installer download failed, network error:" << static_cast<int>(reply->error())
                            << reply->errorString();
             logger.error() << "HTTP status:" << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            file->remove();
             setUpdateState(UpdateState::State::DownloadError);
             return;
         }
 
-        const QString localPath = installerLocalPath();
-        QFile file(localPath);
-        if (!file.open(QIODevice::WriteOnly)) {
-            logger.error() << "Failed to open installer file for writing:" << localPath << "Error:" << file.errorString();
+        if (file->write(reply->readAll()) == -1) {
+            logger.error() << "Failed to write installer data to file:" << file->fileName()
+                           << "Error:" << file->errorString();
+            file->remove();
             setUpdateState(UpdateState::State::DownloadError);
             return;
         }
 
-        if (file.write(reply->readAll()) == -1) {
-            logger.error() << "Failed to write installer data to file:" << localPath << "Error:" << file.errorString();
-            file.close();
-            setUpdateState(UpdateState::State::DownloadError);
-            return;
-        }
+        file->close();
 
-        file.close();
-
-        if (!installerMatchesSha256(m_installerSha256)) {
-            logger.error() << "Installer checksum mismatch";
-            QFile::remove(localPath);
-            setUpdateState(UpdateState::State::DownloadError);
-            return;
-        }
-
-        setUpdateState(UpdateState::State::ReadyToInstall);
+        QtConcurrent::run(installerMatchesSha256, m_installerSha256).then(this, [this](bool matches) {
+            if (!matches) {
+                logger.error() << "Installer checksum mismatch";
+                QFile::remove(installerLocalPath());
+                setUpdateState(UpdateState::State::DownloadError);
+                return;
+            }
+            setUpdateState(UpdateState::State::ReadyToInstall);
+        });
     });
-#endif
 }
+#endif
 
 void UpdateController::installUpdate()
 {

@@ -76,6 +76,10 @@ private:
     UpdateState::State m_updateState = UpdateState::State::Idle;
     bool m_updateCheckRunning = false;
 
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
+    void startInstallerDownload(const QString &downloadUrl);
+#endif
+
 #if defined(Q_OS_WINDOWS)
     int runWindowsInstaller(const QString &installerPath);
 #elif defined(Q_OS_MACOS) && !defined(MACOS_NE)
