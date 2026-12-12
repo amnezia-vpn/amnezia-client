@@ -116,6 +116,7 @@ bool apiUtils::isSubscriptionExpiringSoon(const QString &subscriptionEndDate, in
 
 amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBody)
 {
+    const int httpStatusCodeUnauthorized = 401;
     const int httpStatusCodeConflict = 409;
     const int httpStatusCodeNotFound = 404;
     const int httpStatusCodeNotImplemented = 501;
@@ -123,6 +124,7 @@ amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBo
     const int httpStatusCodeTooManyRequests = 429;
     const int httpStatusCodeRequestTimeout = 408;
     const int httpStatusCodeUnprocessableEntity = 422;
+    const int httpStatusCodePreconditionRequired = 428;
 
     QJsonDocument jsonDoc = QJsonDocument::fromJson(responseBody);
     if (!jsonDoc.isObject()) {
@@ -138,6 +140,9 @@ amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBo
     if (httpStatusFromBody == httpStatusCodeTooManyRequests) {
         return amnezia::ErrorCode::ApiRateLimitError;
     }
+    if (httpStatusFromBody == httpStatusCodeUnauthorized) {
+        return amnezia::ErrorCode::ApiAccountSessionError;
+    }
     if (httpStatusFromBody == httpStatusCodeConflict) {
         if (apiErrorMessageFromJson(jsonObj).contains(trialAlreadyUsedMessage, Qt::CaseInsensitive)) {
             return amnezia::ErrorCode::ApiTrialAlreadyUsedError;
@@ -152,6 +157,9 @@ amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBo
     }
     if (httpStatusFromBody == httpStatusCodeNotImplemented) {
         return amnezia::ErrorCode::ApiUpdateRequestError;
+    }
+    if (httpStatusFromBody == httpStatusCodePreconditionRequired) {
+        return amnezia::ErrorCode::ApiEmailSignInRequiredError;
     }
     if (httpStatusFromBody == httpStatusCodeUnprocessableEntity) {
         if (apiErrorMessageFromJson(jsonObj) == unprocessableSubscriptionMessage) {
@@ -234,4 +242,13 @@ QString apiUtils::getPremiumV2VpnKey(const QJsonObject &serverConfigObject)
     vpnKeyText = QString("vpn://%1").arg(QString(signedData.toBase64(QByteArray::Base64UrlEncoding)));
 
     return vpnKeyText;
+}
+
+QByteArray apiUtils::decodeVpnKey(const QString &vpnKey)
+{
+    QString key = vpnKey;
+    key.replace(QStringLiteral("vpn://"), QString());
+    const QByteArray config = QByteArray::fromBase64(key.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    const QByteArray uncompressed = qUncompress(config);
+    return uncompressed.isEmpty() ? config : uncompressed;
 }

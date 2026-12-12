@@ -256,6 +256,7 @@ void AmneziaApplication::registerTypes()
     amnezia::declareQmlProtocolEnum();
     Vpn::declareQmlVpnConnectionStateEnum();
     PageLoader::declareQmlPageEnum();
+    qmlRegisterUncreatableMetaObject(amnezia::error_code_ns::staticMetaObject, "ErrorCode", 1, 0, "ErrorCode", "Error: only enums");
     UpdateState::declareQmlUpdateStateEnum();
 }
 
