@@ -132,11 +132,7 @@ amnezia::ErrorCode apiUtils::checkApiResponseErrors(const QByteArray &responseBo
     }
 
     QJsonObject jsonObj = jsonDoc.object();
-    QJsonValue statusValue = jsonObj.value(apiDefs::key::httpStatus);
-    if (statusValue.isUndefined()) {
-        statusValue = jsonObj.value(apiDefs::key::status);
-    }
-    const int httpStatusFromBody = statusValue.toInt(-1);
+    const int httpStatusFromBody = jsonObj.value(apiDefs::key::httpStatus).toInt(-1);
     if (httpStatusFromBody < 0) {
         return amnezia::ErrorCode::NoError;
     }
