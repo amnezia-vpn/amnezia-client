@@ -100,6 +100,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
 
+    m_sshSession.resetConnection();
     emit progressChanged(0, tr("Preparing server..."));
     ErrorCode error = m_installController->prepareServerTools(credentials, m_sshSession);
     if (error != ErrorCode::NoError) {
@@ -397,8 +398,6 @@ ErrorCode BackupController::downloadBackup(const ServerCredentials &credentials,
 ErrorCode BackupController::uploadBackup(const ServerCredentials &credentials, const QString &localPath,
                                          QString &remoteFilename)
 {
-    m_sshSession.resetConnection();
-
     QByteArray data;
     ErrorCode error = readLocalFile(localPath, data);
     if (error != ErrorCode::NoError) {
