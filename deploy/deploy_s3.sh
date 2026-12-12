@@ -75,6 +75,12 @@ else
     download_file https://github.com/amnezia-vpn/amnezia-client/releases/download/${VERSION}/AmneziaVPN_${VERSION}_linux_x64.run
     download_file https://github.com/amnezia-vpn/amnezia-client/releases/download/${VERSION}/AmneziaVPN_${VERSION}_macos_x64.pkg
     download_file https://github.com/amnezia-vpn/amnezia-client/releases/download/${VERSION}/AmneziaVPN_${VERSION}_windows_x64.exe
+
+    for label in android11+ android9-10; do
+        for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            download_file https://github.com/amnezia-vpn/amnezia-client/releases/download/${VERSION}/AmneziaVPN_${VERSION}_${label}_${abi}.apk
+        done
+    done
 fi
 
 # sync deletes whatever is missing from dist/, so refuse to run on an incomplete set
@@ -83,6 +89,11 @@ for required in linux_x64.run macos_x64.pkg windows_x64.exe; do
         echo "::error::AmneziaVPN_${VERSION}_${required} is missing. Refusing to sync..."
         exit 1
     fi
+done
+
+for f in AmneziaVPN_${VERSION}_*; do
+    [[ "$f" == *.sha256 ]] && continue
+    sha256sum "$f" > "$f.sha256"
 done
 
 cd ../
