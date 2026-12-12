@@ -1154,6 +1154,32 @@ QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs 
     inbound[px::settings] = settings;
     inbound[px::streamSettings] = streamSettings;
 
+    if (!inputs.existingServer.isEmpty()) {
+        QJsonObject result = inputs.existingServer;
+        QJsonArray inbounds = result.value(px::inbounds).toArray();
+        if (inbounds.isEmpty() || inbounds.first().toObject().value(px::protocol) != QLatin1String(px::protocolVless)) {
+            return {};
+        }
+        auto current = inbounds.first().toObject();
+        current[px::port] = inbound.value(px::port);
+        auto stream = current.value(px::streamSettings).toObject();
+        for (const auto key : { px::realitySettings, px::tlsSettings, px::xhttpSettings, px::kcpSettings }) {
+            if (!streamSettings.contains(key)) {
+                stream.remove(key);
+            }
+        }
+        for (auto it = streamSettings.constBegin(); it != streamSettings.constEnd(); ++it) {
+            stream[it.key()] = it.value();
+        }
+        current[px::streamSettings] = stream;
+        inbounds[0] = current;
+        result[px::inbounds] = inbounds;
+        if (setClientsInServerInboundJson(result, inputs.clients) != XrayServerJsonStatus::Ok) {
+            return {};
+        }
+        return result;
+    }
+
     QJsonObject serverJson;
     serverJson[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
     serverJson[px::inbounds] = QJsonArray { inbound };

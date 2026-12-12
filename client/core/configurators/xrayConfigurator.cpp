@@ -315,7 +315,9 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
     }
 
     const QString flowValue = effectiveServerFlow(srv);
-    const QJsonArray clients = collectServerClients(credentials, container, flowValue, clientId, errorCode);
+    XrayServerInboundInputs inputs;
+    inputs.clients = collectServerClients(credentials, container, flowValue, clientId, errorCode,
+                                          useAtomicApply ? &inputs.existingServer : nullptr);
     if (errorCode != ErrorCode::NoError) {
         logger.error() << "Xray writeServerConfigForSetup: upload failed, error=" << static_cast<int>(errorCode);
         return errorCode;
@@ -324,12 +326,13 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
     const QString portEff = srv.port.isEmpty() ? QString::fromLatin1(amnezia::protocols::xray::defaultPort) : srv.port;
 
 
-    XrayServerInboundInputs inputs;
-    inputs.clients = clients;
     inputs.realityPrivateKey = realityPrivateKey;
     inputs.realityShortId = realityShortId;
 
     const QJsonObject inboundJson = srv.toServerInboundJson(inputs);
+    if (inboundJson.isEmpty()) {
+        return ErrorCode::XrayServerConfigInvalid;
+    }
     if (useAtomicApply) {
         errorCode = uploadServerConfigAtomically(credentials, container, portEff, inboundJson);
         if (errorCode != ErrorCode::NoError) {
@@ -360,7 +363,7 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
 
 QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &credentials, DockerContainer container,
                                                    const QString &flowValue, const QString &fallbackClientId,
-                                                   ErrorCode &outError) const
+                                                   ErrorCode &outError, QJsonObject *existingServer) const
 {
     outError = ErrorCode::NoError;
     const QString configPath = QString::fromLatin1(amnezia::protocols::xray::serverConfigPath);
@@ -403,6 +406,9 @@ QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &crede
         if (!doc.isObject()) {
             outError = ErrorCode::XrayServerConfigInvalid;
             return {};
+        }
+        if (existingServer) {
+            *existingServer = doc.object();
         }
         existing = XrayServerConfig::clientsFromServerInboundJson(doc.object());
     }
