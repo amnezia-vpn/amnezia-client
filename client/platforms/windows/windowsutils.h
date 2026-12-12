@@ -16,6 +16,10 @@ class WindowsUtils final {
   // Returns the major version of Windows
   static QString windowsVersion();
 
+  // Windows cannot configure a new network adapter while this service is not
+  // running, which makes the Wintun adapter fail with CM_PROB_NEED_CLASS_CONFIG
+  static bool ensureNetworkSetupService();
+
   // Force an application crash for testing
   static void forceCrash();
 };

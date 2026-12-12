@@ -7,6 +7,7 @@
 #include <Windows.h>
 #include <errhandlingapi.h>
 
+#include <QScopeGuard>
 #include <QSettings>
 #include <QSysInfo>
 
@@ -18,6 +19,9 @@ Logger logger("WindowsUtils");
 
 constexpr const int WINDOWS_11_BUILD =
     22000;  // Build Number of the first release win 11 iso
+
+constexpr const wchar_t* NETWORK_SETUP_SERVICE = L"NetSetupSvc";
+constexpr const int NETWORK_SETUP_SERVICE_TIMEOUT_SEC = 15;
 
 QString WindowsUtils::getErrorMessage(quint32 code) {
   LPSTR messageBuffer = nullptr;
@@ -59,4 +63,68 @@ QString WindowsUtils::windowsVersion() {
 // static
 void WindowsUtils::forceCrash() {
   RaiseException(0x0000DEAD, EXCEPTION_NONCONTINUABLE, 0, NULL);
+}
+
+// static
+bool WindowsUtils::ensureNetworkSetupService() {
+  SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (scm == nullptr) {
+    windowsLog("Failed to open SCManager");
+    return false;
+  }
+  auto scmGuard = qScopeGuard([&] { CloseServiceHandle(scm); });
+
+  SC_HANDLE service =
+      OpenService(scm, NETWORK_SETUP_SERVICE,
+                  SERVICE_QUERY_STATUS | SERVICE_QUERY_CONFIG |
+                      SERVICE_CHANGE_CONFIG | SERVICE_START);
+  if (service == nullptr) {
+    windowsLog("Failed to open the Network Setup Service");
+    return false;
+  }
+  auto serviceGuard = qScopeGuard([&] { CloseServiceHandle(service); });
+
+  DWORD required = 0;
+  QueryServiceConfig(service, nullptr, 0, &required);
+  QByteArray buffer(required, 0);
+  auto* config = reinterpret_cast<LPQUERY_SERVICE_CONFIG>(buffer.data());
+  if (config == nullptr ||
+      !QueryServiceConfig(service, config, required, &required)) {
+    windowsLog("Failed to read the Network Setup Service config");
+    return false;
+  }
+
+  if (config->dwStartType == SERVICE_DISABLED) {
+    logger.warning() << "The Network Setup Service is disabled, enabling it";
+    if (!ChangeServiceConfig(service, SERVICE_NO_CHANGE, SERVICE_DEMAND_START,
+                             SERVICE_NO_CHANGE, nullptr, nullptr, nullptr,
+                             nullptr, nullptr, nullptr, nullptr)) {
+      windowsLog("Failed to enable the Network Setup Service");
+      return false;
+    }
+  }
+
+  SERVICE_STATUS status;
+  if (QueryServiceStatus(service, &status) &&
+      status.dwCurrentState == SERVICE_RUNNING) {
+    return true;
+  }
+
+  if (!StartService(service, 0, nullptr) &&
+      GetLastError() != ERROR_SERVICE_ALREADY_RUNNING) {
+    windowsLog("Failed to start the Network Setup Service");
+    return false;
+  }
+
+  for (int i = 0; i < NETWORK_SETUP_SERVICE_TIMEOUT_SEC; ++i) {
+    if (QueryServiceStatus(service, &status) &&
+        status.dwCurrentState == SERVICE_RUNNING) {
+      logger.debug() << "The Network Setup Service is running";
+      return true;
+    }
+    Sleep(1000);
+  }
+
+  logger.warning() << "The Network Setup Service did not start";
+  return false;
 }
