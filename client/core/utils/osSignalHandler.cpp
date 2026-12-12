@@ -29,25 +29,38 @@ namespace
     static bool initialized = false;
 
 #ifdef Q_OS_WIN
+    static HWND userCloseWindow = nullptr;
+    static HHOOK callWindowHook = nullptr;
+
+    static LRESULT CALLBACK callWindowHookProc(int code, WPARAM wParam, LPARAM lParam)
+    {
+        if (code == HC_ACTION) {
+            const CWPSTRUCT *message = reinterpret_cast<const CWPSTRUCT *>(lParam);
+            if (message->message == WM_SYSCOMMAND && (message->wParam & 0xFFF0) == SC_CLOSE)
+                userCloseWindow = message->hwnd;
+        }
+        return CallNextHookEx(callWindowHook, code, wParam, lParam);
+    }
+
     class WindowsCloseFilter : public QAbstractNativeEventFilter
     {
     public:
         bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override
         {
             MSG *msg = static_cast<MSG *>(message);
+            const bool userClose = msg->message == WM_CLOSE && msg->hwnd == userCloseWindow;
+            if (userClose)
+                userCloseWindow = nullptr;
 
-            switch (msg->message) {
-            case WM_CLOSE: {
-                const HWND active = GetActiveWindow();
-                const HWND self = msg->hwnd;
-                if (active != self) {
-                    AmneziaApplication *app = qobject_cast<AmneziaApplication *>(QCoreApplication::instance());
-                    if (app) {
-                        QMetaObject::invokeMethod(app, "forceQuit", Qt::QueuedConnection);
-                    }
+            const bool externalClose = msg->message == WM_CLOSE && !userClose;
+            const bool endSession = msg->message == WM_ENDSESSION && msg->wParam;
+            if (externalClose || endSession) {
+                AmneziaApplication *app = qobject_cast<AmneziaApplication *>(QCoreApplication::instance());
+                if (app) {
+                    QMetaObject::invokeMethod(app, "forceQuit", Qt::QueuedConnection);
                 }
             }
-            }
+
             return false;
         };
     };
@@ -161,6 +174,12 @@ namespace
 #endif
 
 #ifdef Q_OS_WIN
+        if (callWindowHook) {
+            UnhookWindowsHookEx(callWindowHook);
+            callWindowHook = nullptr;
+        }
+        userCloseWindow = nullptr;
+
         if (windowsFilter) {
             QCoreApplication::instance()->removeNativeEventFilter(windowsFilter);
             delete windowsFilter;
@@ -188,6 +207,8 @@ void OsSignalHandler::setup()
 #ifdef Q_OS_WIN
     windowsFilter = new WindowsCloseFilter();
     QCoreApplication::instance()->installNativeEventFilter(windowsFilter);
+    // Application filters do not receive WM_SYSCOMMAND.
+    callWindowHook = SetWindowsHookEx(WH_CALLWNDPROC, callWindowHookProc, nullptr, GetCurrentThreadId());
 #endif
 
     QObject::connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, [] { cleanupUnixSignalHandler(); });
