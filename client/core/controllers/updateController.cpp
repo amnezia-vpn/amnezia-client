@@ -28,6 +28,10 @@
     #include "platforms/android/android_controller.h"
 #endif
 
+#if defined(Q_OS_WINDOWS)
+    #include <windows.h>
+#endif
+
 namespace
 {
     Logger logger("UpdateController");
@@ -432,16 +436,25 @@ void UpdateController::installUpdate()
 #if defined(Q_OS_WINDOWS)
 int UpdateController::runWindowsInstaller(const QString &installerPath)
 {
-    qint64 pid;
-    bool success = QProcess::startDetached(installerPath, QStringList(), QString(), &pid);
+    // The installer refuses to run while AmneziaVPN.exe is alive, and the app needs time to disconnect and exit
+    const QString command = QStringLiteral("Wait-Process -Id %1 -ErrorAction SilentlyContinue; Start-Process -FilePath '%2'")
+                                    .arg(QCoreApplication::applicationPid())
+                                    .arg(QDir::toNativeSeparators(installerPath).replace("'", "''"));
 
-    if (success) {
-        logger.info() << "Installation process started with PID:" << pid;
-    } else {
+    QProcess launcher;
+    launcher.setProgram(QStringLiteral("powershell.exe"));
+    launcher.setArguments({ "-NoProfile", "-NonInteractive", "-Command", command });
+    launcher.setCreateProcessArgumentsModifier(
+            [](QProcess::CreateProcessArguments *args) { args->flags |= CREATE_NO_WINDOW; });
+
+    qint64 pid;
+    if (!launcher.startDetached(&pid)) {
         logger.error() << "Failed to start installation process";
         return -1;
     }
 
+    logger.info() << "Installer launcher started with PID:" << pid;
+    QCoreApplication::quit();
     return 0;
 }
 #endif
