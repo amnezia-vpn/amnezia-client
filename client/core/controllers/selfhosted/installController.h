@@ -83,6 +83,11 @@ public:
     void cancelInstallation();
 
     void clearCachedProfile(const QString &serverId, DockerContainer container);
+    void forgetContainers(const QString &serverId, const QList<DockerContainer> &containers);
+
+    ErrorCode prepareServerTools(const ServerCredentials &credentials, SshSession &sshSession);
+    ErrorCode checkPortAvailable(const ServerCredentials &credentials, DockerContainer container,
+                                 const ContainerConfig &config, SshSession &sshSession);
 
     ErrorCode validateAndPrepareConfig(const QString &serverId);
 

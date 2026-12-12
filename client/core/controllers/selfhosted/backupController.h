@@ -1,0 +1,90 @@
+#ifndef BACKUPCONTROLLER_H
+#define BACKUPCONTROLLER_H
+
+#include <QObject>
+#include <QStringList>
+
+#include "core/utils/commonStructs.h"
+#include "core/utils/containerEnum.h"
+#include "core/utils/errorCodes.h"
+#include "core/utils/selfhosted/backupRestorePlan.h"
+#include "core/utils/selfhosted/sshSession.h"
+
+class InstallController;
+class ServersController;
+
+using namespace amnezia;
+
+class BackupController : public QObject
+{
+    Q_OBJECT
+public:
+    struct BackupFileInfo
+    {
+        QString fileName;
+        QString serverIp;
+    };
+
+    struct RestoreResult
+    {
+        QStringList restored;
+        QStringList removed;
+        QStringList skipped;
+        bool serverAddressChanged = false;
+    };
+
+    explicit BackupController(ServersController *serversController, InstallController *installController,
+                              QObject *parent = nullptr);
+
+    void createAndDownloadBackup(const QString &serverId, bool downloadToDevice, bool deleteFromServer);
+    void restoreFromBackup(const QString &serverId, const QString &localPath, bool replaceMode);
+
+    ErrorCode createBackup(const QString &serverId, QString &backupFilename);
+    ErrorCode downloadBackup(const ServerCredentials &credentials, const QString &backupFilename, const QString &localPath);
+    ErrorCode uploadBackup(const ServerCredentials &credentials, const QString &localPath, QString &remoteFilename);
+    ErrorCode deleteBackup(const ServerCredentials &credentials, const QString &backupFilename);
+
+    static BackupFileInfo backupFileInfo(const QString &backupFilePath);
+    static QString defaultDownloadPath(const QString &backupFilename);
+    static bool isBackupFromAnotherAddress(const QString &backupFilePath, const QString &hostName);
+
+    static QString backupScript(const QString &backupDir, const QString &ipAddress,
+                                const QList<backupRestore::ContainerEndpoint> &containers);
+    static QString stoppedContainersScript();
+    static QString snapshotScript(const QString &backupDir, const QString &backupFilename);
+    static QString restoreScript(const QString &backupDir, const QString &backupFilename,
+                                 const QList<DockerContainer> &containers);
+    static QStringList loggableLines(QString &pending, const QString &chunk);
+
+signals:
+    void backupCreated(const QString &backupFilename);
+    void backupDownloaded(const QString &localPath);
+    void restoreFinished(const BackupController::RestoreResult &result);
+    void progressChanged(int percent, const QString &message);
+    void errorOccurred(const QString &errorMessage);
+
+private:
+    ErrorCode runBackupScript(const ServerCredentials &credentials, const QString &script, QString &backupFilename);
+    ErrorCode runHostScript(const ServerCredentials &credentials, const QString &script);
+    ErrorCode readLocalFile(const QString &localPath, QByteArray &data);
+    ErrorCode installedEndpoints(const ServerCredentials &credentials, QList<backupRestore::ContainerEndpoint> &endpoints);
+    ContainerConfig installConfig(const backupRestore::ContainerEndpoint &endpoint);
+
+    QString scriptFailureText(ErrorCode error) const;
+    void failAfterServerChanges(const QString &serverId, const QString &errorMessage,
+                                const QList<DockerContainer> &containersWithChangedData = {});
+
+    static QString fileNameFromPath(const QString &path);
+    static QString ipForFilename(const QString &hostName);
+
+    ServersController *m_serversController;
+    InstallController *m_installController;
+    SshSession m_sshSession;
+    QString m_backupDir;
+    QString m_output;
+    QString m_pendingLogLine;
+    QString m_error;
+    QString m_lastError;
+};
+
+#endif // BACKUPCONTROLLER_H

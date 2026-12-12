@@ -22,6 +22,61 @@ PageType {
     property int containerDefaultPort
     property int containerDefaultTransportProto
 
+    property bool isRestoreFromBackup: false
+    property string backupFilePath: ""
+    property bool waitingForServerToAdd: false
+
+    Connections {
+        target: InstallController
+
+        function onInstallServerFinished(finishedMessage) {
+            if (root.waitingForServerToAdd) {
+                root.waitingForServerToAdd = false
+                ServersUiController.setProcessedServerId(ServersUiController.getServerId(ServersUiController.getServersCount() - 1))
+                PageController.showBusyIndicator(true)
+                BackupController.startRestore(root.backupFilePath, false)
+            }
+        }
+    }
+
+    Connections {
+        target: BackupController
+        enabled: root.isRestoreFromBackup
+
+        function onRestoreFinished(result) {
+            root.isRestoreFromBackup = false
+            PageController.showBusyIndicator(false)
+
+            var fileInfo = BackupController.getBackupFileInfo(root.backupFilePath)
+            var serverId = ServersUiController.processedServerId
+
+            var stackView = root.parent
+            while (stackView && typeof stackView.push !== "function") {
+                stackView = stackView.parent
+            }
+            if (stackView) {
+                stackView.push(PageController.getPagePath(PageEnum.PageSettingsServerBackupRestored), {
+                    "backupFileName": fileInfo.fileName,
+                    "serverName": ServersUiController.serverName(serverId) || qsTr("Server"),
+                    "serverIp": ServersUiController.serverHostName(serverId) || "",
+                    "isFromSetupWizard": true,
+                    "restoreResult": result
+                })
+            }
+        }
+
+        function onProgressChanged(percent, message) {
+            PageController.showNotificationMessage(message)
+        }
+
+        function onErrorOccurred(errorMessage) {
+            root.isRestoreFromBackup = false
+            BackupController.removeProcessedServerWithoutContainers()
+            PageController.showBusyIndicator(false)
+            PageController.showErrorMessage(qsTr("Backup restore error: %1").arg(errorMessage))
+        }
+    }
+
     SortFilterProxyModel {
         id: proxyContainersModel
 
@@ -114,6 +169,28 @@ PageType {
                     checked: !root.isEasySetup
 
                     onClicked: root.isEasySetup = false
+                }
+
+                SelectableListItemType {
+                    Layout.fillWidth: true
+
+                    text: qsTr("Restore from backup")
+                    subtitle: qsTr("Restoration of VPN protocols, services, all server settings and users")
+
+                    onClicked: {
+                        var filter = GC.isMobile() ? "*.gz *.tgz *.tar.gz" : "Backup files (*.tar.gz *.backup *.tgz *.gz)"
+                        var localPath = SystemController.getFileName(qsTr("Select Backup to Restore"), filter, "", false, "")
+
+                        if (!localPath || localPath.length === 0) {
+                            return
+                        }
+
+                        root.backupFilePath = localPath
+                        root.isRestoreFromBackup = true
+
+                        root.waitingForServerToAdd = true
+                        InstallController.addEmptyServer()
+                    }
                 }
             }
         }
