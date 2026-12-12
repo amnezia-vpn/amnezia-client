@@ -695,7 +695,7 @@ void AndroidController::onActivityPaused(JNIEnv *env, jobject thiz)
 
     auto controller = AndroidController::instance();
     controller->isActivityPaused = true;
-    // Qt can suspend its event loop before this call is delivered; a pause delivered after resume must not hide the window
+    // The Qt thread may handle this pause only after the activity has resumed; skip it then instead of hiding the window
     QMetaObject::invokeMethod(
             controller,
             [controller]() {
