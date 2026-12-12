@@ -3,10 +3,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "windowssplittunnel.h"
+#include "windowssplitprocesssnapshot.h"
 
 #include <qassert.h>
 
 #include <memory>
+#include <utility>
 
 #include "../windowscommons.h"
 #include "../windowsservicemanager.h"
@@ -68,13 +70,6 @@ using PROCESS_DISCOVERY_ENTRY = struct {
   USHORT ImageNameLength;
 };
 
-using ProcessInfo = struct {
-  DWORD ProcessId;
-  DWORD ParentProcessId;
-  FILETIME CreationTime;
-  std::wstring DevicePath;
-};
-
 #ifndef CTL_CODE
 
 #  define FILE_ANY_ACCESS 0x0000
@@ -127,6 +122,7 @@ constexpr static const auto MV_SERVICE_NAME = L"MullvadVPN";
 
 namespace {
 Logger logger("WindowsSplitTunnel");
+using WindowsSplitProcessSnapshot::ProcessInfo;
 
 ProcessInfo getProcessInfo(HANDLE process, const PROCESSENTRY32W& processMeta) {
   ProcessInfo pi;
@@ -135,9 +131,9 @@ ProcessInfo getProcessInfo(HANDLE process, const PROCESSENTRY32W& processMeta) {
   pi.CreationTime = {0, 0};
   pi.DevicePath = L"";
 
-  FILETIME creationTime, null_time;
-  auto ok = GetProcessTimes(process, &creationTime, &null_time, &null_time,
-                            &null_time);
+  FILETIME creationTime, exitTime, kernelTime, userTime;
+  auto ok = GetProcessTimes(process, &creationTime, &exitTime, &kernelTime,
+                            &userTime);
   if (ok) {
     pi.CreationTime = creationTime;
   }
@@ -540,12 +536,15 @@ std::vector<uint8_t> WindowsSplitTunnel::generateProcessBlob() {
     return std::vector<uint8_t>(0);
   }
   auto cleanup = qScopeGuard([&] { CloseHandle(snapshot_handle); });
+  FILETIME snapshotTime;
+  GetSystemTimePreciseAsFileTime(&snapshotTime);
   // Load the First Entry, later iterate over all
-  PROCESSENTRY32W currentProcess;
+  PROCESSENTRY32W currentProcess{};
   currentProcess.dwSize = sizeof(PROCESSENTRY32W);
 
-  if (FALSE == (Process32First(snapshot_handle, &currentProcess))) {
+  if (!Process32FirstW(snapshot_handle, &currentProcess)) {
     WindowsUtils::windowsLog("Cant read first entry");
+    return {};
   }
 
   QMap<DWORD, ProcessInfo> processes;
@@ -558,22 +557,26 @@ std::vector<uint8_t> WindowsSplitTunnel::generateProcessBlob() {
       continue;
     }
     ProcessInfo info = getProcessInfo(process_handle, currentProcess);
-    processes.insert(info.ProcessId, info);
     CloseHandle(process_handle);
+    // OpenProcess may already refer to a replacement for the snapshot PID.
+    if (CompareFileTime(&info.CreationTime, &snapshotTime) <= 0) {
+      processes.insert(info.ProcessId, info);
+    }
 
   } while (FALSE != (Process32NextW(snapshot_handle, &currentProcess)));
 
-  auto process_list = processes.values();
-  if (process_list.isEmpty()) {
-    logger.debug() << "Process Snapshot list was empty";
-    return std::vector<uint8_t>(0);
+  if (GetLastError() != ERROR_NO_MORE_FILES || processes.isEmpty()) {
+    logger.error() << "Could not read the complete process snapshot";
+    return {};
   }
 
-  logger.debug() << "Reading Processes NUM: " << process_list.size();
+  const auto removed = WindowsSplitProcessSnapshot::validateParents(processes);
+  logger.debug() << "Process snapshot entries:" << processes.size()
+                 << "Unverified parent links removed:" << removed;
   // Determine the Size of the outBuffer:
   size_t totalStringSize = 0;
 
-  for (const auto& process : process_list) {
+  for (const auto& process : std::as_const(processes)) {
     totalStringSize += (process.DevicePath.size() * sizeof(wchar_t));
   }
   auto bufferSize = sizeof(PROCESS_DISCOVERY_HEADER) +
@@ -588,7 +591,7 @@ std::vector<uint8_t> WindowsSplitTunnel::generateProcessBlob() {
 
   SIZE_T currentStringOffset = 0;
 
-  for (const auto& process : process_list) {
+  for (const auto& process : std::as_const(processes)) {
     // Wierd DWORD -> Handle Pointer magic.
     entry->ProcessId = (HANDLE)((size_t)process.ProcessId);
     entry->ParentProcessId = (HANDLE)((size_t)process.ParentProcessId);
