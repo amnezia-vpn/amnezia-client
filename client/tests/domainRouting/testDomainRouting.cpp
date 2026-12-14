@@ -23,6 +23,9 @@ private slots:
     void parse_data();
     /// <summary>Проверяет нормализацию и отказ от некорректных правил.</summary>
     void parse();
+
+    void ipRoutingIgnoresWildcards();
+
     /// <summary>Проверяет конфигурацию и обязательную привязку исходящих путей.</summary>
     void configValidation();
     /// <summary>Проверяет принятие производственной конфигурации без создания интерфейса.</summary>
@@ -114,6 +117,21 @@ void TestDomainRouting::parse()
     if (rule) {
         QCOMPARE(rule->value, normalized);
     }
+}
+
+void TestDomainRouting::ipRoutingIgnoresWildcards()
+{
+    const QString wildcard = QStringLiteral(" *.example.com ");
+    const QVariantMap ipSites {
+        { QStringLiteral("api.example.com"), QStringList { QStringLiteral("192.0.2.3") } },
+        { QStringLiteral("198.51.100.0/24"), QStringList {} },
+    };
+    QVariantMap allSites = ipSites;
+    allSites.insert(wildcard, QStringList { QStringLiteral("203.0.113.1") });
+
+    QCOMPARE(domainRouting::sitesForIpRouting(allSites), ipSites);
+    QVERIFY(allSites.contains(wildcard));
+    QVERIFY(domainRouting::sitesForIpRouting({ { wildcard, allSites.value(wildcard) } }).isEmpty());
 }
 
 domainRouting::Options TestDomainRouting::options() const

@@ -5234,6 +5234,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>တင်သွင်းထားသော ဆိုက်များကို ရှိပြီးသားဆိုက်များထဲသို့ ထည့်မည်</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>ပြောင်းလဲနိုင်သော ဒိုမိန်းများနှင့် wildcard များ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>Windows ပေါ်ရှိ WireGuard / AmneziaWG အတွက် ဖြစ်သည်။ ဤရွေးချယ်မှုကို ပိတ်ထားလျှင် wildcard စည်းမျဉ်းများကို လျစ်လျူရှုမည်။</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>ဒိုမိန်းလိပ်စာများကို အပ်ဒိတ်လုပ်ပြီး *.example.com ကဲ့သို့သော ပုံစံဖြင့် ဒိုမိန်းခွဲများကို ရှာဖွေသည်။ စက်တွင်း TCP/UDP ကိုင်တွယ်စနစ်ကို အသုံးပြုသည်။ IPv6 ဦးတည်ရာများနှင့် အဝေးရှိစက်သို့ ping လုပ်ခြင်းကို မပံ့ပိုးပါ။ အက်ပ်စည်းမျဉ်းများသည် လုပ်ဆောင်နိုင်သောဖိုင်၏ လမ်းကြောင်းအတိုင်း သက်ရောက်ပြီး လက်အောက်ခံ လုပ်ငန်းစဉ်များကို မသက်ရောက်ပါ။ လုံခြုံသော DNS ဆက်တင်များကို ဆက်လက်ထိန်းသိမ်းထားသည်။ ကုဒ်ဝှက်ထားသည့် DNS က host အမည်များကို ဖုံးကွယ်ထားပါက ဒိုမိန်းနှင့် ကိုက်ညီမှုကို ရှာမတွေ့နိုင်ပါ။</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7162,6 +7177,11 @@ For more detailed information, you can
         <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
         <source> (version 1.5)</source>
         <translation> (ဗားရှင်း 1.5)</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>ဒိုမိန်းအလိုက် လမ်းကြောင်းပြောင်းရန် Windows ပေါ်ရှိ WireGuard သို့မဟုတ် AmneziaWG လိုအပ်သည်။</translation>
     </message>
 </context>
 <context>

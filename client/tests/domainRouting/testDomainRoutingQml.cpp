@@ -60,19 +60,57 @@ QtObject {
             &engine, QUrl::fromLocalFile(QStringLiteral(AMNEZIA_QML_ROOT "/Pages2/PageSettingsSplitTunneling.qml")));
     QTRY_VERIFY(component.status() != QQmlComponent::Loading);
     QVERIFY2(component.isReady(), qPrintable(component.errorString()));
-    QScopedPointer<QObject> page(component.createWithInitialProperties({ { "width", 420 }, { "height", 800 } }));
+    QScopedPointer<QObject> page(component.createWithInitialProperties({ { "width", 380 }, { "height", 680 } }));
     QVERIFY2(page, qPrintable(component.errorString()));
     QQuickWindow window;
+    window.resize(380, 680);
     qobject_cast<QQuickItem *>(page.data())->setParentItem(window.contentItem());
+#ifdef Q_OS_WIN
+    window.show();
+    QTRY_VERIFY(window.isExposed());
+#endif
     QCoreApplication::processEvents();
     QObject *toggle = page->findChild<QObject *>(QStringLiteral("domainRoutingSwitch"));
     QVERIFY(toggle);
+    auto *row = page->findChild<QQuickItem *>(QStringLiteral("domainRoutingRow"));
+    QVERIFY(row);
+    QVERIFY(row->parentItem());
+    const qreal headerHeight = row->parentItem()->implicitHeight();
+    QObject *tooltip = page->findChild<QObject *>(QStringLiteral("domainRoutingTooltip"));
+    QVERIFY(tooltip);
+    QVERIFY(!tooltip->property("visible").toBool());
     QVERIFY(!toggle->property("checked").toBool());
     QVERIFY(controller->setProperty("dynamicDomainRoutingEnabled", true));
     QTRY_VERIFY(toggle->property("checked").toBool());
+    QCoreApplication::processEvents();
+    QCOMPARE(row->parentItem()->implicitHeight(), headerHeight);
+    QVERIFY(!tooltip->property("visible").toBool());
+#ifdef Q_OS_WIN
+    QVERIFY(row->isVisible());
+    const QPoint rowPoint = row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint();
+    QTest::mouseMove(&window, rowPoint);
+    QTRY_VERIFY(tooltip->property("opened").toBool());
+    QCOMPARE(row->parentItem()->implicitHeight(), headerHeight);
+    QTest::mouseMove(&window, QPoint(2, 2));
+    QTRY_VERIFY(!tooltip->property("visible").toBool());
+#else
+    QVERIFY(!row->isVisible());
+#endif
     QVERIFY(toggle->setProperty("checked", false));
     QVERIFY(QMetaObject::invokeMethod(toggle, "toggled"));
     QVERIFY(!controller->property("dynamicDomainRoutingEnabled").toBool());
+
+#ifdef Q_OS_WIN
+    QVERIFY(page->setProperty("pageEnabled", false));
+    QVERIFY(!toggle->property("enabled").toBool());
+    QTest::mouseMove(&window, rowPoint);
+    QTRY_VERIFY(tooltip->property("opened").toBool());
+    QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, rowPoint);
+    QVERIFY(!controller->property("dynamicDomainRoutingEnabled").toBool());
+    QTest::mouseMove(&window, QPoint(2, 2));
+    QTRY_VERIFY(!tooltip->property("visible").toBool());
+#endif
+
     QObject *panel = page->findChild<QObject *>(QStringLiteral("splitTunnelingAddSitePanel"));
     QVERIFY(panel);
     QObject *field = panel->property("textField").value<QObject *>();

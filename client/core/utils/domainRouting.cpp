@@ -142,6 +142,12 @@ std::optional<amnezia::domainRouting::Rule> amnezia::domainRouting::parseRule(co
     return Rule { wildcard ? RuleKind::Subdomains : RuleKind::Domain, wildcard ? QStringLiteral("*.") + domain : domain };
 }
 
+QVariantMap amnezia::domainRouting::sitesForIpRouting(QVariantMap sites)
+{
+    sites.removeIf([](QVariantMap::iterator site) { return site.key().trimmed().startsWith(QStringLiteral("*.")); });
+    return sites;
+}
+
 QJsonObject amnezia::domainRouting::buildConfig(const Options &options, QString &error)
 {
     error.clear();

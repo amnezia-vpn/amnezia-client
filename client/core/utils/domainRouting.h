@@ -2,6 +2,7 @@
 
 #include <QJsonObject>
 #include <QStringList>
+#include <QVariant>
 
 #include <optional>
 
@@ -49,6 +50,8 @@ namespace amnezia::domainRouting
     /// <param name="text">Домен, маска поддоменов, адрес или подсеть.</param>
     /// <returns>Нормализованное правило либо пустой результат при ошибке.</returns>
     std::optional<Rule> parseRule(const QString &text);
+
+    QVariantMap sitesForIpRouting(QVariantMap sites);
 
     /// <summary>Создаёт конфигурацию локального обработчика доменных маршрутов.</summary>
     /// <param name="options">Правила, пути исходящих соединений и параметры локальных слушателей.</param>

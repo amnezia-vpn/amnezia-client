@@ -131,37 +131,57 @@ PageType {
                 }
             }
 
-            ListItemType {
+            Item {
+                id: domainRoutingRow
+                objectName: "domainRoutingRow"
+
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
                 visible: Qt.platform.os === "windows"
-                enabled: root.pageEnabled
-                text: qsTr("Dynamic domains and wildcards")
-                subtitle: qsTr("WireGuard / AmneziaWG on Windows. Applies after reconnecting.")
+                implicitHeight: domainRoutingItem.implicitHeight
 
-                onClicked: {
-                    domainRoutingSwitch.toggle()
-                    domainRoutingSwitch.toggled()
+                ListItemType {
+                    id: domainRoutingItem
+                    anchors.fill: parent
+
+                    enabled: root.pageEnabled
+                    text: qsTr("Dynamic domains and wildcards")
+                    Accessible.description: domainRoutingTooltip.text
+
+                    onClicked: {
+                        domainRoutingSwitch.toggle()
+                        domainRoutingSwitch.toggled()
+                    }
+
+                    SwitchType {
+                        id: domainRoutingSwitch
+                        objectName: "domainRoutingSwitch"
+                        focusPolicy: Qt.NoFocus
+                        checked: IpSplitTunnelingController.dynamicDomainRoutingEnabled
+                        onToggled: IpSplitTunnelingController.dynamicDomainRoutingEnabled = checked
+                    }
                 }
 
-                SwitchType {
-                    id: domainRoutingSwitch
-                    objectName: "domainRoutingSwitch"
-                    focusPolicy: Qt.NoFocus
-                    checked: IpSplitTunnelingController.dynamicDomainRoutingEnabled
-                    onToggled: IpSplitTunnelingController.dynamicDomainRoutingEnabled = checked
+                HoverHandler {
+                    id: domainRoutingHover
                 }
-            }
 
-            BodyTextType {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                visible: Qt.platform.os === "windows" && domainRoutingSwitch.checked
-                color: AmneziaStyle.color.textSecondary
-                text: qsTr("Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.")
+                ToolTip {
+                    id: domainRoutingTooltip
+                    objectName: "domainRoutingTooltip"
+
+                    width: Math.min(320, domainRoutingRow.width)
+                    x: (domainRoutingRow.width - width) / 2
+                    y: domainRoutingRow.height + 4
+                    delay: 500
+                    visible: domainRoutingRow.visible && (domainRoutingHover.hovered || domainRoutingItem.visualFocus)
+
+                    text: qsTr("WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.")
+                          + "\n\n"
+                          + qsTr("Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.")
+                }
             }
 
             SegmentedControlType {

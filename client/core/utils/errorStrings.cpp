@@ -97,8 +97,7 @@ QString errorString(ErrorCode code) {
     case (ErrorCode::OpenVpnExecutableMissing): errorMessage = QObject::tr("OpenVPN executable missing"); break;
     case (ErrorCode::AmneziaServiceConnectionFailed): errorMessage = QObject::tr("Amnezia helper service error"); break;
     case (ErrorCode::DomainRoutingUnavailable):
-        errorMessage = QObject::tr("Enable dynamic domains for wildcard rules. Dynamic domains require WireGuard or "
-                                   "AmneziaWG on Windows.");
+        errorMessage = QObject::tr("Dynamic domain routing requires WireGuard or AmneziaWG on Windows.");
         break;
     case (ErrorCode::DomainRoutingConfigInvalid):
         errorMessage = QObject::tr("Cannot prepare domain routing. Check the IPv4 tunnel address, endpoint, MTU and "

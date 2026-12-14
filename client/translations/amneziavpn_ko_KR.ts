@@ -5234,6 +5234,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>가져온 사이트를 기존 목록에 추가</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>동적 도메인 및 와일드카드</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>Windows의 WireGuard / AmneziaWG에서 지원됩니다. 이 옵션을 끄면 와일드카드 규칙이 무시됩니다.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>도메인 주소를 갱신하고 *.example.com 같은 패턴으로 하위 도메인을 찾습니다. 로컬 TCP/UDP 처리기를 사용합니다. IPv6 대상과 원격 ping은 지원되지 않습니다. 앱 규칙은 실행 파일 경로를 기준으로 적용되며 하위 프로세스에는 적용되지 않습니다. 보안 DNS 설정은 그대로 유지됩니다. 암호화된 DNS가 호스트 이름을 숨기면 도메인 일치 여부를 확인하지 못할 수 있습니다.</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7162,6 +7177,11 @@ For more detailed information, you can
         <location filename="../core/utils/serialization/ss.cpp" line="92"/>
         <source>Can&apos;t find the colon separator between hostname and port</source>
         <translation>호스트 이름과 포트 사이의 콜론 구분자를 찾을 수 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>동적 도메인 라우팅을 사용하려면 Windows의 WireGuard 또는 AmneziaWG가 필요합니다.</translation>
     </message>
 </context>
 <context>

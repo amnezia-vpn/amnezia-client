@@ -239,8 +239,8 @@ void VpnConnection::addSitesRoutes(const QString &gw, amnezia::RouteMode mode)
 
     QStringList ips;
     QStringList sites;
-    const QVariantMap &m = m_appSettingsRepository->vpnSites(mode);
-    for (auto i = m.constBegin(); i != m.constEnd(); ++i) {
+    const QVariantMap ipSites = domainRouting::sitesForIpRouting(m_appSettingsRepository->vpnSites(mode));
+    for (auto i = ipSites.constBegin(); i != ipSites.constEnd(); ++i) {
         if (NetworkUtilities::checkIpSubnetFormat(i.key())) {
             ips.append(i.key());
         } else {
@@ -368,25 +368,21 @@ void VpnConnection::connectToVpn(const QString &serverId, DockerContainer contai
     m_vpnConfiguration = vpnConfiguration;
     m_currentContainer = container;
 
-    if (m_appSettingsRepository->isSitesSplitTunnelingEnabled()) {
+#ifdef Q_OS_WIN
+    const bool supportsDomainRouting = ContainerUtils::isAwgContainer(container) || container == DockerContainer::WireGuard;
+#else
+    const bool supportsDomainRouting = false;
+#endif
+    if (!supportsDomainRouting && m_appSettingsRepository->isSitesSplitTunnelingEnabled()
+        && m_appSettingsRepository->isDynamicDomainRoutingEnabled()) {
         const QVariantMap sites = m_appSettingsRepository->vpnSites(m_appSettingsRepository->routeMode());
-        bool hasWildcard = false;
-        bool hasDomain = false;
         for (auto i = sites.constBegin(); i != sites.constEnd(); ++i) {
             const auto rule = domainRouting::parseRule(i.key());
-            hasWildcard = hasWildcard || (rule && rule->kind == domainRouting::RuleKind::Subdomains);
-            hasDomain = hasDomain || (rule && rule->kind != domainRouting::RuleKind::Network);
-        }
-
-        bool supported = false;
-#ifdef Q_OS_WIN
-        supported = ContainerUtils::isAwgContainer(container) || container == DockerContainer::WireGuard;
-#endif
-        const bool enabled = m_appSettingsRepository->isDynamicDomainRoutingEnabled();
-        if ((hasWildcard && (!enabled || !supported)) || (enabled && hasDomain && !supported)) {
-            setConnectionState(Vpn::ConnectionState::Error);
-            emit vpnProtocolError(ErrorCode::DomainRoutingUnavailable);
-            return;
+            if (rule && rule->kind != domainRouting::RuleKind::Network) {
+                setConnectionState(Vpn::ConnectionState::Error);
+                emit vpnProtocolError(ErrorCode::DomainRoutingUnavailable);
+                return;
+            }
         }
     }
 
@@ -453,7 +449,7 @@ bool VpnConnection::prepareSplitTunnelingSites(DockerContainer container)
     }
 
     const QVariantMap sites = m_appSettingsRepository->vpnSites(routeMode);
-    #ifdef Q_OS_WIN
+#ifdef Q_OS_WIN
     if (m_appSettingsRepository->isDynamicDomainRoutingEnabled()) {
         for (auto i = sites.constBegin(); i != sites.constEnd(); ++i) {
             const auto rule = domainRouting::parseRule(i.key());
@@ -462,8 +458,9 @@ bool VpnConnection::prepareSplitTunnelingSites(DockerContainer container)
             }
         }
     }
-    #endif
-    for (auto i = sites.constBegin(); i != sites.constEnd(); ++i) {
+#endif
+    const QVariantMap ipSites = domainRouting::sitesForIpRouting(sites);
+    for (auto i = ipSites.constBegin(); i != ipSites.constEnd(); ++i) {
         const QString site = i.key().trimmed();
         if (!site.isEmpty() && !NetworkUtilities::checkIpSubnetFormat(site)) {
             m_pendingSplitDomains.append(site);
@@ -684,8 +681,8 @@ void VpnConnection::appendSplitTunnelingConfig()
 
         if (allowSiteBasedSplitTunneling) {
             QStringList sites;
-            const QVariantMap &m = m_appSettingsRepository->vpnSites(routeMode);
-            for (auto i = m.constBegin(); i != m.constEnd(); ++i) {
+            const QVariantMap ipSites = domainRouting::sitesForIpRouting(m_appSettingsRepository->vpnSites(routeMode));
+            for (auto i = ipSites.constBegin(); i != ipSites.constEnd(); ++i) {
                 if (NetworkUtilities::checkIpSubnetFormat(i.key())) {
                     sites.append(i.key());
                 } else {
