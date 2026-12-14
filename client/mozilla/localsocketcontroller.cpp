@@ -9,7 +9,6 @@
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
-#include <QFileInfo>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -24,6 +23,7 @@
 #include "leakdetector.h"
 #include "logger.h"
 #include "daemon/daemonerrors.h"
+#include "daemon/daemonsocket.h"
 
 #include "core/utils/protocolEnum.h"
 #include "core/protocols/protocolUtils.h"
@@ -103,14 +103,7 @@ void LocalSocketController::initialize(const Device* device, const Keys* keys) {
 void LocalSocketController::initializeInternal() {
   m_daemonState = eInitializing;
 
-#ifdef MZ_WINDOWS
-  QString path = "\\\\.\\pipe\\amneziavpn";
-#else
-  QString path = "/var/run/amneziavpn/daemon.socket";
-  if (!QFileInfo::exists(path)) {
-    path = "/tmp/amneziavpn.socket";
-  }
-#endif
+  QString path = DaemonSocket::path();
 
   logger.debug() << "Connecting to:" << path;
   m_socket->connectToServer(path);
@@ -119,6 +112,16 @@ void LocalSocketController::initializeInternal() {
 void LocalSocketController::daemonConnected() {
   logger.debug() << "Daemon connected";
   Q_ASSERT(m_daemonState == eInitializing);
+
+#ifndef Q_OS_WIN
+  if (DaemonSocket::peerUid(m_socket->socketDescriptor()) !=
+      std::optional<uid_t>(0)) {
+    logger.error() << "Daemon socket peer is not root";
+    m_socket->abort();
+    return;
+  }
+#endif
+
   checkStatus();
 }
 

@@ -17,7 +17,9 @@ class DaemonLocalServer final : public QObject {
   bool initialize();
 
  private:
-  QString daemonPath() const;
+#ifndef Q_OS_WIN
+  bool prepareSocketDirectory() const;
+#endif
 
  private:
   QLocalServer m_server;
