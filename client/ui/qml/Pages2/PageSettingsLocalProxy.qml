@@ -233,8 +233,9 @@ PageType {
                 visible: root.isEnabledForThisServer && !LocalProxyController.isApiRunning
 
                 variant: NotificationType.Warning
-                text: qsTr("Control API port %1 is unavailable on this device. Local proxy is running, but browser extensions cannot control it automatically")
+                text: qsTr("Control API ports %1 and %2 are unavailable on this device. Local proxy is running, but browser extensions cannot control it automatically")
                     .arg(LocalProxyController.apiPort)
+                    .arg(LocalProxyController.fallbackApiPort)
             }
 
             ButtonType {

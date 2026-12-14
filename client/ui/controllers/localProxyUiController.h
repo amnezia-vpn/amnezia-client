@@ -15,6 +15,7 @@ public:
     Q_PROPERTY(bool isEnabled READ isEnabled NOTIFY stateChanged)
     Q_PROPERTY(bool isApiRunning READ isApiRunning NOTIFY stateChanged)
     Q_PROPERTY(int apiPort READ apiPort CONSTANT)
+    Q_PROPERTY(int fallbackApiPort READ fallbackApiPort CONSTANT)
     Q_PROPERTY(int port READ port NOTIFY stateChanged)
     Q_PROPERTY(QString ownerId READ ownerId NOTIFY stateChanged)
     Q_PROPERTY(int activePort READ activePort NOTIFY stateChanged)
@@ -24,6 +25,7 @@ public slots:
     bool isEnabled() const;
     bool isApiRunning() const;
     int apiPort() const;
+    int fallbackApiPort() const;
     int port() const;
     QString ownerId() const;
     int activePort() const;

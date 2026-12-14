@@ -57,6 +57,11 @@ int LocalProxyController::apiPort() const
     return localProxy::apiPort;
 }
 
+int LocalProxyController::fallbackApiPort() const
+{
+    return localProxy::fallbackApiPort;
+}
+
 int LocalProxyController::port() const
 {
     return m_appSettingsRepository->localProxyPort();
@@ -147,7 +152,7 @@ void LocalProxyController::start()
     }
 
     const bool wasApiRunning = m_isApiRunning;
-    m_isApiRunning = startApi(localProxy::apiPort);
+    m_isApiRunning = startApi(localProxy::apiPort) || startApi(localProxy::fallbackApiPort);
     if (m_isApiRunning != wasApiRunning) {
         emit stateChanged();
     }
@@ -155,8 +160,8 @@ void LocalProxyController::start()
     if (m_isApiRunning) {
         qDebug() << "Local proxy is running on 127.0.0.1:" << m_activePort << "(control API on 127.0.0.1:" << m_apiPort << ")";
     } else {
-        qWarning() << "Local proxy is running on 127.0.0.1:" << m_activePort << "without control API on port"
-                   << localProxy::apiPort;
+        qWarning() << "Local proxy is running on 127.0.0.1:" << m_activePort << "without control API on ports"
+                   << localProxy::apiPort << "and" << localProxy::fallbackApiPort;
     }
 }
 

@@ -24,6 +24,7 @@ public:
     bool isEnabled() const;
     bool isApiRunning() const;
     int apiPort() const;
+    int fallbackApiPort() const;
     int port() const;
     QString ownerId() const;
     bool isPortUserDefined() const;

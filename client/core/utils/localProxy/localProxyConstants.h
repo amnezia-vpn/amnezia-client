@@ -9,6 +9,7 @@ namespace amnezia::localProxy
     constexpr int proxyPortMin = 1024;
     constexpr int proxyPortMax = 65535;
     constexpr quint16 apiPort = 49490;
+    constexpr quint16 fallbackApiPort = 29490;
     constexpr int portReleaseWaitMs = 800;
 }
 

@@ -25,7 +25,8 @@ namespace
     public:
         using LocalProxyController::LocalProxyController;
 
-        bool apiStartResult = true;
+        QSet<quint16> unavailableApiPorts;
+        quint16 startedApiPort = 0;
         bool xrayStartResult = true;
         bool xrayStopResult = true;
         bool xrayRunning = false;
@@ -34,9 +35,13 @@ namespace
         QSet<int> busyPorts;
 
     protected:
-        bool startApi(quint16) override
+        bool startApi(quint16 port) override
         {
-            return apiStartResult;
+            if (unavailableApiPorts.contains(port)) {
+                return false;
+            }
+            startedApiPort = port;
+            return true;
         }
 
         void stopApi() override
@@ -165,7 +170,7 @@ private slots:
                 serverConfigUtils::ConfigType::AmneziaPremiumV2);
 
         FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
-        controller.apiStartResult = false;
+        controller.unavailableApiPorts = { localProxy::apiPort, localProxy::fallbackApiPort };
 
         QSignalSpy failedSpy(&controller, &LocalProxyController::startFailed);
 
@@ -174,6 +179,22 @@ private slots:
         QCOMPARE(controller.activePort(), 10810);
         QVERIFY(!controller.isApiRunning());
         QCOMPARE(failedSpy.count(), 0);
+    }
+
+    void startsControlApiOnFallbackPortWhenPrimaryUnavailable()
+    {
+        const QString serverId = m_serversRepository->addServer(
+                QStringLiteral("prem-fallback"),
+                buildPremiumServerJson(QStringLiteral("Amnezia Premium"),
+                                       buildSampleXrayConfig(QStringLiteral("127.0.0.1"), QStringLiteral("chrome"))),
+                serverConfigUtils::ConfigType::AmneziaPremiumV2);
+
+        FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
+        controller.unavailableApiPorts = { localProxy::apiPort };
+
+        QVERIFY(controller.enable(serverId, 10810));
+        QVERIFY(controller.isApiRunning());
+        QCOMPARE(controller.startedApiPort, localProxy::fallbackApiPort);
     }
 
     void restartsXrayOnServerEditedEvenWithoutControlApi()
@@ -185,7 +206,7 @@ private slots:
                 serverConfigUtils::ConfigType::AmneziaPremiumV2);
 
         FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
-        controller.apiStartResult = false;
+        controller.unavailableApiPorts = { localProxy::apiPort, localProxy::fallbackApiPort };
 
         QVERIFY(controller.enable(serverId, 10810));
         QCOMPARE(controller.startCount, 1);

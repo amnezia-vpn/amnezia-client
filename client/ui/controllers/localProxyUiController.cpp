@@ -27,6 +27,11 @@ int LocalProxyUiController::apiPort() const
     return m_localProxyController->apiPort();
 }
 
+int LocalProxyUiController::fallbackApiPort() const
+{
+    return m_localProxyController->fallbackApiPort();
+}
+
 int LocalProxyUiController::port() const
 {
     return m_localProxyController->port();
