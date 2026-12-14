@@ -24,7 +24,6 @@ PageType {
 
     property int pendingStartRequestedPort: -1
     property bool pendingStartVpnWasActive: false
-    property bool startFailedHandled: false
     property bool pendingEnableAfterVpnDisconnect: false
     property string pendingEnableServerId: ""
     property int pendingEnableRequestedPort: -1
@@ -36,13 +35,10 @@ PageType {
     }
 
     function enableLocalProxyNow(serverId, requestedPort, vpnWasActive) {
-        root.startFailedHandled = false
         if (!LocalProxyController.enable(serverId, requestedPort)) {
-            if (!root.startFailedHandled) {
-                PageController.showNotificationMessage(qsTr("Failed to enable local proxy. Check the port (%1-%2)")
-                    .arg(root.localProxyPortMin)
-                    .arg(root.localProxyPortMax))
-            }
+            PageController.showNotificationMessage(qsTr("Failed to enable local proxy. Check the port (%1-%2)")
+                .arg(root.localProxyPortMin)
+                .arg(root.localProxyPortMax))
             return false
         }
 
@@ -361,24 +357,8 @@ PageType {
             const activePort = LocalProxyController.activePort
             const requestedPort = root.pendingStartRequestedPort
             const shownPort = activePort > 0 ? activePort : requestedPort
-            const portSwitched = activePort > 0 && requestedPort > 0 && activePort !== requestedPort
 
-            if (!LocalProxyController.isApiRunning && shownPort > 0) {
-                if (portSwitched) {
-                    PageController.showNotificationMessage(qsTr("Port %1 is in use — running on 127.0.0.1:%2 (control API port %3 is unavailable)")
-                        .arg(requestedPort)
-                        .arg(activePort)
-                        .arg(LocalProxyController.apiPort))
-                } else if (root.pendingStartVpnWasActive) {
-                    PageController.showNotificationMessage(qsTr("VPN off. Local proxy running on 127.0.0.1:%1 (control API port %2 is unavailable)")
-                        .arg(shownPort)
-                        .arg(LocalProxyController.apiPort))
-                } else {
-                    PageController.showNotificationMessage(qsTr("Local proxy running on 127.0.0.1:%1 (control API port %2 is unavailable)")
-                        .arg(shownPort)
-                        .arg(LocalProxyController.apiPort))
-                }
-            } else if (portSwitched) {
+            if (activePort > 0 && requestedPort > 0 && activePort !== requestedPort) {
                 PageController.showNotificationMessage(qsTr("Port %1 is in use — selected free port %2")
                     .arg(requestedPort)
                     .arg(activePort))
@@ -425,7 +405,6 @@ PageType {
         }
 
         function onStartFailed(message) {
-            root.startFailedHandled = true
             startSuccessToastTimer.stop()
             root.pendingStartRequestedPort = -1
             root.pendingStartVpnWasActive = false

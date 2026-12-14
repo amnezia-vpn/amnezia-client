@@ -11,7 +11,6 @@
 #include "core/repositories/secureServersRepository.h"
 #include "core/utils/constants/apiKeys.h"
 #include "core/utils/constants/configKeys.h"
-#include "core/utils/constants/protocolConstants.h"
 #include "core/utils/containers/containerUtils.h"
 #include "core/utils/localProxy/localProxyConstants.h"
 #include "core/utils/serverConfigUtils.h"
@@ -32,7 +31,6 @@ namespace
         bool xrayRunning = false;
         int startCount = 0;
         int stopCount = 0;
-        QString lastStartedConfig;
         QSet<int> busyPorts;
 
     protected:
@@ -45,14 +43,13 @@ namespace
         {
         }
 
-        bool startXrayEngine(const QString &config) override
+        bool startXrayEngine(const QString &) override
         {
             if (!xrayStartResult) {
                 return false;
             }
             ++startCount;
             xrayRunning = true;
-            lastStartedConfig = config;
             return true;
         }
 
@@ -198,70 +195,6 @@ private slots:
         QVERIFY(controller.isEnabled());
         QCOMPARE(controller.startCount, 2);
         QCOMPARE(controller.stopCount, 1);
-    }
-
-    void enableReturnsFalseWhenXrayStartFails()
-    {
-        const QString serverId = m_serversRepository->addServer(
-                QStringLiteral("prem-fail"),
-                buildPremiumServerJson(QStringLiteral("Amnezia Premium"),
-                                       buildSampleXrayConfig(QStringLiteral("127.0.0.1"), QStringLiteral("chrome"))),
-                serverConfigUtils::ConfigType::AmneziaPremiumV2);
-
-        FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
-        controller.xrayStartResult = false;
-
-        QSignalSpy failedSpy(&controller, &LocalProxyController::startFailed);
-
-        QVERIFY(!controller.enable(serverId, 10810));
-        QVERIFY(!controller.isEnabled());
-        QCOMPARE(controller.activePort(), 0);
-        QCOMPARE(failedSpy.count(), 1);
-    }
-
-    void sanitizesCachedXrayConfigBeforeStart()
-    {
-        const QString serverId = m_serversRepository->addServer(
-                QStringLiteral("prem-sanitize"),
-                buildPremiumServerJson(QStringLiteral("Amnezia Premium"),
-                                       buildSampleXrayConfig(QString::fromLatin1(protocols::xray::defaultLocalAddr),
-                                                             QStringLiteral("Mozilla/5.0"))),
-                serverConfigUtils::ConfigType::AmneziaPremiumV2);
-
-        FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
-
-        QVERIFY(controller.enable(serverId, 10812));
-
-        const QJsonObject started = QJsonDocument::fromJson(controller.lastStartedConfig.toUtf8()).object();
-        const QJsonObject inbound = started.value(QStringLiteral("inbounds")).toArray().at(0).toObject();
-        const QJsonObject outbound = started.value(QStringLiteral("outbounds")).toArray().at(0).toObject();
-        const QString fingerprint = outbound.value(QStringLiteral("streamSettings"))
-                                            .toObject()
-                                            .value(QStringLiteral("realitySettings"))
-                                            .toObject()
-                                            .value(QStringLiteral("fingerprint"))
-                                            .toString();
-
-        QCOMPARE(inbound.value(QStringLiteral("listen")).toString(),
-                 QString::fromLatin1(protocols::xray::defaultLocalListenAddr));
-        QCOMPARE(inbound.value(QStringLiteral("port")).toInt(), 10812);
-        QCOMPARE(fingerprint, QString::fromLatin1(protocols::xray::defaultFingerprint));
-    }
-
-    void rejectsConfigWithoutInbounds()
-    {
-        const QString serverId = m_serversRepository->addServer(
-                QStringLiteral("prem-no-inbounds"),
-                buildPremiumServerJson(QStringLiteral("Amnezia Premium"), QJsonObject {}),
-                serverConfigUtils::ConfigType::AmneziaPremiumV2);
-
-        FakeLocalProxyController controller(m_serversRepository, m_appSettingsRepository, nullptr);
-        QSignalSpy failedSpy(&controller, &LocalProxyController::startFailed);
-
-        QVERIFY(!controller.enable(serverId, 10810));
-        QVERIFY(!controller.isEnabled());
-        QCOMPARE(controller.activePort(), 0);
-        QCOMPARE(failedSpy.count(), 1);
     }
 };
 

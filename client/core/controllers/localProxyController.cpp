@@ -1,7 +1,6 @@
 #include "localProxyController.h"
 
 #include "core/controllers/api/subscriptionController.h"
-#include "core/models/protocols/xrayProtocolConfig.h"
 #include "core/repositories/secureAppSettingsRepository.h"
 #include "core/repositories/secureServersRepository.h"
 #include "core/utils/api/apiUtils.h"
@@ -112,10 +111,7 @@ bool LocalProxyController::enable(const QString &ownerId, int port)
         return false;
     }
 
-    const bool isOwnRunningPort = m_isEnabled && isXrayEngineRunning() && m_activePort == port;
-    const auto isAvailable = [this](int p) { return isPortAvailable(p); };
-    if (!isOwnRunningPort && m_appSettingsRepository->isLocalProxyPortUserDefined()
-        && !portUtils::waitForPort(port, localProxy::portReleaseWaitMs, isAvailable)) {
+    if (!isPortAvailable(port) && m_appSettingsRepository->isLocalProxyPortUserDefined()) {
         return false;
     }
 
@@ -128,7 +124,7 @@ bool LocalProxyController::enable(const QString &ownerId, int port)
     emit stateChanged();
 
     start();
-    return m_isEnabled;
+    return true;
 }
 
 void LocalProxyController::disable()
@@ -323,10 +319,8 @@ std::optional<LocalProxyController::XrayConfig> LocalProxyController::buildXrayC
         }
     }
 
-    const QString sanitizedConfig = amnezia::sanitizeNativeConfig(*serializedConfig);
-
     QJsonParseError parseError;
-    const QJsonDocument doc = QJsonDocument::fromJson(sanitizedConfig.toUtf8(), &parseError);
+    const QJsonDocument doc = QJsonDocument::fromJson(serializedConfig->toUtf8(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
         qWarning() << "Failed to parse Xray config JSON:" << parseError.errorString();
         return std::nullopt;
@@ -339,8 +333,8 @@ std::optional<LocalProxyController::XrayConfig> LocalProxyController::buildXrayC
 
     QJsonObject xrayConfig = doc.object();
     if (!xrayConfigUtils::setInboundPort(xrayConfig, *proxyPort)) {
-        qWarning() << "Failed to override local proxy inbound port";
-        return std::nullopt;
+        qWarning() << "Failed to override local proxy inbound port, using original config";
+        return XrayConfig { *serializedConfig, 0 };
     }
 
     return XrayConfig { QString::fromUtf8(QJsonDocument(xrayConfig).toJson(QJsonDocument::Compact)), *proxyPort };
@@ -382,10 +376,6 @@ std::optional<int> LocalProxyController::selectProxyPort() const
 
 std::optional<QString> LocalProxyController::fetchXrayConfigFromGateway(const QString &serverId) const
 {
-    if (!m_subscriptionController) {
-        return std::nullopt;
-    }
-
     QJsonObject serverConfig;
     const ErrorCode errorCode = m_subscriptionController->fetchServiceConfig(serverId, configKey::vless, serverConfig);
     if (errorCode != ErrorCode::NoError) {
