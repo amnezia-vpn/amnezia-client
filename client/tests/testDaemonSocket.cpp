@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "daemon/daemonsocket.h"
+#include "ipc.h"
 
 #include <sys/stat.h>
 #include <unistd.h>
@@ -38,6 +39,12 @@ private slots:
     {
         QCOMPARE(DaemonSocket::directoryPath(), QString("/var/run/amneziavpn"));
         QCOMPARE(DaemonSocket::path(), QString("/var/run/amneziavpn/daemon.socket"));
+    }
+
+    void ipcSocketsAreInsideDirectory()
+    {
+        QCOMPARE(amnezia::getIpcServiceUrl(), QString("/var/run/amneziavpn/local:AmneziaVpnIpcInterface"));
+        QCOMPARE(amnezia::getIpcProcessUrl(3), QString("/var/run/amneziavpn/local:AmneziaVpnIpcInterface_3"));
     }
 
     void ownedDirectoryWithoutSharedWriteIsTrusted()

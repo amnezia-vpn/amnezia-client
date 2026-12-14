@@ -16,9 +16,8 @@ class DaemonLocalServer final : public QObject {
 
   bool initialize();
 
- private:
 #ifndef Q_OS_WIN
-  bool prepareSocketDirectory() const;
+  static bool prepareSocketDirectory();
 #endif
 
  private:

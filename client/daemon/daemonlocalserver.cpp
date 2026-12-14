@@ -14,12 +14,11 @@
 #include "logger.h"
 
 #ifndef Q_OS_WIN
-#  include <optional>
 #  include <sys/stat.h>
 #  include <sys/types.h>
 #  include <unistd.h>
 
-#  include "activesessionuser.h"
+#  include "peerauthorization.h"
 #endif
 
 namespace {
@@ -38,13 +37,6 @@ DaemonLocalServer::DaemonLocalServer(QObject* parent) : QObject(parent) {
 DaemonLocalServer::~DaemonLocalServer() { MZ_COUNT_DTOR(DaemonLocalServer); }
 
 bool DaemonLocalServer::initialize() {
-#ifndef Q_OS_WIN
-  if (!prepareSocketDirectory()) {
-    logger.error() << "Daemon socket directory is not trusted";
-    return false;
-  }
-#endif
-
   m_server.setSocketOptions(QLocalServer::WorldAccessOption);
 
   QString path = DaemonSocket::path();
@@ -77,11 +69,7 @@ bool DaemonLocalServer::initialize() {
     Q_ASSERT(socket);
 
 #ifndef Q_OS_WIN
-    const std::optional<uid_t> uid =
-        DaemonSocket::peerUid(socket->socketDescriptor());
-    if (!uid || (*uid != 0 && !activeSessionUids().contains(*uid))) {
-      logger.warning() << "Rejected daemon connection from uid"
-                       << (uid ? QString::number(*uid) : QString("unknown"));
+    if (!isAuthorizedPeer(socket->socketDescriptor())) {
       socket->abort();
       socket->deleteLater();
       return;
@@ -98,7 +86,7 @@ bool DaemonLocalServer::initialize() {
 }
 
 #ifndef Q_OS_WIN
-bool DaemonLocalServer::prepareSocketDirectory() const {
+bool DaemonLocalServer::prepareSocketDirectory() {
   const QString directory = DaemonSocket::directoryPath();
   const QByteArray directoryName = QFile::encodeName(directory);
 

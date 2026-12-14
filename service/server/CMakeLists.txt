@@ -100,9 +100,11 @@ set(SOURCES ${SOURCES}
 if(UNIX)
     set(HEADERS ${HEADERS}
         ${CMAKE_CURRENT_LIST_DIR}/../../client/mozilla/shared/signalhandler.h
+        ${CMAKE_CURRENT_LIST_DIR}/../../client/daemon/peerauthorization.h
     )
     set(SOURCES ${SOURCES}
         ${CMAKE_CURRENT_LIST_DIR}/../../client/mozilla/shared/signalhandler.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/../../client/daemon/peerauthorization.cpp
     )
 endif()
 
