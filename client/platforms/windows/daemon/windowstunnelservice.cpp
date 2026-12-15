@@ -174,7 +174,7 @@ bool WindowsTunnelService::start(const QString& configData) {
     return false;
   }
 
-  WindowsUtils::ensureNetworkSetupService();
+  WindowsUtils::warnIfNetworkSetupServiceDisabled();
 
   if (!StartService(service, 0, nullptr)) {
     WindowsUtils::windowsLog("Failed to start the service");

@@ -41,7 +41,7 @@ void IpcServerProcess::start()
 
 #ifdef Q_OS_WIN
     if (m_program == amnezia::PermittedProcess::Tun2Socks) {
-        WindowsUtils::ensureNetworkSetupService();
+        WindowsUtils::warnIfNetworkSetupServiceDisabled();
     }
 #endif
 
