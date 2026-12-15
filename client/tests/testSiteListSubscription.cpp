@@ -6,6 +6,8 @@
 #include <QTest>
 #include <QUuid>
 
+#include <algorithm>
+
 #include "core/controllers/ipSplitTunnelingController.h"
 #include "core/controllers/siteListSubscriptionController.h"
 #include "core/repositories/secureAppSettingsRepository.h"
@@ -24,7 +26,7 @@ namespace
         {
             setRequest(request);
             setUrl(request.url());
-            open(QIODevice::ReadOnly);
+            setOpenMode(QIODevice::ReadOnly);
         }
 
         void respond(int status, const QByteArray &data)
@@ -55,10 +57,10 @@ namespace
         qint64 readData(char *data, qint64 maxSize) override
         {
             const auto size = qMin<qint64>(m_data.size(), maxSize);
-            if (!size) {
+            if (size <= 0) {
                 return -1;
             }
-            memcpy(data, m_data.constData(), size);
+            std::copy_n(m_data.cbegin(), size, data);
             m_data.remove(0, size);
             return size;
         }
