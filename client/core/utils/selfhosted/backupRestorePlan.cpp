@@ -396,6 +396,12 @@ namespace amnezia::backupRestore
         return endpoints;
     }
 
+    bool destroysBackupableData(const RestorePlan &plan)
+    {
+        const QList<DockerContainer> destroyed = plan.toRemove + plan.toClear;
+        return std::any_of(destroyed.cbegin(), destroyed.cend(), isBackupable);
+    }
+
     void cancelInstall(RestorePlan &plan, DockerContainer container)
     {
         plan.toInstall.removeIf([container](const ContainerEndpoint &endpoint) { return endpoint.container == container; });

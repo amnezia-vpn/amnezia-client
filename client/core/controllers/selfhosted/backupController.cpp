@@ -100,6 +100,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
 
+    m_safetyBackupLocalPath.clear();
     m_sshSession.resetConnection();
     emit progressChanged(0, tr("Preparing server..."));
     ErrorCode error = m_installController->prepareServerTools(credentials, m_sshSession);
@@ -194,6 +195,23 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         return;
     }
 
+    QString safetyBackupFilename;
+    if (replaceMode && destroysBackupableData(plan)) {
+        emit progressChanged(35, tr("Saving current server state..."));
+        if (createBackup(serverId, safetyBackupFilename) != ErrorCode::NoError) {
+            emit errorOccurred(tr("Failed to save current server state: %1").arg(m_lastError));
+            return;
+        }
+        const QString safetyBackupLocalPath = defaultDownloadPath(safetyBackupFilename);
+        if (downloadBackup(credentials, safetyBackupFilename, safetyBackupLocalPath) != ErrorCode::NoError) {
+            const QString downloadError = m_lastError;
+            deleteBackup(credentials, safetyBackupFilename);
+            emit errorOccurred(tr("Failed to save current server state: %1").arg(downloadError));
+            return;
+        }
+        m_safetyBackupLocalPath = safetyBackupLocalPath;
+    }
+
     const DockerContainer previousDefaultContainer = m_serversController->getDefaultContainer(serverId);
 
     for (DockerContainer container : std::as_const(plan.toRemove)) {
@@ -246,7 +264,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
     m_installController->forgetContainers(serverId, restoredContainers);
     error = m_installController->scanServerForInstalledContainers(serverId);
     if (error != ErrorCode::NoError) {
-        emit errorOccurred(tr("Failed to update server state: %1").arg(errorString(error)));
+        reportFailureAfterServerChanges(tr("Failed to update server state: %1").arg(errorString(error)));
         return;
     }
     if (restoredContainers.contains(previousDefaultContainer)) {
@@ -270,6 +288,15 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         result.skipped.append(tr("%1: no longer supported").arg(name));
     }
     result.serverAddressChanged = isBackupFromAnotherAddress(localPath, credentials.hostName);
+
+    if (!m_safetyBackupLocalPath.isEmpty()) {
+        if (deleteBackup(credentials, safetyBackupFilename) != ErrorCode::NoError) {
+            qWarning() << "Failed to delete safety backup from server:" << m_lastError;
+        }
+        if (!QFile::remove(m_safetyBackupLocalPath)) {
+            qWarning() << "Failed to delete local safety backup";
+        }
+    }
 
     emit progressChanged(100, tr("Backup restored successfully"));
     emit restoreFinished(result);
@@ -299,7 +326,18 @@ void BackupController::failAfterServerChanges(const QString &serverId, const QSt
 {
     m_installController->forgetContainers(serverId, containersWithChangedData);
     m_installController->scanServerForInstalledContainers(serverId);
-    emit errorOccurred(errorMessage);
+    reportFailureAfterServerChanges(errorMessage);
+}
+
+void BackupController::reportFailureAfterServerChanges(const QString &errorMessage)
+{
+    if (m_safetyBackupLocalPath.isEmpty()) {
+        emit errorOccurred(errorMessage);
+        return;
+    }
+    emit safetyBackupKept(m_safetyBackupLocalPath);
+    emit errorOccurred(QStringLiteral("%1\n%2").arg(
+            errorMessage, tr("The previous server state is saved to %1").arg(m_safetyBackupLocalPath)));
 }
 
 ErrorCode BackupController::createBackup(const QString &serverId, QString &backupFilename)

@@ -660,6 +660,35 @@ private slots:
         QVERIFY(script.contains("(amnezia-[^/]+)/amnezia/"));
     }
 
+    void destroysBackupableDataWhenRemoving()
+    {
+        RestorePlan plan;
+        plan.toRemove = { DockerContainer::Awg2 };
+        QVERIFY(destroysBackupableData(plan));
+    }
+
+    void destroysBackupableDataWhenClearing()
+    {
+        RestorePlan plan;
+        plan.toClear = { DockerContainer::Xray };
+        QVERIFY(destroysBackupableData(plan));
+    }
+
+    void keepsDataWhenOnlyInstalling()
+    {
+        RestorePlan plan;
+        plan.toInstall = { awg2 };
+        plan.untouched = { DockerContainer::Xray };
+        QVERIFY(!destroysBackupableData(plan));
+    }
+
+    void ignoresNonBackupableContainers()
+    {
+        RestorePlan plan;
+        plan.toRemove = { DockerContainer::Awg };
+        QVERIFY(!destroysBackupableData(plan));
+    }
+
     void detectsBackupFromAnotherAddress()
     {
         QVERIFY(BackupController::isBackupFromAnotherAddress("/tmp/1_2_3_4 - 07-12-2026_10-00-00.tgz", "5.6.7.8"));

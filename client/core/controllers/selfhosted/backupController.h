@@ -59,6 +59,7 @@ public:
 signals:
     void backupCreated(const QString &backupFilename);
     void backupDownloaded(const QString &localPath);
+    void safetyBackupKept(const QString &localPath);
     void restoreFinished(const BackupController::RestoreResult &result);
     void progressChanged(int percent, const QString &message);
     void errorOccurred(const QString &errorMessage);
@@ -73,6 +74,7 @@ private:
     QString scriptFailureText(ErrorCode error) const;
     void failAfterServerChanges(const QString &serverId, const QString &errorMessage,
                                 const QList<DockerContainer> &containersWithChangedData = {});
+    void reportFailureAfterServerChanges(const QString &errorMessage);
 
     static QString fileNameFromPath(const QString &path);
     static QString ipForFilename(const QString &hostName);
@@ -85,6 +87,7 @@ private:
     QString m_pendingLogLine;
     QString m_error;
     QString m_lastError;
+    QString m_safetyBackupLocalPath;
 };
 
 #endif // BACKUPCONTROLLER_H

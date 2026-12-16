@@ -64,6 +64,7 @@ namespace amnezia
         ContainerEndpoint portCheckEndpoint(const ContainerEndpoint &endpoint);
         QList<ContainerEndpoint> installsNeedingPortCheck(const RestorePlan &plan,
                                                           const QList<ContainerEndpoint> &installed);
+        bool destroysBackupableData(const RestorePlan &plan);
         void cancelInstall(RestorePlan &plan, DockerContainer container);
         QList<ContainerEndpoint> cancelInstallsWithBusyPorts(RestorePlan &plan, const QList<ContainerEndpoint> &installed,
                                                              const std::function<bool(const ContainerEndpoint &)> &isPortBusy);

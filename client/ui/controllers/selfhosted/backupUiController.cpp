@@ -16,6 +16,10 @@ BackupUiController::BackupUiController(BackupController *backupController, Serve
     connect(m_backupController, &BackupController::backupCreated, this, &BackupUiController::backupCreated);
     connect(m_backupController, &BackupController::backupDownloaded, this, &BackupUiController::onBackupDownloaded);
     connect(m_backupController, &BackupController::restoreFinished, this, &BackupUiController::onRestoreFinished);
+#ifdef Q_OS_IOS
+    connect(m_backupController, &BackupController::safetyBackupKept, this,
+            [](const QString &localPath) { IosController::Instance()->shareText(QStringList { localPath }); });
+#endif
     connect(m_backupController, &BackupController::progressChanged, this, &BackupUiController::progressChanged);
     connect(m_backupController, &BackupController::errorOccurred, this, &BackupUiController::errorOccurred);
 }
