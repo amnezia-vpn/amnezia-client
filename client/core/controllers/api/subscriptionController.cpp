@@ -878,6 +878,32 @@ ErrorCode SubscriptionController::getAccountInfo(const QString &serverId, QJsonO
     return ErrorCode::NoError;
 }
 
+ErrorCode SubscriptionController::getInfo(const QString &serverId, QJsonObject &info)
+{
+    auto apiV2 = m_serversRepository->apiV2Config(serverId);
+    if (!apiV2.has_value()) {
+        return ErrorCode::InternalError;
+    }
+
+    QJsonObject apiPayload = GatewayPayloadBuilder(m_appSettingsRepository)
+                                     .addField(apiDefs::key::userCountryCode, apiV2->apiConfig.userCountryCode)
+                                     .addField(apiDefs::key::serviceType, apiV2->serviceType())
+                                     .addField(apiDefs::key::authData, apiV2->authData.toJson())
+                                     .addField(apiDefs::key::cliVersion, QString(APP_VERSION))
+                                     .build();
+
+    QByteArray responseBody;
+    ErrorCode errorCode =
+            executeRequest(QString("%1v1/get_info"), apiPayload, responseBody, apiV2->apiConfig.isTestPurchase);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    info = QJsonDocument::fromJson(responseBody).object();
+
+    return ErrorCode::NoError;
+}
+
 QFuture<QPair<ErrorCode, QString>> SubscriptionController::getRenewalLink(const QString &serverId)
 {
     auto promise = QSharedPointer<QPromise<QPair<ErrorCode, QString>>>::create();

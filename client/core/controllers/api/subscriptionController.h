@@ -86,6 +86,7 @@ public:
     QStringList availableProtocols(const QString &serverId) const;
 
     ErrorCode getAccountInfo(const QString &serverId, QJsonObject &accountInfo);
+    ErrorCode getInfo(const QString &serverId, QJsonObject &info);
     QFuture<QPair<ErrorCode, QString>> getRenewalLink(const QString &serverId);
 
     ErrorCode resolveImportServiceCaptcha(const QString &userCountryCode, const QString &serviceType,
