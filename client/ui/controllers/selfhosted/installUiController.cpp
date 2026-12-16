@@ -666,16 +666,20 @@ void InstallUiController::setEncryptedPassphrase(QString passphrase)
     emit passphraseRequestFinished();
 }
 
-void InstallUiController::addEmptyServer()
+QString InstallUiController::addEmptyServer()
 {
-    m_installController->addEmptyServer(m_processedServerCredentials);
-    if (!m_connectionController->isConnected()) {
-        const QString newServerId = m_serversController->getServerId(m_serversController->getServersCount() - 1);
-        if (!newServerId.isEmpty()) {
-            m_serversController->setDefaultServer(newServerId);
-        }
+    int existingServerIndex = -1;
+    if (m_installController->isServerAlreadyExists(m_processedServerCredentials, existingServerIndex)) {
+        emit serverAlreadyExists(existingServerIndex);
+        return QString();
+    }
+
+    const QString newServerId = m_installController->addEmptyServer(m_processedServerCredentials);
+    if (!m_connectionController->isConnected() && !newServerId.isEmpty()) {
+        m_serversController->setDefaultServer(newServerId);
     }
     emit installServerFinished(tr("Server added successfully"));
+    return newServerId;
 }
 
 void InstallUiController::validateConfig()

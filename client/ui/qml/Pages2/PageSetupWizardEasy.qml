@@ -11,6 +11,7 @@ import Style 1.0
 
 import "./"
 import "../Controls2"
+import "../Components"
 import "../Config"
 
 PageType {
@@ -21,6 +22,49 @@ PageType {
     property int dockerContainer
     property int containerDefaultPort
     property int containerDefaultTransportProto
+
+    property bool isRestoreFromBackup: false
+    property string backupFilePath: ""
+
+    Connections {
+        target: BackupController
+        enabled: root.isRestoreFromBackup
+
+        function onRestoreFinished(result) {
+            root.isRestoreFromBackup = false
+            restoreProgress.finish()
+
+            var fileInfo = BackupController.getBackupFileInfo(root.backupFilePath)
+            var serverId = ServersUiController.processedServerId
+
+            var stackView = root.parent
+            while (stackView && typeof stackView.push !== "function") {
+                stackView = stackView.parent
+            }
+            if (stackView) {
+                stackView.push(PageController.getPagePath(PageEnum.PageSettingsServerBackupRestored), {
+                    "backupFileName": fileInfo.fileName,
+                    "serverName": ServersUiController.serverName(serverId) || qsTr("Server"),
+                    "serverIp": ServersUiController.serverHostName(serverId) || "",
+                    "isFromSetupWizard": true,
+                    "restoreResult": result
+                })
+            }
+        }
+
+        function onErrorOccurred(errorMessage) {
+            root.isRestoreFromBackup = false
+            BackupController.removeProcessedServerWithoutContainers()
+            restoreProgress.finish()
+            PageController.showErrorMessage(qsTr("Backup restore error: %1").arg(errorMessage))
+        }
+    }
+
+    BackupRestoreProgressOverlay {
+        id: restoreProgress
+
+        blurSource: root
+    }
 
     SortFilterProxyModel {
         id: proxyContainersModel
@@ -114,6 +158,35 @@ PageType {
                     checked: !root.isEasySetup
 
                     onClicked: root.isEasySetup = false
+                }
+
+                SelectableListItemType {
+                    Layout.fillWidth: true
+
+                    text: qsTr("Restore from backup")
+                    subtitle: qsTr("Restoration of VPN protocols, services, all server settings and users")
+
+                    onClicked: {
+                        var filter = GC.isMobile() ? "*.gz *.tgz *.tar.gz" : "Backup files (*.tar.gz *.backup *.tgz *.gz)"
+                        var localPath = SystemController.getFileName(qsTr("Select Backup to Restore"), filter, "", false, "")
+
+                        if (!localPath || localPath.length === 0) {
+                            return
+                        }
+
+                        var serverId = InstallController.addEmptyServer()
+                        if (serverId.length === 0) {
+                            PageController.showErrorMessage(qsTr("The server has already been added to the application"))
+                            return
+                        }
+
+                        root.backupFilePath = localPath
+                        root.isRestoreFromBackup = true
+
+                        ServersUiController.setProcessedServerId(serverId)
+                        restoreProgress.start()
+                        BackupController.startRestore(root.backupFilePath, false)
+                    }
                 }
             }
         }

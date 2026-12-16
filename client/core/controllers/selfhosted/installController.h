@@ -59,7 +59,8 @@ public:
     void setTProxyInstallHints(const QString &hostname, const QString &email);
 
     ContainerConfig generateConfig(DockerContainer container, int port, TransportProto transportProto);
-    ErrorCode getAlreadyInstalledContainers(const ServerCredentials &credentials, QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession);
+    ErrorCode getAlreadyInstalledContainers(const ServerCredentials &credentials, QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession,
+                                            bool keepContainersWithUnreadableConfig = false);
     
     ErrorCode scanServerForInstalledContainers(const QString &serverId);
     
@@ -83,12 +84,17 @@ public:
     void cancelInstallation();
 
     void clearCachedProfile(const QString &serverId, DockerContainer container);
+    void forgetContainers(const QString &serverId, const QList<DockerContainer> &containers);
+
+    ErrorCode prepareServerTools(const ServerCredentials &credentials, SshSession &sshSession);
+    ErrorCode checkPortAvailable(const ServerCredentials &credentials, DockerContainer container,
+                                 const ContainerConfig &config, SshSession &sshSession);
 
     ErrorCode validateAndPrepareConfig(const QString &serverId);
 
     void validateConfig(const QString &serverId);
 
-    void addEmptyServer(const ServerCredentials &credentials);
+    QString addEmptyServer(const ServerCredentials &credentials);
 
 signals:
     void configValidated(bool isValid);

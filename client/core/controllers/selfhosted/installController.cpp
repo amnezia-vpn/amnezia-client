@@ -439,6 +439,33 @@ void InstallController::clearCachedProfile(const QString &serverId, DockerContai
     emit clientRevocationRequested(serverId, containerConfigModel, container);
 }
 
+void InstallController::forgetContainers(const QString &serverId, const QList<DockerContainer> &containers)
+{
+    auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return;
+    }
+
+    for (DockerContainer container : containers) {
+        adminConfig->containers.remove(container);
+    }
+    if (containers.contains(adminConfig->defaultContainer)) {
+        adminConfig->defaultContainer = DockerContainer::None;
+    }
+    m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
+}
+
+ErrorCode InstallController::prepareServerTools(const ServerCredentials &credentials, SshSession &sshSession)
+{
+    return installDockerWorker(credentials, DockerContainer::None, sshSession);
+}
+
+ErrorCode InstallController::checkPortAvailable(const ServerCredentials &credentials, DockerContainer container,
+                                                const ContainerConfig &config, SshSession &sshSession)
+{
+    return isServerPortBusy(credentials, container, config, sshSession);
+}
+
 ErrorCode InstallController::validateAndPrepareConfig(const QString &serverId)
 {
     const auto kind = m_serversRepository->serverKind(serverId);
@@ -535,7 +562,7 @@ void InstallController::validateConfig(const QString &serverId)
     watcher->setFuture(future);
 }
 
-void InstallController::addEmptyServer(const ServerCredentials &credentials)
+QString InstallController::addEmptyServer(const ServerCredentials &credentials)
 {
     SelfHostedAdminServerConfig serverConfig;
     serverConfig.hostName = credentials.hostName;
@@ -546,8 +573,8 @@ void InstallController::addEmptyServer(const ServerCredentials &credentials)
     serverConfig.displayName = serverConfig.description.isEmpty() ? serverConfig.hostName : serverConfig.description;
     serverConfig.defaultContainer = DockerContainer::None;
 
-    m_serversRepository->addServer(QString(), serverConfig.toJson(),
-                                    serverConfigUtils::ConfigType::SelfHostedAdmin);
+    return m_serversRepository->addServer(QString(), serverConfig.toJson(),
+                                          serverConfigUtils::ConfigType::SelfHostedAdmin);
 }
 
 ErrorCode InstallController::prepareContainerConfig(DockerContainer container, const ServerCredentials &credentials, ContainerConfig &containerConfig, SshSession &sshSession)
@@ -1897,7 +1924,8 @@ void InstallController::updateContainerConfigAfterInstallation(DockerContainer c
 }
 
 ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentials &credentials,
-                                                           QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession)
+                                                           QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession,
+                                                           bool keepContainersWithUnreadableConfig)
 {
     QString stdOut;
     auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
@@ -1947,7 +1975,8 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
             }
             ErrorCode extractError = installer->extractConfigFromContainer(container, credentials, &sshSession, config);
 
-            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError) {
+            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError
+                && !keepContainersWithUnreadableConfig) {
                 return extractError;
             }
 
@@ -1977,7 +2006,8 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
             }
             ErrorCode extractError = installer->extractConfigFromContainer(container, credentials, &sshSession, config);
 
-            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError) {
+            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError
+                && !keepContainersWithUnreadableConfig) {
                 return extractError;
             }
 

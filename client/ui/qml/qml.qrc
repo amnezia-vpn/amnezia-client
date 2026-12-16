@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/ui/qml">
+        <file>Components/BackupRestoreProgressOverlay.qml</file>
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>
@@ -152,8 +153,11 @@
         <file>Pages2/PageSettingsLocalProxy.qml</file>
         <file>Pages2/PageSettingsLogging.qml</file>
         <file>Pages2/PageSettingsLogViewer.qml</file>
+        <file>Pages2/PageSettingsServerBackup.qml</file>
+        <file>Pages2/PageSettingsServerBackupRestored.qml</file>
         <file>Pages2/PageSettingsServerData.qml</file>
         <file>Pages2/PageSettingsServerInfo.qml</file>
+        <file>Pages2/PageSettingsServerRestoreMode.qml</file>
         <file>Pages2/PageSettingsServerProtocol.qml</file>
         <file>Pages2/PageSettingsServerProtocols.qml</file>
         <file>Pages2/PageSettingsServerServices.qml</file>
@@ -185,6 +189,7 @@
         <file>Pages2/PageShareConnection.qml</file>
         <file>Pages2/PageStart.qml</file>
         <file>Components/RenameServerDrawer.qml</file>
+        <file>Components/RestoreResultSection.qml</file>
         <file>Controls2/ListViewType.qml</file>
         <file>Controls2/LinkButtonType.qml</file>
         <file>Controls2/SpinnerType.qml</file>

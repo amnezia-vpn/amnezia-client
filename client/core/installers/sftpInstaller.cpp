@@ -47,7 +47,7 @@ ErrorCode SftpInstaller::extractConfigFromContainer(DockerContainer container, c
     };
 
     QString containerName = ContainerUtils::containerToString(container);
-    QString script = QString("sudo docker inspect --format '{{.Config.Cmd}}' %1").arg(containerName);
+    QString script = QString("sudo docker inspect --format '{{index .Config.Cmd 0}}' %1").arg(containerName);
 
     errorCode = sshSession->runScript(credentials, script, cbReadStdOut, cbReadStdErr);
     if (errorCode != ErrorCode::NoError) {

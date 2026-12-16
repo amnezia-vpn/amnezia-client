@@ -152,6 +152,15 @@ if(NOT ANDROID)
         test_common
     )
 
+    add_executable(test_backup_restore_plan
+        testBackupRestorePlan.cpp
+    )
+
+    target_link_libraries(test_backup_restore_plan PRIVATE
+        Qt6::Test
+        test_common
+    )
+
     add_executable(test_xray_serialization
         testXraySerialization.cpp
     )
@@ -492,6 +501,7 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+    add_test(NAME BackupRestorePlanTest            COMMAND test_backup_restore_plan)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).
