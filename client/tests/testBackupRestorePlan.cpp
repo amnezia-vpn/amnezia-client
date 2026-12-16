@@ -717,6 +717,46 @@ private slots:
         QVERIFY(BackupController::isBackupFromAnotherAddress("/tmp/1_2_3_4 - 07-12-2026_10-00-00.tgz", "5.6.7.8"));
         QVERIFY(!BackupController::isBackupFromAnotherAddress("/tmp/1_2_3_4 - 07-12-2026_10-00-00.tgz", "1.2.3.4"));
         QVERIFY(!BackupController::isBackupFromAnotherAddress("/tmp/backup.tgz", "5.6.7.8"));
+        QVERIFY(!BackupController::isBackupFromAnotherAddress("/tmp/my-archive.tgz", "5.6.7.8"));
+        QVERIFY(!BackupController::isBackupFromAnotherAddress("/tmp/2001_db8__1 - 07-12-2026_10-00-00.tgz",
+                                                              "2001:db8::1"));
+        QVERIFY(BackupController::isBackupFromAnotherAddress("/tmp/2001_db8__1 - 07-12-2026_10-00-00.tgz", "2001:db8::2"));
+    }
+
+    void backupFilenameAcceptsAnyServerAddress()
+    {
+        QCOMPARE(BackupController::ipForFilename("1.2.3.4"), QStringLiteral("1_2_3_4"));
+        QCOMPARE(BackupController::ipForFilename("2001:db8::1"), QStringLiteral("2001_db8__1"));
+
+        QCOMPARE(BackupController::backupFilenameFromOutput(
+                         "[INFO] Backup created: 2001_db8__1 - 07-12-2026_10-00-00.tgz\n"),
+                 QStringLiteral("2001_db8__1 - 07-12-2026_10-00-00.tgz"));
+        QCOMPARE(BackupController::backupFilenameFromOutput(
+                         "[INFO] Backup created: vps_example_com - 07-12-2026_10-00-00.tgz\n"),
+                 QStringLiteral("vps_example_com - 07-12-2026_10-00-00.tgz"));
+        QVERIFY(BackupController::backupFilenameFromOutput("[INFO] Starting backup...").isEmpty());
+    }
+
+    void backupFileInfoShowsOnlyIpv4Address()
+    {
+        QCOMPARE(BackupController::backupFileInfo("/tmp/1_2_3_4 - 07-12-2026_10-00-00.tgz").serverIp,
+                 QStringLiteral("1.2.3.4"));
+        QVERIFY(BackupController::backupFileInfo("/tmp/2001_db8__1 - 07-12-2026_10-00-00.tgz").serverIp.isEmpty());
+        QVERIFY(BackupController::backupFileInfo("/tmp/vps_example_com - 07-12-2026_10-00-00.tgz").serverIp.isEmpty());
+    }
+
+    void uploadedBackupNameCannotRunCommands()
+    {
+        const QString script =
+                BackupController::uploadedBackupMoveScript("/var/backups/amnezia", "/tmp/a.tgz", "x$(id)`id`'\".tgz");
+        QCOMPARE(script,
+                 QStringLiteral("mkdir -p '/var/backups/amnezia' && mv '/tmp/a.tgz' "
+                                "'/var/backups/amnezia/x$(id)`id`'\\''\".tgz'"));
+    }
+
+    void backupScriptQuotesServerAddress()
+    {
+        QVERIFY(BackupController::backupScript("/var/backups/amnezia", "1_2_3_4", { awg2 }).contains("IP_ADDRESS='1_2_3_4'"));
     }
 };
 

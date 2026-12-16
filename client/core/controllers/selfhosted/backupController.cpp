@@ -22,7 +22,7 @@
 namespace
 {
     // Backup file name produced by the scripts: "IP_ADDRESS - DD-MM-YYYY_HH-MM-SS.tgz"
-    const char *kBackupNamePattern = "([\\d_]+)\\s+-\\s+(\\d{2}-\\d{2}-\\d{4})_(\\d{2}-\\d{2}-\\d{2})\\.tgz";
+    const char *kBackupNamePattern = "([A-Za-z0-9_]+)\\s+-\\s+(\\d{2}-\\d{2}-\\d{4})_(\\d{2}-\\d{2}-\\d{2})\\.tgz";
     const char *kRestoreCompletedMarker = "Restore completed successfully";
     const char *kSnapshotCompletedMarker = "[SNAPSHOT_DONE]";
 
@@ -34,6 +34,11 @@ namespace
     QString shellQuoted(QString value)
     {
         return value.replace("'", "'\\''");
+    }
+
+    QString addressInFilename(const QString &fileName)
+    {
+        return QRegularExpression("^([A-Za-z0-9_]+)\\s*-\\s*\\d{2}-\\d{2}-\\d{4}_").match(fileName).captured(1);
     }
 
     QString quotedContainerNames(const QList<DockerContainer> &containers)
@@ -428,13 +433,12 @@ ErrorCode BackupController::runBackupScript(const ServerCredentials &credentials
         return error;
     }
 
-    QRegularExpressionMatch match = QRegularExpression(kBackupNamePattern).match(m_output);
-    if (!match.hasMatch()) {
+    backupFilename = backupFilenameFromOutput(m_output);
+    if (backupFilename.isEmpty()) {
         m_lastError = tr("Failed to parse backup filename from output: %1").arg(m_output.left(200));
         return ErrorCode::InternalError;
     }
 
-    backupFilename = match.captured(1) + " - " + match.captured(2) + "_" + match.captured(3) + ".tgz";
     reportProgress(100, tr("Backup created successfully"));
     return ErrorCode::NoError;
 }
@@ -491,7 +495,6 @@ ErrorCode BackupController::uploadBackup(const ServerCredentials &credentials, c
 
     // The backup directory is root-owned, so upload to /tmp first and move with sudo
     const QString tmpRemotePath = QString("/tmp/amnezia_restore_%1.tgz").arg(Utils::getRandomString(8));
-    const QString remotePath = QString("%1/%2").arg(m_backupDir, filename);
 
     error = m_sshSession.uploadFileToHost(credentials, data, tmpRemotePath);
     if (error != ErrorCode::NoError) {
@@ -499,11 +502,10 @@ ErrorCode BackupController::uploadBackup(const ServerCredentials &credentials, c
         return error;
     }
 
-    error = runHostScript(credentials,
-                          QString("mkdir -p \"%1\" && mv \"%2\" \"%3\"").arg(m_backupDir, tmpRemotePath, remotePath));
+    error = runHostScript(credentials, uploadedBackupMoveScript(m_backupDir, tmpRemotePath, filename));
     if (error != ErrorCode::NoError) {
         const QString moveError = m_error;
-        runHostScript(credentials, QString("rm -f \"%1\"").arg(tmpRemotePath));
+        runHostScript(credentials, QString("rm -f '%1'").arg(shellQuoted(tmpRemotePath)));
         m_lastError = moveError.isEmpty() ? errorString(error) : moveError;
         return error;
     }
@@ -536,25 +538,29 @@ BackupController::BackupFileInfo BackupController::backupFileInfo(const QString 
         info.fileName = "backup.tgz";
     }
 
-    QRegularExpressionMatch match = QRegularExpression("^([\\d_]+)\\s*-").match(info.fileName);
-    if (match.hasMatch()) {
-        info.serverIp = match.captured(1).replace('_', '.');
+    QString address = addressInFilename(info.fileName);
+    if (QRegularExpression("^\\d+(_\\d+){3}$").match(address).hasMatch()) {
+        info.serverIp = address.replace('_', '.');
     }
     return info;
 }
 
 bool BackupController::isBackupFromAnotherAddress(const QString &backupFilePath, const QString &hostName)
 {
-    const QString backupIp = backupFileInfo(backupFilePath).serverIp;
-    if (backupIp.isEmpty()) {
-        return false;
-    }
+    const QString backupAddress = addressInFilename(backupFileInfo(backupFilePath).fileName);
+    return !backupAddress.isEmpty() && backupAddress != ipForFilename(hostName);
+}
 
-    QString serverIp = NetworkUtilities::getIPAddress(hostName);
-    if (serverIp.isEmpty()) {
-        serverIp = hostName;
-    }
-    return backupIp != serverIp;
+QString BackupController::backupFilenameFromOutput(const QString &scriptOutput)
+{
+    return QRegularExpression(kBackupNamePattern).match(scriptOutput).captured(0);
+}
+
+QString BackupController::uploadedBackupMoveScript(const QString &backupDir, const QString &tmpRemotePath,
+                                                   const QString &filename)
+{
+    return QString("mkdir -p '%1' && mv '%2' '%1/%3'")
+            .arg(shellQuoted(backupDir), shellQuoted(tmpRemotePath), shellQuoted(filename));
 }
 
 QString BackupController::defaultDownloadPath(const QString &backupFilename)
@@ -720,7 +726,7 @@ QString BackupController::ipForFilename(const QString &hostName)
     if (serverIp.isEmpty()) {
         serverIp = hostName;
     }
-    return serverIp.replace(".", "_");
+    return serverIp.replace(QRegularExpression("[^A-Za-z0-9]"), "_");
 }
 
 QString BackupController::backupScript(const QString &backupDir, const QString &ipAddress,
@@ -736,7 +742,7 @@ QString BackupController::backupScript(const QString &backupDir, const QString &
 set -e
 
 BACKUP_DIR=%1
-IP_ADDRESS=%2
+IP_ADDRESS='%2'
 DATE=$(date +%d-%m-%Y)
 TIME=$(date +%H-%M-%S)
 BACKUP_FILENAME="$IP_ADDRESS - ${DATE}_${TIME}.tgz"

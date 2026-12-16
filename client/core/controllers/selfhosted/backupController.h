@@ -47,6 +47,10 @@ public:
     static BackupFileInfo backupFileInfo(const QString &backupFilePath);
     static QString defaultDownloadPath(const QString &backupFilename);
     static bool isBackupFromAnotherAddress(const QString &backupFilePath, const QString &hostName);
+    static QString ipForFilename(const QString &hostName);
+    static QString backupFilenameFromOutput(const QString &scriptOutput);
+    static QString uploadedBackupMoveScript(const QString &backupDir, const QString &tmpRemotePath,
+                                            const QString &filename);
 
     static QString backupScript(const QString &backupDir, const QString &ipAddress,
                                 const QList<backupRestore::ContainerEndpoint> &containers);
@@ -79,7 +83,6 @@ private:
     void reportProgress(int stagePercent, const QString &message);
 
     static QString fileNameFromPath(const QString &path);
-    static QString ipForFilename(const QString &hostName);
 
     ServersController *m_serversController;
     InstallController *m_installController;
