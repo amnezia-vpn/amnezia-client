@@ -49,6 +49,8 @@ public:
 signals:
 
 private:
+    void connectToService();
+
     QRemoteObjectNode m_node;
     QSharedPointer<IpcInterfaceReplica> m_interface;
 };
