@@ -85,6 +85,7 @@ public slots:
     QRegularExpression ipAddressRegExp();
 
     void mountSftpDrive(const QString &serverId, const QString &port, const QString &password, const QString &username);
+    void changeSftpPassword(const QString &serverId);
 
     bool checkSshConnection();
 
