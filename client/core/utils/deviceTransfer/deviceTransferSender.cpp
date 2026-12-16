@@ -76,9 +76,10 @@ void DeviceTransferSender::handleReplyFinished(QNetworkReply *reply)
         return;
     }
 
-    logger.warning() << reply->url().host() << "failed, http status" << QString::number(statusCode) << reply->error();
+    logger.warning() << "sending failed, http status" << QString::number(statusCode) << reply->error();
 
-    if (statusCode == httpForbidden || statusCode == httpGone) {
+    if (statusCode == httpForbidden || statusCode == httpGone
+        || reply->error() == QNetworkReply::ConnectionRefusedError) {
         m_isRefused = true;
     } else if (reply->error() == QNetworkReply::RemoteHostClosedError) {
         m_isRejected = true;

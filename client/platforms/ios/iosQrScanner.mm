@@ -26,6 +26,8 @@ namespace
     constexpr CGFloat kFrameArmRatio = 79.5 / 290.0;
     constexpr CGFloat kPanelTopPadding = 16.0;
     constexpr CGFloat kHintToTorchSpacing = 26.0;
+    constexpr CGFloat kHintToProgressSpacing = 16.0;
+    constexpr CGFloat kProgressBarHeight = 4.0;
 
     NSString *const kFontFamily = @"PT Root UI VF";
 
@@ -60,6 +62,16 @@ namespace
     UIColor *textInvertedColor()
     {
         return colorFromRgb(0x09090B);
+    }
+
+    UIColor *progressTrackColor()
+    {
+        return colorFromRgb(0x3F3F46);
+    }
+
+    UIColor *progressColor()
+    {
+        return colorFromRgb(0xFDBA74);
     }
 
     UIFont *appFont(CGFloat size, UIFontWeight weight)
@@ -141,6 +153,7 @@ namespace
 @property (nonatomic, copy) NSString *progressText;
 @property (nonatomic, copy) BOOL (^onCode)(NSString *code);
 @property (nonatomic, copy) void (^onBack)(void);
+- (void)setProgressText:(NSString *)progressText value:(float)value;
 - (void)stopCapture;
 @end
 
@@ -156,6 +169,7 @@ namespace
     UIButton *_backButton;
     UILabel *_titleLabel;
     UILabel *_hintLabel;
+    UIProgressView *_progressView;
     UIButton *_torchButton;
     CGRect _scanRect;
     BOOL _isTorchEnabled;
@@ -210,6 +224,12 @@ namespace
     [self updateHintLabel];
     [self.view addSubview:_hintLabel];
 
+    _progressView = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
+    _progressView.trackTintColor = progressTrackColor();
+    _progressView.progressTintColor = progressColor();
+    _progressView.hidden = YES;
+    [self.view addSubview:_progressView];
+
     _torchButton = [UIButton buttonWithType:UIButtonTypeCustom];
     [_torchButton setImage:templateIcon(QStringLiteral(":/images/controls/flashlight.svg"))
                   forState:UIControlStateNormal];
@@ -223,13 +243,12 @@ namespace
     [self startCapture];
 }
 
-- (void)setProgressText:(NSString *)progressText
+- (void)setProgressText:(NSString *)progressText value:(float)value
 {
-    _progressText = [progressText copy];
-    if (!self.isViewLoaded) {
-        return;
-    }
+    self.progressText = progressText;
     [self updateHintLabel];
+    _progressView.hidden = progressText.length == 0;
+    _progressView.progress = value;
     [self.view setNeedsLayout];
 }
 
@@ -289,9 +308,11 @@ namespace
     const CGFloat hintTop = CGRectGetMaxY(frame) + kFrameMargin + kPanelTopPadding;
     const CGFloat hintHeight = [_hintLabel sizeThatFits:CGSizeMake(contentWidth, CGFLOAT_MAX)].height;
     _hintLabel.frame = CGRectMake(kContentInset, hintTop, contentWidth, hintHeight);
-    _torchButton.frame =
-            CGRectMake((width - kActionButtonSize) / 2, CGRectGetMaxY(_hintLabel.frame) + kHintToTorchSpacing,
-                       kActionButtonSize, kActionButtonSize);
+    _progressView.frame = CGRectMake(kContentInset, CGRectGetMaxY(_hintLabel.frame) + kHintToProgressSpacing,
+                                     contentWidth, kProgressBarHeight);
+    const CGFloat torchAnchor = CGRectGetMaxY(_progressView.hidden ? _hintLabel.frame : _progressView.frame);
+    _torchButton.frame = CGRectMake((width - kActionButtonSize) / 2, torchAnchor + kHintToTorchSpacing,
+                                    kActionButtonSize, kActionButtonSize);
 
     [self updateRectOfInterest];
 }
@@ -469,11 +490,11 @@ void iosQrScanner::present(const QString &title, const QString &hint, CodeHandle
     }
 }
 
-void iosQrScanner::setProgress(const QString &progress)
+void iosQrScanner::setProgress(const QString &text, float value)
 {
     UIViewController *controller = scannerWindow.rootViewController;
     if ([controller isKindOfClass:AmneziaQrScannerViewController.class]) {
-        ((AmneziaQrScannerViewController *)controller).progressText = progress.toNSString();
+        [(AmneziaQrScannerViewController *)controller setProgressText:text.toNSString() value:value];
     }
 }
 

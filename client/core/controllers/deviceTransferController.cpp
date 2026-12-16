@@ -93,15 +93,11 @@ void DeviceTransferController::cancelSending()
 
 ErrorCode DeviceTransferController::exportServerConfig(const QString &serverId, QString &config)
 {
-    const serverConfigUtils::ConfigType kind = m_serversRepository->serverKind(serverId);
-
-    if (serverConfigUtils::isApiV2Subscription(kind)) {
+    if (serverConfigUtils::isApiV2Subscription(m_serversRepository->serverKind(serverId))) {
         return m_subscriptionController->prepareVpnKeyExport(serverId, config);
     }
 
-    const ExportController::ExportResult result = kind == serverConfigUtils::ConfigType::SelfHostedAdmin
-            ? m_exportController->generateFullAccessConfig(serverId)
-            : m_exportController->generateServerConfig(serverId);
+    const ExportController::ExportResult result = m_exportController->generateFullAccessConfig(serverId);
     config = result.config;
     return result.errorCode;
 }

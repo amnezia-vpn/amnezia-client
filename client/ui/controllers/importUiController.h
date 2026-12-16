@@ -38,6 +38,7 @@ public slots:
 #if defined Q_OS_ANDROID
     static bool decodeQrCode(const QString &code);
     static QString qrCodeScanProgress();
+    static float qrCodeScanProgressValue();
 #endif
 
 signals:
@@ -60,6 +61,7 @@ private:
     QString m_maliciousWarningText;
     bool m_isNativeWireGuardConfig;
     QString m_qrCodeScanProgress;
+    float m_qrCodeScanProgressValue = 0.0f;
 
 #if defined Q_OS_ANDROID
     static ImportUiController* mInstance;

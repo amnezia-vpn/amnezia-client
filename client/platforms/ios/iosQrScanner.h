@@ -11,7 +11,7 @@ namespace iosQrScanner
     using AccessDeniedHandler = std::function<void()>;
 
     void present(const QString &title, const QString &hint, CodeHandler onCode, AccessDeniedHandler onAccessDenied);
-    void setProgress(const QString &progress);
+    void setProgress(const QString &text, float value);
     void dismiss();
 }
 

@@ -122,6 +122,7 @@ private:
     static void onAuthResult(JNIEnv *env, jobject thiz, jboolean result);
     static bool decodeQrCode(JNIEnv *env, jobject thiz, jstring data);
     static jstring qrCodeScanProgress(JNIEnv *env, jobject thiz);
+    static jfloat qrCodeScanProgressValue(JNIEnv *env, jobject thiz);
     static bool decodeDeviceTransferQrCode(JNIEnv *env, jobject thiz, jstring data);
     static void onImeInsetsChanged(JNIEnv *env, jobject thiz, jint heightDp);
     static void onSystemBarsInsetsChanged(JNIEnv *env, jobject thiz, jint navBarHeightDp, jint statusBarHeightDp);

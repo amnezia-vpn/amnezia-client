@@ -146,7 +146,7 @@ private slots:
         QCOMPARE(receivedSpy.first().first().toStringList(), configs);
 
         QCOMPARE(sendAndWait(sender, code, deviceTransfer::sealPackage(code.publicKey, configs)),
-                 ErrorCode::DeviceTransferUnreachableError);
+                 ErrorCode::DeviceTransferRefusedError);
         QCOMPARE(receivedSpy.count(), 1);
     }
 

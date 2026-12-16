@@ -113,7 +113,7 @@ bool DeviceTransferUiController::processScannedCode(const QString &code)
 void DeviceTransferUiController::send(const QStringList &serverIds)
 {
     if (!m_scannedCode) {
-        emit sendFailed(amnezia::ErrorCode::DeviceTransferInvalidCodeError);
+        emit sendFailed(amnezia::ErrorCode::InternalError);
         return;
     }
     m_deviceTransferController->send(*m_scannedCode, serverIds);

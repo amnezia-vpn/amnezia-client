@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-import Style 1.0
-
 import "./"
 import "../Controls2"
 import "../Controls2/TextTypes"

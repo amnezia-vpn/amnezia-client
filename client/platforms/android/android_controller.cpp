@@ -103,6 +103,7 @@ bool AndroidController::initialize()
         {"onAuthResult", "(Z)V", reinterpret_cast<void *>(onAuthResult)},
         {"decodeQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeQrCode)},
         {"qrCodeScanProgress", "()Ljava/lang/String;", reinterpret_cast<void *>(qrCodeScanProgress)},
+        {"qrCodeScanProgressValue", "()F", reinterpret_cast<void *>(qrCodeScanProgressValue)},
         {"decodeDeviceTransferQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeDeviceTransferQrCode)},
         {"onImeInsetsChanged", "(I)V", reinterpret_cast<void *>(onImeInsetsChanged)},
         {"onSystemBarsInsetsChanged", "(II)V", reinterpret_cast<void *>(onSystemBarsInsetsChanged)},
@@ -678,7 +679,6 @@ bool AndroidController::decodeQrCode(JNIEnv *env, jobject thiz, jstring data)
     return ImportUiController::decodeQrCode(AndroidUtils::convertJString(env, data));
 }
 
-// static
 jstring AndroidController::qrCodeScanProgress(JNIEnv *env, jobject thiz)
 {
     Q_UNUSED(thiz);
@@ -687,6 +687,16 @@ jstring AndroidController::qrCodeScanProgress(JNIEnv *env, jobject thiz)
     return env->NewString(reinterpret_cast<const jchar *>(progress.utf16()), static_cast<jsize>(progress.size()));
 }
 
+// static
+jfloat AndroidController::qrCodeScanProgressValue(JNIEnv *env, jobject thiz)
+{
+    Q_UNUSED(env);
+    Q_UNUSED(thiz);
+
+    return ImportUiController::qrCodeScanProgressValue();
+}
+
+// static
 bool AndroidController::decodeDeviceTransferQrCode(JNIEnv *env, jobject thiz, jstring data)
 {
     Q_UNUSED(thiz);

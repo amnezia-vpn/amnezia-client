@@ -2,6 +2,7 @@ package org.amnezia.vpn
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.RectF
 import android.os.Bundle
@@ -40,6 +41,7 @@ import com.google.mlkit.vision.common.InputImage
 import org.amnezia.vpn.databinding.CameraPreviewBinding
 import org.amnezia.vpn.qt.QtAndroidController
 import org.amnezia.vpn.util.Log
+import kotlin.math.roundToInt
 
 private const val TAG = "CameraActivity"
 
@@ -49,6 +51,7 @@ const val EXTRA_DEVICE_TRANSFER = "org.amnezia.vpn.DEVICE_TRANSFER"
 
 private const val SCAN_AREA_VIEWPORT = 390f
 private const val SCAN_HOLE_INSET = 50f
+private const val BOTTOM_PANEL_MIN_HEIGHT_DP = 200
 private val ANALYSIS_RESOLUTION = Size(1920, 1080)
 
 class CameraActivity : ComponentActivity() {
@@ -64,6 +67,9 @@ class CameraActivity : ComponentActivity() {
 
     private var isTorchEnabled = false
 
+    // optimization
+    private val checkedBarcodes = hashSetOf<String>()
+
     @ExperimentalGetImage
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,14 +81,32 @@ class CameraActivity : ComponentActivity() {
         checkPermissions(onSuccess = ::startCamera, onFail = ::finish)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        checkedBarcodes.clear()
+        showScannerTexts()
+    }
+
+    private fun showScannerTexts() {
+        viewBinding.scannerTitle.text = intent.getStringExtra(EXTRA_SCANNER_TITLE)
+        showScanProgress("", 0f)
+    }
+
     private fun showScannerChrome() {
+        showScannerTexts()
         with(viewBinding) {
-            scannerTitle.text = intent.getStringExtra(EXTRA_SCANNER_TITLE)
-            scannerHint.text = hint
             scannerBack.setOnClickListener { finish() }
 
             scannerChrome.doOnLayout { chrome ->
-                scannerScanArea.updateLayoutParams { height = chrome.width }
+                val bottomPanelMinHeight = (BOTTOM_PANEL_MIN_HEIGHT_DP * resources.displayMetrics.density).toInt()
+                val availableHeight =
+                    chrome.height - scannerTopBar.height - scannerBottomPanel.paddingBottom - bottomPanelMinHeight
+                val side = minOf(chrome.width, availableHeight).coerceAtLeast(0)
+                scannerScanArea.updateLayoutParams {
+                    width = side
+                    height = side
+                }
             }
 
             ViewCompat.setOnApplyWindowInsetsListener(scannerChrome) { _, insets ->
@@ -128,16 +152,12 @@ class CameraActivity : ComponentActivity() {
 
     private fun barcodeFilter(imageProxy: ImageProxy): (Barcode) -> Boolean {
         val scanHole = scanHoleInImage(imageProxy) ?: return { false }
-        return { barcode -> barcode.isInside(scanHole) }
+        return { barcode -> barcode.isCenteredIn(scanHole) }
     }
 
-    private fun Barcode.isInside(area: RectF): Boolean {
-        val corners = cornerPoints
-        if (!corners.isNullOrEmpty()) {
-            return corners.all { area.contains(it.x.toFloat(), it.y.toFloat()) }
-        }
+    private fun Barcode.isCenteredIn(area: RectF): Boolean {
         val box = boundingBox ?: return false
-        return area.contains(RectF(box))
+        return area.contains(box.exactCenterX(), box.exactCenterY())
     }
 
     private fun checkPermissions(onSuccess: () -> Unit, onFail: () -> Unit) {
@@ -218,9 +238,6 @@ class CameraActivity : ComponentActivity() {
                 .build()
         )
 
-        // optimization
-        val checkedBarcodes = hashSetOf<String>()
-
         imageAnalysis.setAnalyzer(ContextCompat.getMainExecutor(this)) { imageProxy ->
             val isAcceptedBarcode = barcodeFilter(imageProxy)
             imageProxy.image?.let { InputImage.fromMediaImage(it, imageProxy.imageInfo.rotationDegrees) }
@@ -238,7 +255,10 @@ class CameraActivity : ComponentActivity() {
                                         barcodeScanner.close()
                                         stopCamera()
                                     } else if (!isDeviceTransfer) {
-                                        showScanProgress(QtAndroidController.qrCodeScanProgress())
+                                        showScanProgress(
+                                            QtAndroidController.qrCodeScanProgress(),
+                                            QtAndroidController.qrCodeScanProgressValue()
+                                        )
                                     }
                                     checkedBarcodes.add(code)
                                 }
@@ -253,8 +273,12 @@ class CameraActivity : ComponentActivity() {
         }
     }
 
-    private fun showScanProgress(progress: String) {
-        viewBinding.scannerHint.text = if (progress.isEmpty()) hint else "$hint\n$progress"
+    private fun showScanProgress(text: String, value: Float) {
+        viewBinding.scannerHint.text = if (text.isEmpty()) hint else "$hint\n$text"
+        with(viewBinding.scannerProgress) {
+            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            progress = (value * max).roundToInt()
+        }
     }
 
     private fun stopCamera() {

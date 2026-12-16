@@ -50,11 +50,29 @@
                 android:layout_height="48dp" />
         </LinearLayout>
 
-        <View
-            android:id="@+id/scannerScanArea"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:background="@drawable/scanner_scan_overlay" />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="#8009090B" />
+
+            <View
+                android:id="@+id/scannerScanArea"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/scanner_scan_overlay" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="#8009090B" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/scannerBottomPanel"
@@ -76,6 +94,15 @@
                 android:lineSpacingExtra="4sp"
                 android:textColor="#FFD4D4D8"
                 android:textSize="16sp" />
+
+            <ProgressBar
+                android:id="@+id/scannerProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="16dp"
+                android:progressDrawable="@drawable/scanner_progress"
+                android:visibility="gone" />
 
             <ImageButton
                 android:id="@+id/scannerTorch"
