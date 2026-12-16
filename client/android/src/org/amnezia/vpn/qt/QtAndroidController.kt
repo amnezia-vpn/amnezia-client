@@ -30,6 +30,8 @@ object QtAndroidController {
 
     external fun decodeQrCode(data: String): Boolean
 
+    external fun qrCodeScanProgress(): String
+
     external fun decodeDeviceTransferQrCode(data: String): Boolean
 
     external fun onImeInsetsChanged(heightDp: Int)

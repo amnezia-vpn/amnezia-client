@@ -138,6 +138,7 @@ namespace
 @interface AmneziaQrScannerViewController : UIViewController <AVCaptureMetadataOutputObjectsDelegate>
 @property (nonatomic, copy) NSString *titleText;
 @property (nonatomic, copy) NSString *hintText;
+@property (nonatomic, copy) NSString *progressText;
 @property (nonatomic, copy) BOOL (^onCode)(NSString *code);
 @property (nonatomic, copy) void (^onBack)(void);
 - (void)stopCapture;
@@ -204,20 +205,9 @@ namespace
     _titleLabel.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:_titleLabel];
 
-    NSMutableParagraphStyle *hintParagraph = [[NSMutableParagraphStyle alloc] init];
-    hintParagraph.alignment = NSTextAlignmentCenter;
-    hintParagraph.minimumLineHeight = kHintLineHeight;
-    hintParagraph.maximumLineHeight = kHintLineHeight;
     _hintLabel = [[UILabel alloc] init];
     _hintLabel.numberOfLines = 0;
-    _hintLabel.attributedText =
-            [[NSAttributedString alloc] initWithString:self.hintText ?: @""
-                                            attributes:@{
-                                                NSFontAttributeName : appFont(kHintFontSize, UIFontWeightRegular),
-                                                NSForegroundColorAttributeName : hintColor(),
-                                                NSKernAttributeName : @(kHintLetterSpacing),
-                                                NSParagraphStyleAttributeName : hintParagraph
-                                            }];
+    [self updateHintLabel];
     [self.view addSubview:_hintLabel];
 
     _torchButton = [UIButton buttonWithType:UIButtonTypeCustom];
@@ -231,6 +221,37 @@ namespace
     [self.view addSubview:_torchButton];
 
     [self startCapture];
+}
+
+- (void)setProgressText:(NSString *)progressText
+{
+    _progressText = [progressText copy];
+    if (!self.isViewLoaded) {
+        return;
+    }
+    [self updateHintLabel];
+    [self.view setNeedsLayout];
+}
+
+- (void)updateHintLabel
+{
+    NSMutableParagraphStyle *hintParagraph = [[NSMutableParagraphStyle alloc] init];
+    hintParagraph.alignment = NSTextAlignmentCenter;
+    hintParagraph.minimumLineHeight = kHintLineHeight;
+    hintParagraph.maximumLineHeight = kHintLineHeight;
+
+    NSString *text = self.hintText ?: @"";
+    if (self.progressText.length > 0) {
+        text = [NSString stringWithFormat:@"%@\n%@", text, self.progressText];
+    }
+    _hintLabel.attributedText =
+            [[NSAttributedString alloc] initWithString:text
+                                            attributes:@{
+                                                NSFontAttributeName : appFont(kHintFontSize, UIFontWeightRegular),
+                                                NSForegroundColorAttributeName : hintColor(),
+                                                NSKernAttributeName : @(kHintLetterSpacing),
+                                                NSParagraphStyleAttributeName : hintParagraph
+                                            }];
 }
 
 - (void)viewDidLayoutSubviews
@@ -445,6 +466,14 @@ void iosQrScanner::present(const QString &title, const QString &hint, CodeHandle
         return;
     }
     default: onAccessDenied(); return;
+    }
+}
+
+void iosQrScanner::setProgress(const QString &progress)
+{
+    UIViewController *controller = scannerWindow.rootViewController;
+    if ([controller isKindOfClass:AmneziaQrScannerViewController.class]) {
+        ((AmneziaQrScannerViewController *)controller).progressText = progress.toNSString();
     }
 }
 

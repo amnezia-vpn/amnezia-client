@@ -72,6 +72,7 @@
 
         <activity
             android:name=".CameraActivity"
+            android:screenOrientation="portrait"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:taskAffinity=""

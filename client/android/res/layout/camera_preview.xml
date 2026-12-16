@@ -9,14 +9,13 @@
         android:layout_height="match_parent" />
 
     <LinearLayout
-        android:id="@+id/deviceTransferChrome"
+        android:id="@+id/scannerChrome"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:visibility="gone">
+        android:orientation="vertical">
 
         <LinearLayout
-            android:id="@+id/deviceTransferTopBar"
+            android:id="@+id/scannerTopBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#8009090B"
@@ -27,15 +26,15 @@
             android:paddingEnd="4dp">
 
             <ImageButton
-                android:id="@+id/deviceTransferBack"
+                android:id="@+id/scannerBack"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/deviceTransferBack"
+                android:contentDescription="@string/scannerBack"
                 android:src="@drawable/ic_arrow_left" />
 
             <TextView
-                android:id="@+id/deviceTransferTitle"
+                android:id="@+id/scannerTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -52,13 +51,13 @@
         </LinearLayout>
 
         <View
-            android:id="@+id/deviceTransferScanArea"
+            android:id="@+id/scannerScanArea"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:background="@drawable/device_transfer_scan_overlay" />
+            android:background="@drawable/scanner_scan_overlay" />
 
         <LinearLayout
-            android:id="@+id/deviceTransferBottomPanel"
+            android:id="@+id/scannerBottomPanel"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -70,7 +69,7 @@
             android:paddingEnd="16dp">
 
             <TextView
-                android:id="@+id/deviceTransferHint"
+                android:id="@+id/scannerHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
@@ -79,12 +78,12 @@
                 android:textSize="16sp" />
 
             <ImageButton
-                android:id="@+id/deviceTransferTorch"
+                android:id="@+id/scannerTorch"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginTop="26dp"
-                android:background="@drawable/device_transfer_torch_background"
-                android:contentDescription="@string/deviceTransferTorch"
+                android:background="@drawable/scanner_torch_background"
+                android:contentDescription="@string/scannerTorch"
                 android:src="@drawable/ic_flashlight"
                 android:visibility="gone" />
         </LinearLayout>

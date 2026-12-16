@@ -995,19 +995,22 @@ class AmneziaActivity : QtActivity() {
     }
 
     @Suppress("unused")
-    fun startQrCodeReader() {
+    fun startQrCodeReader(title: String, hint: String) {
         Log.v(TAG, "Start camera")
-        Intent(this, CameraActivity::class.java).also {
-            startActivity(it)
-        }
+        startQrScanner(title, hint, isDeviceTransfer = false)
     }
 
     @Suppress("unused")
     fun startDeviceTransferQrCodeReader(title: String, hint: String) {
         Log.v(TAG, "Start device transfer camera")
+        startQrScanner(title, hint, isDeviceTransfer = true)
+    }
+
+    private fun startQrScanner(title: String, hint: String, isDeviceTransfer: Boolean) {
         Intent(this, CameraActivity::class.java).also {
-            it.putExtra(EXTRA_DEVICE_TRANSFER_TITLE, title)
-            it.putExtra(EXTRA_DEVICE_TRANSFER_HINT, hint)
+            it.putExtra(EXTRA_SCANNER_TITLE, title)
+            it.putExtra(EXTRA_SCANNER_HINT, hint)
+            it.putExtra(EXTRA_DEVICE_TRANSFER, isDeviceTransfer)
             startActivity(it)
         }
     }

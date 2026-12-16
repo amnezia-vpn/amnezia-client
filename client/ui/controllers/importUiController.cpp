@@ -150,10 +150,9 @@ void ImportUiController::clearConfigFileName()
 void ImportUiController::startDecodingQr(const QString &title, const QString &hint)
 {
     m_importController->startDecodingQr();
+    m_qrCodeScanProgress.clear();
 #if defined Q_OS_ANDROID
-    Q_UNUSED(title);
-    Q_UNUSED(hint);
-    AndroidController::instance()->startQrReaderActivity();
+    AndroidController::instance()->startQrReaderActivity(title, hint);
 #else
     iosQrScanner::present(
             title, hint, [this](const QString &code) { return parseQrCodeChunk(code); },
@@ -178,6 +177,13 @@ bool ImportUiController::parseQrCodeChunk(const QString &code)
         stopDecodingQr();
         return true;
     }
+
+    m_qrCodeScanProgress = parseResult.chunksTotal > 0
+            ? tr("Scanned %1 of %2.").arg(parseResult.chunksReceived).arg(parseResult.chunksTotal)
+            : QString();
+#if defined Q_OS_IOS
+    iosQrScanner::setProgress(m_qrCodeScanProgress);
+#endif
     return false;
 }
 #endif
@@ -195,6 +201,13 @@ bool ImportUiController::decodeQrCode(const QString &code)
         mInstance->m_importController->startDecodingQr();
     }
     return mInstance->parseQrCodeChunk(code);
+}
+
+QString ImportUiController::qrCodeScanProgress()
+{
+    QMutexLocker lock(&qrDecodeMutex);
+
+    return mInstance ? mInstance->m_qrCodeScanProgress : QString();
 }
 #endif
 
