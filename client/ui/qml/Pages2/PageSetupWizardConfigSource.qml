@@ -22,10 +22,11 @@ PageType {
         target: ImportController
 
         function onQrDecodingFinished() {
-            if (Qt.platform.os === "ios") {
-                PageController.closePage()
-            }
             PageController.goToPage(PageEnum.PageSetupWizardViewConfig)
+        }
+
+        function onCameraAccessDenied() {
+            PageController.showNotificationMessage(qsTr("Allow camera access for %1 in Settings to scan the code").arg(Qt.application.displayName))
         }
     }
 
@@ -227,11 +228,25 @@ PageType {
                 enabled: !root.isRestoringBackup
 
                 onClicked: {
-                    ImportController.startDecodingQr()
-                    if (Qt.platform.os === "ios") {
-                        PageController.goToPage(PageEnum.PageSetupWizardQrReader)
-                    }
+                    ImportController.startDecodingQr(qsTr("QR code"),
+                                                     qsTr("Point the camera at the QR code and hold for a couple of seconds."))
                 }
+            }
+
+            BasicCardType {
+                Layout.fillWidth: true
+                Layout.topMargin: 12
+                Layout.rightMargin: 16
+                Layout.leftMargin: 16
+
+                text: qsTr("Receive from phone")
+                subtitle: qsTr("Via QR code on the same network")
+
+                icon.source: "qrc:/images/controls/monitor.svg"
+
+                enabled: !root.isRestoringBackup
+
+                onClicked: PageController.goToPage(PageEnum.PageSetupWizardReceiveFromPhone)
             }
 
             BasicCardType {

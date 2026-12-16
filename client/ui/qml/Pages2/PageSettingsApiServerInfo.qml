@@ -313,6 +313,14 @@ PageType {
                     }
                 }
 
+                SendToDeviceListItem {
+                    Layout.fillWidth: true
+
+                    visible: root.isVisibleForAmneziaFree && SettingsController.isCameraPresent()
+
+                    serverIds: [ServersUiController.processedServerId]
+                }
+
                 ListItemType {
                     Layout.fillWidth: true
 

@@ -34,6 +34,7 @@ class ServersUiController : public QObject
     Q_PROPERTY(bool processedServerIsPremium READ processedServerIsPremium NOTIFY processedServerIdChanged)
     
     Q_PROPERTY(bool hasServersFromGatewayApi READ hasServersFromGatewayApi NOTIFY hasServersFromGatewayApiChanged)
+    Q_PROPERTY(QStringList transferableServerIds READ transferableServerIds NOTIFY transferableServerIdsChanged)
     
     Q_PROPERTY(bool isAdVisible READ isAdVisible NOTIFY defaultServerIdChanged)
     Q_PROPERTY(QString adHeader READ adHeader NOTIFY defaultServerIdChanged)
@@ -101,6 +102,7 @@ public slots:
     bool isProcessedServerHasWriteAccess() const;
     
     bool hasServersFromGatewayApi() const;
+    QStringList transferableServerIds() const;
     
     bool isAdVisible() const;
     QString adHeader() const;
@@ -118,6 +120,7 @@ signals:
     void processedServerIdChanged(const QString &serverId);
     void processedContainerIndexChanged(int index);
     void hasServersFromGatewayApiChanged();
+    void transferableServerIdsChanged();
     void updateApiCountryModel();
 
 public:

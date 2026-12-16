@@ -8,6 +8,7 @@
 
 #include "android_controller.h"
 #include "android_utils.h"
+#include "ui/controllers/deviceTransferUiController.h"
 #include "ui/controllers/importUiController.h"
 
 namespace
@@ -101,6 +102,9 @@ bool AndroidController::initialize()
         {"onConfigImported", "(Ljava/lang/String;)V", reinterpret_cast<void *>(onConfigImported)},
         {"onAuthResult", "(Z)V", reinterpret_cast<void *>(onAuthResult)},
         {"decodeQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeQrCode)},
+        {"qrCodeScanProgress", "()Ljava/lang/String;", reinterpret_cast<void *>(qrCodeScanProgress)},
+        {"qrCodeScanProgressValue", "()F", reinterpret_cast<void *>(qrCodeScanProgressValue)},
+        {"decodeDeviceTransferQrCode", "(Ljava/lang/String;)Z", reinterpret_cast<bool *>(decodeDeviceTransferQrCode)},
         {"onImeInsetsChanged", "(I)V", reinterpret_cast<void *>(onImeInsetsChanged)},
         {"onSystemBarsInsetsChanged", "(II)V", reinterpret_cast<void *>(onSystemBarsInsetsChanged)},
         {"onActivityPaused", "()V", reinterpret_cast<void *>(onActivityPaused)},
@@ -262,9 +266,16 @@ int AndroidController::getNavigationBarHeight()
     return callActivityMethod<jint>("getNavigationBarHeight", "()I");
 }
 
-void AndroidController::startQrReaderActivity()
+void AndroidController::startQrReaderActivity(const QString &title, const QString &hint)
 {
-    callActivityMethod("startQrCodeReader", "()V");
+    callActivityMethod("startQrCodeReader", "(Ljava/lang/String;Ljava/lang/String;)V",
+                       QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(hint).object<jstring>());
+}
+
+void AndroidController::startDeviceTransferQrReaderActivity(const QString &title, const QString &hint)
+{
+    callActivityMethod("startDeviceTransferQrCodeReader", "(Ljava/lang/String;Ljava/lang/String;)V",
+                       QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(hint).object<jstring>());
 }
 
 void AndroidController::setSaveLogs(bool enabled)
@@ -666,6 +677,31 @@ bool AndroidController::decodeQrCode(JNIEnv *env, jobject thiz, jstring data)
     Q_UNUSED(thiz);
 
     return ImportUiController::decodeQrCode(AndroidUtils::convertJString(env, data));
+}
+
+jstring AndroidController::qrCodeScanProgress(JNIEnv *env, jobject thiz)
+{
+    Q_UNUSED(thiz);
+
+    const QString progress = ImportUiController::qrCodeScanProgress();
+    return env->NewString(reinterpret_cast<const jchar *>(progress.utf16()), static_cast<jsize>(progress.size()));
+}
+
+// static
+jfloat AndroidController::qrCodeScanProgressValue(JNIEnv *env, jobject thiz)
+{
+    Q_UNUSED(env);
+    Q_UNUSED(thiz);
+
+    return ImportUiController::qrCodeScanProgressValue();
+}
+
+// static
+bool AndroidController::decodeDeviceTransferQrCode(JNIEnv *env, jobject thiz, jstring data)
+{
+    Q_UNUSED(thiz);
+
+    return DeviceTransferUiController::decodeQrCode(AndroidUtils::convertJString(env, data));
 }
 // static
 void AndroidController::onImeInsetsChanged(JNIEnv *env, jobject thiz, jint heightDp)

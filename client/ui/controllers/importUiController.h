@@ -31,21 +31,21 @@ public slots:
     QString readTextFile(const QString &fileName);
 
 #if defined Q_OS_ANDROID || defined Q_OS_IOS
-    void startDecodingQr();
+    void startDecodingQr(const QString &title, const QString &hint);
     bool parseQrCodeChunk(const QString &code);
-
-    double getQrCodeScanProgressBarValue();
-    QString getQrCodeScanProgressString();
 #endif
 
 #if defined Q_OS_ANDROID
     static bool decodeQrCode(const QString &code);
+    static QString qrCodeScanProgress();
+    static float qrCodeScanProgressValue();
 #endif
 
 signals:
     void importFinished();
     void importErrorOccurred(ErrorCode errorCode, bool goToPageHome);
     void qrDecodingFinished();
+    void cameraAccessDenied();
     void restoreAppConfig(const QByteArray &data);
     void importConfigChanged();
 
@@ -60,6 +60,8 @@ private:
     QString m_configFileName;
     QString m_maliciousWarningText;
     bool m_isNativeWireGuardConfig;
+    QString m_qrCodeScanProgress;
+    float m_qrCodeScanProgressValue = 0.0f;
 
 #if defined Q_OS_ANDROID
     static ImportUiController* mInstance;

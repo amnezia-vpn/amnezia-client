@@ -175,6 +175,7 @@ void ServersUiController::updateModel()
     if (hadServersFromGatewayBefore != hasServersFromGatewayNow) {
         emit hasServersFromGatewayApiChanged();
     }
+    emit transferableServerIdsChanged();
 
     emit defaultServerIdChanged(defaultServerId);
 }
@@ -470,6 +471,17 @@ const ServerDescription &ServersUiController::serverDescriptionById(const QStrin
 bool ServersUiController::hasServersFromGatewayApi() const
 {
     return listHasServersFromGatewayApi();
+}
+
+QStringList ServersUiController::transferableServerIds() const
+{
+    QStringList serverIds;
+    for (const auto &description : m_orderedServerDescriptions) {
+        if (description.isPremium || description.hasWriteAccess) {
+            serverIds.append(description.serverId);
+        }
+    }
+    return serverIds;
 }
 
 bool ServersUiController::isAdVisible() const
