@@ -53,8 +53,7 @@ namespace
                 userCloseWindow = nullptr;
 
             const bool externalClose = msg->message == WM_CLOSE && !userClose;
-            const bool endSession = msg->message == WM_ENDSESSION && msg->wParam;
-            if (externalClose || endSession) {
+            if (externalClose) {
                 AmneziaApplication *app = qobject_cast<AmneziaApplication *>(QCoreApplication::instance());
                 if (app) {
                     QMetaObject::invokeMethod(app, "forceQuit", Qt::QueuedConnection);
