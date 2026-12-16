@@ -5248,6 +5248,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>Добавить импортированные сайты к существующим</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>Динамические домены и маски поддоменов</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>WireGuard / AmneziaWG на Windows. При выключенной настройке маски поддоменов игнорируются.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>Обновляет адреса доменов и распознаёт поддомены по маскам вроде *.example.com. Использует локальный обработчик TCP/UDP. Адреса IPv6 и ping удалённых узлов не поддерживаются. Правила приложений применяются по пути к исполняемому файлу и не распространяются на дочерние процессы. Настройки защищённого DNS сохраняются. Если шифрованный DNS скрывает имена хостов, сопоставление доменов может не сработать.</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeCode</name>
@@ -7267,6 +7282,11 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
         <location filename="../core/utils/serialization/ss.cpp" line="92"/>
         <source>Can&apos;t find the colon separator between hostname and port</source>
         <translation>Невозможно найти разделитель-двоеточие между именем хоста и портом</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>Для динамической маршрутизации по доменам нужен WireGuard или AmneziaWG на Windows.</translation>
     </message>
 </context>
 <context>

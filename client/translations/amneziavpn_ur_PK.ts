@@ -5247,6 +5247,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>آمدہ سائٹس کو موجودہ میں شامل کریں</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>متحرک ڈومینز اور وائلڈ کارڈز</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>Windows پر WireGuard / AmneziaWG کے لیے۔ یہ اختیار بند ہونے پر وائلڈ کارڈ والے قواعد نظر انداز کر دیے جاتے ہیں۔</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>ڈومینز کے پتے تازہ رکھتا ہے اور ‎*.example.com‎ جیسے پیٹرن سے ذیلی ڈومینز پہچانتا ہے۔ مقامی TCP/UDP ہینڈلر استعمال کرتا ہے۔ IPv6 منزلیں اور ریموٹ ping معاونت یافتہ نہیں ہیں۔ ایپ کے قواعد قابلِ اجرا فائل کے راستے پر لاگو ہوتے ہیں اور ذیلی عمل پر لاگو نہیں ہوتے۔ محفوظ DNS کی ترتیبات برقرار رہتی ہیں۔ اگر خفیہ DNS میزبانوں کے نام چھپاتا ہے تو ڈومین کی مطابقت ناکام ہو سکتی ہے۔</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7172,6 +7187,11 @@ For more detailed information, you can
         <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
         <source> (version 1.5)</source>
         <translation> (ورژن 1.5)</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>متحرک ڈومین روٹنگ کے لیے Windows پر WireGuard یا AmneziaWG درکار ہے۔</translation>
     </message>
 </context>
 <context>
