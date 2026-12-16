@@ -542,6 +542,7 @@ void InstallController::addEmptyServer(const ServerCredentials &credentials)
     serverConfig.userName = credentials.userName;
     serverConfig.password = credentials.secretData;
     serverConfig.port = credentials.port;
+    serverConfig.sshHostKey = credentials.hostKey;
     serverConfig.description = m_serversRepository->nextAvailableServerName();
     serverConfig.displayName = serverConfig.description.isEmpty() ? serverConfig.hostName : serverConfig.description;
     serverConfig.defaultContainer = DockerContainer::None;
@@ -1193,6 +1194,9 @@ ErrorCode InstallController::isUserInSudo(const ServerCredentials &credentials, 
             credentials,
             sshSession.replaceVars(scriptData, amnezia::genBaseVars(credentials, DockerContainer::None, QString(), QString())),
             cbReadStdOut, cbReadStdErr);
+    if (isSshHostKeyError(error)) {
+        return error;
+    }
 
     if (credentials.userName != "root" && stdOut.contains("sudo:") && !stdOut.contains("uname:") && stdOut.contains("not found"))
         return ErrorCode::ServerSudoPackageIsNotPreinstalled;
@@ -1610,6 +1614,7 @@ ErrorCode InstallController::installServer(const ServerCredentials &credentials,
     serverConfig.userName = credentials.userName;
     serverConfig.password = credentials.secretData;
     serverConfig.port = credentials.port;
+    serverConfig.sshHostKey = credentials.hostKey;
     serverConfig.description = m_serversRepository->nextAvailableServerName();
 
     for (auto iterator = preparedContainers.begin(); iterator != preparedContainers.end(); iterator++) {
@@ -1723,6 +1728,52 @@ bool InstallController::isServerAlreadyExists(const ServerCredentials &credentia
     }
     existingServerIndex = -1;
     return false;
+}
+
+QVector<QString> InstallController::adminServerIdsForHost(const QString &hostName, int port) const
+{
+    QVector<QString> serverIds;
+    for (const QString &serverId : m_serversRepository->orderedServerIds()) {
+        const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+        if (adminConfig.has_value() && adminConfig->hostName == hostName && adminConfig->port == port) {
+            serverIds.append(serverId);
+        }
+    }
+    return serverIds;
+}
+
+QString InstallController::trustedSshHostKey(const QString &hostName, int port) const
+{
+    for (const QString &serverId : adminServerIdsForHost(hostName, port)) {
+        const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+        if (adminConfig.has_value() && !adminConfig->sshHostKey.isEmpty()) {
+            return adminConfig->sshHostKey;
+        }
+    }
+    return QString();
+}
+
+void InstallController::trustSshHostKey(const QString &hostName, int port, const QString &hostKey)
+{
+    for (const QString &serverId : adminServerIdsForHost(hostName, port)) {
+        auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+        if (!adminConfig.has_value()) {
+            continue;
+        }
+        adminConfig->sshHostKey = hostKey;
+        m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
+    }
+}
+
+ErrorCode InstallController::checkSshHostKey(const QString &serverId)
+{
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+
+    libssh::Client client;
+    return client.checkHostKey(adminConfig->credentials());
 }
 
 ErrorCode InstallController::mountSftpDrive(const ServerCredentials &credentials, const QString &port, const QString &password,

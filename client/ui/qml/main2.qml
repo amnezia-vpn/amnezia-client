@@ -94,6 +94,10 @@ Window  {
             privateKeyPassphraseDrawer.open()
         }
 
+        function onShowSshHostKeyDrawer() {
+            sshHostKeyDrawer.showRejectedHostKey()
+        }
+
         function onGoToPageSettingsBackup() {
             PageController.goToPage(PageEnum.PageSettingsBackup)
         }
@@ -215,6 +219,10 @@ Window  {
 
     QuestionDrawer {
         id: questionDrawer
+    }
+
+    SshHostKeyDrawer {
+        id: sshHostKeyDrawer
     }
 
     SubscriptionExpiredDrawer {

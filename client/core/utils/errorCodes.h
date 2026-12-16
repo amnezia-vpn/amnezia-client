@@ -56,6 +56,8 @@ namespace amnezia
         SshPrivateKeyError = 303,
         SshPrivateKeyFormatError = 304,
         SshTimeoutError = 305,
+        SshHostKeyMismatchError = 306,
+        SshHostKeyUnknownError = 307,
 
         // Ssh scp errors
         SshScpFailureError = 400,
@@ -144,6 +146,11 @@ namespace amnezia
     }
 
     using ErrorCode = error_code_ns::ErrorCode;
+
+    inline bool isSshHostKeyError(ErrorCode errorCode)
+    {
+        return errorCode == ErrorCode::SshHostKeyMismatchError || errorCode == ErrorCode::SshHostKeyUnknownError;
+    }
 }
 
 Q_DECLARE_METATYPE(amnezia::ErrorCode)
