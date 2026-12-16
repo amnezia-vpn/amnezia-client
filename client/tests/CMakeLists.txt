@@ -467,6 +467,12 @@ endif()
 
 enable_testing()
 
+if(APPLE AND NOT IOS AND NOT MACOS_NE)
+    add_executable(test_bssid_change testBssidChange.mm)
+    target_link_libraries(test_bssid_change PRIVATE Qt6::Test "-framework Foundation")
+    add_test(NAME BssidChangeTest COMMAND test_bssid_change)
+endif()
+
 if(NOT ANDROID)
     add_test(NAME MultipleImportsTest              COMMAND test_multiple_imports)
     add_test(NAME ServerEditTest                   COMMAND test_server_edit)

@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "macosnetworkwatcher.h"
+#include "bssidchange.h"
 #include "leakdetector.h"
 #include "logger.h"
 
@@ -13,9 +14,29 @@
 
 #import <CoreWLAN/CoreWLAN.h>
 #import <Network/Network.h>
+#import <SystemConfiguration/SystemConfiguration.h>
 
 namespace {
-Logger logger("MacOSNetworkWatcher");
+    Logger logger("MacOSNetworkWatcher");
+
+    NSDictionary *networkSnapshot(SCDynamicStoreRef store)
+    {
+        NSArray *patterns = @[ @"Setup:/Network/Service/[^/]+/Interface$" ];
+        return CFBridgingRelease(SCDynamicStoreCopyMultiple(store, (__bridge CFArrayRef)BssidChange::primaryKeys(),
+                                                            (__bridge CFArrayRef)patterns));
+    }
+
+    void primaryNetworkChanged(SCDynamicStoreRef store, CFArrayRef keys, void *info)
+    {
+        @autoreleasepool {
+            NSMutableDictionary *previous = (__bridge NSMutableDictionary *)info;
+            @synchronized(previous) {
+                if (!CFArrayGetCount(keys) || ![previous isEqual:BssidChange::primaryNetwork(networkSnapshot(store))]) {
+                    [previous removeAllObjects];
+                }
+            }
+        }
+    }
 }
 
 // Global variables for CFRunLoop thread
@@ -51,27 +72,71 @@ void* powerMonitoringThread(void* arg) {
 
 @interface MacOSNetworkWatcherDelegate : NSObject <CWEventDelegate> {
   MacOSNetworkWatcher* m_watcher;
+  SCDynamicStoreRef m_store;
+  NSMutableDictionary *m_previous;
 }
 @end
 
 @implementation MacOSNetworkWatcherDelegate
 
-- (id)initWithObject:(MacOSNetworkWatcher*)watcher {
-  self = [super init];
-  if (self) {
-    m_watcher = watcher;
-  }
-  return self;
+- (id)initWithObject:(MacOSNetworkWatcher *)watcher
+{
+    self = [super init];
+    if (self) {
+        m_watcher = watcher;
+        m_previous = [[NSMutableDictionary alloc] init];
+        SCDynamicStoreContext context = { 0, m_previous, CFRetain, CFRelease, nullptr };
+        m_store = SCDynamicStoreCreate(nullptr, CFSTR("MacOSNetworkWatcher"), primaryNetworkChanged, &context);
+        if (m_store) {
+            @synchronized(m_previous) {
+                if (SCDynamicStoreSetNotificationKeys(m_store, (__bridge CFArrayRef)BssidChange::primaryKeys(), nullptr)
+                    && SCDynamicStoreSetDispatchQueue(m_store, dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0))) {
+                    [m_previous setDictionary:BssidChange::primaryNetwork(networkSnapshot(m_store)) ?: @{ }];
+                } else {
+                    CFRelease(m_store);
+                    m_store = nullptr;
+                }
+            }
+        }
+        if (!m_store) {
+            logger.debug() << "Cannot monitor primary network changes";
+        }
+    }
+    return self;
 }
 
-- (void)bssidDidChangeForWiFiInterfaceWithName:(NSString*)interfaceName {
-  logger.debug() << "BSSID changed!" << QString::fromNSString(interfaceName);
+- (void)dealloc
+{
+    if (m_store) {
+        SCDynamicStoreSetDispatchQueue(m_store, nullptr);
+        CFRelease(m_store);
+    }
+    [m_previous release];
+    [super dealloc];
+}
 
-  if (m_watcher) {
-    m_watcher->checkInterface();
-    // Emit networkChanged signal when BSSID changes
-    emit m_watcher->networkChanged(QString::fromNSString(interfaceName));
-  }
+- (void)bssidDidChangeForWiFiInterfaceWithName:(NSString *)interfaceName
+{
+    @autoreleasepool {
+        logger.debug() << "BSSID changed!" << QString::fromNSString(interfaceName);
+
+        if (m_watcher) {
+            m_watcher->checkInterface();
+            bool reconnect = true;
+            if (m_store) {
+                @synchronized(m_previous) {
+                    NSDictionary *snapshot = networkSnapshot(m_store);
+                    reconnect = BssidChange::shouldReconnect(snapshot, m_previous, interfaceName);
+                    [m_previous setDictionary:BssidChange::primaryNetwork(snapshot) ?: @{ }];
+                }
+            }
+            if (reconnect) {
+                emit m_watcher->networkChanged(QString::fromNSString(interfaceName));
+            } else {
+                logger.debug() << "Skipping BSSID reconnect on unchanged Ethernet";
+            }
+        }
+    }
 }
 
 @end
@@ -207,17 +272,16 @@ MacOSNetworkWatcher::~MacOSNetworkWatcher() {
     pthread_join(g_powerThread, nullptr);
     g_powerListener = nullptr;
   }
-  
-  if (m_delegate) {
-    CWWiFiClient* client = CWWiFiClient.sharedWiFiClient;
-    if (!client) {
-      logger.debug() << "Unable to retrieve the CWWiFiClient shared instance";
-      return;
-    }
 
-    [client stopMonitoringAllEventsAndReturnError:nullptr];
-    [static_cast<MacOSNetworkWatcherDelegate*>(m_delegate) dealloc];
-    m_delegate = nullptr;
+  if (m_delegate) {
+      CWWiFiClient *client = CWWiFiClient.sharedWiFiClient;
+      auto delegate = static_cast<MacOSNetworkWatcherDelegate *>(m_delegate);
+      if (client.delegate == delegate) {
+          [client stopMonitoringEventWithType:CWEventTypeBSSIDDidChange error:nullptr];
+          [client setDelegate:nil];
+      }
+      [delegate release];
+      m_delegate = nullptr;
   }
 }
 
