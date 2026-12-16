@@ -48,6 +48,7 @@ namespace amnezia
         ServerDataVolumeNotRemoved = 225,
         XrayKeyGenerationFailed = 226,
         XrayKeyMigrationNeedsConfirm = 227,
+        ServerContainerNotRunningError = 228,
 
         // Ssh connection errors
         SshRequestDeniedError = 300,

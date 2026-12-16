@@ -34,9 +34,18 @@ namespace
 {
     Logger logger("SshSession");
 
-    bool isContainerMissing(const QString &dockerOutput)
+    ErrorCode containerErrorFromDockerOutput(const QString &dockerOutput)
     {
-        return dockerOutput.contains("Error") && dockerOutput.contains("No such container");
+        if (!dockerOutput.contains("Error")) {
+            return ErrorCode::NoError;
+        }
+        if (dockerOutput.contains("No such container")) {
+            return ErrorCode::ServerContainerMissingError;
+        }
+        if (dockerOutput.contains("is not running")) {
+            return ErrorCode::ServerContainerNotRunningError;
+        }
+        return ErrorCode::NoError;
     }
 }
 
@@ -168,12 +177,8 @@ ErrorCode SshSession::uploadTextFileToContainer(DockerContainer container, const
     } else
         return ErrorCode::NotImplementedError;
 
-    if (isContainerMissing(stdOut)) {
-        return ErrorCode::ServerContainerMissingError;
-    }
-
     runScript(credentials, replaceVars(QString("sudo shred -u %1").arg(tmpFileName), amnezia::genBaseVars(credentials, container, QString(), QString())));
-    return e;
+    return containerErrorFromDockerOutput(stdOut);
 }
 
 QByteArray SshSession::getTextFileFromContainer(DockerContainer container, const ServerCredentials &credentials, const QString &path,
@@ -198,8 +203,8 @@ QByteArray SshSession::getTextFileFromContainer(DockerContainer container, const
     };
 
     errorCode = runScript(credentials, script, cbReadStdOut, cbReadStdErr);
-    if (errorCode == ErrorCode::NoError && isContainerMissing(stdErr)) {
-        errorCode = ErrorCode::ServerContainerMissingError;
+    if (errorCode == ErrorCode::NoError) {
+        errorCode = containerErrorFromDockerOutput(stdErr);
     }
 
     return QByteArray::fromHex(stdOut.toUtf8());

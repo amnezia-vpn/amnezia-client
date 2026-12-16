@@ -1538,16 +1538,11 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
     }
 
     QMap<DockerContainer, ContainerConfig> containers = adminConfig->containers;
-    QList<DockerContainer> missingContainers;
-    errorCode = getMissingContainers(credentials, containers.keys(), missingContainers, sshSession);
+    errorCode = removeMissingContainers(credentials, containers, sshSession);
     if (errorCode != ErrorCode::NoError) {
         return errorCode;
     }
-
-    for (const DockerContainer container : std::as_const(missingContainers)) {
-        containers.remove(container);
-    }
-    bool hasContainerChanges = !missingContainers.isEmpty();
+    bool hasContainerChanges = containers.size() != adminConfig->containers.size();
 
     QString clientName = QString("Admin [%1]").arg(QSysInfo::prettyProductName());
     for (auto iterator = installedContainers.begin(); iterator != installedContainers.end(); iterator++) {
@@ -1565,10 +1560,11 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
 
     if (hasContainerChanges) {
         if (adminConfig->defaultContainer == DockerContainer::None
-            || missingContainers.contains(adminConfig->defaultContainer)) {
+            || !containers.contains(adminConfig->defaultContainer)) {
             adminConfig->defaultContainer = DockerContainer::None;
             for (const DockerContainer container : containers.keys()) {
-                if (ContainerUtils::containerService(container) != ServiceType::Other
+                if (container != DockerContainer::None && !ContainerUtils::isUnsupportedContainer(container)
+                    && ContainerUtils::containerService(container) != ServiceType::Other
                     && ContainerUtils::isSupportedByCurrentPlatform(container)) {
                     adminConfig->defaultContainer = container;
                     break;
@@ -2002,9 +1998,9 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
     return ErrorCode::NoError;
 }
 
-ErrorCode InstallController::getMissingContainers(const ServerCredentials &credentials,
-                                                  const QList<DockerContainer> &knownContainers,
-                                                  QList<DockerContainer> &missingContainers, SshSession &sshSession)
+ErrorCode InstallController::removeMissingContainers(const ServerCredentials &credentials,
+                                                     QMap<DockerContainer, ContainerConfig> &containers,
+                                                     SshSession &sshSession)
 {
     QString stdOut;
     auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
@@ -2020,15 +2016,11 @@ ErrorCode InstallController::getMissingContainers(const ServerCredentials &crede
     }
 
     const QStringList serverContainerNames = stdOut.split("\n", Qt::SkipEmptyParts);
-    if (!serverContainerNames.contains(listCompletedMarker)) {
-        return ErrorCode::NoError;
-    }
-
-    for (const DockerContainer container : knownContainers) {
-        if (container != DockerContainer::None
-            && !serverContainerNames.contains(ContainerUtils::containerToString(container))) {
-            missingContainers.append(container);
-        }
+    if (serverContainerNames.contains(listCompletedMarker)) {
+        containers.removeIf([&serverContainerNames](auto it) {
+            return it.key() != DockerContainer::None
+                    && !serverContainerNames.contains(ContainerUtils::containerToString(it.key()));
+        });
     }
 
     return ErrorCode::NoError;
