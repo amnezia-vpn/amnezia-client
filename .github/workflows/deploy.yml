@@ -572,6 +572,9 @@ jobs:
       shell: bash
       run: deploy/build.sh --generator Ninja --installer all
 
+    - name: 'Test secondary Wi-Fi changes'
+      run: env -i PATH="$PATH" HOME="$RUNNER_TEMP" ctest --test-dir deploy/build/client/tests -R '^BssidChangeTest$' --no-tests=error --output-on-failure
+
     - name: 'Upload macOS test build'
       uses: actions/upload-artifact@v7
       with:
