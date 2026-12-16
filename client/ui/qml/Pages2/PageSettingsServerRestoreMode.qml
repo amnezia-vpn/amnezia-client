@@ -7,6 +7,7 @@ import Style 1.0
 
 import "./"
 import "../Controls2"
+import "../Components"
 import "../Controls2/TextTypes"
 import "../Config"
 
@@ -75,9 +76,15 @@ PageType {
         }
     }
 
+    BackupRestoreProgressOverlay {
+        id: restoreProgress
+
+        blurSource: root
+    }
+
     function startRestore(replaceMode) {
         restoreReplaceMode = replaceMode
-        PageController.showBusyIndicator(true)
+        restoreProgress.start()
 
         BackupController.startRestore(backupFilePath, replaceMode)
     }
@@ -86,16 +93,12 @@ PageType {
         target: BackupController
 
         function onRestoreFinished(result) {
-            PageController.showBusyIndicator(false)
+            restoreProgress.finish()
             navigateToRestoredPage(result)
         }
 
-        function onProgressChanged(percent, message) {
-            PageController.showNotificationMessage(message)
-        }
-
         function onErrorOccurred(errorMessage) {
-            PageController.showBusyIndicator(false)
+            restoreProgress.finish()
             PageController.showErrorMessage(qsTr("Backup restore error: %1").arg(errorMessage))
         }
     }

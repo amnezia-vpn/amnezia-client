@@ -11,6 +11,7 @@ import Style 1.0
 
 import "./"
 import "../Controls2"
+import "../Components"
 import "../Config"
 
 PageType {
@@ -33,7 +34,7 @@ PageType {
             if (root.waitingForServerToAdd) {
                 root.waitingForServerToAdd = false
                 ServersUiController.setProcessedServerId(ServersUiController.getServerId(ServersUiController.getServersCount() - 1))
-                PageController.showBusyIndicator(true)
+                restoreProgress.start()
                 BackupController.startRestore(root.backupFilePath, false)
             }
         }
@@ -45,7 +46,7 @@ PageType {
 
         function onRestoreFinished(result) {
             root.isRestoreFromBackup = false
-            PageController.showBusyIndicator(false)
+            restoreProgress.finish()
 
             var fileInfo = BackupController.getBackupFileInfo(root.backupFilePath)
             var serverId = ServersUiController.processedServerId
@@ -65,16 +66,18 @@ PageType {
             }
         }
 
-        function onProgressChanged(percent, message) {
-            PageController.showNotificationMessage(message)
-        }
-
         function onErrorOccurred(errorMessage) {
             root.isRestoreFromBackup = false
             BackupController.removeProcessedServerWithoutContainers()
-            PageController.showBusyIndicator(false)
+            restoreProgress.finish()
             PageController.showErrorMessage(qsTr("Backup restore error: %1").arg(errorMessage))
         }
+    }
+
+    BackupRestoreProgressOverlay {
+        id: restoreProgress
+
+        blurSource: root
     }
 
     SortFilterProxyModel {

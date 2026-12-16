@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/ui/qml">
+        <file>Components/BackupRestoreProgressOverlay.qml</file>
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>

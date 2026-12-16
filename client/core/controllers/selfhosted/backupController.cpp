@@ -71,6 +71,7 @@ void BackupController::createAndDownloadBackup(const QString &serverId, bool dow
     const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
 
     QString backupFilename;
+    startProgressStage(0, downloadToDevice ? 60 : 100);
     if (createBackup(serverId, backupFilename) != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to create backup: %1").arg(m_lastError));
         return;
@@ -82,11 +83,13 @@ void BackupController::createAndDownloadBackup(const QString &serverId, bool dow
     }
 
     const QString localPath = defaultDownloadPath(backupFilename);
+    startProgressStage(60, 90);
     if (downloadBackup(credentials, backupFilename, localPath) != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to download backup: %1").arg(m_lastError));
         return;
     }
 
+    startProgressStage(90, 100);
     if (deleteFromServer && deleteBackup(credentials, backupFilename) != ErrorCode::NoError) {
         qWarning() << "Failed to delete backup from server:" << m_lastError;
     }
@@ -102,7 +105,8 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     m_safetyBackupLocalPath.clear();
     m_sshSession.resetConnection();
-    emit progressChanged(0, tr("Preparing server..."));
+    startProgressStage(0, 5);
+    reportProgress(0, tr("Preparing server..."));
     ErrorCode error = m_installController->prepareServerTools(credentials, m_sshSession);
     if (error != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to prepare server: %1").arg(errorString(error)));
@@ -110,12 +114,14 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
     }
 
     QString remoteFilename;
+    startProgressStage(5, 15);
     if (uploadBackup(credentials, localPath, remoteFilename) != ErrorCode::NoError) {
         emit errorOccurred(tr("Failed to upload backup: %1").arg(m_lastError));
         return;
     }
 
-    emit progressChanged(20, tr("Reading backup..."));
+    startProgressStage(15, 20);
+    reportProgress(0, tr("Reading backup..."));
     error = runHostScript(credentials, snapshotScript(m_backupDir, remoteFilename));
     if (error != ErrorCode::NoError || m_output.contains("[ERROR]") || !m_output.contains(kSnapshotCompletedMarker)) {
         emit errorOccurred(tr("Failed to read backup: %1").arg(scriptFailureText(error)));
@@ -168,7 +174,8 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         return;
     }
 
-    emit progressChanged(30, tr("Checking ports..."));
+    startProgressStage(20, 25);
+    reportProgress(0, tr("Checking ports..."));
     ErrorCode portCheckError = ErrorCode::NoError;
     const QList<ContainerEndpoint> busyEndpoints =
             cancelInstallsWithBusyPorts(plan, installed, [&](const ContainerEndpoint &endpoint) {
@@ -197,12 +204,14 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     QString safetyBackupFilename;
     if (replaceMode && destroysBackupableData(plan)) {
-        emit progressChanged(35, tr("Saving current server state..."));
+        startProgressStage(25, 35);
+        reportProgress(0, tr("Saving current server state..."));
         if (createBackup(serverId, safetyBackupFilename) != ErrorCode::NoError) {
             emit errorOccurred(tr("Failed to save current server state: %1").arg(m_lastError));
             return;
         }
         const QString safetyBackupLocalPath = defaultDownloadPath(safetyBackupFilename);
+        startProgressStage(35, 45);
         if (downloadBackup(credentials, safetyBackupFilename, safetyBackupLocalPath) != ErrorCode::NoError) {
             const QString downloadError = m_lastError;
             deleteBackup(credentials, safetyBackupFilename);
@@ -214,8 +223,10 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     const DockerContainer previousDefaultContainer = m_serversController->getDefaultContainer(serverId);
 
-    for (DockerContainer container : std::as_const(plan.toRemove)) {
-        emit progressChanged(40, tr("Removing %1...").arg(humanName(container)));
+    startProgressStage(45, 50);
+    for (int i = 0; i < plan.toRemove.size(); ++i) {
+        const DockerContainer container = plan.toRemove.at(i);
+        reportProgress(100 * i / plan.toRemove.size(), tr("Removing %1...").arg(humanName(container)));
         error = m_installController->removeContainer(serverId, container);
         if (error != ErrorCode::NoError) {
             failAfterServerChanges(serverId, tr("Failed to remove %1: %2").arg(humanName(container), errorString(error)));
@@ -224,12 +235,12 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
     }
 
     QList<DockerContainer> restoredContainers = plan.toClear;
+    startProgressStage(50, 80);
     for (int i = 0; i < plan.toInstall.size(); ++i) {
         const ContainerEndpoint &endpoint = plan.toInstall.at(i);
-        emit progressChanged(50, tr("Installing %1 (%2/%3)...")
-                                         .arg(humanName(endpoint.container))
-                                         .arg(i + 1)
-                                         .arg(plan.toInstall.size()));
+        reportProgress(
+                100 * i / plan.toInstall.size(),
+                tr("Installing %1 (%2/%3)...").arg(humanName(endpoint.container)).arg(i + 1).arg(plan.toInstall.size()));
 
         ContainerConfig config = installConfig(endpoint);
         error = m_installController->setupContainer(credentials, endpoint.container, config);
@@ -253,6 +264,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
 
     // The session idles while containers are installed and libssh does not notice a dropped connection
     m_sshSession.resetConnection();
+    startProgressStage(80, 92);
     error = runHostScript(credentials, restoreScript(m_backupDir, remoteFilename, restoredContainers));
     if (error != ErrorCode::NoError || !m_output.contains(kRestoreCompletedMarker)) {
         failAfterServerChanges(serverId, tr("Failed to restore backup: %1").arg(scriptFailureText(error)),
@@ -260,7 +272,8 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         return;
     }
 
-    emit progressChanged(90, tr("Updating server state..."));
+    startProgressStage(92, 97);
+    reportProgress(0, tr("Updating server state..."));
     m_installController->forgetContainers(serverId, restoredContainers);
     error = m_installController->scanServerForInstalledContainers(serverId);
     if (error != ErrorCode::NoError) {
@@ -290,6 +303,7 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
     result.serverAddressChanged = isBackupFromAnotherAddress(localPath, credentials.hostName);
 
     if (!m_safetyBackupLocalPath.isEmpty()) {
+        startProgressStage(97, 99);
         if (deleteBackup(credentials, safetyBackupFilename) != ErrorCode::NoError) {
             qWarning() << "Failed to delete safety backup from server:" << m_lastError;
         }
@@ -298,7 +312,8 @@ void BackupController::restoreFromBackup(const QString &serverId, const QString 
         }
     }
 
-    emit progressChanged(100, tr("Backup restored successfully"));
+    startProgressStage(0, 100);
+    reportProgress(100, tr("Backup restored successfully"));
     emit restoreFinished(result);
 }
 
@@ -329,6 +344,17 @@ void BackupController::failAfterServerChanges(const QString &serverId, const QSt
     reportFailureAfterServerChanges(errorMessage);
 }
 
+void BackupController::startProgressStage(int fromPercent, int toPercent)
+{
+    m_progressStageFrom = fromPercent;
+    m_progressStageTo = toPercent;
+}
+
+void BackupController::reportProgress(int stagePercent, const QString &message)
+{
+    emit progressChanged(m_progressStageFrom + (m_progressStageTo - m_progressStageFrom) * stagePercent / 100, message);
+}
+
 void BackupController::reportFailureAfterServerChanges(const QString &errorMessage)
 {
     if (m_safetyBackupLocalPath.isEmpty()) {
@@ -345,7 +371,7 @@ ErrorCode BackupController::createBackup(const QString &serverId, QString &backu
     const ServerCredentials credentials = m_serversController->getServerCredentials(serverId);
 
     m_sshSession.resetConnection();
-    emit progressChanged(0, tr("Starting backup creation..."));
+    reportProgress(0, tr("Starting backup creation..."));
 
     QList<backupRestore::ContainerEndpoint> installed;
     ErrorCode error = installedEndpoints(credentials, installed);
@@ -397,7 +423,7 @@ ErrorCode BackupController::runBackupScript(const ServerCredentials &credentials
     }
 
     backupFilename = match.captured(1) + " - " + match.captured(2) + "_" + match.captured(3) + ".tgz";
-    emit progressChanged(100, tr("Backup created successfully"));
+    reportProgress(100, tr("Backup created successfully"));
     return ErrorCode::NoError;
 }
 
@@ -409,7 +435,7 @@ ErrorCode BackupController::downloadBackup(const ServerCredentials &credentials,
         return ErrorCode::InternalError;
     }
 
-    emit progressChanged(0, tr("Downloading backup..."));
+    reportProgress(0, tr("Downloading backup..."));
 
     QDir localDir = QFileInfo(localPath).dir();
     if (!localDir.exists() && !localDir.mkpath(".")) {
@@ -429,7 +455,7 @@ ErrorCode BackupController::downloadBackup(const ServerCredentials &credentials,
         return error;
     }
 
-    emit progressChanged(100, tr("Backup downloaded successfully"));
+    reportProgress(100, tr("Backup downloaded successfully"));
     return ErrorCode::NoError;
 }
 
@@ -449,7 +475,7 @@ ErrorCode BackupController::uploadBackup(const ServerCredentials &credentials, c
     // libssh passes the scp path to the remote shell verbatim, spaces would split the argument
     filename.replace(' ', '_');
 
-    emit progressChanged(0, tr("Uploading backup..."));
+    reportProgress(0, tr("Uploading backup..."));
 
     // The backup directory is root-owned, so upload to /tmp first and move with sudo
     const QString tmpRemotePath = QString("/tmp/amnezia_restore_%1.tgz").arg(Utils::getRandomString(8));
@@ -471,13 +497,13 @@ ErrorCode BackupController::uploadBackup(const ServerCredentials &credentials, c
     }
 
     remoteFilename = filename;
-    emit progressChanged(100, tr("Backup uploaded successfully"));
+    reportProgress(100, tr("Backup uploaded successfully"));
     return ErrorCode::NoError;
 }
 
 ErrorCode BackupController::deleteBackup(const ServerCredentials &credentials, const QString &backupFilename)
 {
-    emit progressChanged(0, tr("Deleting backup..."));
+    reportProgress(0, tr("Deleting backup..."));
 
     ErrorCode error =
             runHostScript(credentials, QString("sudo rm -f '%1/%2'").arg(m_backupDir, shellQuoted(backupFilename)));
@@ -486,7 +512,7 @@ ErrorCode BackupController::deleteBackup(const ServerCredentials &credentials, c
         return error;
     }
 
-    emit progressChanged(100, tr("Backup deleted"));
+    reportProgress(100, tr("Backup deleted"));
     return ErrorCode::NoError;
 }
 
@@ -567,17 +593,17 @@ ErrorCode BackupController::runHostScript(const ServerCredentials &credentials, 
         }
 
         if (data.contains("Starting backup")) {
-            emit progressChanged(10, tr("Starting backup..."));
+            reportProgress(10, tr("Starting backup..."));
         } else if (data.contains("Backing up")) {
-            emit progressChanged(50, tr("Backing up containers..."));
+            reportProgress(50, tr("Backing up containers..."));
         } else if (data.contains("Backup created")) {
-            emit progressChanged(90, tr("Finalizing..."));
+            reportProgress(90, tr("Finalizing..."));
         } else if (data.contains("Starting restore")) {
-            emit progressChanged(10, tr("Starting restore..."));
+            reportProgress(10, tr("Starting restore..."));
         } else if (data.contains("Restoring")) {
-            emit progressChanged(50, tr("Restoring containers..."));
+            reportProgress(50, tr("Restoring containers..."));
         } else if (data.contains(kRestoreCompletedMarker)) {
-            emit progressChanged(90, tr("Finalizing restore..."));
+            reportProgress(90, tr("Finalizing restore..."));
         }
         return ErrorCode::NoError;
     };

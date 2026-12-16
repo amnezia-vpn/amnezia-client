@@ -75,6 +75,8 @@ private:
     void failAfterServerChanges(const QString &serverId, const QString &errorMessage,
                                 const QList<DockerContainer> &containersWithChangedData = {});
     void reportFailureAfterServerChanges(const QString &errorMessage);
+    void startProgressStage(int fromPercent, int toPercent);
+    void reportProgress(int stagePercent, const QString &message);
 
     static QString fileNameFromPath(const QString &path);
     static QString ipForFilename(const QString &hostName);
@@ -88,6 +90,8 @@ private:
     QString m_error;
     QString m_lastError;
     QString m_safetyBackupLocalPath;
+    int m_progressStageFrom = 0;
+    int m_progressStageTo = 100;
 };
 
 #endif // BACKUPCONTROLLER_H
