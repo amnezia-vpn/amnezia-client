@@ -795,7 +795,7 @@ fi
 BACKUP_SUBDIR="$TEMP_DIR"
 if ! ls -d "$TEMP_DIR"/amnezia-* >/dev/null 2>&1; then
     WRAPPERS=$(find "$TEMP_DIR" -mindepth 1 -maxdepth 1 -type d ! -name '.*')
-    WRAPPERS_COUNT=$(echo "$WRAPPERS" | grep -c . || true)
+    WRAPPERS_COUNT=$(echo "$WRAPPERS" | sed '/^$/d' | wc -l)
     if [ "$WRAPPERS_COUNT" -eq 1 ]; then
         BACKUP_SUBDIR="$WRAPPERS"
     fi
