@@ -9,6 +9,7 @@
 #include "daemon/daemon.h"
 #include "dnsutilslinux.h"
 #include "iputilslinux.h"
+#include "linuxsplittunnel.h"
 #include "wireguardutilslinux.h"
 
 class LinuxDaemon final : public Daemon {
@@ -21,6 +22,7 @@ class LinuxDaemon final : public Daemon {
   static LinuxDaemon* instance();
 
  protected:
+  bool run(Op op, const InterfaceConfig& config) override;
   WireguardUtils* wgutils() const override { return m_wgutils; }
   DnsUtils* dnsutils() override { return m_dnsutils; }
   bool supportIPUtils() const override { return true; }
@@ -30,6 +32,7 @@ class LinuxDaemon final : public Daemon {
   WireguardUtilsLinux* m_wgutils = nullptr;
   DnsUtilsLinux* m_dnsutils = nullptr;
   IPUtilsLinux* m_iputils = nullptr;
+  LinuxSplitTunnel* m_splitTunnel = nullptr;
 };
 
 #endif  // LINUXDAEMON_H

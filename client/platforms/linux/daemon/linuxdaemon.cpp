@@ -31,6 +31,7 @@ LinuxDaemon::LinuxDaemon() : Daemon(nullptr) {
     m_wgutils = new WireguardUtilsLinux(this);
     m_dnsutils = new DnsUtilsLinux(this);
     m_iputils = new IPUtilsLinux(this);
+    m_splitTunnel = new LinuxSplitTunnel(this);
 
     Q_ASSERT(s_daemon == nullptr);
     s_daemon = this;
@@ -49,4 +50,13 @@ LinuxDaemon::~LinuxDaemon() {
 LinuxDaemon* LinuxDaemon::instance() {
     Q_ASSERT(s_daemon);
     return s_daemon;
+}
+
+bool LinuxDaemon::run(Op op, const InterfaceConfig &config)
+{
+    if (op == Down || config.m_vpnDisabledApps.isEmpty()) {
+        m_splitTunnel->stop();
+        return true;
+    }
+    return m_splitTunnel->start(config.m_vpnDisabledApps);
 }
