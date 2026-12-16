@@ -211,14 +211,11 @@ void InstallUiController::scanServerForInstalledContainers(const QString &server
         }
         const QList<DockerContainer> containersAfter = serverAfter->containers.keys();
 
-        const auto hasContainerOutside = [](const QList<DockerContainer> &containers,
-                                            const QList<DockerContainer> &other) {
-            return std::any_of(containers.begin(), containers.end(),
-                               [&other](DockerContainer container) { return !other.contains(container); });
-        };
-
-        emit scanServerFinished(hasContainerOutside(containersAfter, containersBefore),
-                                hasContainerOutside(containersBefore, containersAfter));
+        const bool isInstalledContainerFound = !std::includes(containersBefore.begin(), containersBefore.end(),
+                                                              containersAfter.begin(), containersAfter.end());
+        const bool isMissingContainerRemoved = !std::includes(containersAfter.begin(), containersAfter.end(),
+                                                              containersBefore.begin(), containersBefore.end());
+        emit scanServerFinished(isInstalledContainerFound, isMissingContainerRemoved);
         return;
     }
 

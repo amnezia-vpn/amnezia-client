@@ -1564,7 +1564,8 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
     }
 
     if (hasContainerChanges) {
-        if (!containers.contains(adminConfig->defaultContainer)) {
+        if (adminConfig->defaultContainer == DockerContainer::None
+            || missingContainers.contains(adminConfig->defaultContainer)) {
             adminConfig->defaultContainer = DockerContainer::None;
             for (const DockerContainer container : containers.keys()) {
                 if (ContainerUtils::containerService(container) != ServiceType::Other
