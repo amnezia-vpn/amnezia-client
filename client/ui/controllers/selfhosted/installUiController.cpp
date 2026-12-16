@@ -9,7 +9,6 @@
 #include <QStandardPaths>
 #include <QFutureWatcher>
 #include <QtConcurrent>
-#include <algorithm>
 #include <utility>
 
 #include "core/utils/api/apiUtils.h"
@@ -199,7 +198,8 @@ void InstallUiController::scanServerForInstalledContainers(const QString &server
         emit installationErrorOccurred(ErrorCode::InternalError);
         return;
     }
-    const QList<DockerContainer> containersBefore = serverBefore->containers.keys();
+    QMap<DockerContainer, ContainerConfig> containersBefore = serverBefore->containers;
+    int containersCountBefore = containersBefore.size();
 
     ErrorCode errorCode = m_installController->scanServerForInstalledContainers(serverId);
 
@@ -209,13 +209,11 @@ void InstallUiController::scanServerForInstalledContainers(const QString &server
             emit installationErrorOccurred(ErrorCode::InternalError);
             return;
         }
-        const QList<DockerContainer> containersAfter = serverAfter->containers.keys();
+        QMap<DockerContainer, ContainerConfig> containersAfter = serverAfter->containers;
+        int containersCountAfter = containersAfter.size();
 
-        const bool isInstalledContainerFound = !std::includes(containersBefore.begin(), containersBefore.end(),
-                                                              containersAfter.begin(), containersAfter.end());
-        const bool isMissingContainerRemoved = !std::includes(containersAfter.begin(), containersAfter.end(),
-                                                              containersBefore.begin(), containersBefore.end());
-        emit scanServerFinished(isInstalledContainerFound, isMissingContainerRemoved);
+        bool isInstalledContainerAdded = containersCountAfter > containersCountBefore;
+        emit scanServerFinished(isInstalledContainerAdded);
         return;
     }
 

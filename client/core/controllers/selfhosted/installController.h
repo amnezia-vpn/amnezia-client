@@ -120,9 +120,6 @@ private:
 
     ErrorCode prepareContainerConfig(DockerContainer container, const ServerCredentials &credentials, ContainerConfig &containerConfig, SshSession &sshSession);
 
-    ErrorCode removeMissingContainers(const ServerCredentials &credentials,
-                                      QMap<DockerContainer, ContainerConfig> &containers, SshSession &sshSession);
-
     ErrorCode processContainerForAdmin(DockerContainer container, ContainerConfig &containerConfig,
                                        const ServerCredentials &credentials, SshSession &sshSession,
                                        const QString &serverId, const QString &clientName);

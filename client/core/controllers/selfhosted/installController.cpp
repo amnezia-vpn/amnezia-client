@@ -1538,11 +1538,7 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
     }
 
     QMap<DockerContainer, ContainerConfig> containers = adminConfig->containers;
-    errorCode = removeMissingContainers(credentials, containers, sshSession);
-    if (errorCode != ErrorCode::NoError) {
-        return errorCode;
-    }
-    bool hasContainerChanges = containers.size() != adminConfig->containers.size();
+    bool hasNewContainers = false;
 
     QString clientName = QString("Admin [%1]").arg(QSysInfo::prettyProductName());
     for (auto iterator = installedContainers.begin(); iterator != installedContainers.end(); iterator++) {
@@ -1554,24 +1550,18 @@ ErrorCode InstallController::scanServerForInstalledContainers(const QString &ser
                 return errorCode;
             }
             containers.insert(iterator.key(), containerConfig);
-            hasContainerChanges = true;
+            hasNewContainers = true;
+
+            DockerContainer defaultContainer = adminConfig->defaultContainer;
+            if (defaultContainer == DockerContainer::None
+                && ContainerUtils::containerService(iterator.key()) != ServiceType::Other
+                && ContainerUtils::isSupportedByCurrentPlatform(iterator.key())) {
+                adminConfig->defaultContainer = iterator.key();
+            }
         }
     }
 
-    if (hasContainerChanges) {
-        if (adminConfig->defaultContainer == DockerContainer::None
-            || !containers.contains(adminConfig->defaultContainer)) {
-            adminConfig->defaultContainer = DockerContainer::None;
-            for (const DockerContainer container : containers.keys()) {
-                if (container != DockerContainer::None && !ContainerUtils::isUnsupportedContainer(container)
-                    && ContainerUtils::containerService(container) != ServiceType::Other
-                    && ContainerUtils::isSupportedByCurrentPlatform(container)) {
-                    adminConfig->defaultContainer = container;
-                    break;
-                }
-            }
-        }
-
+    if (hasNewContainers) {
         adminConfig->containers = containers;
         m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
     }
@@ -1993,34 +1983,6 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
 
             installedContainers.insert(container, config);
         }
-    }
-
-    return ErrorCode::NoError;
-}
-
-ErrorCode InstallController::removeMissingContainers(const ServerCredentials &credentials,
-                                                     QMap<DockerContainer, ContainerConfig> &containers,
-                                                     SshSession &sshSession)
-{
-    QString stdOut;
-    auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
-        stdOut += data;
-        return ErrorCode::NoError;
-    };
-
-    const QString listCompletedMarker = QStringLiteral("amnezia_containers_listed=ok");
-    const QString script = QStringLiteral("sudo docker ps -a --format '{{.Names}}' && echo %1").arg(listCompletedMarker);
-    const ErrorCode errorCode = sshSession.runScript(credentials, script, cbReadStdOut);
-    if (errorCode != ErrorCode::NoError) {
-        return errorCode;
-    }
-
-    const QStringList serverContainerNames = stdOut.split("\n", Qt::SkipEmptyParts);
-    if (serverContainerNames.contains(listCompletedMarker)) {
-        containers.removeIf([&serverContainerNames](auto it) {
-            return it.key() != DockerContainer::None
-                    && !serverContainerNames.contains(ContainerUtils::containerToString(it.key()));
-        });
     }
 
     return ErrorCode::NoError;
