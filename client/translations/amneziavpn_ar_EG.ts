@@ -492,6 +492,19 @@
     </message>
 </context>
 <context>
+    <name>EmailTextField</name>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="12"/>
+        <source>Enter a valid email address</source>
+        <translation>أدخل عنوان بريد إلكتروني صالح</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="18"/>
+        <source>Email</source>
+        <translation>البريد الإلكتروني</translation>
+    </message>
+</context>
+<context>
     <name>FavoriteButton</name>
     <message>
         <location filename="../ui/qml/Components/FavoriteButton.qml" line="12"/>
@@ -5391,7 +5404,6 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="63"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="64"/>
         <source>Email</source>
         <translation>البريد الإلكتروني</translation>
     </message>
@@ -5404,11 +5416,6 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
         <source>Continue</source>
         <translation>واصل</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="108"/>
-        <source>Enter a valid email address</source>
-        <translation>أدخل عنوان بريد إلكتروني صالح</translation>
     </message>
 </context>
 <context>

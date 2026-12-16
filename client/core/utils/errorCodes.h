@@ -120,6 +120,8 @@ namespace amnezia
         ApiRateLimitError = 1120,
         ApiNoPurchasesToRestore = 1121,
         ApiPurchasePendingError = 1122,
+        ApiAccountSessionError = 1126,
+        ApiEmailSignInRequiredError = 1127,
 
         // QFile errors
         OpenError = 1200,

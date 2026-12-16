@@ -32,6 +32,8 @@ namespace apiUtils
     amnezia::ErrorCode checkApiResponseErrors(const QByteArray &responseBody);
 
     QString getPremiumV2VpnKey(const QJsonObject &serverConfigObject);
+
+    QByteArray decodeVpnKey(const QString &vpnKey);
 }
 
 #endif // APIUTILS_H
