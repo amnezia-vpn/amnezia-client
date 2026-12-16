@@ -90,7 +90,7 @@ public slots:
 
     void setEncryptedPassphrase(QString passphrase);
 
-    void addEmptyServer();
+    QString addEmptyServer();
 
     void validateConfig();
 

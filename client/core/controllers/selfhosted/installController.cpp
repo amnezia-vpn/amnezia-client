@@ -562,7 +562,7 @@ void InstallController::validateConfig(const QString &serverId)
     watcher->setFuture(future);
 }
 
-void InstallController::addEmptyServer(const ServerCredentials &credentials)
+QString InstallController::addEmptyServer(const ServerCredentials &credentials)
 {
     SelfHostedAdminServerConfig serverConfig;
     serverConfig.hostName = credentials.hostName;
@@ -573,8 +573,8 @@ void InstallController::addEmptyServer(const ServerCredentials &credentials)
     serverConfig.displayName = serverConfig.description.isEmpty() ? serverConfig.hostName : serverConfig.description;
     serverConfig.defaultContainer = DockerContainer::None;
 
-    m_serversRepository->addServer(QString(), serverConfig.toJson(),
-                                    serverConfigUtils::ConfigType::SelfHostedAdmin);
+    return m_serversRepository->addServer(QString(), serverConfig.toJson(),
+                                          serverConfigUtils::ConfigType::SelfHostedAdmin);
 }
 
 ErrorCode InstallController::prepareContainerConfig(DockerContainer container, const ServerCredentials &credentials, ContainerConfig &containerConfig, SshSession &sshSession)

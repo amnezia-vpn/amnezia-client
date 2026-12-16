@@ -18,8 +18,6 @@ PageType {
     property string backupFileName: ""
     property string serverName: ""
     property string serverIp: ""
-    property bool isFromSetupWizard: false
-
     property bool restoreReplaceMode: false
 
     FlickableType {
@@ -105,10 +103,7 @@ PageType {
 
     function navigateToRestoredPage(result) {
         var actualServerName = serverName
-        if (root.isFromSetupWizard && ServersUiController.getServersCount() > 0) {
-            var lastServerId = ServersUiController.getServerId(ServersUiController.getServersCount() - 1)
-            actualServerName = ServersUiController.serverName(lastServerId) || qsTr("Server")
-        } else if (!serverName || serverName.length === 0) {
+        if (!serverName || serverName.length === 0) {
             actualServerName = ServersUiController.serverName(ServersUiController.processedServerId) || qsTr("Server")
         }
 
@@ -116,7 +111,6 @@ PageType {
                                     "backupFileName": backupFileName,
                                     "serverName": actualServerName,
                                     "serverIp": serverIp,
-                                    "isFromSetupWizard": root.isFromSetupWizard,
                                     "restoreResult": result
                                 })
     }

@@ -25,20 +25,6 @@ PageType {
 
     property bool isRestoreFromBackup: false
     property string backupFilePath: ""
-    property bool waitingForServerToAdd: false
-
-    Connections {
-        target: InstallController
-
-        function onInstallServerFinished(finishedMessage) {
-            if (root.waitingForServerToAdd) {
-                root.waitingForServerToAdd = false
-                ServersUiController.setProcessedServerId(ServersUiController.getServerId(ServersUiController.getServersCount() - 1))
-                restoreProgress.start()
-                BackupController.startRestore(root.backupFilePath, false)
-            }
-        }
-    }
 
     Connections {
         target: BackupController
@@ -188,11 +174,18 @@ PageType {
                             return
                         }
 
+                        var serverId = InstallController.addEmptyServer()
+                        if (serverId.length === 0) {
+                            PageController.showErrorMessage(qsTr("The server has already been added to the application"))
+                            return
+                        }
+
                         root.backupFilePath = localPath
                         root.isRestoreFromBackup = true
 
-                        root.waitingForServerToAdd = true
-                        InstallController.addEmptyServer()
+                        ServersUiController.setProcessedServerId(serverId)
+                        restoreProgress.start()
+                        BackupController.startRestore(root.backupFilePath, false)
                     }
                 }
             }

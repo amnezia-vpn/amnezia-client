@@ -127,6 +127,7 @@ PageType {
 
     Connections {
         target: BackupController
+        enabled: root.visible
 
         function onBackupCreated(backupFilename) {
             PageController.showBusyIndicator(false)

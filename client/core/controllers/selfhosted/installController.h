@@ -94,7 +94,7 @@ public:
 
     void validateConfig(const QString &serverId);
 
-    void addEmptyServer(const ServerCredentials &credentials);
+    QString addEmptyServer(const ServerCredentials &credentials);
 
 signals:
     void configValidated(bool isValid);
