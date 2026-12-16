@@ -1,4 +1,5 @@
 #include "coreController.h"
+#include "siteListSubscriptionController.h"
 
 #include <QCoreApplication>
 #include <QDirIterator>
@@ -225,7 +226,9 @@ void CoreController::initControllers()
     m_serversUiController = new ServersUiController(m_serversController, m_settingsController, m_serversModel, m_containersModel, m_defaultServerContainersModel, this);
     setQmlContextProperty("ServersUiController", m_serversUiController);
 
-    m_ipSplitTunnelingUiController = new IpSplitTunnelingUiController(m_ipSplitTunnelingController, m_ipSplitTunnelingModel, this);
+    auto *siteSubscription = new SiteListSubscriptionController(m_appSettingsRepository, this);
+    m_ipSplitTunnelingUiController = new IpSplitTunnelingUiController(m_ipSplitTunnelingController,
+                                                                      m_ipSplitTunnelingModel, siteSubscription, this);
     setQmlContextProperty("IpSplitTunnelingController", m_ipSplitTunnelingUiController);
 
     m_allowedDnsUiController = new AllowedDnsUiController(m_allowedDnsController, m_allowedDnsModel, this);

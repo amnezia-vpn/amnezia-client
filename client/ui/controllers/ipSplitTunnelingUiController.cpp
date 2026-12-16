@@ -2,17 +2,22 @@
 
 #include <QDebug>
 
-#include "systemController.h"
+#include "core/controllers/siteListSubscriptionController.h"
+#include "core/utils/commonStructs.h"
 #include "core/utils/errorCodes.h"
 #include "core/utils/routeModes.h"
-#include "core/utils/commonStructs.h"
+#include "systemController.h"
 
-IpSplitTunnelingUiController::IpSplitTunnelingUiController(IpSplitTunnelingController* ipSplitTunnelingController,
-                                                          IpSplitTunnelingModel* ipSplitTunnelingModel, QObject *parent)
+IpSplitTunnelingUiController::IpSplitTunnelingUiController(IpSplitTunnelingController *ipSplitTunnelingController,
+                                                           IpSplitTunnelingModel *ipSplitTunnelingModel,
+                                                           SiteListSubscriptionController *subscription, QObject *parent)
     : QObject(parent),
+      m_subscription(subscription),
       m_ipSplitTunnelingController(ipSplitTunnelingController),
       m_ipSplitTunnelingModel(ipSplitTunnelingModel)
 {
+    connect(m_subscription, &SiteListSubscriptionController::changed, this,
+            &IpSplitTunnelingUiController::subscriptionChanged);
     m_ipSplitTunnelingModel->updateModel(m_ipSplitTunnelingController->getCurrentSites());
 }
 
@@ -89,4 +94,34 @@ bool IpSplitTunnelingUiController::isSplitTunnelingEnabled() const
 void IpSplitTunnelingUiController::updateModel()
 {
     m_ipSplitTunnelingModel->updateModel(m_ipSplitTunnelingController->getCurrentSites());
+}
+
+QVariantMap IpSplitTunnelingUiController::subscription() const
+{
+    return m_subscription->status();
+}
+
+void IpSplitTunnelingUiController::refreshSubscription(const QString &url)
+{
+    m_subscription->refresh(url);
+}
+
+void IpSplitTunnelingUiController::confirmSubscription()
+{
+    m_subscription->confirm();
+}
+
+void IpSplitTunnelingUiController::discardSubscription()
+{
+    m_subscription->discard();
+}
+
+void IpSplitTunnelingUiController::unsubscribe()
+{
+    m_subscription->unsubscribe();
+}
+
+void IpSplitTunnelingUiController::setSubscriptionAutomatic(bool enabled)
+{
+    m_subscription->setAutomatic(enabled);
 }
