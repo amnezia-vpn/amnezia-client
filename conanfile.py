@@ -26,7 +26,7 @@ class AmneziaVPN(ConanFile):
                 self.requires("win-split-tunnel/1.2.5.0")
                 self.requires("wintun/0.14.1")
             else:
-                self.requires("awg-go/3.1.20260814")
+                self.requires("awg-go/3.1.20261116")
 
             self.requires("amnezia-xray-bindings/1.5.0")
             self.requires("tun2socks/2.6.0")
