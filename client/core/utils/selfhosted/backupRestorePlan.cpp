@@ -6,6 +6,7 @@
 #include <QUrl>
 
 #include "core/protocols/protocolUtils.h"
+#include "core/utils/constants/protocolConstants.h"
 #include "core/utils/containers/containerUtils.h"
 
 namespace
@@ -155,9 +156,32 @@ namespace amnezia::backupRestore
         }
     }
 
+    QString configArchiveEntry(DockerContainer container)
+    {
+        QString configPath;
+        if (container == DockerContainer::Xray) {
+            configPath = protocols::xray::serverConfigPath;
+        } else if (container == DockerContainer::Awg2) {
+            configPath = protocols::awg::serverConfigPath;
+        }
+
+        const QStringList paths = dataPaths(container);
+        for (const QString &path : paths) {
+            if (configPath.startsWith(path + '/')) {
+                return path.section('/', -1) + configPath.mid(path.size());
+            }
+        }
+        return {};
+    }
+
     bool hasArchiveData(const ServerSnapshot &snapshot, DockerContainer container)
     {
         const QStringList entries = snapshot.archiveEntries.value(container);
+        const QString configEntry = configArchiveEntry(container);
+        if (!configEntry.isEmpty() && !entries.contains(configEntry)) {
+            return false;
+        }
+
         const QStringList paths = dataPaths(container);
         return std::all_of(paths.cbegin(), paths.cend(),
                            [&entries](const QString &path) { return entries.contains(path.section('/', -1)); });

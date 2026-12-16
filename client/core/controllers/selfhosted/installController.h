@@ -59,7 +59,8 @@ public:
     void setTProxyInstallHints(const QString &hostname, const QString &email);
 
     ContainerConfig generateConfig(DockerContainer container, int port, TransportProto transportProto);
-    ErrorCode getAlreadyInstalledContainers(const ServerCredentials &credentials, QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession);
+    ErrorCode getAlreadyInstalledContainers(const ServerCredentials &credentials, QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession,
+                                            bool keepContainersWithUnreadableConfig = false);
     
     ErrorCode scanServerForInstalledContainers(const QString &serverId);
     

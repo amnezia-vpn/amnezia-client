@@ -47,6 +47,7 @@ namespace amnezia
 
         bool isBackupable(DockerContainer container);
         QStringList dataPaths(DockerContainer container);
+        QString configArchiveEntry(DockerContainer container);
         bool hasPublishedPort(DockerContainer container);
         bool hasArchiveData(const ServerSnapshot &snapshot, DockerContainer container);
         QMap<QString, QString> installSettings(DockerContainer container, const ContainerConfig &config);

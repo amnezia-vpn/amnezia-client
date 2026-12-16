@@ -1924,7 +1924,8 @@ void InstallController::updateContainerConfigAfterInstallation(DockerContainer c
 }
 
 ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentials &credentials,
-                                                           QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession)
+                                                           QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession,
+                                                           bool keepContainersWithUnreadableConfig)
 {
     QString stdOut;
     auto cbReadStdOut = [&](const QString &data, libssh::Client &) {
@@ -1974,7 +1975,8 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
             }
             ErrorCode extractError = installer->extractConfigFromContainer(container, credentials, &sshSession, config);
 
-            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError) {
+            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError
+                && !keepContainersWithUnreadableConfig) {
                 return extractError;
             }
 
@@ -2004,7 +2006,8 @@ ErrorCode InstallController::getAlreadyInstalledContainers(const ServerCredentia
             }
             ErrorCode extractError = installer->extractConfigFromContainer(container, credentials, &sshSession, config);
 
-            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError) {
+            if (extractError != ErrorCode::NoError && extractError != ErrorCode::ServerContainerMissingError
+                && !keepContainersWithUnreadableConfig) {
                 return extractError;
             }
 

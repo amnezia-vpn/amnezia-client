@@ -55,6 +55,18 @@ namespace
         }
         return entries.join('\n');
     }
+
+    QString quotedConfigArchivePaths()
+    {
+        QStringList paths;
+        for (DockerContainer container : ContainerUtils::allContainers()) {
+            const QString entry = backupRestore::configArchiveEntry(container);
+            if (!entry.isEmpty()) {
+                paths.append(QString("    \"%1/%2\"").arg(ContainerUtils::containerToString(container), entry));
+            }
+        }
+        return paths.join('\n');
+    }
 }
 
 BackupController::BackupController(ServersController *serversController, InstallController *installController,
@@ -626,7 +638,7 @@ ErrorCode BackupController::installedEndpoints(const ServerCredentials &credenti
                                                QList<backupRestore::ContainerEndpoint> &endpoints)
 {
     QMap<DockerContainer, ContainerConfig> installed;
-    const ErrorCode error = m_installController->getAlreadyInstalledContainers(credentials, installed, m_sshSession);
+    const ErrorCode error = m_installController->getAlreadyInstalledContainers(credentials, installed, m_sshSession, true);
     if (error != ErrorCode::NoError) {
         return error;
     }
@@ -813,15 +825,24 @@ else
     echo "$NAMES" | sed -nE 's#^(amnezia-[^/]+)/amnezia/.*#\1#p' | sort -u | sed 's/^/[MANIFEST] /'
 fi
 echo "$NAMES" | sed -nE 's#^(amnezia-[^/]+)/([^/]+)(/.*)?$#[DATA] \1 \2#p' | sort -u
+
+CONFIG_FILES=(
+%3
+)
+for file in "${CONFIG_FILES[@]}"; do
+    if echo "$NAMES" | grep -qxF "$file"; then
+        echo "[DATA] ${file%%/*} ${file#*/}"
+    fi
+done
 echo
 
 PUBLISHED=$(sudo docker ps --format '{{.Names}} {{.Ports}}') || exit 1
 echo "$PUBLISHED" | sed -nE -e 's#^(amnezia-[^ ]+) .*:([0-9]+)->[0-9]+/(tcp|udp).*#[RUNNING] \1 \2 \3#p' -e t \
     -e 's#^(amnezia-[^ ]+).*#[RUNNING] \1#p'
 
-%3
+%4
 )")
-            .arg(backupDir, shellQuoted(backupFilename), stoppedContainersScript().trimmed());
+            .arg(backupDir, shellQuoted(backupFilename), quotedConfigArchivePaths(), stoppedContainersScript().trimmed());
 }
 
 QString BackupController::restoreScript(const QString &backupDir, const QString &backupFilename,

@@ -508,6 +508,7 @@ private slots:
     {
         const ServerSnapshot snapshot = parseSnapshot(
                 "[DATA] amnezia-awg2 amnezia\n[DATA] amnezia-awg2 container_inspect.json\n"
+                "[DATA] amnezia-awg2 amnezia/awg/awg0.conf\n"
                 "[DATA] amnezia-ipsec amnezia\n[DATA] amnezia-ipsec ipsec.d\n"
                 "[MANIFEST] amnezia-awg2 51820 udp\n[MANIFEST] amnezia-ipsec 500 udp\n[MANIFEST] amnezia-dns 53 udp\n");
         QVERIFY(hasArchiveData(snapshot, DockerContainer::Awg2));
@@ -519,6 +520,28 @@ private slots:
     void snapshotScriptListsArchiveData()
     {
         QVERIFY(BackupController::snapshotScript("/var/backups/amnezia", "a.tgz").contains("[DATA] "));
+    }
+
+    void archiveDataIsIncompleteWithoutServerConfig()
+    {
+        const ServerSnapshot withoutConfigs =
+                parseSnapshot("[DATA] amnezia-awg2 amnezia\n[DATA] amnezia-xray amnezia\n");
+        QVERIFY(!hasArchiveData(withoutConfigs, DockerContainer::Awg2));
+        QVERIFY(!hasArchiveData(withoutConfigs, DockerContainer::Xray));
+
+        const ServerSnapshot withConfigs = parseSnapshot(
+                "[DATA] amnezia-awg2 amnezia\n[DATA] amnezia-awg2 amnezia/awg/awg0.conf\n"
+                "[DATA] amnezia-xray amnezia\n[DATA] amnezia-xray amnezia/xray/server.json\n");
+        QVERIFY(hasArchiveData(withConfigs, DockerContainer::Awg2));
+        QVERIFY(hasArchiveData(withConfigs, DockerContainer::Xray));
+    }
+
+    void snapshotScriptLooksForServerConfigs()
+    {
+        const QString script = BackupController::snapshotScript("/var/backups/amnezia", "a.tgz");
+        QVERIFY(script.contains("\"amnezia-xray/amnezia/xray/server.json\""));
+        QVERIFY(script.contains("\"amnezia-awg2/amnezia/awg/awg0.conf\""));
+        QVERIFY(script.contains("[SNAPSHOT_DONE]"));
     }
 
     void restoreScriptValidatesEverythingBeforeFirstChange()
