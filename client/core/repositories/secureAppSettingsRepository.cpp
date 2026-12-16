@@ -14,8 +14,6 @@
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/networkUtilities.h"
 
-#include "include/embedded_agw_public_keys.h"
-
 using namespace amnezia;
 
 namespace {
