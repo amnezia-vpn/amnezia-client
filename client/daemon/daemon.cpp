@@ -132,8 +132,8 @@ bool Daemon::activate(const InterfaceConfig& config) {
   }
 
   // Configure routing for excluded addresses.
-  for (const QString& i : config.m_excludedAddresses) {
-    addExclusionRoute(IPAddress(i));
+  if (!addExclusionRoutes(config.m_excludedAddresses)) {
+    logger.error() << "Failed to add exclusion routes";
   }
 
   // Add the peer to this interface.
@@ -219,6 +219,40 @@ bool Daemon::addExclusionRoute(const IPAddress& prefix) {
   }
   m_excludedAddrSet[prefix] = 1;
   return true;
+}
+
+bool Daemon::addExclusionRoutes(const QStringList& addresses) {
+#ifdef Q_OS_WIN
+  QHash<IPAddress, int> pending;
+  for (const QString& address : addresses) {
+    IPAddress prefix(address);
+    if (m_excludedAddrSet.contains(prefix)) {
+      m_excludedAddrSet[prefix]++;
+      continue;
+    }
+    pending[prefix]++;
+  }
+
+  if (pending.isEmpty()) {
+    return true;
+  }
+
+  if (!wgutils()->addExclusionRoutes(pending.keys())) {
+    return false;
+  }
+  for (auto i = pending.constBegin(); i != pending.constEnd(); ++i) {
+    m_excludedAddrSet[i.key()] = i.value();
+  }
+  return true;
+#else
+  bool success = true;
+  for (const QString& address : addresses) {
+    if (!addExclusionRoute(IPAddress(address))) {
+      success = false;
+    }
+  }
+  return success;
+#endif
 }
 
 bool Daemon::delExclusionRoute(const IPAddress& prefix) {
@@ -546,8 +580,8 @@ bool Daemon::switchServer(const InterfaceConfig& config) {
       m_connections.value(config.m_hopType).m_config;
 
   // Configure routing for new excluded addresses.
-  for (const QString& i : config.m_excludedAddresses) {
-    addExclusionRoute(IPAddress(i));
+  if (!addExclusionRoutes(config.m_excludedAddresses)) {
+    logger.error() << "Failed to add exclusion routes";
   }
 
   // Activate the new peer and its routes.
