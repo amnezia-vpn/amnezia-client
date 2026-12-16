@@ -17,25 +17,14 @@ PageType {
 
     initialFocusItem: emailField.textField
 
-    property string email: ""
-
-    function runBusy(action) {
-        PageController.showBusyIndicator(true)
-        Qt.callLater(function() {
-            action()
-            PageController.showBusyIndicator(false)
-        })
-    }
-
     function submit() {
-        var value = emailField.textField.text.trim()
-        if (value.length === 0 || value.indexOf("@") < 0) {
-            PageController.showNotificationMessage(qsTr("Enter a valid email address"))
+        if (!emailField.validate()) {
             return
         }
-        root.email = value
-        root.runBusy(function() {
-            SubscriptionUiController.requestFreeEmailCode(value)
+        PageController.showBusyIndicator(true)
+        Qt.callLater(function() {
+            SubscriptionUiController.requestFreeEmailCode(emailField.email)
+            PageController.showBusyIndicator(false)
         })
     }
 
@@ -88,7 +77,7 @@ PageType {
                 description: qsTr("Enter your email to sign in or create an account")
             }
 
-            TextFieldType {
+            EmailTextField {
                 id: emailField
 
                 Layout.fillWidth: true
@@ -96,9 +85,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                headerText: qsTr("Email")
                 textField.placeholderText: qsTr("Enter your email")
-                textField.inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
 
                 textField.onAccepted: root.submit()
             }
@@ -112,23 +99,7 @@ PageType {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
 
-        TermsAndPrivacyText {
-            Layout.fillWidth: true
-
-            visible: !(Qt.platform.os === "ios" || IsMacOsNeBuild)
-
-            termsUrl: String(ApiServicesModel.getSelectedServiceData("termsOfUseUrl"))
-            privacyUrl: String(ApiServicesModel.getSelectedServiceData("privacyPolicyUrl"))
-        }
-
-        TermsAndPrivacyText {
-            Layout.fillWidth: true
-
-            visible: (Qt.platform.os === "ios" || IsMacOsNeBuild)
-
-            termsUrl: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
-            privacyUrl: LanguageUiController.getCurrentSiteUrl("policy")
-        }
+        TermsAndPrivacyText {}
 
         ButtonType {
             Layout.fillWidth: true

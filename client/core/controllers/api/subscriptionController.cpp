@@ -284,7 +284,7 @@ ErrorCode SubscriptionController::consumeEmailCode(const QString &email, const Q
 ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &userCountryCode, const QString &serviceType,
                                                                const QString &accessToken, const QString &captchaId,
                                                                const QString &captchaSolution, CaptchaInfo &captchaInfo,
-                                                               const QString &bindServerId)
+                                                               const QString &bindServerId, QString &serverId)
 {
     const QJsonObject apiPayload = GatewayPayloadBuilder(m_appSettingsRepository)
                                            .addField(apiDefs::key::accessToken, accessToken)
@@ -297,7 +297,7 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
     QByteArray responseBody;
     const ErrorCode errorCode = executeRequest(QString("%1v1/free_account"), apiPayload, responseBody);
     if (errorCode == ErrorCode::NoError) {
-        return applyFreeAccountConfig(responseBody, bindServerId);
+        return applyFreeAccountConfig(responseBody, bindServerId, serverId);
     }
     if (fillCaptchaInfoFromResponse(responseBody, captchaInfo)) {
         return errorCode;
@@ -306,7 +306,8 @@ ErrorCode SubscriptionController::importFreeAccountFromGateway(const QString &us
     return errorCode == ErrorCode::ApiNotFoundError ? ErrorCode::ApiAccountSessionError : errorCode;
 }
 
-ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId)
+ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId,
+                                                         QString &serverId)
 {
     QString vpnKey = QJsonDocument::fromJson(responseBody).object().value(configKey::config).toString();
     vpnKey.replace(QStringLiteral("vpn://"), QString());
@@ -321,8 +322,8 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
     apiV2ServerConfig.crc = qChecksum(QJsonDocument(configObject).toJson());
 
     if (bindServerId.isEmpty()) {
-        m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
-                                       serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
+        serverId = m_serversRepository->addServer(QString(), apiV2ServerConfig.toJson(),
+                                                  serverConfigUtils::configTypeFromJson(apiV2ServerConfig.toJson()));
         return ErrorCode::NoError;
     }
 
@@ -336,6 +337,7 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
         boundConfig.apiConfig.vpnKey = vpnKey;
     }
     m_serversRepository->editServer(bindServerId, boundConfig.toJson(), serverConfigUtils::configTypeFromJson(boundConfig.toJson()));
+    serverId = bindServerId;
     return ErrorCode::NoError;
 }
 

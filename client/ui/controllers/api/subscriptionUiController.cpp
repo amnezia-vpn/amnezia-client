@@ -775,7 +775,6 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
 
     if (m_freeAccount.accessToken.isEmpty()) {
         const QString trimmedCode = code.trimmed().toUpper();
-        // Same email + code reuses the key, so a retry replays the issued session instead of spending a new code
         if (trimmedCode != m_freeAccount.consumeCode || m_freeAccount.consumeIdempotencyKey.isEmpty()) {
             m_freeAccount.consumeCode = trimmedCode;
             m_freeAccount.consumeIdempotencyKey = newIdempotencyKey();
@@ -798,9 +797,10 @@ bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
 bool SubscriptionUiController::importFreeAccountConfig()
 {
     SubscriptionController::CaptchaInfo captchaInfo;
+    QString serverId;
     const ErrorCode importError = m_subscriptionController->importFreeAccountFromGateway(
             m_freeAccount.userCountryCode, m_freeAccount.serviceType, m_freeAccount.accessToken,
-            m_freeAccount.captchaId, m_freeAccount.captchaSolution, captchaInfo, m_freeAccount.serverId);
+            m_freeAccount.captchaId, m_freeAccount.captchaSolution, captchaInfo, m_freeAccount.serverId, serverId);
     if (showFreeAccountCaptcha(captchaInfo)) {
         return false;
     }
@@ -814,9 +814,6 @@ bool SubscriptionUiController::importFreeAccountConfig()
         return false;
     }
 
-    const QString serverId = m_freeAccount.serverId.isEmpty()
-            ? m_serversController->getServerId(m_serversController->getServersCount() - 1)
-            : m_freeAccount.serverId;
     getAccountInfo(serverId, false);
 
     const QString serviceName = m_freeAccount.serviceName;

@@ -492,6 +492,19 @@
     </message>
 </context>
 <context>
+    <name>EmailTextField</name>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="12"/>
+        <source>Enter a valid email address</source>
+        <translation>Введите корректный адрес электронной почты</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="18"/>
+        <source>Email</source>
+        <translation>Электронная почта</translation>
+    </message>
+</context>
+<context>
     <name>FavoriteButton</name>
     <message>
         <location filename="../ui/qml/Components/FavoriteButton.qml" line="12"/>
@@ -5290,20 +5303,12 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSetupWizardApiFreeEmail</name>
     <message>
-        <source>Enter a valid email address</source>
-        <translation>Введите корректный адрес электронной почты</translation>
-    </message>
-    <message>
         <source>Sign in or sign up</source>
         <translation>Вход или регистрация</translation>
     </message>
     <message>
         <source>Enter your email to sign in or create an account</source>
         <translation>Введите почту, чтобы войти или создать аккаунт</translation>
-    </message>
-    <message>
-        <source>Email</source>
-        <translation>Почта</translation>
     </message>
     <message>
         <source>Enter your email</source>
@@ -5468,7 +5473,6 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="63"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="64"/>
         <source>Email</source>
         <translation>Электронная почта</translation>
     </message>
@@ -5481,11 +5485,6 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="108"/>
-        <source>Enter a valid email address</source>
-        <translation>Введите корректный адрес электронной почты</translation>
     </message>
 </context>
 <context>
