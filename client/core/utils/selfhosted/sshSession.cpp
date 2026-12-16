@@ -33,6 +33,11 @@
 namespace
 {
     Logger logger("SshSession");
+
+    bool isContainerMissing(const QString &dockerOutput)
+    {
+        return dockerOutput.contains("Error") && dockerOutput.contains("No such container");
+    }
 }
 
 SshSession::SshSession(QObject *parent) : QObject(parent)
@@ -163,7 +168,7 @@ ErrorCode SshSession::uploadTextFileToContainer(DockerContainer container, const
     } else
         return ErrorCode::NotImplementedError;
 
-    if (stdOut.contains("Error") && stdOut.contains("No such container")) {
+    if (isContainerMissing(stdOut)) {
         return ErrorCode::ServerContainerMissingError;
     }
 
@@ -186,7 +191,17 @@ QByteArray SshSession::getTextFileFromContainer(DockerContainer container, const
         return ErrorCode::NoError;
     };
 
-    errorCode = runScript(credentials, script, cbReadStdOut);
+    QString stdErr;
+    auto cbReadStdErr = [&](const QString &data, libssh::Client &) {
+        stdErr += data;
+        return ErrorCode::NoError;
+    };
+
+    errorCode = runScript(credentials, script, cbReadStdOut, cbReadStdErr);
+    if (errorCode == ErrorCode::NoError && isContainerMissing(stdErr)) {
+        errorCode = ErrorCode::ServerContainerMissingError;
+    }
+
     return QByteArray::fromHex(stdOut.toUtf8());
 }
 

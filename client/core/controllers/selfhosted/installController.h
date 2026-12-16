@@ -60,6 +60,8 @@ public:
 
     ContainerConfig generateConfig(DockerContainer container, int port, TransportProto transportProto);
     ErrorCode getAlreadyInstalledContainers(const ServerCredentials &credentials, QMap<DockerContainer, ContainerConfig> &installedContainers, SshSession &sshSession);
+    ErrorCode getMissingContainers(const ServerCredentials &credentials, const QList<DockerContainer> &knownContainers,
+                                   QList<DockerContainer> &missingContainers, SshSession &sshSession);
     
     ErrorCode scanServerForInstalledContainers(const QString &serverId);
     

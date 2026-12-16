@@ -9,6 +9,7 @@
 #include <QStandardPaths>
 #include <QFutureWatcher>
 #include <QtConcurrent>
+#include <algorithm>
 #include <utility>
 
 #include "core/utils/api/apiUtils.h"
@@ -198,8 +199,7 @@ void InstallUiController::scanServerForInstalledContainers(const QString &server
         emit installationErrorOccurred(ErrorCode::InternalError);
         return;
     }
-    QMap<DockerContainer, ContainerConfig> containersBefore = serverBefore->containers;
-    int containersCountBefore = containersBefore.size();
+    const QList<DockerContainer> containersBefore = serverBefore->containers.keys();
 
     ErrorCode errorCode = m_installController->scanServerForInstalledContainers(serverId);
 
@@ -209,11 +209,16 @@ void InstallUiController::scanServerForInstalledContainers(const QString &server
             emit installationErrorOccurred(ErrorCode::InternalError);
             return;
         }
-        QMap<DockerContainer, ContainerConfig> containersAfter = serverAfter->containers;
-        int containersCountAfter = containersAfter.size();
+        const QList<DockerContainer> containersAfter = serverAfter->containers.keys();
 
-        bool isInstalledContainerAdded = containersCountAfter > containersCountBefore;
-        emit scanServerFinished(isInstalledContainerAdded);
+        const auto hasContainerOutside = [](const QList<DockerContainer> &containers,
+                                            const QList<DockerContainer> &other) {
+            return std::any_of(containers.begin(), containers.end(),
+                               [&other](DockerContainer container) { return !other.contains(container); });
+        };
+
+        emit scanServerFinished(hasContainerOutside(containersAfter, containersBefore),
+                                hasContainerOutside(containersBefore, containersAfter));
         return;
     }
 

@@ -30,15 +30,19 @@ PageType {
     Connections {
         target: InstallController
 
-        function onScanServerFinished(isInstalledContainerFound) {
-            var message = ""
+        function onScanServerFinished(isInstalledContainerFound, isMissingContainerRemoved) {
+            var messages = []
             if (isInstalledContainerFound) {
-                message = qsTr("All installed containers have been added to the application")
-            } else {
-                message = qsTr("No new installed containers found")
+                messages.push(qsTr("All installed containers have been added to the application"))
+            }
+            if (isMissingContainerRemoved) {
+                messages.push(qsTr("Containers missing on the server have been removed from the application"))
+            }
+            if (messages.length === 0) {
+                messages.push(qsTr("No new installed containers found"))
             }
 
-            PageController.showNotificationMessage(message)
+            PageController.showNotificationMessage(messages.join("\n"))
         }
 
         function onRebootServerFinished(finishedMessage) {

@@ -111,7 +111,7 @@ signals:
 
     void updateContainerFinished(const QString &message, bool closePage);
 
-    void scanServerFinished(bool isInstalledContainerFound);
+    void scanServerFinished(bool isInstalledContainerFound, bool isMissingContainerRemoved);
 
     void rebootServerFinished(const QString &finishedMessage);
     void updateServerPackagesFinished(const QString &finishedMessage);
