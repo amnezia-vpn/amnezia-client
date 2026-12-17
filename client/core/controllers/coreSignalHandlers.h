@@ -2,6 +2,7 @@
 #define CORESIGNALHANDLERS_H
 
 #include <QObject>
+#include <QTimer>
 #include "core/controllers/coreController.h"
 
 class CoreSignalHandlers : public QObject
@@ -28,6 +29,8 @@ private:
     void initTranslationsUpdatedHandler();
     void initLanguageHandler();
     void initAutoConnectHandler();
+    void tryStartupAutoConnect();
+    void startAutoConnect();
     void initAmneziaDnsToggledHandler();
     void initServersModelUpdateHandler();
     void initClientManagementModelUpdateHandler();
@@ -46,6 +49,9 @@ private:
     void initUpdateFoundHandler();
     void initLocalProxyHandler();
 
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    QTimer m_startupNetworkTimeout;
+#endif
     CoreController* m_coreController;
 };
 
