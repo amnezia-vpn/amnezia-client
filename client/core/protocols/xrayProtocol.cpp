@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <QJsonObject>
 #include <QNetworkInterface>
+#include <QRemoteObjectPendingCallWatcher>
 #include <QtCore/qlogging.h>
 #include <QtCore/qobjectdefs.h>
 #include <QtCore/qprocess.h>
@@ -178,27 +179,35 @@ ErrorCode XrayProtocol::startTun2Socks()
                     return;
                 }
 
-                auto readAllStandardError = m_tun2socksProcess->readAllStandardError();
-                if (!readAllStandardError.waitForFinished()) {
-                    qWarning() << "Failed to read output from tun2socks";
-                    return;
-                }
+                auto *watcher = new QRemoteObjectPendingCallWatcher(m_tun2socksProcess->readAllStandardError(), this);
+                connect(watcher, &QRemoteObjectPendingCallWatcher::finished, this, [this](QRemoteObjectPendingCallWatcher *call) {
+                    call->deleteLater();
 
-                const QString line = readAllStandardError.returnValue();
-
-                if (!line.contains("[TCP]") && !line.contains("[UDP]"))
-                    qDebug() << "[tun2socks]:" << line;
-
-                if (line.contains("[STACK] tun://") && line.contains("<-> socks5://")) {
-                    disconnect(m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::readyReadStandardOutput, this, nullptr);
-
-                    if (ErrorCode res = setupRouting(); res != ErrorCode::NoError) {
-                        stop();
-                        setLastError(res);
-                    } else {
-                        setConnectionState(Vpn::ConnectionState::Connected);
+                    if (call->error() != QRemoteObjectPendingCall::NoError) {
+                        qWarning() << "Failed to read output from tun2socks";
+                        return;
                     }
-                }
+
+                    if (!m_tun2socksProcess) {
+                        return;
+                    }
+
+                    const QString line = QString::fromUtf8(call->returnValue().toByteArray());
+
+                    if (!line.contains("[TCP]") && !line.contains("[UDP]"))
+                        qDebug() << "[tun2socks]:" << line;
+
+                    if (line.contains("[STACK] tun://") && line.contains("<-> socks5://")) {
+                        disconnect(m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::readyReadStandardOutput, this, nullptr);
+
+                        if (ErrorCode res = setupRouting(); res != ErrorCode::NoError) {
+                            stop();
+                            setLastError(res);
+                        } else {
+                            setConnectionState(Vpn::ConnectionState::Connected);
+                        }
+                    }
+                });
             },
             Qt::QueuedConnection);
 
