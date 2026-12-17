@@ -46,7 +46,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
-import java.io.IOException
 import java.io.OutputStream
 import kotlin.LazyThreadSafetyMode.NONE
 import kotlin.coroutines.CoroutineContext
@@ -785,7 +784,7 @@ class AmneziaActivity : QtActivity() {
                 write(os)
                 true
             } ?: false
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             Log.e(TAG, "Failed to save file $uri: $e")
             if (uri.scheme == "file") uri.path?.let { File(it).delete() }
             false
@@ -824,15 +823,28 @@ class AmneziaActivity : QtActivity() {
             Log.e(TAG, "Failed to create $fileName in Downloads: $e")
             null
         }
-        val saved = uri != null && writeToUri(uri, write)
+        val saved = uri != null && writeToUri(uri, write) && try {
+            contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null) > 0
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to publish $uri: $e")
+            false
+        }
         if (uri != null) {
             if (saved) {
-                contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
-                val savedName = contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
-                    ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: fileName
+                val savedName = try {
+                    contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                } catch (e: RuntimeException) {
+                    Log.e(TAG, "Failed to read the saved name of $uri: $e")
+                    null
+                } ?: fileName
                 Toast.makeText(this, "Saved to Download/$savedName", Toast.LENGTH_LONG).show()
             } else {
-                contentResolver.delete(uri, null, null)
+                try {
+                    contentResolver.delete(uri, null, null)
+                } catch (e: RuntimeException) {
+                    Log.e(TAG, "Failed to remove $uri: $e")
+                }
             }
         }
         QtAndroidController.onFileSaved(saved, false)
