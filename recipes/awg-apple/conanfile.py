@@ -9,7 +9,7 @@ import os
 
 class AwgApple(ConanFile):
     name = "awg-apple"
-    version = "3.1.5"
+    version = "3.1.6"
     settings = "os", "arch", "compiler"
 
     @property
@@ -45,7 +45,7 @@ class AwgApple(ConanFile):
 
     def source(self):
         get(self, f"https://github.com/amnezia-vpn/amneziawg-apple/archive/refs/tags/v{self.version}.zip",
-            sha256="b3bd3680fa966dae67162c261e1b0a42235a0bd706ec6ea67cc04e707ef3b7a8", strip_root=True
+            sha256="5b9062f9aefa4bdab6f54e9f325edc9276db255d7c3144be1947ad4b9425d997", strip_root=True
         )
 
     def generate(self):
