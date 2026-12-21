@@ -161,6 +161,7 @@ void XrayProtocol::stop()
 
 ErrorCode XrayProtocol::startTun2Socks()
 {
+    m_tun2socksStartupOutput.clear();
     m_tun2socksProcess = IpcClient::CreatePrivilegedProcess();
     if (!m_tun2socksProcess->waitForSource()) {
         return ErrorCode::AmneziaServiceConnectionFailed;
@@ -186,6 +187,9 @@ ErrorCode XrayProtocol::startTun2Socks()
 
                 const QString line = readAllStandardError.returnValue();
 
+                if (!isConnected())
+                    m_tun2socksStartupOutput += line;
+
                 if (!line.contains("[TCP]") && !line.contains("[UDP]"))
                     qDebug() << "[tun2socks]:" << line;
 
@@ -205,16 +209,7 @@ ErrorCode XrayProtocol::startTun2Socks()
     connect(
             m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::finished, this,
             [this](int exitCode, QProcess::ExitStatus exitStatus) {
-                // Check stdout for "resource busy" — the TUN device was not yet released
-                // by the previous tun2socks instance. Retry after a short delay.
-                bool resourceBusy = false;
-                if (m_tun2socksProcess) {
-                    auto readOut = m_tun2socksProcess->readAllStandardOutput();
-                    if (readOut.waitForFinished()) {
-                        resourceBusy = readOut.returnValue().contains("resource busy");
-                    }
-                }
-
+                const bool resourceBusy = m_tun2socksStartupOutput.contains("resource busy");
                 if (resourceBusy && m_tun2socksRetryCount < maxTun2SocksRetries) {
                     m_tun2socksRetryCount++;
                     qWarning() << QString("Tun2socks: TUN resource busy, retrying (%1/%2) in %3ms...")
@@ -237,13 +232,28 @@ ErrorCode XrayProtocol::startTun2Socks()
                 } else {
                     qCritical() << QString("Tun2socks process was closed with %1 exit code").arg(exitCode);
                 }
+                const ErrorCode exitError = tun2socksExitError();
                 stop();
-                setLastError(ErrorCode::Tun2SockExecutableCrashed);
+                setLastError(exitError);
             },
             Qt::QueuedConnection);
 
     m_tun2socksProcess->start();
     return ErrorCode::NoError;
+}
+
+ErrorCode XrayProtocol::tun2socksExitError() const
+{
+    if (m_tun2socksStartupOutput.contains("Error loading wintun.dll")) {
+        return ErrorCode::Tun2SockExecutableMissing;
+    }
+    if (m_tun2socksStartupOutput.contains("problem code: 0x12")) {
+        return ErrorCode::NetworkAdapterInstallBlocked;
+    }
+    if (m_tun2socksStartupOutput.contains("problem code: 0x38")) {
+        return ErrorCode::NetworkSetupServiceDisabled;
+    }
+    return ErrorCode::Tun2SockExecutableCrashed;
 }
 
 ErrorCode XrayProtocol::setupRouting()
