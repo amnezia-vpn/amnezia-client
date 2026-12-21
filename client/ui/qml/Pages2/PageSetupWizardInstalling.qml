@@ -38,7 +38,7 @@ PageType {
             }
 
             if (stackView.currentItem.objectName === PageController.getPagePath(PageEnum.PageSetupWizardProtocols)) {
-                PageController.goToPage(PageEnum.PageHome)
+                PageController.goToPageHome()
             }
 
             PageController.showNotificationMessage(finishedMessage)
