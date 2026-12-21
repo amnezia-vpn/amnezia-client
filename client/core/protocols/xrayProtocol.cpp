@@ -238,6 +238,18 @@ ErrorCode XrayProtocol::startTun2Socks()
             },
             Qt::QueuedConnection);
 
+    connect(
+            m_tun2socksProcess.data(), &IpcProcessInterfaceReplica::errorOccurred, this,
+            [this](QProcess::ProcessError error) {
+                if (error != QProcess::FailedToStart) {
+                    return;
+                }
+                qCritical() << "Tun2socks process failed to start";
+                stop();
+                setLastError(ErrorCode::Tun2SockExecutableMissing);
+            },
+            Qt::QueuedConnection);
+
     m_tun2socksProcess->start();
     return ErrorCode::NoError;
 }
@@ -247,7 +259,8 @@ ErrorCode XrayProtocol::tun2socksExitError() const
     if (m_tun2socksStartupOutput.contains("Error loading wintun.dll")) {
         return ErrorCode::Tun2SockExecutableMissing;
     }
-    if (m_tun2socksStartupOutput.contains("problem code: 0x12")) {
+    if (m_tun2socksStartupOutput.contains("problem code: 0x12")
+        || m_tun2socksStartupOutput.contains("ntstatus: 0xC0000361")) {
         return ErrorCode::NetworkAdapterInstallBlocked;
     }
     if (m_tun2socksStartupOutput.contains("problem code: 0x38")) {
