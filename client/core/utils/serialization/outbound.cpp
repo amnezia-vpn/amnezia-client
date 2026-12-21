@@ -33,6 +33,8 @@
 #include <QString>
 #include <QJsonObject>
 #include <QList>
+#include <QJsonArray>
+#include <QSet>
 #include "3rd/QJsonStruct/QJsonIO.hpp"
 #include "transfer.h"
 #include "serialization.h"
@@ -116,6 +118,34 @@ QJsonObject GenerateTrojanServerOUT(const QString &address, int port, const QStr
     QJsonObject root;
     JADD(address, port, password)
     return root;
+}
+
+void EnsureXudpMux(QJsonObject &xrayConfig)
+{
+    QJsonArray outbounds = xrayConfig.value("outbounds").toArray();
+
+    QSet<QString> dialerProxyTags;
+    for (const QJsonValue &value : outbounds) {
+        const QString dialerProxy =
+                value.toObject().value("streamSettings").toObject().value("sockopt").toObject().value("dialerProxy").toString();
+        if (!dialerProxy.isEmpty()) {
+            dialerProxyTags.insert(dialerProxy);
+        }
+    }
+
+    for (int i = 0; i < outbounds.size(); ++i) {
+        QJsonObject outbound = outbounds.at(i).toObject();
+        if (outbound.value("protocol").toString() != "vless" || outbound.contains("mux")
+            || dialerProxyTags.contains(outbound.value("tag").toString())) {
+            continue;
+        }
+        outbound["mux"] = QJsonObject {
+            { "enabled", true }, { "concurrency", -1 }, { "xudpConcurrency", 16 }, { "xudpProxyUDP443", "reject" }
+        };
+        outbounds[i] = outbound;
+    }
+
+    xrayConfig["outbounds"] = outbounds;
 }
 
 } // namespace amnezia::serialization::outbounds
