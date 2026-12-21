@@ -31,6 +31,7 @@
 // along with this file. If not, see <https://www.gnu.org/licenses/>.
 
 #include "linuxfirewall.h"
+#include "linuxsplittunnel.h"
 #include "logger.h"
 #include "xray_defs.h"
 #include <QFileInfo>
@@ -254,6 +255,10 @@ void LinuxFirewall::install()
                                                              QStringLiteral("-m mark --mark %1 -j ACCEPT").arg(amnezia::xray::xrayTrafficMark),
                                                          });
 
+    installAnchor(Both, QStringLiteral("140.allowExcluded"), {
+                                                             QStringLiteral("-m mark --mark %1 -j ACCEPT").arg(LinuxSplitTunnel::kExcludedSocketMark),
+                                                         });
+
     installAnchor(IPv4, QStringLiteral("120.blockNets"), {});
 
     installAnchor(IPv4, QStringLiteral("110.allowNets"), {});
@@ -333,6 +338,7 @@ void LinuxFirewall::uninstall()
     uninstallAnchor(Both, QStringLiteral("200.allowVPN"));
     uninstallAnchor(IPv4, QStringLiteral("120.blockNets"));
     uninstallAnchor(Both, QStringLiteral("130.allowMarkedXray"));
+    uninstallAnchor(Both, QStringLiteral("140.allowExcluded"));
     uninstallAnchor(IPv4, QStringLiteral("110.allowNets"));
     uninstallAnchor(Both, QStringLiteral("100.blockAll"));
 

@@ -223,9 +223,10 @@ PageType {
                 searchField.focus = false
                 PageController.showBusyIndicator(true)
 
-                if (Qt.platform.os === "windows") {
+                if (Qt.platform.os === "windows" || Qt.platform.os === "linux") {
                     var fileName = SystemController.getFileName(qsTr("Open executable file"),
-                                                                qsTr("Executable files (*.*)"))
+                                                                Qt.platform.os === "linux" ? qsTr("Executable files (*)")
+                                                                                           : qsTr("Executable files (*.*)"))
                     if (fileName !== "") {
                         AppSplitTunnelingController.addApp(fileName)
                     }
