@@ -37,17 +37,16 @@ public:
 
     bool importSitesFromJson(const QByteArray& jsonData, bool replaceExisting, QString &errorMessage);
     QByteArray exportSitesToJson() const;
-
-private slots:
-    void onHostResolved(const QHostInfo &hostInfo);
+    bool importSitesFromText(const QByteArray &data, bool replaceExisting, QString &errorMessage);
+    QByteArray exportSitesToText() const;
 
 private:
+    void resolveSite(const QString &hostname);
     void fillSites();
-    bool addSiteInternal(const QString &hostname, const QStringList &ips);
+    bool addSiteInternal(const QString &hostname);
     QString normalizeHostname(const QString &hostname) const;
     bool validateHostname(const QString &hostname) const;
     void processSiteAfterResolve(const QString &hostname, const QStringList &ips);
-    void processSite(const QString &hostname, const QStringList &ips);
 
     SecureAppSettingsRepository* m_appSettingsRepository;
     RouteMode m_currentRouteMode;

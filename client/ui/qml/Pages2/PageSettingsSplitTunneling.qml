@@ -24,6 +24,10 @@ PageType {
     
     property bool pageEnabled
 
+    function escapeRegExp(text) {
+        return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    }
+
     Component.onCompleted: {
         if (ConnectionController.isConnected) {
             PageController.showNotificationMessage(qsTr("Cannot change split tunneling settings during active connection"))
@@ -53,6 +57,7 @@ PageType {
         { type: 2, segmentName: qsTr("Directly"), name: qsTr("Addresses from the list should not be accessed via VPN") }
     ]
 
+    readonly property string sitesFileFilter: GC.isMobile() ? qsTr("Sites files (*.json)") : qsTr("Sites files (*.json *.txt)")
     readonly property int routeModeIndex: IpSplitTunnelingController.routeMode === 2 ? 1 : 0
 
     ListViewType {
@@ -70,12 +75,12 @@ PageType {
                 AnyOf {
                     RegExpFilter {
                         roleName: "url"
-                        pattern: ".*" + addSitePanel.textField.text + ".*"
+                        pattern: ".*" + root.escapeRegExp(addSitePanel.textField.text) + ".*"
                         caseSensitivity: Qt.CaseInsensitive
                     }
                     RegExpFilter {
                         roleName: "ip"
-                        pattern: ".*" + addSitePanel.textField.text + ".*"
+                        pattern: ".*" + root.escapeRegExp(addSitePanel.textField.text) + ".*"
                         caseSensitivity: Qt.CaseInsensitive
                     }
                 }
@@ -261,7 +266,7 @@ PageType {
                     fileName = "amnezia_sites.json"
                 } else {
                     fileName = SystemController.getFileName(qsTr("Save sites"),
-                                                            qsTr("Sites files (*.json)"),
+                                                            root.sitesFileFilter,
                                                             StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/amnezia_sites",
                                                             true,
                                                             ".json")
@@ -304,7 +309,7 @@ PageType {
 
     function selectImportFile(replaceExistingSites) {
         var fileName = SystemController.getFileName(qsTr("Open sites file"),
-                                                    qsTr("Sites files (*.json)"))
+                                                    root.sitesFileFilter)
         if (fileName !== "") {
             root.importSites(fileName, replaceExistingSites)
         }

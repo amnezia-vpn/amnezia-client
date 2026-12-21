@@ -40,15 +40,22 @@ void IpSplitTunnelingUiController::removeSites()
 
 void IpSplitTunnelingUiController::importSites(const QString &fileName, bool replaceExisting)
 {
-    QByteArray jsonData;
-    if (!SystemController::readFile(fileName, jsonData)) {
+    QByteArray data;
+    if (!SystemController::readFile(fileName, data)) {
         emit errorOccurred(tr("Can't open file: %1").arg(fileName));
         return;
     }
 
     QString errorMessage;
-    if (m_ipSplitTunnelingController->importSitesFromJson(jsonData, replaceExisting, errorMessage)) {
-        emit finished(tr("Import completed"));
+    const bool imported = fileName.endsWith(".txt", Qt::CaseInsensitive)
+            ? m_ipSplitTunnelingController->importSitesFromText(data, replaceExisting, errorMessage)
+            : m_ipSplitTunnelingController->importSitesFromJson(data, replaceExisting, errorMessage);
+    if (imported) {
+        if (errorMessage.isEmpty()) {
+            emit finished(tr("Import completed"));
+        } else {
+            emit finished(tr("Import completed. %1").arg(errorMessage));
+        }
     } else {
         emit errorOccurred(errorMessage);
     }
@@ -56,8 +63,9 @@ void IpSplitTunnelingUiController::importSites(const QString &fileName, bool rep
 
 void IpSplitTunnelingUiController::exportSites(const QString &fileName)
 {
-    QByteArray jsonData = m_ipSplitTunnelingController->exportSitesToJson();
-    if (!SystemController::saveFile(fileName, jsonData)) {
+    const auto data = fileName.endsWith(".txt", Qt::CaseInsensitive) ? m_ipSplitTunnelingController->exportSitesToText()
+                                                                     : m_ipSplitTunnelingController->exportSitesToJson();
+    if (!SystemController::saveFile(fileName, data)) {
         qInfo() << "IpSplitTunnelingUiController::exportSites: save or share was cancelled or failed";
         return;
     }
