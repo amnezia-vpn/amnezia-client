@@ -79,6 +79,7 @@ private slots:
     void clientOutboundCarriesDeviceSettings();
     void serverInboundStillCarriesWhatTheServerListensWith();
     void freedomOutboundAllowsAmneziaDns();
+    void updatePreservesCustomRouting();
     void rebuildFromServerLosesOnlyDeviceSettings();
     void realityIsDowngradedOnlyForMkcp_data();
     void realityIsDowngradedOnlyForMkcp();
@@ -156,6 +157,26 @@ void TestXrayServerInbound::freedomOutboundAllowsAmneziaDns()
     QCOMPARE(rule.value("network").toString(), QStringLiteral("tcp,udp"));
     QCOMPARE(rule.value("port").toString(), QStringLiteral("53"));
     QCOMPARE(rule.value("ip").toArray(), QJsonArray { QStringLiteral("172.29.172.254") });
+}
+
+void TestXrayServerInbound::updatePreservesCustomRouting()
+{
+    auto inputs = inboundInputs();
+    auto config = fullyConfigured();
+    auto server = config.toServerInboundJson(inputs);
+    server["routing"] = QJsonObject { { "domainStrategy", "AsIs" } };
+    auto inbounds = server.value("inbounds").toArray();
+    inbounds.append(QJsonObject { { "tag", "second" } });
+    server["inbounds"] = inbounds;
+    inputs.existingServer = server;
+    config.site = "changed.example.com";
+    const auto updated = config.toServerInboundJson(inputs);
+    QCOMPARE(updated.value("routing"), server.value("routing"));
+    QCOMPARE(updated.value("inbounds").toArray().last(), inbounds.last());
+    QCOMPARE(XrayServerConfig::clientsFromServerInboundJson(updated), inputs.clients);
+    QVERIFY(compact(updated).contains("changed.example.com"));
+    QVERIFY(compact(updated).contains("private-key"));
+    QVERIFY(compact(updated).contains("shortid"));
 }
 
 void TestXrayServerInbound::rebuildFromServerLosesOnlyDeviceSettings()

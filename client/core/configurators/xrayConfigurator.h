@@ -40,7 +40,8 @@ public:
 private:
     QJsonArray collectServerClients(const amnezia::ServerCredentials &credentials,
                                     amnezia::DockerContainer container, const QString &flowValue,
-                                    const QString &fallbackClientId, amnezia::ErrorCode &outError) const;
+                                    const QString &fallbackClientId, amnezia::ErrorCode &outError,
+                                    QJsonObject *existingServer) const;
 
     amnezia::ErrorCode uploadServerConfigAtomically(const amnezia::ServerCredentials &credentials,
                                                     amnezia::DockerContainer container, const QString &listenPort,
