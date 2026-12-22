@@ -5247,6 +5247,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>Додати імпортовані сайти до існуючих</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>Динамічні домени й маски піддоменів</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>WireGuard / AmneziaWG у Windows. Якщо параметр вимкнено, маски піддоменів ігноруються.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>Оновлює адреси доменів і розпізнає піддомени за масками на зразок *.example.com. Використовує локальний обробник TCP/UDP. IPv6-адреси й ping віддалених вузлів не підтримуються. Правила застосунків діють за шляхом до виконуваного файлу й не поширюються на дочірні процеси. Налаштування захищеного DNS зберігаються. Якщо зашифрований DNS приховує імена хостів, зіставлення доменів може не спрацювати.</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7175,6 +7190,11 @@ For more detailed information, you can
         <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
         <source> (version 1.5)</source>
         <translation> (версія 1.5)</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>Для динамічної маршрутизації за доменами потрібен WireGuard або AmneziaWG у Windows.</translation>
     </message>
 </context>
 <context>

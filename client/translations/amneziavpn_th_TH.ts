@@ -5247,6 +5247,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>เพิ่มเว็บไซต์ที่นำเข้ามาเข้ากับรายการเดิม</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>โดเมนแบบไดนามิกและไวลด์การ์ด</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>สำหรับ WireGuard / AmneziaWG บน Windows เมื่อปิดตัวเลือกนี้ ระบบจะข้ามกฎไวลด์การ์ด</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>อัปเดตที่อยู่โดเมนและจับคู่โดเมนย่อยด้วยรูปแบบ เช่น *.example.com โดยใช้ตัวจัดการ TCP/UDP ในเครื่อง ไม่รองรับปลายทาง IPv6 และ ping ไปยังปลายทางระยะไกล กฎของแอปทำงานตามเส้นทางไฟล์ปฏิบัติการและไม่ครอบคลุมกระบวนการลูก การตั้งค่า DNS แบบปลอดภัยยังคงเดิม หาก DNS ที่เข้ารหัสซ่อนชื่อโฮสต์ การจับคู่โดเมนอาจล้มเหลว</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7169,6 +7184,11 @@ For more detailed information, you can
         <location filename="../core/utils/serialization/ss.cpp" line="92"/>
         <source>Can&apos;t find the colon separator between hostname and port</source>
         <translation>ไม่พบตัวคั่น : ระหว่างชื่อโฮสต์กับพอร์ต</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>การกำหนดเส้นทางตามโดเมนแบบไดนามิกต้องใช้ WireGuard หรือ AmneziaWG บน Windows</translation>
     </message>
 </context>
 <context>

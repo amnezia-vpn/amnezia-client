@@ -5247,6 +5247,21 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <source>Add imported sites to existing ones</source>
         <translation>Ajouter les sites importés aux sites existants</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>Domaines dynamiques et caractères génériques</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>WireGuard / AmneziaWG sous Windows. Si cette option est désactivée, les règles avec caractères génériques sont ignorées.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>Met à jour les adresses des domaines et reconnaît les sous-domaines avec des motifs comme *.example.com. Utilise un gestionnaire TCP/UDP local. Les destinations IPv6 et le ping distant ne sont pas pris en charge. Les règles d’application s’appliquent en fonction du chemin de l’exécutable et ne s’étendent pas aux processus enfants. Les paramètres du DNS sécurisé sont conservés. Si le DNS chiffré masque les noms d’hôtes, la correspondance des domaines peut échouer.</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7172,6 +7187,11 @@ Pour plus de détails, consultez
         <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
         <source> (version 1.5)</source>
         <translation> (version 1.5)</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>Le routage dynamique par domaine nécessite WireGuard ou AmneziaWG sous Windows.</translation>
     </message>
 </context>
 <context>

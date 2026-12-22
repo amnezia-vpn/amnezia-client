@@ -5247,6 +5247,21 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Add imported sites to existing ones</source>
         <translation>将导入的网址添加到现有网址中</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="150"/>
+        <source>Dynamic domains and wildcards</source>
+        <translation>动态域名和通配符</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="181"/>
+        <source>WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.</source>
+        <translation>适用于 Windows 上的 WireGuard / AmneziaWG。关闭此选项时会忽略通配符规则。</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="183"/>
+        <source>Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.</source>
+        <translation>更新域名地址，并使用 *.example.com 之类的模式匹配子域名。使用本地 TCP/UDP 处理程序。不支持 IPv6 目标和远程 ping。应用规则按可执行文件路径匹配，不适用于子进程。安全 DNS 设置保持不变。如果加密 DNS 隐藏了主机名，域名匹配可能会失败。</translation>
+    </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
@@ -7169,6 +7184,11 @@ For more detailed information, you can
         <location filename="../core/utils/serialization/ss.cpp" line="92"/>
         <source>Can&apos;t find the colon separator between hostname and port</source>
         <translation>找不到主机名与端口之间的冒号分隔符</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="100"/>
+        <source>Dynamic domain routing requires WireGuard or AmneziaWG on Windows.</source>
+        <translation>动态域名路由需要 Windows 上的 WireGuard 或 AmneziaWG。</translation>
     </message>
 </context>
 <context>
