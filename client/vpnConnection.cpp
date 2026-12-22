@@ -524,13 +524,15 @@ void VpnConnection::appendSplitTunnelingConfig()
 }
 
 #ifdef Q_OS_ANDROID
-void VpnConnection::restoreConnection()
+void VpnConnection::restoreConnection(Vpn::ConnectionState state)
 {
     createAndroidConnections();
 
     m_vpnProtocol.reset(androidVpnProtocol);
 
     createProtocolConnections();
+
+    setConnectionState(state);
 }
 
 void VpnConnection::createAndroidConnections()
