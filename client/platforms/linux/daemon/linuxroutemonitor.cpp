@@ -230,7 +230,9 @@ void LinuxRouteMonitor::nlsockReady() {
 
 static bool buildAllowedIp(wg_allowedip* ip,
                                          const IPAddress& prefix) {
-    const char* addrString = qPrintable(prefix.address().toString());
+    // Keep the byte array alive: qPrintable() returns a pointer into a temporary.
+    const QByteArray addrBytes = prefix.address().toString().toLatin1();
+    const char* addrString = addrBytes.constData();
     if (prefix.type() == QAbstractSocket::IPv4Protocol) {
     ip->family = AF_INET;
     ip->cidr = prefix.prefixLength();
