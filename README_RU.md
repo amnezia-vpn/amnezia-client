@@ -94,7 +94,7 @@ git submodule update --init --recursive
 * Пакетный менеджер [`Conan`](https://conan.io/downloads)
   - На MacOS достаточно использовать `homebrew` или установить в `.venv` в корень проекта 
   - Для остальных систем необходимо прописать пути в `PATH`
-* (Необязательно) Заивисимости для установщиков:
+* (Необязательно) Зависимости для установщиков:
   - [Windows/Linux] [`Qt Installer Framework`](https://www.qt.io/download-open-source)
   - [Windows] [`WIX toolset`](https://github.com/wixtoolset/wix/releases)
 
