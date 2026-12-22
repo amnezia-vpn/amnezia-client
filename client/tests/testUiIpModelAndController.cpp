@@ -59,6 +59,90 @@ private slots:
         }
     }
 
+    void testTextSiteFiles()
+    {
+        auto controller = m_coreController->m_ipSplitTunnelingController;
+        auto ui = m_coreController->m_ipSplitTunnelingUiController;
+        QSignalSpy errors(ui, &IpSplitTunnelingUiController::errorOccurred);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile input(dir.filePath("sites.TXT"));
+        QVERIFY(input.open(QIODevice::WriteOnly));
+        input.write("\xef\xbb\xbf 192.0.2.1\r\nexample.com\r\n *.Example.com \r\n\r\n*.example.com\r\n*.example.net");
+        input.close();
+
+        ui->setRouteMode(RouteMode::VpnOnlyForwardSites);
+        ui->addSite("192.0.2.2");
+        ui->importSites(input.fileName(), true);
+        QCOMPARE(errors.size(), 1);
+        QCOMPARE(controller->exportSitesToText(), QByteArray("192.0.2.2\n"));
+        ui->removeSites();
+
+        ui->setRouteMode(RouteMode::VpnAllExceptSites);
+        ui->addSite("192.0.2.2");
+        ui->importSites(input.fileName(), false);
+        QCOMPARE(controller->getCurrentSites().size(), 5);
+        ui->importSites(input.fileName(), true);
+        QCOMPARE(errors.size(), 1);
+        controller->setRouteMode(RouteMode::VpnAllExceptSites);
+        QCOMPARE(controller->getCurrentSites().size(), 4);
+        QFile output(dir.filePath("export.txt"));
+        ui->exportSites(output.fileName());
+        QVERIFY(output.open(QIODevice::ReadOnly));
+        const auto text = output.readAll();
+        QCOMPARE(text, QByteArray("192.0.2.1\nexample.com\n*.example.com\n*.example.net\n"));
+        output.close();
+        ui->removeSites();
+        ui->importSites(output.fileName(), true);
+        QCOMPARE(controller->exportSitesToText(), text);
+        QCOMPARE(errors.size(), 1);
+
+        QString error;
+        for (const auto &bad : { "\n ", "example.org\nbad*.example.org", "not a domain.org", "*.example.org/path",
+                                 "999.999.999.999", "example.org..", "192.0.2.1/99", "example.org\n*.bad*.com" }) {
+            QVERIFY(!controller->importSitesFromText(bad, true, error));
+            QVERIFY(!error.isEmpty());
+            QCOMPARE(controller->exportSitesToText(), text);
+        }
+        QVERIFY(controller->importSitesFromText("z.test1\n192.0.2.0/24\nA.example", true, error));
+        QVERIFY(error.isEmpty());
+        QCOMPARE(controller->exportSitesToText(), QByteArray("192.0.2.0/24\na.example\nz.test1\n"));
+        ui->removeSites();
+        ui->setRouteMode(RouteMode::VpnOnlyForwardSites);
+    }
+
+    void testMergeAndSortSites()
+    {
+        auto controller = m_coreController->m_ipSplitTunnelingController;
+        const auto mode = RouteMode::VpnAllExceptSites;
+        auto settings = m_coreController->m_appSettingsRepository;
+        settings->addVpnSite(mode, "Example.org", { "192.0.2.3" });
+        settings->addVpnSite(mode, "example.ORG.", { "192.0.2.4" });
+        settings->addVpnSite(mode, "*.EXAMPLE.org");
+        controller->setRouteMode(mode);
+        controller->addSite("z.example.org");
+        const auto input =
+                QByteArray("example.ORG\n*.example.org\n192.0.2.1\nEXAMPLE.org.\n*.a.example.org\n192.0.2.1\n");
+        const auto expected = QByteArray("192.0.2.1\n*.a.example.org\nexample.org\n*.example.org\nz.example.org\n");
+        QString error;
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(controller->importSitesFromText(input, false, error));
+            QVERIFY(!error.isEmpty());
+            QCOMPARE(controller->exportSitesToText(), expected);
+            controller->setRouteMode(mode);
+            QCOMPARE(controller->exportSitesToText(), expected);
+            QCOMPARE(settings->vpnSites(mode).size(), 5);
+            QCOMPARE(controller->getCurrentSites().at(2).second, QStringList({ "192.0.2.3", "192.0.2.4" }));
+        }
+        QVERIFY(controller->importSitesFromJson(
+                R"([{"hostname":"Example.Org","ip":"192.0.2.4"},{"hostname":"example.org","ip":"192.0.2.5"}])", false,
+                error));
+        QCOMPARE(controller->exportSitesToText(), expected);
+        QCOMPARE(controller->getCurrentSites().at(2).second, QStringList({ "192.0.2.3", "192.0.2.4", "192.0.2.5" }));
+        controller->removeSites();
+        controller->setRouteMode(RouteMode::VpnOnlyForwardSites);
+    }
+
     void testRolesAndSignals()
     {
         QSignalSpy finishedSpy(m_coreController->m_ipSplitTunnelingUiController, &IpSplitTunnelingUiController::finished);
