@@ -1130,6 +1130,17 @@ namespace
     }
 }
 
+static QJsonObject defaultFreedomOutbound()
+{
+    namespace px = protocols::xray;
+    const QJsonObject allowAmneziaDns { { px::action, px::actionAllow },
+                                        { px::network, px::networkTcpUdp },
+                                        { px::port, px::dnsPort },
+                                        { px::ip, QJsonArray { protocols::dns::amneziaDnsIp } } };
+    const QJsonObject freedomSettings { { px::finalRules, QJsonArray { allowAmneziaDns } } };
+    return QJsonObject { { px::protocol, px::protocolFreedom }, { px::settings, freedomSettings } };
+}
+
 QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs &inputs) const
 {
     namespace px = protocols::xray;
@@ -1157,13 +1168,7 @@ QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs 
     QJsonObject serverJson;
     serverJson[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
     serverJson[px::inbounds] = QJsonArray { inbound };
-    const QJsonObject allowAmneziaDns { { px::action, px::actionAllow },
-                                        { px::network, px::networkTcpUdp },
-                                        { px::port, px::dnsPort },
-                                        { px::ip, QJsonArray { protocols::dns::amneziaDnsIp } } };
-    const QJsonObject freedomSettings { { px::finalRules, QJsonArray { allowAmneziaDns } } };
-    serverJson[px::outbounds] =
-            QJsonArray { QJsonObject { { px::protocol, px::protocolFreedom }, { px::settings, freedomSettings } } };
+    serverJson[px::outbounds] = QJsonArray { defaultFreedomOutbound() };
 
     return serverJson;
 }
@@ -1242,6 +1247,15 @@ XrayServerJsonStatus XrayServerConfig::setClientsInServerInboundJson(QJsonObject
     inbound[px::settings] = settings;
     inbounds[0] = inbound;
     serverJson[px::inbounds] = inbounds;
+
+    const QJsonObject legacyFreedom { { px::protocol, px::protocolFreedom } };
+    QJsonArray outbounds = serverJson.value(px::outbounds).toArray();
+    for (qsizetype i = 0; i < outbounds.size(); ++i) {
+        if (outbounds.at(i) == legacyFreedom) {
+            outbounds[i] = defaultFreedomOutbound();
+            serverJson[px::outbounds] = outbounds;
+        }
+    }
 
     return XrayServerJsonStatus::Ok;
 }
