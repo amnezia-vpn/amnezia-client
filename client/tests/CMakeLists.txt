@@ -206,6 +206,9 @@ if(NOT ANDROID)
         test_common
     )
 
+    add_executable(test_site_list_subscription testSiteListSubscription.cpp)
+    target_link_libraries(test_site_list_subscription PRIVATE Qt6::Test test_common)
+
     add_executable(test_ui_ip_model_and_controller
         testUiIpModelAndController.cpp
     )
@@ -484,6 +487,7 @@ if(NOT ANDROID)
     add_test(NAME XrayCoreAcceptsTest              COMMAND test_xray_core_accepts)
     add_test(NAME ConfigFormatVersionTest          COMMAND test_config_format_version)
     add_test(NAME UiLanguageModelAndControllerTest COMMAND test_ui_language_model_and_controller)
+    add_test(NAME SiteListSubscriptionTest         COMMAND test_site_list_subscription)
     add_test(NAME UiIpModelAndControllerTest       COMMAND test_ui_ip_model_and_controller)
     add_test(NAME UiAppSTModelAndControllerTest    COMMAND test_ui_app_st_model_and_controller)
     add_test(NAME UiAllowedDnsModelAndControllerTest COMMAND test_ui_allowed_dns_model_and_controller)

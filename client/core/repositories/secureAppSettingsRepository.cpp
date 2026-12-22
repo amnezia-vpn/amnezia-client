@@ -113,9 +113,38 @@ void SecureAppSettingsRepository::setRouteMode(RouteMode mode)
     emit routeModeChanged(mode);
 }
 
-QVariantMap SecureAppSettingsRepository::vpnSites(RouteMode mode) const
+QVariantMap SecureAppSettingsRepository::manualVpnSites(RouteMode mode) const
 {
     return value("Conf/" + routeModeString(mode)).toMap();
+}
+
+QVariantMap SecureAppSettingsRepository::siteSubscription(RouteMode mode) const
+{
+    return value("Conf/siteSubscription/" + routeModeString(mode)).toMap();
+}
+
+void SecureAppSettingsRepository::setSiteSubscription(RouteMode mode, const QVariantMap &subscription)
+{
+    const QString key = "Conf/siteSubscription/" + routeModeString(mode);
+    if (subscription.isEmpty()) {
+        m_settings->remove(key);
+    } else {
+        setValue(key, subscription);
+    }
+}
+
+QVariantMap SecureAppSettingsRepository::vpnSites(RouteMode mode) const
+{
+    auto sites = manualVpnSites(mode);
+    const auto prefixes = siteSubscription(mode).value("prefixes").toStringList();
+    for (const auto &prefix : prefixes) {
+        if (sites.contains(prefix) || (!prefix.contains('/') && sites.contains(prefix + "/32"))
+            || (prefix.endsWith("/32") && sites.contains(prefix.chopped(3)))) {
+            continue;
+        }
+        sites.insert(prefix, QStringList());
+    }
+    return sites;
 }
 
 QStringList SecureAppSettingsRepository::siteIpList(const QVariant &value)
@@ -135,7 +164,7 @@ void SecureAppSettingsRepository::setVpnSites(RouteMode mode, const QVariantMap 
 
 bool SecureAppSettingsRepository::addVpnSite(RouteMode mode, const QString &site, const QStringList &ips)
 {
-    QVariantMap sites = vpnSites(mode);
+    QVariantMap sites = manualVpnSites(mode);
     const bool siteExisted = sites.contains(site);
 
     if (siteExisted && ips.isEmpty())
@@ -161,7 +190,7 @@ bool SecureAppSettingsRepository::addVpnSite(RouteMode mode, const QString &site
 
 void SecureAppSettingsRepository::addVpnSites(RouteMode mode, const QMap<QString, QStringList> &sites)
 {
-    QVariantMap allSites = vpnSites(mode);
+    QVariantMap allSites = manualVpnSites(mode);
     for (auto i = sites.constBegin(); i != sites.constEnd(); ++i) {
         const QString &site = i.key();
 
@@ -180,7 +209,7 @@ void SecureAppSettingsRepository::addVpnSites(RouteMode mode, const QMap<QString
 
 void SecureAppSettingsRepository::removeVpnSite(RouteMode mode, const QString &site)
 {
-    QVariantMap sites = vpnSites(mode);
+    QVariantMap sites = manualVpnSites(mode);
     if (!sites.contains(site))
         return;
 

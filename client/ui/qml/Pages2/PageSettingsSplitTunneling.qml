@@ -166,6 +166,15 @@ PageType {
                 text: root.routeModes[modeSelector.currentIndex].name
                 color: AmneziaStyle.color.textSecondary
             }
+
+            SiteListSubscription {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 8
+                enabled: root.pageEnabled
+                modeName: root.routeModes[root.routeModeIndex].segmentName
+            }
         }
 
         delegate: Item {
