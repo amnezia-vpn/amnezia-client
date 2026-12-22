@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.amnezia.vpn.protocol.BadConfigException
+import org.amnezia.vpn.protocol.ProtocolState
 import org.amnezia.vpn.protocol.ProtocolState.CONNECTED
 import org.amnezia.vpn.protocol.ProtocolState.CONNECTING
 import org.amnezia.vpn.protocol.ProtocolState.DISCONNECTED
@@ -370,11 +371,7 @@ open class AmneziaVpnService : VpnService() {
 
                 serviceNotification.updateNotification(serverName, vpnProto?.label, protocolState)
 
-                clientMessengers.send {
-                    ServiceEvent.STATUS_CHANGED.packToMessage {
-                        putStatus(protocolState)
-                    }
-                }
+                sendStatusChanged(protocolState)
 
                 VpnStateStore.store { VpnState(protocolState, serverName, serverIndex, vpnProto) }
 
@@ -490,9 +487,20 @@ open class AmneziaVpnService : VpnService() {
         }
     }
 
+    private fun sendStatusChanged(state: ProtocolState) {
+        clientMessengers.send {
+            ServiceEvent.STATUS_CHANGED.packToMessage {
+                putStatus(state)
+            }
+        }
+    }
+
     @MainThread
     private fun connectToVpn(vpnConfig: String) {
-        if (isConnected || protocolState.value == CONNECTING) return
+        if (isConnected || protocolState.value == CONNECTING) {
+            sendStatusChanged(protocolState.value)
+            return
+        }
 
         Log.d(TAG, "Start VPN connection")
 
