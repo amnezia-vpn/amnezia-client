@@ -95,6 +95,7 @@ QString errorString(ErrorCode code) {
 
     // Distro errors
     case (ErrorCode::OpenVpnExecutableMissing): errorMessage = QObject::tr("OpenVPN executable missing"); break;
+    case (ErrorCode::Tun2SockExecutableMissing): errorMessage = QObject::tr("VPN components are missing. Reinstall AmneziaVPN and check your antivirus quarantine"); break;
     case (ErrorCode::AmneziaServiceConnectionFailed): errorMessage = QObject::tr("Amnezia helper service error"); break;
     case (ErrorCode::OpenSslFailed): errorMessage = QObject::tr("OpenSSL failed"); break;
 
@@ -102,6 +103,8 @@ QString errorString(ErrorCode code) {
     case (ErrorCode::OpenVpnAdaptersInUseError): errorMessage = QObject::tr("Can't connect: another VPN connection is active"); break;
     case (ErrorCode::OpenVpnTapAdapterError): errorMessage = QObject::tr("Can't setup OpenVPN TAP network adapter"); break;
     case (ErrorCode::AddressPoolError): errorMessage = QObject::tr("VPN pool error: no available addresses"); break;
+    case (ErrorCode::NetworkAdapterInstallBlocked): errorMessage = QObject::tr("Can't create the VPN network adapter: device installation is blocked by a system policy. Remove the restriction or contact your administrator"); break;
+    case (ErrorCode::NetworkSetupServiceDisabled): errorMessage = QObject::tr("Can't create the VPN network adapter: the Windows \"Network Setup Service\" is disabled. Set its startup type to Manual and try again"); break;
 
     case (ErrorCode::ImportInvalidConfigError): errorMessage = QObject::tr("The config does not contain any containers and credentials for connecting to the server"); break;
     case (ErrorCode::ImportBackupFileUseRestoreInstead): errorMessage = QObject::tr("Backup files cannot be imported here. Use 'Restore from backup' instead."); break;
