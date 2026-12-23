@@ -1,7 +1,9 @@
 #ifndef SERIALIZATION_H
 #define SERIALIZATION_H
 
+#include <QJsonArray>
 #include <QJsonObject>
+#include <QStringList>
 #include "transfer.h"
 
 namespace amnezia::serialization
@@ -78,6 +80,13 @@ namespace amnezia::serialization
         // (OS-assigned). Throws std::runtime_error if a SOCKS inbound exists but binding
         // a local port on 127.0.0.1 fails (e.g. permissions or OS error).
         InboundCredentials EnsureInboundAuth(QJsonObject &xrayConfig);
+
+        int IndexOfSocksInbound(const QJsonArray &inbounds);
+    }
+
+    namespace dns
+    {
+        void RouteSocksDnsToBuiltinResolver(QJsonObject &xrayConfig, const QStringList &dnsServers);
     }
 }
 
