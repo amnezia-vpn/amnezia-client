@@ -284,6 +284,51 @@ private slots:
 
         QCOMPARE(importResult.config, config);
     }
+
+    void testEnsureXudpMuxAddsMuxToVless()
+    {
+        QJsonObject config { { "outbounds", QJsonArray { QJsonObject { { "tag", "proxy" }, { "protocol", "vless" } } } } };
+
+        serialization::outbounds::EnsureXudpMux(config);
+
+        const QJsonObject mux = config.value("outbounds").toArray().at(0).toObject().value("mux").toObject();
+        QCOMPARE(mux.value("enabled").toBool(), true);
+        QCOMPARE(mux.value("concurrency").toInt(), -1);
+        QCOMPARE(mux.value("xudpConcurrency").toInt(), 16);
+        QCOMPARE(mux.value("xudpProxyUDP443").toString(), QString("skip"));
+    }
+
+    void testEnsureXudpMuxKeepsExistingMux()
+    {
+        const QJsonObject ownMux { { "enabled", true }, { "concurrency", 8 } };
+        QJsonObject config {
+            { "outbounds", QJsonArray { QJsonObject { { "tag", "proxy" }, { "protocol", "vless" }, { "mux", ownMux } } } }
+        };
+
+        serialization::outbounds::EnsureXudpMux(config);
+
+        QCOMPARE(config.value("outbounds").toArray().at(0).toObject().value("mux").toObject(), ownMux);
+    }
+
+    void testEnsureXudpMuxSkipsNonVlessAndDialerTargets()
+    {
+        const QJsonObject freedom { { "tag", "direct" }, { "protocol", "freedom" } };
+        const QJsonObject trojan { { "tag", "trojan" }, { "protocol", "trojan" } };
+        const QJsonObject relay { { "tag", "proxy-relay" }, { "protocol", "vless" } };
+        const QJsonObject proxy { { "tag", "proxy" },
+                                  { "protocol", "vless" },
+                                  { "streamSettings",
+                                    QJsonObject { { "sockopt", QJsonObject { { "dialerProxy", "proxy-relay" } } } } } };
+        QJsonObject config { { "outbounds", QJsonArray { proxy, relay, freedom, trojan } } };
+
+        serialization::outbounds::EnsureXudpMux(config);
+
+        const QJsonArray outbounds = config.value("outbounds").toArray();
+        QVERIFY(outbounds.at(0).toObject().contains("mux"));
+        QCOMPARE(outbounds.at(1).toObject(), relay);
+        QCOMPARE(outbounds.at(2).toObject(), freedom);
+        QCOMPARE(outbounds.at(3).toObject(), trojan);
+    }
 };
 
 QTEST_MAIN(TestXraySerialization)

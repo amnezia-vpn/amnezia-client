@@ -84,6 +84,10 @@ ErrorCode XrayProtocol::start()
     m_socksPassword = creds.password;
     m_socksPort = creds.port;
 
+#ifdef Q_OS_LINUX
+    amnezia::serialization::outbounds::EnsureXudpMux(m_xrayConfig);
+#endif
+
     QString xrayConfigStr = QJsonDocument(m_xrayConfig).toJson(QJsonDocument::Compact);
     if (xrayConfigStr.isEmpty()) {
         qCritical() << "Xray config is empty";
