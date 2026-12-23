@@ -8,4 +8,112 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <LinearLayout
+        android:id="@+id/scannerChrome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/scannerTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#8009090B"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp">
+
+            <ImageButton
+                android:id="@+id/scannerBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/scannerBack"
+                android:src="@drawable/ic_arrow_left" />
+
+            <TextView
+                android:id="@+id/scannerTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="#FFE4E4E7"
+                android:textSize="18sp" />
+
+            <Space
+                android:layout_width="48dp"
+                android:layout_height="48dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="#8009090B" />
+
+            <View
+                android:id="@+id/scannerScanArea"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/scanner_scan_overlay" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="#8009090B" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/scannerBottomPanel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#8009090B"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:id="@+id/scannerHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:lineSpacingExtra="4sp"
+                android:textColor="#FFD4D4D8"
+                android:textSize="16sp" />
+
+            <ProgressBar
+                android:id="@+id/scannerProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="16dp"
+                android:progressDrawable="@drawable/scanner_progress"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/scannerTorch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="26dp"
+                android:background="@drawable/scanner_torch_background"
+                android:contentDescription="@string/scannerTorch"
+                android:src="@drawable/ic_flashlight"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
 </FrameLayout>

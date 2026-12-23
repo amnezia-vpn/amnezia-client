@@ -61,10 +61,9 @@ public:
     void startDecodingQr();
     QrParseResult parseQrCodeChunk(const QString &code);
     bool isQrDecodingActive() const;
-    int qrChunksReceived() const;
-    int qrChunksTotal() const;
 
     void importConfig(const QJsonObject &config);
+    bool isApiConfigAlreadyAdded(const QJsonObject &config) const;
     QJsonObject processNativeWireGuardConfig(const QJsonObject &config);
 
 signals:

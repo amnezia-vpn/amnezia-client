@@ -50,6 +50,9 @@ QVariant ApiAccountInfoModel::data(const QModelIndex &index, int role) const
         }
         return tr("%1 out of %2").arg(m_accountInfoData.activeDeviceCount).arg(m_accountInfoData.maxDeviceCount);
     }
+    case AvailableDeviceSlotsRole: {
+        return qMax(0, m_accountInfoData.maxDeviceCount - m_accountInfoData.activeDeviceCount);
+    }
     case ServiceDescriptionRole: {
         return m_accountInfoData.subscriptionDescription;
     }
@@ -187,6 +190,7 @@ QHash<int, QByteArray> ApiAccountInfoModel::roleNames() const
     roles[SubscriptionStatusRole] = "subscriptionStatus";
     roles[EndDateRole] = "endDate";
     roles[ConnectedDevicesRole] = "connectedDevices";
+    roles[AvailableDeviceSlotsRole] = "availableDeviceSlots";
     roles[ServiceDescriptionRole] = "serviceDescription";
     roles[IsComponentVisibleRole] = "isComponentVisible";
     roles[IsSubscriptionRenewalAvailableRole] = "isSubscriptionRenewalAvailable";
