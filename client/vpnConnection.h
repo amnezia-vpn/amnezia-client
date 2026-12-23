@@ -6,6 +6,7 @@
 #include <QString>
 #include <QScopedPointer>
 #include <QRemoteObjectNode>
+#include <QDeadlineTimer>
 #include <QTimer>
 
 #include "core/protocols/vpnProtocol.h"
@@ -83,6 +84,9 @@ private:
     // Only for iOS for now, check counters
     QTimer m_checkTimer;
 
+    QTimer m_uplinkPollTimer;
+    QDeadlineTimer m_uplinkWaitDeadline;
+
 #ifdef Q_OS_ANDROID
    AndroidVpnProtocol* androidVpnProtocol = nullptr;
 
@@ -93,6 +97,7 @@ private:
    Vpn::ConnectionState m_connectionState;
 
    void createProtocolConnections();
+   void startProtocolWhenUplinkIsUp();
 
    void appendSplitTunnelingConfig();
    void appendKillSwitchConfig();

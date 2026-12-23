@@ -36,13 +36,24 @@
 
 using namespace ProtocolUtils;
 
+namespace
+{
+    constexpr int uplinkPollIntervalMs = 500;
+    constexpr int uplinkWaitTimeoutMs = 10000;
+}
+
 VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
     : QObject(parent),
       m_serversRepository(serversRepository),
       m_appSettingsRepository(appSettingsRepository),
       m_checkTimer(this),
+      m_uplinkPollTimer(this),
       m_connectionState(Vpn::ConnectionState::Disconnected)
 {
+    m_uplinkPollTimer.setSingleShot(true);
+    m_uplinkPollTimer.setInterval(uplinkPollIntervalMs);
+    connect(&m_uplinkPollTimer, &QTimer::timeout, this, &VpnConnection::startProtocolWhenUplinkIsUp);
+
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     m_checkTimer.setInterval(1000);
     connect(IosController::Instance(), &IosController::connectionStateChanged, this, &VpnConnection::setConnectionState);
@@ -569,6 +580,21 @@ void VpnConnection::reconnectToVpn() {
     setConnectionState(Vpn::ConnectionState::Reconnecting);
 
     m_vpnProtocol->stop();
+    m_uplinkWaitDeadline.setRemainingTime(uplinkWaitTimeoutMs);
+    startProtocolWhenUplinkIsUp();
+}
+
+void VpnConnection::startProtocolWhenUplinkIsUp()
+{
+    if (m_vpnProtocol.isNull() || m_connectionState != Vpn::ConnectionState::Reconnecting) {
+        return;
+    }
+
+    if (!m_uplinkWaitDeadline.hasExpired() && !NetworkUtilities::getGatewayAndIface().second.isValid()) {
+        m_uplinkPollTimer.start();
+        return;
+    }
+
     if (ErrorCode err = m_vpnProtocol->start(); err != ErrorCode::NoError) {
         setConnectionState(Vpn::ConnectionState::Error);
         emit vpnProtocolError(err);
