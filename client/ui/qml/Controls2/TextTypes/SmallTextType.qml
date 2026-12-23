@@ -16,6 +16,7 @@ Text {
 
     lineHeight: 18 + LanguageUiController.getLineHeightAppend()
     lineHeightMode: Text.FixedHeight
+    textFormat: Text.PlainText
 
     topPadding: root.halfLeading + root.alignmentShift
     bottomPadding: -root.halfLeading - root.alignmentShift
