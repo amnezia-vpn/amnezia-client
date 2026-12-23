@@ -151,6 +151,7 @@ set(SOURCES ${SOURCES}
     ${CLIENT_ROOT_DIR}/core/utils/payloadSender.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serialization/outbound.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serialization/inbound.cpp
+    ${CLIENT_ROOT_DIR}/core/utils/serialization/dns.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serialization/ss.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serialization/ssd.cpp
     ${CLIENT_ROOT_DIR}/core/utils/serialization/vless.cpp

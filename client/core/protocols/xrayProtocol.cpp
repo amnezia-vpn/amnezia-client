@@ -91,7 +91,7 @@ ErrorCode XrayProtocol::start()
             dnsServers.append(dnsServer.toString());
         }
     }
-    amnezia::serialization::inbounds::RouteSocksDnsToBuiltinResolver(m_xrayConfig, dnsServers);
+    amnezia::serialization::dns::RouteSocksDnsToBuiltinResolver(m_xrayConfig, dnsServers);
 #endif
 
     QString xrayConfigStr = QJsonDocument(m_xrayConfig).toJson(QJsonDocument::Compact);
