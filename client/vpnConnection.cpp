@@ -39,7 +39,6 @@ using namespace ProtocolUtils;
 namespace
 {
     constexpr int uplinkPollIntervalMs = 500;
-    constexpr int uplinkWaitTimeoutMs = 10000;
 }
 
 VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
@@ -580,7 +579,6 @@ void VpnConnection::reconnectToVpn() {
     setConnectionState(Vpn::ConnectionState::Reconnecting);
 
     m_vpnProtocol->stop();
-    m_uplinkWaitDeadline.setRemainingTime(uplinkWaitTimeoutMs);
     startProtocolWhenUplinkIsUp();
 }
 
@@ -590,7 +588,7 @@ void VpnConnection::startProtocolWhenUplinkIsUp()
         return;
     }
 
-    if (!m_uplinkWaitDeadline.hasExpired() && !NetworkUtilities::getGatewayAndIface().second.isValid()) {
+    if (!NetworkUtilities::getGatewayAndIface().second.isValid()) {
         m_uplinkPollTimer.start();
         return;
     }
@@ -628,6 +626,9 @@ void VpnConnection::disconnectFromVpn()
                           });
 #endif
 
+    const bool wasWaitingForUplink = m_uplinkPollTimer.isActive();
+    m_uplinkPollTimer.stop();
+
     m_vpnProtocol->stop();
 
 #if !defined(Q_OS_ANDROID) && !defined(AMNEZIA_DESKTOP)
@@ -635,6 +636,10 @@ void VpnConnection::disconnectFromVpn()
 #endif
 
     m_vpnProtocol = nullptr;
+
+    if (wasWaitingForUplink) {
+        setConnectionState(Vpn::ConnectionState::Disconnected);
+    }
 }
 
 void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
