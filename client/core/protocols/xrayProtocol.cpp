@@ -193,6 +193,9 @@ ErrorCode XrayProtocol::startTun2Socks()
                     }
 
                     const QString line = QString::fromUtf8(call->returnValue().toByteArray());
+                    if (line.isEmpty()) {
+                        return;
+                    }
 
                     if (!line.contains("[TCP]") && !line.contains("[UDP]"))
                         qDebug() << "[tun2socks]:" << line;
