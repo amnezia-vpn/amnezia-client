@@ -39,6 +39,7 @@ using namespace ProtocolUtils;
 namespace
 {
     constexpr int uplinkPollIntervalMs = 500;
+    constexpr int uplinkWaitTimeoutMs = 15000;
 }
 
 VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
@@ -579,6 +580,7 @@ void VpnConnection::reconnectToVpn() {
     setConnectionState(Vpn::ConnectionState::Reconnecting);
 
     m_vpnProtocol->stop();
+    m_uplinkWaitDeadline.setRemainingTime(uplinkWaitTimeoutMs);
     startProtocolWhenUplinkIsUp();
 }
 
@@ -588,7 +590,7 @@ void VpnConnection::startProtocolWhenUplinkIsUp()
         return;
     }
 
-    if (!NetworkUtilities::getGatewayAndIface().second.isValid()) {
+    if (!m_uplinkWaitDeadline.hasExpired() && !NetworkUtilities::getGatewayAndIface().second.isValid()) {
         m_uplinkPollTimer.start();
         return;
     }
