@@ -102,6 +102,26 @@ QString errorString(ErrorCode code) {
     case (ErrorCode::OpenVpnAdaptersInUseError): errorMessage = QObject::tr("Can't connect: another VPN connection is active"); break;
     case (ErrorCode::OpenVpnTapAdapterError): errorMessage = QObject::tr("Can't setup OpenVPN TAP network adapter"); break;
     case (ErrorCode::AddressPoolError): errorMessage = QObject::tr("VPN pool error: no available addresses"); break;
+    case (ErrorCode::TunDriverUnavailable):
+        errorMessage =
+                QObject::tr("Can't create the VPN network adapter: its driver is missing. Reinstall the application");
+        break;
+    case (ErrorCode::TunDeviceCreateFailed): errorMessage = QObject::tr("Can't create the VPN network adapter"); break;
+    case (ErrorCode::KillSwitchFailed): errorMessage = QObject::tr("Can't enable the kill switch"); break;
+    case (ErrorCode::DnsConfigurationFailed):
+        errorMessage = QObject::tr("Can't configure DNS servers for the VPN connection");
+        break;
+    case (ErrorCode::SplitTunnelBusy):
+        errorMessage = QObject::tr(
+                "App split tunneling is used by another VPN application. Close it or turn off app split tunneling");
+        break;
+    case (ErrorCode::SplitTunnelDriverFailed):
+        errorMessage = QObject::tr("The app split tunneling driver is missing or failed. Reinstall the application or "
+                                   "turn off app split tunneling");
+        break;
+    case (ErrorCode::VpnAccessDenied):
+        errorMessage = QObject::tr("The system denied access required for the VPN connection");
+        break;
 
     case (ErrorCode::ImportInvalidConfigError): errorMessage = QObject::tr("The config does not contain any containers and credentials for connecting to the server"); break;
     case (ErrorCode::ImportBackupFileUseRestoreInstead): errorMessage = QObject::tr("Backup files cannot be imported here. Use 'Restore from backup' instead."); break;
