@@ -72,6 +72,13 @@ Item {
         }
     }
 
+    Binding {
+        target: d.flickable
+        property: "stickyHeader"
+        value: toolbar
+        when: d.flickable !== null && d.flickable.stickyHeader !== undefined
+    }
+
     ColumnLayout {
         id: column
 
