@@ -54,6 +54,11 @@ target_link_libraries(test_common PUBLIC
 
 target_compile_definitions(test_common PUBLIC AMNEZIA_BUILD_TESTS)
 
+if(LINUX AND NOT ANDROID)
+    # Keep the test logger from reconfiguring the installed VPN service.
+    set_property(SOURCE ../../common/logger/logger.cpp APPEND PROPERTY COMPILE_OPTIONS -UAMNEZIA_DESKTOP)
+endif()
+
 target_include_directories(test_common PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -259,6 +264,17 @@ if(NOT ANDROID)
         Qt6::Test
         test_common
     )
+
+    if(LINUX)
+        find_package(Qt6 QUIET OPTIONAL_COMPONENTS NetworkPrivate)
+        if(TARGET Qt6::NetworkPrivate)
+            add_executable(test_startup_autoconnect testStartupAutoConnect.cpp)
+            target_link_libraries(test_startup_autoconnect PRIVATE Qt6::Test Qt6::NetworkPrivate test_common)
+            add_test(NAME StartupAutoConnectTest COMMAND test_startup_autoconnect)
+        else()
+            message(STATUS "Skipping StartupAutoConnectTest because Qt6::NetworkPrivate is unavailable")
+        endif()
+    endif()
 
     add_executable(test_logs_controller
         testLogsController.cpp
