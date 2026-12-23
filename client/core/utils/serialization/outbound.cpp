@@ -140,7 +140,7 @@ void EnsureXudpMux(QJsonObject &xrayConfig)
             continue;
         }
         outbound["mux"] = QJsonObject {
-            { "enabled", true }, { "concurrency", -1 }, { "xudpConcurrency", 16 }, { "xudpProxyUDP443", "reject" }
+            { "enabled", true }, { "concurrency", -1 }, { "xudpConcurrency", 16 }, { "xudpProxyUDP443", "skip" }
         };
         outbounds[i] = outbound;
     }
