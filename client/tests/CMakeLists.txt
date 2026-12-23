@@ -125,6 +125,17 @@ if(NOT ANDROID)
         test_common
     )
 
+    if(NOT WIN32)
+        add_executable(test_daemon_socket
+            testDaemonSocket.cpp
+        )
+
+        target_link_libraries(test_daemon_socket PRIVATE
+            Qt6::Test
+            test_common
+        )
+    endif()
+
     add_executable(test_settings_signals
         testSettingsSignals.cpp
     )
@@ -492,6 +503,9 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+    if(NOT WIN32)
+        add_test(NAME DaemonSocketTest             COMMAND test_daemon_socket)
+    endif()
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

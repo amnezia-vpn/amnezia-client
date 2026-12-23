@@ -18,6 +18,10 @@
 #include "router.h"
 #include "killswitch.h"
 #include "xray.h"
+#ifndef Q_OS_WIN
+    #include "daemon/daemonsocket.h"
+    #include "daemon/peerauthorization.h"
+#endif
 
 #ifdef Q_OS_WIN
     #include "tapcontroller_win.h"
@@ -41,6 +45,13 @@ int IpcServer::createPrivilegedProcess()
 
     pd.localServer->setSocketOptions(QLocalServer::WorldAccessOption);
 
+#ifndef Q_OS_WIN
+    if (!DaemonSocket::removeStaleEntry(amnezia::getIpcProcessUrl(m_localpid))) {
+        qDebug() << "Unable to remove the stale process socket";
+        return -1;
+    }
+#endif
+
     if (!pd.localServer->listen(amnezia::getIpcProcessUrl(m_localpid))) {
         qDebug() << QString("Unable to start the server: %1.").arg(pd.localServer->errorString());
         return -1;
@@ -50,7 +61,15 @@ int IpcServer::createPrivilegedProcess()
     QObject::connect(pd.localServer.data(), &QLocalServer::newConnection, this, [pd]() {
         qDebug() << "IpcServer new connection";
         if (pd.serverNode) {
-            pd.serverNode->addHostSideConnection(pd.localServer->nextPendingConnection());
+            QLocalSocket *connection = pd.localServer->nextPendingConnection();
+#ifndef Q_OS_WIN
+            if (!isAuthorizedPeer(connection->socketDescriptor())) {
+                connection->abort();
+                connection->deleteLater();
+                return;
+            }
+#endif
+            pd.serverNode->addHostSideConnection(connection);
             pd.serverNode->enableRemoting(pd.ipcProcess.data());
         }
     });

@@ -7,6 +7,7 @@
 #include <QSet>
 
 #include "../client/core/utils/utilities.h"
+#include "../client/daemon/daemonsocket.h"
 
 #define IPC_SERVICE_URL "local:AmneziaVpnIpcInterface"
 
@@ -42,7 +43,7 @@ inline QString getIpcServiceUrl() {
 #ifdef Q_OS_WIN
     return IPC_SERVICE_URL;
 #else
-    return QString("/tmp/%1").arg(IPC_SERVICE_URL);
+    return QString("%1/%2").arg(DaemonSocket::directoryPath(), IPC_SERVICE_URL);
 #endif
 }
 
@@ -50,7 +51,7 @@ inline QString getIpcProcessUrl(int pid) {
 #ifdef Q_OS_WIN
     return QString("%1_%2").arg(IPC_SERVICE_URL).arg(pid);
 #else
-    return QString("/tmp/%1_%2").arg(IPC_SERVICE_URL).arg(pid);
+    return QString("%1/%2_%3").arg(DaemonSocket::directoryPath(), IPC_SERVICE_URL).arg(pid);
 #endif
 }
 
