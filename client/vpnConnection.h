@@ -86,6 +86,7 @@ private:
 
     QTimer m_uplinkPollTimer;
     QDeadlineTimer m_uplinkWaitDeadline;
+    bool m_reconnectFailed = false;
 
 #ifdef Q_OS_ANDROID
    AndroidVpnProtocol* androidVpnProtocol = nullptr;

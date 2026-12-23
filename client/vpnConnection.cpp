@@ -569,7 +569,8 @@ void VpnConnection::reconnectToVpn() {
     if (m_vpnProtocol.isNull())
         return;
 
-    if (m_connectionState != Vpn::ConnectionState::Connected) {
+    const bool isRetryAfterFailedReconnect = m_reconnectFailed && m_connectionState == Vpn::ConnectionState::Error;
+    if (m_connectionState != Vpn::ConnectionState::Connected && !isRetryAfterFailedReconnect) {
         qWarning() << QString("Reconnect triggered on %1 during inappropriate state: %2; ignoring slot")
                               .arg(QMetaEnum::fromType<Vpn::ConnectionState>().valueToKey(m_connectionState));
         return;
@@ -597,6 +598,7 @@ void VpnConnection::startProtocolWhenUplinkIsUp()
 
     if (ErrorCode err = m_vpnProtocol->start(); err != ErrorCode::NoError) {
         setConnectionState(Vpn::ConnectionState::Error);
+        m_reconnectFailed = true;
         emit vpnProtocolError(err);
     }
 }
@@ -649,6 +651,10 @@ void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
 
     if (state == Vpn::Disconnected && m_connectionState == Vpn::Reconnecting)
         return;
+
+    if (state != Vpn::Error) {
+        m_reconnectFailed = false;
+    }
 
     m_connectionState = state;
     emit connectionStateChanged(state);
