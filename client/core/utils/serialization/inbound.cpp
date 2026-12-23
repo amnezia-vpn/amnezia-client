@@ -139,5 +139,49 @@ InboundCredentials EnsureInboundAuth(QJsonObject &xrayConfig)
     return creds;
 }
 
+void RouteSocksDnsToBuiltinResolver(QJsonObject &xrayConfig, const QStringList &dnsServers)
+{
+    if (dnsServers.isEmpty() || xrayConfig.contains("dns"))
+        return;
+
+    QJsonArray inbounds = xrayConfig.value("inbounds").toArray();
+    const int socksIdx = indexOfSocksInbound(inbounds);
+    if (socksIdx < 0)
+        return;
+
+    QJsonObject inbound = inbounds.at(socksIdx).toObject();
+    QString socksTag = inbound.value("tag").toString();
+    if (socksTag.isEmpty()) {
+        socksTag = QStringLiteral("socks-in");
+        inbound["tag"] = socksTag;
+        inbounds[socksIdx] = inbound;
+        xrayConfig["inbounds"] = inbounds;
+    }
+
+    QJsonArray outbounds = xrayConfig.value("outbounds").toArray();
+    QString dnsTag;
+    for (const QJsonValue &value : outbounds) {
+        const QJsonObject outbound = value.toObject();
+        if (outbound.value("protocol").toString() == QLatin1String("dns") && !outbound.value("tag").toString().isEmpty()) {
+            dnsTag = outbound.value("tag").toString();
+            break;
+        }
+    }
+    if (dnsTag.isEmpty()) {
+        dnsTag = QStringLiteral("dns-out");
+        outbounds.append(QJsonObject { { "protocol", "dns" }, { "tag", dnsTag } });
+        xrayConfig["outbounds"] = outbounds;
+    }
+
+    QJsonObject routing = xrayConfig.value("routing").toObject();
+    QJsonArray rules = routing.value("rules").toArray();
+    rules.prepend(QJsonObject {
+            { "type", "field" }, { "inboundTag", QJsonArray { socksTag } }, { "port", "53" }, { "outboundTag", dnsTag } });
+    routing["rules"] = rules;
+    xrayConfig["routing"] = routing;
+
+    xrayConfig["dns"] = QJsonObject { { "servers", QJsonArray::fromStringList(dnsServers) } };
+}
+
 } // namespace amnezia::serialization::inbounds
 
