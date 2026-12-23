@@ -199,7 +199,10 @@ ErrorCode SshSession::uploadFileToHost(const ServerCredentials &credentials, con
     }
 
     QTemporaryFile localFile;
-    localFile.open();
+    if (!localFile.open()) {
+        qWarning() << "SshSession::uploadFileToHost failed to create a temporary file:" << localFile.errorString();
+        return ErrorCode::OpenError;
+    }
     localFile.write(data);
     localFile.close();
 
