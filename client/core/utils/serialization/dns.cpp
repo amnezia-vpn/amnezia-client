@@ -23,6 +23,30 @@ namespace amnezia::serialization::dns
             }
             return rule.value("inboundTag").toArray().contains(inboundTag);
         }
+
+        QSet<QString> usedTags(const QJsonArray &inbounds, const QJsonArray &outbounds)
+        {
+            QSet<QString> tags;
+            for (const QJsonArray &entries : { inbounds, outbounds }) {
+                for (const QJsonValue &value : entries) {
+                    const QString tag = value.toObject().value("tag").toString();
+                    if (!tag.isEmpty()) {
+                        tags.insert(tag);
+                    }
+                }
+            }
+            return tags;
+        }
+
+        QString takeUniqueTag(const QString &base, QSet<QString> &used)
+        {
+            QString tag = base;
+            for (int suffix = 2; used.contains(tag); ++suffix) {
+                tag = QStringLiteral("%1-%2").arg(base).arg(suffix);
+            }
+            used.insert(tag);
+            return tag;
+        }
     }
 
     void RouteSocksDnsToBuiltinResolver(QJsonObject &xrayConfig, const QStringList &dnsServers)
@@ -37,6 +61,8 @@ namespace amnezia::serialization::dns
         if (socksIdx < 0 || outbounds.isEmpty()) {
             return;
         }
+
+        QSet<QString> tags = usedTags(inbounds, outbounds);
 
         QJsonObject socksInbound = inbounds.at(socksIdx).toObject();
         QString socksTag = socksInbound.value("tag").toString();
@@ -66,18 +92,21 @@ namespace amnezia::serialization::dns
             }
             proxyTag = defaultOutbound.value("tag").toString();
             if (proxyTag.isEmpty()) {
-                proxyTag = defaultProxyTag;
+                proxyTag = takeUniqueTag(defaultProxyTag, tags);
                 defaultOutbound["tag"] = proxyTag;
                 outbounds[0] = defaultOutbound;
             }
         }
 
         if (socksTag.isEmpty()) {
-            socksTag = defaultSocksTag;
+            socksTag = takeUniqueTag(defaultSocksTag, tags);
             socksInbound["tag"] = socksTag;
             inbounds[socksIdx] = socksInbound;
             xrayConfig["inbounds"] = inbounds;
         }
+
+        const QString dnsOutboundTag = takeUniqueTag(builtinDnsOutboundTag, tags);
+        const QString dnsTag = takeUniqueTag(builtinDnsTag, tags);
 
         const QJsonArray dnsOutboundRules = {
             QJsonObject { { "action", "hijack" }, { "qType", "1,28" } },
@@ -85,22 +114,21 @@ namespace amnezia::serialization::dns
             QJsonObject { { "action", "direct" } },
         };
         outbounds.append(QJsonObject { { "protocol", "dns" },
-                                       { "tag", builtinDnsOutboundTag },
+                                       { "tag", dnsOutboundTag },
                                        { "settings", QJsonObject { { "rules", dnsOutboundRules } } },
                                        { "proxySettings", QJsonObject { { "tag", proxyTag } } } });
         xrayConfig["outbounds"] = outbounds;
 
         rules.prepend(QJsonObject {
-                { "type", "field" }, { "inboundTag", QJsonArray { builtinDnsTag } }, { "outboundTag", proxyTag } });
+                { "type", "field" }, { "inboundTag", QJsonArray { dnsTag } }, { "outboundTag", proxyTag } });
         rules.prepend(QJsonObject { { "type", "field" },
                                     { "inboundTag", QJsonArray { socksTag } },
                                     { "port", "53" },
-                                    { "outboundTag", builtinDnsOutboundTag } });
+                                    { "outboundTag", dnsOutboundTag } });
         routing["rules"] = rules;
         xrayConfig["routing"] = routing;
 
-        xrayConfig["dns"] =
-                QJsonObject { { "tag", builtinDnsTag }, { "servers", QJsonArray::fromStringList(dnsServers) } };
+        xrayConfig["dns"] = QJsonObject { { "tag", dnsTag }, { "servers", QJsonArray::fromStringList(dnsServers) } };
     }
 
 } // namespace amnezia::serialization::dns
