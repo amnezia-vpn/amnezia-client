@@ -33,6 +33,7 @@ ServerCredentials SelfHostedAdminServerConfig::credentials() const
     creds.userName = userName;
     creds.secretData = password;
     creds.port = port;
+    creds.hostKey = sshHostKey;
     return creds;
 }
 
@@ -122,6 +123,9 @@ QJsonObject SelfHostedAdminServerConfig::toJson() const
     if (port > 0) {
         obj[configKey::port] = port;
     }
+    if (!sshHostKey.isEmpty()) {
+        obj[configKey::sshHostKey] = sshHostKey;
+    }
 
     return obj;
 }
@@ -157,6 +161,7 @@ SelfHostedAdminServerConfig SelfHostedAdminServerConfig::fromJson(const QJsonObj
     } else {
         config.port = 0;
     }
+    config.sshHostKey = json.value(configKey::sshHostKey).toString();
 
     if (config.displayName.isEmpty()) {
         config.displayName = config.description.isEmpty() ? config.hostName : config.description;

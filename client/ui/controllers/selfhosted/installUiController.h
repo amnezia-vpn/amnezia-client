@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QProcess>
+#include <QVariantMap>
 
 #include "core/utils/containerEnum.h"
 #include "core/utils/containers/containerUtils.h"
@@ -88,6 +89,11 @@ public slots:
 
     bool checkSshConnection();
 
+    QVariantMap sshHostKeyRejection() const;
+    void trustSshHostKey(const QString &hostName, int port, const QString &hostKey);
+    void checkSshHostKey(const QString &serverId);
+    QString trustedSshHostKey(const QString &serverId) const;
+
     void setEncryptedPassphrase(QString passphrase);
 
     void addEmptyServer();
@@ -125,6 +131,10 @@ signals:
     void containerSecretFetched(const QString &secret);
 
     void installationErrorOccurred(ErrorCode errorCode);
+    void sshHostKeyRejected(ErrorCode errorCode);
+    void sshHostKeyTrusted();
+    void sshHostKeyConfirmationRequested();
+    void sshHostKeyMatched();
     void wrongInstallationUser(const QString &message);
 
     void xrayKeyMigrationNeedsConfirm(const QString &message);
