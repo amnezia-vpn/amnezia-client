@@ -632,6 +632,18 @@ void InstallUiController::mountSftpDrive(const QString &serverId, const QString 
     }
 }
 
+void InstallUiController::changeSftpPassword(const QString &serverId)
+{
+    ErrorCode errorCode = m_installController->changeSftpPassword(serverId);
+    if (errorCode != ErrorCode::NoError) {
+        emit installationErrorOccurred(errorCode);
+        return;
+    }
+
+    updateProtocolConfigModel(serverId, static_cast<int>(DockerContainer::Sftp), static_cast<int>(Proto::Sftp));
+    emit updateContainerFinished(tr("Settings updated successfully"), false);
+}
+
 bool InstallUiController::checkSshConnection()
 {
     m_privateKeyPassphrase = "";
