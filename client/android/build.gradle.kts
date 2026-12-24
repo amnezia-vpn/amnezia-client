@@ -132,6 +132,7 @@ android {
 
     // androiddeployqt expects:
     //   APK: build/outputs/apk/{base}-{buildType}[-unsigned].apk  (no flavor subdir)
+    //   APK for a Qt Creator run: build/outputs/apk/{buildType}/{base}-{buildType}[-unsigned].apk
     //   AAB: build/outputs/bundle/{buildType}/{base}-{buildType}.aab (no flavor subdir)
     // where {base} = outputBaseName (set by Qt Creator) or "android-build" (CI fallback).
     // Release APK gets -unsigned suffix (Qt cmake signs it); debug does not.
@@ -152,8 +153,10 @@ android {
                     val srcDir = layout.buildDirectory.dir("outputs/apk/oss/$buildTypeName").get().asFile
                     val dstDir = layout.buildDirectory.dir("outputs/apk").get().asFile
                     dstDir.mkdirs()
-                    File(srcDir, universalOutput.outputFileName)
-                        .copyTo(File(dstDir, "$base-$buildTypeName$unsignedSuffix.apk"), overwrite = true)
+                    val apk = File(srcDir, universalOutput.outputFileName)
+                    val apkName = "$base-$buildTypeName$unsignedSuffix.apk"
+                    apk.copyTo(File(dstDir, apkName), overwrite = true)
+                    apk.copyTo(File(dstDir, "$buildTypeName/$apkName"), overwrite = true)
                 }
             }
 

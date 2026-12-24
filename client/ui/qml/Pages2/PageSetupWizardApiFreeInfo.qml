@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import PageEnum 1.0
 import Style 1.0
 
 import "./"
@@ -15,6 +16,7 @@ PageType {
 
     property string freeHeaderName: ""
     property string freeHeaderDescription: ""
+    property bool emailSignInRequested: false
 
     function syncFromModel() {
         root.freeHeaderName = String(ApiServicesModel.getSelectedServiceData("name"))
@@ -22,6 +24,23 @@ PageType {
     }
 
     Component.onCompleted: syncFromModel()
+
+    Component.onDestruction: SubscriptionUiController.cancelFreeAccountLogin()
+
+    function startEmailSignIn() {
+        if (SubscriptionUiController.startFreeAccountLogin()) {
+            PageController.goToPage(PageEnum.PageSetupWizardApiFreeEmail)
+        }
+    }
+
+    Connections {
+        target: SubscriptionUiController
+        enabled: root.visible
+
+        function onFreeAccountLoginRequired() {
+            root.emailSignInRequested = true
+        }
+    }
 
     FlickableType {
         id: flick
@@ -77,23 +96,7 @@ PageType {
                     }
                 }
 
-                TermsAndPrivacyText {
-                    Layout.fillWidth: true
-
-                    visible: !(Qt.platform.os === "ios" || IsMacOsNeBuild)
-
-                    termsUrl: String(ApiServicesModel.getSelectedServiceData("termsOfUseUrl"))
-                    privacyUrl: String(ApiServicesModel.getSelectedServiceData("privacyPolicyUrl"))
-                }
-
-                TermsAndPrivacyText {
-                    Layout.fillWidth: true
-
-                    visible: (Qt.platform.os === "ios" || IsMacOsNeBuild)
-
-                    termsUrl: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
-                    privacyUrl: LanguageUiController.getCurrentSiteUrl("policy")
-                }
+                TermsAndPrivacyText {}
             }
         }
     }
@@ -113,12 +116,18 @@ PageType {
             text: qsTr("Continue")
 
             onClicked: {
+                if (ApiServicesModel.getSelectedServiceData("emailRegistrationRequired") === true) {
+                    root.startEmailSignIn()
+                    return
+                }
+
+                root.emailSignInRequested = false
                 PageController.showBusyIndicator(true)
                 var result = SubscriptionUiController.importFreeFromGateway()
                 PageController.showBusyIndicator(false)
 
                 if (!result) {
-                    if (SubscriptionUiController.isCaptchaAwaitingUser()) {
+                    if (SubscriptionUiController.isCaptchaAwaitingUser() || root.emailSignInRequested) {
                         return
                     }
                     var endpoint = ApiServicesModel.getStoreEndpoint()

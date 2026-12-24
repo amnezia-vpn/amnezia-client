@@ -31,6 +31,7 @@
         <file>Components/BenefitsPanel.qml</file>
         <file>Components/SubscriptionExpiredDrawer.qml</file>
         <file>Components/TermsAndPrivacyText.qml</file>
+        <file>Components/EmailTextField.qml</file>
         <file>Components/TransportProtoSelector.qml</file>
         <file>Components/AddSitePanel.qml</file>
         <file>Config/GlobalConfig.qml</file>
@@ -166,6 +167,8 @@
         <file>Pages2/PageSetupWizardApiFreeInfo.qml</file>
         <file>Pages2/PageSetupWizardApiPremiumInfo.qml</file>
         <file>Pages2/PageSetupWizardApiTrialEmail.qml</file>
+        <file>Pages2/PageSetupWizardApiFreeEmail.qml</file>
+        <file>Pages2/PageSetupWizardApiFreeCode.qml</file>
         <file>Pages2/PageSetupWizardApiServicesList.qml</file>
         <file>Pages2/PageSetupWizardConfigSource.qml</file>
         <file>Pages2/PageSetupWizardCredentials.qml</file>

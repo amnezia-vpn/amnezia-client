@@ -492,6 +492,19 @@
     </message>
 </context>
 <context>
+    <name>EmailTextField</name>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="12"/>
+        <source>Enter a valid email address</source>
+        <translation>Saisissez une adresse e-mail valide</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/EmailTextField.qml" line="18"/>
+        <source>Email</source>
+        <translation>E-mail</translation>
+    </message>
+</context>
+<context>
     <name>FavoriteButton</name>
     <message>
         <location filename="../ui/qml/Components/FavoriteButton.qml" line="12"/>
@@ -5378,7 +5391,6 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="63"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="64"/>
         <source>Email</source>
         <translation>E-mail</translation>
     </message>
@@ -5391,11 +5403,6 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
         <source>Continue</source>
         <translation>Continuer</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="108"/>
-        <source>Enter a valid email address</source>
-        <translation>Saisissez une adresse e-mail valide</translation>
     </message>
 </context>
 <context>
