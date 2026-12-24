@@ -10,6 +10,10 @@
 #include <QString>
 #include <QStringList>
 #include <QTimer>
+#if defined(Q_OS_MACOS) && defined(AMNEZIA_DESKTOP) && !defined(MACOS_NE)
+    #include <QNetworkInterface>
+    #include <SystemConfiguration/SystemConfiguration.h>
+#endif
 
 #include <core/configurators/openVpnConfigurator.h>
 #include <core/configurators/wireguardConfigurator.h>
@@ -386,7 +390,12 @@ void VpnConnection::createProtocolConnections()
 #ifdef AMNEZIA_DESKTOP
     IpcClient::withInterface([this](QSharedPointer<IpcInterfaceReplica> rep) {
         connect(rep.data(), &IpcInterfaceReplica::networkChanged, this, &VpnConnection::reconnectToVpn, Qt::QueuedConnection);
+    #if defined(Q_OS_MACOS) && !defined(MACOS_NE)
+        connect(rep.data(), &IpcInterfaceReplica::wakeup, this, &VpnConnection::handleWake,
+                Qt::ConnectionType(Qt::QueuedConnection | Qt::UniqueConnection));
+    #else
         connect(rep.data(), &IpcInterfaceReplica::wakeup, this, &VpnConnection::reconnectToVpn, Qt::QueuedConnection);
+    #endif
     });
 #endif
 }
@@ -575,6 +584,105 @@ void VpnConnection::reconnectToVpn() {
     }
 }
 
+#if defined(Q_OS_MACOS) && defined(AMNEZIA_DESKTOP) && !defined(MACOS_NE)
+// Describe the default network paths. The string is empty until macOS has an address and a router.
+static QString defaultNetworkPath()
+{
+    const auto text = [](CFDictionaryRef dict, CFStringRef key) {
+        const auto value = CFDictionaryGetValue(dict, key);
+        return value && CFGetTypeID(value) == CFStringGetTypeID() ? QString::fromCFString(static_cast<CFStringRef>(value)) : QString();
+    };
+    QString path;
+    for (const bool ipv6 : { false, true }) {
+        const auto state = SCDynamicStoreCopyValue(nullptr, ipv6 ? CFSTR("State:/Network/Global/IPv6") : CFSTR("State:/Network/Global/IPv4"));
+        if (!state)
+            continue;
+        QString name, router;
+        if (CFGetTypeID(state) == CFDictionaryGetTypeID()) {
+            name = text(static_cast<CFDictionaryRef>(state), kSCDynamicStorePropNetPrimaryInterface);
+            router = text(static_cast<CFDictionaryRef>(state), ipv6 ? kSCPropNetIPv6Router : kSCPropNetIPv4Router);
+        }
+        CFRelease(state);
+        const auto iface = QNetworkInterface::interfaceFromName(name);
+        if (router.isEmpty() || !iface.flags().testFlag(QNetworkInterface::IsRunning))
+            continue;
+        for (const auto &entry : iface.addressEntries()) {
+            const bool sameFamily = entry.ip().protocol() == (ipv6 ? QAbstractSocket::IPv6Protocol : QAbstractSocket::IPv4Protocol);
+            if (sameFamily && !entry.ip().isLinkLocal()) {
+                path += iface.name() + '|' + entry.ip().toString() + '|' + router + ';';
+                break;
+            }
+        }
+    }
+    return path;
+}
+
+void VpnConnection::handleWake()
+{
+    if (!qobject_cast<WireguardProtocol *>(m_vpnProtocol.data())) {
+        reconnectToVpn();
+        return;
+    }
+    if (m_connectionState != Vpn::Connected && m_connectionState != Vpn::Reconnecting)
+        return;
+
+    m_wakeAttempts = 0;
+    m_wakePath.clear();
+    m_wakeAttemptClock.invalidate();
+    if (m_wakePending)
+        return;
+
+    if (m_connectionState == Vpn::Connected)
+        setConnectionState(Vpn::Reconnecting);
+    m_wakePending = true;
+    checkWakePath(++m_wakeGeneration);
+}
+
+void VpnConnection::checkWakePath(quint64 generation)
+{
+    QTimer::singleShot(1000, this, [this, generation] {
+        if (generation != m_wakeGeneration)
+            return;
+        const auto protocol = m_vpnProtocol;
+        if (!protocol || m_connectionState != Vpn::Reconnecting) {
+            m_wakePending = false;
+            return;
+        }
+
+        constexpr int maxAttempts = 3;
+        constexpr int handshakeTimeoutMs = 10000;
+        const auto path = defaultNetworkPath();
+        const bool stable = path == m_wakePath;
+        if (!stable)
+            m_wakeAttempts = 0;
+        m_wakePath = path;
+
+        const bool waiting = m_wakeAttemptClock.isValid() && !m_wakeAttemptClock.hasExpired(handshakeTimeoutMs);
+        if (stable && !path.isEmpty() && !waiting && m_wakeAttempts < maxAttempts) {
+            ++m_wakeAttempts;
+            qDebug() << "Restarting the tunnel after wake, attempt" << m_wakeAttempts;
+            protocol->stop();
+            // stop() can run a nested event loop. The user can disconnect there.
+            if (protocol != m_vpnProtocol)
+                return;
+            // A late handshake of the stopped tunnel can also change the state there. It does not apply to the new tunnel.
+            if (m_connectionState != Vpn::Reconnecting)
+                setConnectionState(Vpn::Reconnecting);
+            if (protocol != m_vpnProtocol)
+                return;
+            m_wakePending = true;
+            m_wakeAttemptClock.start();
+            if (ErrorCode err = protocol->start(); err != ErrorCode::NoError) {
+                setConnectionState(Vpn::Error);
+                emit vpnProtocolError(err);
+                return;
+            }
+        }
+        checkWakePath(m_wakeGeneration);
+    });
+}
+#endif
+
 void VpnConnection::disconnectFromVpn()
 {
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
@@ -612,6 +720,13 @@ void VpnConnection::disconnectFromVpn()
 }
 
 void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
+#if defined(Q_OS_MACOS) && defined(AMNEZIA_DESKTOP) && !defined(MACOS_NE)
+    // Cancel before onConnectionStateChanged(), which can run a nested event loop.
+    if (state != Vpn::Reconnecting && !(state == Vpn::Disconnected && m_connectionState == Vpn::Reconnecting)) {
+        ++m_wakeGeneration;
+        m_wakePending = false;
+    }
+#endif
     onConnectionStateChanged(state);
 
     if (state == Vpn::Disconnected && m_connectionState == Vpn::Reconnecting)
