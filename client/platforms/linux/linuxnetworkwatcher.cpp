@@ -6,6 +6,7 @@
 
 #include <QTimer>
 
+#include "daemon/daemon.h"
 #include "leakdetector.h"
 #include "linuxnetworkwatcherworker.h"
 #include "logger.h"
@@ -34,6 +35,8 @@ void LinuxNetworkWatcher::initialize() {
   logger.debug() << "initialize";
 
   m_worker = new LinuxNetworkWatcherWorker(&m_thread);
+  connect(Daemon::instance(), &Daemon::connected, m_worker, &LinuxNetworkWatcherWorker::tunnelConnected,
+          Qt::QueuedConnection);
 
   connect(this, &LinuxNetworkWatcher::checkDevicesInThread, m_worker,
           &LinuxNetworkWatcherWorker::checkDevices);
