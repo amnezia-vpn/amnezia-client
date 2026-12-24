@@ -8,6 +8,7 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QLocalSocket>
+#include <QPointer>
 
 #include "daemon.h"
 #include "leakdetector.h"
@@ -50,7 +51,8 @@ void DaemonLocalServerConnection::readData() {
 
   Q_ASSERT(m_socket);
 
-  while (true) {
+  const QPointer<DaemonLocalServerConnection> self(this);
+  while (self) {
     int pos = m_buffer.indexOf("\n");
     if (pos == -1) {
       QByteArray input = m_socket->readAll();
@@ -92,6 +94,9 @@ void DaemonLocalServerConnection::parseCommand(const QByteArray& data) {
 
   logger.debug() << "Command received:" << type;
 
+  // activate() and getStatus() can run a nested event loop that deletes this object.
+  const QPointer<DaemonLocalServerConnection> self(this);
+
   // It is expected that sometimes the client will request backend logs
   // before the first authentication. In these cases we just return empty
   // logs.
@@ -113,7 +118,9 @@ void DaemonLocalServerConnection::parseCommand(const QByteArray& data) {
 
     if (!Daemon::instance()->activate(config)) {
       logger.error() << "Failed to activate the interface";
-      emit disconnected();
+      if (self) {
+        emit disconnected();
+      }
     }
     return;
   }
@@ -125,6 +132,9 @@ void DaemonLocalServerConnection::parseCommand(const QByteArray& data) {
 
   if (type == "status") {
     QJsonObject obj = Daemon::instance()->getStatus();
+    if (!self) {
+      return;
+    }
     obj.insert("type", "status");
     write(obj);
     return;
