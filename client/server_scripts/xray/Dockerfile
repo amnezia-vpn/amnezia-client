@@ -1,9 +1,10 @@
-FROM alpine:3.15
+ARG XRAY_RELEASE="26.10.31"
+FROM ghcr.io/xtls/xray-core:${XRAY_RELEASE} AS xray
+
+FROM alpine:3.25
 LABEL maintainer="AmneziaVPN"
 
-ARG XRAY_RELEASE="v26.10.31"
-
-RUN apk add --no-cache curl unzip bash openssl netcat-openbsd dumb-init rng-tools xz
+RUN apk add --no-cache bash openssl netcat-openbsd dumb-init rng-tools xz
 RUN apk --update upgrade --no-cache
 
 RUN mkdir -p /opt/amnezia
@@ -12,19 +13,8 @@ RUN chmod a+x /opt/amnezia/start.sh
 
 RUN mkdir -p /opt/amnezia/xray
 
-RUN SERVER_ARCH=$(uname -m) && \
-  if [ "$SERVER_ARCH" = "x86_64" ]; then XRAY_ARCH="64"; \
-  elif [ "$SERVER_ARCH" = "i686" ]; then XRAY_ARCH="32"; \
-  elif [ "$SERVER_ARCH" = "aarch64" ]; then XRAY_ARCH="arm64-v8a"; \
-  elif [ "$SERVER_ARCH" = "armv8l" ]; then XRAY_ARCH="arm32-v7a"; \
-  elif [ "$SERVER_ARCH" = "armv7l" ]; then XRAY_ARCH="arm32-v7a"; \
-  elif [ "$SERVER_ARCH" = "armv6l" ]; then XRAY_ARCH="arm32-v6"; \
-  elif [ "$SERVER_ARCH" = "armv5tel" ]; then XRAY_ARCH="arm32-v5"; \
-  else echo "unsupported architecture: $SERVER_ARCH" >&2; exit 1; fi && \
-  curl -fsSL "https://github.com/XTLS/Xray-core/releases/download/${XRAY_RELEASE}/Xray-linux-${XRAY_ARCH}.zip" -o /root/xray.zip && \
-  unzip /root/xray.zip -d /usr/bin/ && \
-  chmod a+x /usr/bin/xray && \
-  rm /root/xray.zip
+COPY --from=xray /usr/local/bin/xray /usr/bin/xray
+COPY --from=xray /usr/local/share/xray/*.dat /usr/bin/
 
 # Tune network  
 RUN echo -e " \n\
