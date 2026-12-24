@@ -4099,8 +4099,8 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>在 Windows 上仅提供“列表中的应用不应通过 VPN 访问”模式</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>在 Windows 上，&quot;通过 VPN&quot; 模式不支持 IPsec (IKEv2)：在此模式下所有流量都会通过 VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>

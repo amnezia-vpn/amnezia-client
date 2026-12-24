@@ -502,9 +502,17 @@ void VpnConnection::appendSplitTunnelingConfig()
     if (m_appSettingsRepository->isAppsSplitTunnelingEnabled()) {
         appsRouteMode = m_appSettingsRepository->appsRouteMode();
 
-        auto apps = m_appSettingsRepository->vpnApps(appsRouteMode);
-        for (const auto &app : apps) {
-            appsJsonArray.append(app.appPath.isEmpty() ? app.packageName : app.appPath);
+        bool isAppsRouteModeSupported = true;
+#ifdef Q_OS_WIN
+        isAppsRouteModeSupported = appsRouteMode != amnezia::AppsRouteMode::VpnOnlyForwardApps
+                || protocolName != ProtocolUtils::protoToString(Proto::Ikev2);
+#endif
+
+        if (isAppsRouteModeSupported) {
+            auto apps = m_appSettingsRepository->vpnApps(appsRouteMode);
+            for (const auto &app : apps) {
+                appsJsonArray.append(app.appPath.isEmpty() ? app.packageName : app.appPath);
+            }
         }
 
         if (appsJsonArray.isEmpty()) {

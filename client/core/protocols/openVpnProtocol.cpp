@@ -11,7 +11,24 @@
 #include "openVpnProtocol.h"
 #include "core/utils/utilities.h"
 #include "core/protocols/protocolUtils.h"
+#include "core/utils/routeModes.h"
 #include "version.h"
+
+#include <QRegularExpression>
+
+#ifdef Q_OS_WIN
+namespace
+{
+    QString routeOnlyAppsThroughVpn(QString config)
+    {
+        config.remove(QRegularExpression("^redirect-gateway.*$", QRegularExpression::MultilineOption));
+        config.append("\nredirect-gateway ipv6 !ipv4 bypass-dhcp\n"
+                      "block-ipv6\n"
+                      "pull-filter ignore \"redirect-gateway\"\n");
+        return config;
+    }
+}
+#endif
 
 OpenVpnProtocol::OpenVpnProtocol(const QJsonObject &configuration, QObject *parent) : VpnProtocol(configuration, parent)
 {
@@ -54,6 +71,11 @@ void OpenVpnProtocol::cleanupResources()
         QRemoteObjectPendingReply<bool> reply = iface->disableKillSwitch();
         if (!reply.waitForFinished(1000) && !reply.returnValue()) {
             qWarning() << "OpenVpnProtocol::cleanupResources(): Failed to disable killswitch";
+        }
+
+        QRemoteObjectPendingReply<bool> disablePeerTraffic = iface->disablePeerTraffic();
+        if (!disablePeerTraffic.waitForFinished(1000) || !disablePeerTraffic.returnValue()) {
+            qWarning() << "OpenVpnProtocol::cleanupResources(): Failed to disable peer traffic";
         }
     });
 #endif
@@ -118,8 +140,17 @@ void OpenVpnProtocol::readOpenVpnConfiguration(const QJsonObject &configuration)
         m_configData = configuration;
         QJsonObject jConfig = configuration.value(ProtocolUtils::key_proto_config_data(Proto::OpenVpn)).toObject();
 
+        QString config = jConfig.value(configKey::config).toString();
+#ifdef Q_OS_WIN
+        m_vpnOnlyForwardApps = configuration.value(configKey::appSplitTunnelType).toInt()
+                == amnezia::AppsRouteMode::VpnOnlyForwardApps;
+        if (m_vpnOnlyForwardApps) {
+            config = routeOnlyAppsThroughVpn(config);
+        }
+#endif
+
         m_configFile.open();
-        m_configFile.write(jConfig.value(configKey::config).toString().toUtf8());
+        m_configFile.write(config.toUtf8());
         m_configFile.close();
         m_configFileName = m_configFile.fileName();
         qDebug().noquote() << QString("Set config data") << m_configFileName;
@@ -379,7 +410,8 @@ void OpenVpnProtocol::updateVpnGateway(const QString &line)
                         {
                             // killSwitch toggle
                             if (m_vpnLocalAddress == netInterfaces.at(i).addressEntries().at(j).ip().toString()) {
-                                if (QVariant(m_configData.value(configKey::killSwitchOption).toString()).toBool()) {
+                                if (QVariant(m_configData.value(configKey::killSwitchOption).toString()).toBool()
+                                    && !m_vpnOnlyForwardApps) {
                                     iface->enableKillSwitch(m_configData, netInterfaces.at(i).index());
                                 }
                                 m_configData.insert("vpnAdapterIndex", netInterfaces.at(i).index());

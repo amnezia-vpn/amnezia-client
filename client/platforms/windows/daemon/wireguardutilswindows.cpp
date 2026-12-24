@@ -89,6 +89,8 @@ QList<WireguardUtils::PeerStatus> WireguardUtilsWindows::getPeerStatus() {
 }
 
 bool WireguardUtilsWindows::addInterface(const InterfaceConfig& config) {
+  m_vpnOnlyForwardApps = !config.m_vpnEnabledApps.isEmpty();
+
   QStringList addresses;
   for (const IPAddress& ip : config.m_allowedIPAddressRanges) {
     addresses.append(ip.toString());
@@ -126,7 +128,7 @@ bool WireguardUtilsWindows::addInterface(const InterfaceConfig& config) {
   m_luid = luid.Value;
   m_routeMonitor = new WindowsRouteMonitor(luid.Value, this);
 
-  if (config.m_killSwitchEnabled) {
+  if (config.m_killSwitchEnabled && !m_vpnOnlyForwardApps) {
     // Enable the windows firewall
     NET_IFINDEX ifindex;
     ConvertInterfaceLuidToIndex(&luid, &ifindex);
@@ -154,7 +156,7 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
   QByteArray pskKey =
       QByteArray::fromBase64(qPrintable(config.m_serverPskKey));
 
-  if (config.m_killSwitchEnabled) {
+  if (config.m_killSwitchEnabled && !m_vpnOnlyForwardApps) {
     // Enable the windows firewall for this peer.
     m_firewall->enablePeerTraffic(config);
   }
@@ -255,7 +257,13 @@ void WireguardUtilsWindows::buildMibForwardRow(const IPAddress& prefix,
 }
 
 bool WireguardUtilsWindows::updateRoutePrefix(const IPAddress& prefix) {
-  if (m_routeMonitor && (prefix.prefixLength() == 0)) {
+  if (m_vpnOnlyForwardApps && (prefix.prefixLength() == 0)) {
+    // The split tunnel adds its own IPv4 default route with a metric that
+    // ordinary sockets never pick, so only the listed apps use the VPN.
+    if (prefix.type() == QAbstractSocket::IPv4Protocol) {
+      return true;
+    }
+  } else if (m_routeMonitor && (prefix.prefixLength() == 0)) {
     // If we are setting up a default route, instruct the route monitor to
     // capture traffic to all non-excluded destinations
     m_routeMonitor->setDetaultRouteCapture(true);

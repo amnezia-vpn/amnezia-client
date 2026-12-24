@@ -4099,8 +4099,8 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Windows पर केवल &quot;सूची के ऐप्स को VPN के माध्यम से पहुँच नहीं होनी चाहिए&quot; मोड उपलब्ध है</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>Windows पर &quot;VPN के माध्यम से&quot; मोड IPsec (IKEv2) के साथ काम नहीं करता: इस मोड में सारा ट्रैफ़िक VPN से होकर जाता है</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>

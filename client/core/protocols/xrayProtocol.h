@@ -27,6 +27,7 @@ private:
 
     QJsonObject m_xrayConfig;
     amnezia::RouteMode m_routeMode;
+    bool m_vpnOnlyForwardApps = false;
     QList<QHostAddress> m_dnsServers;
     QString m_remoteAddress;
 

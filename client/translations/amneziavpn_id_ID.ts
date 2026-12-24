@@ -4099,8 +4099,8 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Hanya mode &quot;Aplikasi dalam daftar tidak boleh memiliki akses melalui VPN&quot; yang tersedia di Windows</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>Di Windows, mode &quot;Melalui VPN&quot; tidak berfungsi dengan IPsec (IKEv2): dalam mode ini semua lalu lintas melewati VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>

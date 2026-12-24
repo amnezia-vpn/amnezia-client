@@ -4099,8 +4099,8 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Windows တွင် &apos;စာရင်းရှိ အပလီကေးရှင်းများသည် VPN မှတဆင့် ဝင်ရောက်ခွင့် မရှိရပါ&apos; စနစ်သာ ရရှိနိုင်ပါသည်</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>Windows တွင် &quot;VPN မှတစ်ဆင့်&quot; မုဒ်သည် IPsec (IKEv2) နှင့် အလုပ်မလုပ်ပါ။ ဤမုဒ်တွင် ဒေတာအသွားအလာအားလုံး VPN မှတစ်ဆင့် သွားပါသည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
