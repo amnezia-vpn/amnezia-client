@@ -14,7 +14,7 @@ RUN chmod a+x /opt/amnezia/start.sh
 RUN mkdir -p /opt/amnezia/xray
 
 COPY --from=xray /usr/local/bin/xray /usr/bin/xray
-COPY --from=xray /usr/local/share/xray/*.dat /usr/bin/
+COPY --from=xray /usr/local/share/xray/ /usr/local/share/xray/
 
 # Tune network  
 RUN echo -e " \n\
