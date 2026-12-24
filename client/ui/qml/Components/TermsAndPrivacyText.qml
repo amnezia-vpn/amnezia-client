@@ -8,8 +8,11 @@ import "../Controls2/TextTypes"
 CaptionTextType {
     id: root
 
-    property string termsUrl: ""
-    property string privacyUrl: ""
+    readonly property bool isAppStoreBuild: Qt.platform.os === "ios" || IsMacOsNeBuild
+    readonly property string termsUrl: root.isAppStoreBuild ? "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+                                                            : String(ApiServicesModel.getSelectedServiceData("termsOfUseUrl"))
+    readonly property string privacyUrl: root.isAppStoreBuild ? LanguageUiController.getCurrentSiteUrl("policy")
+                                                              : String(ApiServicesModel.getSelectedServiceData("privacyPolicyUrl"))
 
     Layout.fillWidth: true
 

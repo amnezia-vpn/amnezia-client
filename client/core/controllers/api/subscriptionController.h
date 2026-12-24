@@ -44,6 +44,15 @@ public:
                                       CaptchaInfo &captchaInfo);
     ErrorCode importTrialFromGateway(const QString &userCountryCode, const QString &serviceType,
                                      const QString &serviceProtocol, const QString &email);
+    ErrorCode requestEmailCode(const QString &email, const QString &userCountryCode, const QString &idempotencyKey,
+                               const QString &captchaId, const QString &captchaSolution, bool refreshCaptcha,
+                               CaptchaInfo &captchaInfo, int &retryAfterSec);
+    ErrorCode consumeEmailCode(const QString &email, const QString &code, const QString &userCountryCode,
+                               const QString &idempotencyKey, QString &accessToken, int &retryAfterSec);
+    ErrorCode importFreeAccountFromGateway(const QString &userCountryCode, const QString &serviceType,
+                                           const QString &accessToken, const QString &captchaId,
+                                           const QString &captchaSolution, CaptchaInfo &captchaInfo,
+                                           const QString &bindServerId, QString &serverId);
 
     ErrorCode fetchServiceConfig(const QString &serverId, const QString &serviceProtocol, QJsonObject &serverConfigJson);
 
@@ -77,6 +86,7 @@ public:
     QStringList availableProtocols(const QString &serverId) const;
 
     ErrorCode getAccountInfo(const QString &serverId, QJsonObject &accountInfo);
+    ErrorCode getInfo(const QString &serverId, QJsonObject &info);
     QFuture<QPair<ErrorCode, QString>> getRenewalLink(const QString &serverId);
 
     ErrorCode resolveImportServiceCaptcha(const QString &userCountryCode, const QString &serviceType,
@@ -110,6 +120,7 @@ private:
     ErrorCode applyImportedServiceConfig(const QString &userCountryCode, const QString &serviceType,
                                          const QString &serviceProtocol, const ProtocolData &protocolData,
                                          const QByteArray &responseBody);
+    ErrorCode applyFreeAccountConfig(const QByteArray &responseBody, const QString &bindServerId, QString &serverId);
     void markSubscriptionExpiredByServer(const QString &serverId, const ApiV2ServerConfig &apiV2);
     void updateApiConfigInJson(QJsonObject &serverConfigJson, const QString &serviceType,
                                 const QString &serviceProtocol, const QString &userCountryCode,
