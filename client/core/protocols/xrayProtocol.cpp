@@ -84,6 +84,18 @@ ErrorCode XrayProtocol::start()
     m_socksPassword = creds.password;
     m_socksPort = creds.port;
 
+    amnezia::serialization::outbounds::FlattenServerSettings(m_xrayConfig);
+
+#ifdef Q_OS_LINUX
+    QStringList dnsServers;
+    for (const QHostAddress &dnsServer : std::as_const(m_dnsServers)) {
+        if (!dnsServer.isNull()) {
+            dnsServers.append(dnsServer.toString());
+        }
+    }
+    amnezia::serialization::dns::RouteSocksDnsToBuiltinResolver(m_xrayConfig, dnsServers);
+#endif
+
     QString xrayConfigStr = QJsonDocument(m_xrayConfig).toJson(QJsonDocument::Compact);
     if (xrayConfigStr.isEmpty()) {
         qCritical() << "Xray config is empty";

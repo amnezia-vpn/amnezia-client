@@ -33,6 +33,7 @@
 #include <QString>
 #include <QJsonObject>
 #include <QList>
+#include <QStringList>
 #include "3rd/QJsonStruct/QJsonIO.hpp"
 #include "transfer.h"
 #include "serialization.h"
@@ -116,6 +117,45 @@ QJsonObject GenerateTrojanServerOUT(const QString &address, int port, const QStr
     QJsonObject root;
     JADD(address, port, password)
     return root;
+}
+
+void FlattenServerSettings(QJsonObject &xrayConfig)
+{
+    static const QStringList serverListProtocols = { "trojan", "shadowsocks", "socks", "http" };
+
+    QJsonArray outbounds = xrayConfig.value("outbounds").toArray();
+    for (int i = 0; i < outbounds.size(); ++i) {
+        QJsonObject outbound = outbounds.at(i).toObject();
+        QJsonObject settings = outbound.value("settings").toObject();
+
+        QString listKey;
+        if (settings.contains("vnext")) {
+            listKey = QStringLiteral("vnext");
+        } else if (settings.contains("servers") && serverListProtocols.contains(outbound.value("protocol").toString())) {
+            listKey = QStringLiteral("servers");
+        } else {
+            continue;
+        }
+
+        const QJsonArray servers = settings.take(listKey).toArray();
+        QJsonObject server = servers.isEmpty() ? QJsonObject() : servers.at(0).toObject();
+        const QJsonArray users = server.take("users").toArray();
+        const QJsonObject user = users.isEmpty() ? QJsonObject() : users.at(0).toObject();
+
+        for (auto it = server.constBegin(); it != server.constEnd(); ++it) {
+            settings.insert(it.key(), it.value());
+        }
+        for (auto it = user.constBegin(); it != user.constEnd(); ++it) {
+            settings.insert(it.key(), it.value());
+        }
+
+        outbound["settings"] = settings;
+        outbounds[i] = outbound;
+    }
+
+    if (!outbounds.isEmpty()) {
+        xrayConfig["outbounds"] = outbounds;
+    }
 }
 
 } // namespace amnezia::serialization::outbounds

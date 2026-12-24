@@ -952,6 +952,8 @@ QStringList XrayConfigModel::validationErrors() const
         if (!isValidSni(srv.sni)) {
             errs << tr("SNI: enter a valid IP address or domain name");
         }
+    } else {
+        errs << tr("Security: select TLS or REALITY. mKCP supports only TLS");
     }
 
     if (srv.transport == QLatin1String("xhttp")) {
