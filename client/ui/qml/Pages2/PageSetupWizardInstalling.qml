@@ -31,14 +31,15 @@ PageType {
 
         function onInstallContainerFinished(finishedMessage, isServiceInstall) {
             PageController.closePage() // close installing page
+            var isInstalledFromEasySetup = stackView.currentItem.objectName === PageController.getPagePath(PageEnum.PageSetupWizardEasy)
             PageController.closePage() // close protocol settings page
 
-            if (stackView.currentItem.objectName === PageController.getPagePath(PageEnum.PageHome)) {
+            if (!isInstalledFromEasySetup && stackView.currentItem.objectName === PageController.getPagePath(PageEnum.PageHome)) {
                 PageController.restorePageHomeState(true)
             }
 
             if (stackView.currentItem.objectName === PageController.getPagePath(PageEnum.PageSetupWizardProtocols)) {
-                PageController.goToPage(PageEnum.PageHome)
+                PageController.goToPageHome()
             }
 
             PageController.showNotificationMessage(finishedMessage)
