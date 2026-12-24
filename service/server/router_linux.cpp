@@ -193,8 +193,8 @@ bool RouterLinux::createTun(const QString &dev, const QString &subnet) {
     QProcess process;
     QStringList commands;
 
-    commands << "ip" << "tuntap" << "add" << "mode" << "tun" << "dev" << dev;
-    process.start("sudo", commands);
+    commands << "tuntap" << "add" << "mode" << "tun" << "dev" << dev;
+    process.start("ip", commands);
     if (!process.waitForStarted(1000))
     {
         qDebug().noquote() << "Could not start adding tun device!\n";
@@ -207,8 +207,8 @@ bool RouterLinux::createTun(const QString &dev, const QString &subnet) {
     }
     commands.clear();
 
-    commands << "ip" << "addr" << "add" << QString("%1/24").arg(subnet) << "dev" << dev;
-    process.start("sudo", commands);
+    commands << "addr" << "add" << QString("%1/24").arg(subnet) << "dev" << dev;
+    process.start("ip", commands);
     if (!process.waitForStarted(1000))
     {
         qDebug().noquote() << "Could not start adding a subnet for tun device!\n";
@@ -221,8 +221,8 @@ bool RouterLinux::createTun(const QString &dev, const QString &subnet) {
     }
     commands.clear();
 
-    commands << "ip" << "link" << "set" << "dev" << dev << "up";
-    process.start("sudo", commands);
+    commands << "link" << "set" << "dev" << dev << "up";
+    process.start("ip", commands);
     if (!process.waitForStarted(1000))
     {
         qDebug().noquote() << "Could not start link set for tun device!\n";
@@ -285,76 +285,38 @@ bool RouterLinux::restoreResolvers() {
     return m_dnsUtil->restoreResolvers();
 }
 
+// Write procfs directly. sudo resolves the local host name and can block after the tunnel takes over DNS.
+static bool setIpv6Disabled(bool disabled)
+{
+    // The kernel creates neither file when IPv6 is off at boot. One missing file is not enough proof.
+    if (!QFileInfo::exists("/proc/net/if_inet6") && !QFileInfo::exists("/proc/sys/net/ipv6/conf/all/disable_ipv6"))
+        return true;
+
+    const QByteArray value = disabled ? "1" : "0";
+    for (const QString scope : { "all", "default" }) {
+        QFile setting("/proc/sys/net/ipv6/conf/" + scope + "/disable_ipv6");
+        if (!setting.open(QIODevice::ReadWrite | QIODevice::Unbuffered)
+            || setting.write(value) != value.size() || !setting.seek(0)
+            || setting.readAll().trimmed() != value) {
+            qWarning() << "Could not write" << setting.fileName() << setting.errorString();
+            return false;
+        }
+    }
+    return true;
+}
+
 bool RouterLinux::StartRoutingIpv6()
 {
-    QProcess process;
-    QStringList commands;
-
-    commands << "sysctl" << "-w" << "net.ipv6.conf.all.disable_ipv6=0";
-    process.start("sudo", commands);
-    if (!process.waitForStarted(1000))
-    {
-        qDebug().noquote() << "Could not start activate ipv6\n";
+    if (!setIpv6Disabled(false))
         return false;
-    }
-    else if (!process.waitForFinished(2000))
-    {
-        qDebug().noquote() << "Could not activate ipv6\n";
-        return false;
-    }
-    commands.clear();
-
-    commands << "sysctl" << "-w" << "net.ipv6.conf.default.disable_ipv6=0";
-    process.start("sudo", commands);
-    if (!process.waitForStarted(1000))
-    {
-        qDebug().noquote() << "Could not start activate ipv6\n";
-        return false;
-    }
-    else if (!process.waitForFinished(2000))
-    {
-        qDebug().noquote() << "Could not activate ipv6\n";
-        return false;
-    }
-    commands.clear();
-
     qDebug().noquote() << "StartRoutingIpv6 OK";
     return true;
 }
 
 bool RouterLinux::StopRoutingIpv6()
 {
-    QProcess process;
-    QStringList commands;
-
-    commands << "sysctl" << "-w" << "net.ipv6.conf.all.disable_ipv6=1";
-    process.start("sudo", commands);
-    if (!process.waitForStarted(1000))
-    {
-        qDebug().noquote() << "Could not start disable ipv6\n";
+    if (!setIpv6Disabled(true))
         return false;
-    }
-    else if (!process.waitForFinished(2000))
-    {
-        qDebug().noquote() << "Could not disable ipv6\n";
-        return false;
-    }
-    commands.clear();
-
-    commands << "sysctl" << "-w" << "net.ipv6.conf.default.disable_ipv6=1";
-    process.start("sudo", commands);
-    if (!process.waitForStarted(1000))
-    {
-        qDebug().noquote() << "Could not start disable ipv6\n";
-        return false;
-    }
-    else if (!process.waitForFinished(2000))
-    {
-        qDebug().noquote() << "Could not disable ipv6\n";
-        return false;
-    }
-    commands.clear();
-
     qDebug().noquote() << "StopRoutingIpv6 OK";
     return true;
 }
