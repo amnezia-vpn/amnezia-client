@@ -4099,8 +4099,8 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Windows에서는 &quot;목록의 앱은 VPN을 통해 접속하지 않음&quot; 모드만 사용할 수 있습니다</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>Windows에서 &quot;VPN 경유&quot; 모드는 IPsec (IKEv2)에서 작동하지 않습니다. 이 모드에서는 모든 트래픽이 VPN을 통해 전송됩니다</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>

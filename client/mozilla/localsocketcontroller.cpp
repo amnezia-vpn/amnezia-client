@@ -29,6 +29,7 @@
 #include "core/protocols/protocolUtils.h"
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/constants/protocolConstants.h"
+#include "core/utils/routeModes.h"
 
 // How many times do we try to reconnect.
 constexpr int MAX_CONNECTION_RETRY = 10;
@@ -128,7 +129,8 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   int splitTunnelType = rawConfig.value("splitTunnelType").toInt();
   QJsonArray splitTunnelSites = rawConfig.value("splitTunnelSites").toArray();
 
-  int appSplitTunnelType = rawConfig.value(amnezia::configKey::appSplitTunnelType).toInt();
+  const bool vpnOnlyForwardApps = rawConfig.value(amnezia::configKey::appSplitTunnelType).toInt()
+          == amnezia::AppsRouteMode::VpnOnlyForwardApps;
   QJsonArray splitTunnelApps = rawConfig.value(amnezia::configKey::splitTunnelApps).toArray();
   QJsonArray allowedDns = rawConfig.value(amnezia::configKey::allowedDnsServers).toArray();
 
@@ -211,6 +213,20 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
           range_ipv6.insert("range", 0);
           range_ipv6.insert("isIpv6", true);
           jsAllowedIPAddesses.append(range_ipv6);
+
+          if (vpnOnlyForwardApps) {
+              for (const QString &dns : { json.value("primaryDnsServer").toString(),
+                                          json.value("secondaryDnsServer").toString() }) {
+                  if (dns.isEmpty()) {
+                      continue;
+                  }
+                  QJsonObject range;
+                  range.insert("address", dns);
+                  range.insert("range", 32);
+                  range.insert("isIpv6", false);
+                  jsAllowedIPAddesses.append(range);
+              }
+          }
       }
 
       if (splitTunnelType == 1) {
@@ -246,7 +262,7 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
 
   json.insert("excludedAddresses", jsExcludedAddresses);
 
-  json.insert("vpnDisabledApps", splitTunnelApps);
+  json.insert(vpnOnlyForwardApps ? "vpnEnabledApps" : "vpnDisabledApps", splitTunnelApps);
 
   json.insert("allowedDnsServers", allowedDns);
 

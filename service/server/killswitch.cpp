@@ -10,6 +10,7 @@
 #include "../client/core/protocols/protocolUtils.h"
 #include "../client/core/utils/constants/configKeys.h"
 #include "../client/core/utils/constants/protocolConstants.h"
+#include "../client/core/utils/routeModes.h"
 #include "qjsonarray.h"
 #include "version.h"
 
@@ -272,11 +273,14 @@ bool KillSwitch::enablePeerTraffic(const QJsonObject &configStr) {
         }
     }
 
+    const bool vpnOnlyForwardApps = configStr.value(amnezia::configKey::appSplitTunnelType).toInt()
+            == amnezia::AppsRouteMode::VpnOnlyForwardApps;
+    QStringList &splitApps = vpnOnlyForwardApps ? config.m_vpnEnabledApps : config.m_vpnDisabledApps;
     for (const QJsonValue &i : configStr.value(amnezia::configKey::splitTunnelApps).toArray()) {
         if (!i.isString()) {
             break;
         }
-        config.m_vpnDisabledApps.append(i.toString());
+        splitApps.append(i.toString());
     }
 
     for (auto dns : configStr.value(amnezia::configKey::allowedDnsServers).toArray()) {
@@ -287,12 +291,19 @@ bool KillSwitch::enablePeerTraffic(const QJsonObject &configStr) {
     }
 
     // killSwitch toggle
-    if (QVariant(configStr.value(amnezia::configKey::killSwitchOption).toString()).toBool()) {
+    if (QVariant(configStr.value(amnezia::configKey::killSwitchOption).toString()).toBool() && !vpnOnlyForwardApps) {
         WindowsFirewall::create(this)->enablePeerTraffic(config);
     }
 
     WindowsDaemon::instance()->prepareActivation(config, inetAdapterIndex);
     WindowsDaemon::instance()->activateSplitTunnel(config, vpnAdapterIndex);
+#endif
+    return true;
+}
+
+bool KillSwitch::disablePeerTraffic() {
+#ifdef Q_OS_WIN
+    WindowsDaemon::instance()->deactivateSplitTunnel();
 #endif
     return true;
 }

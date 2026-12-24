@@ -4,6 +4,7 @@
 
 #include "windowsdaemon.h"
 
+#include <iphlpapi.h>
 #include <Windows.h>
 #include <qassert.h>
 
@@ -22,13 +23,33 @@
 #include "logger.h"
 #include "platforms/windows/daemon/windowsfirewall.h"
 #include "platforms/windows/daemon/windowssplittunnel.h"
+#include "platforms/windows/windowscommons.h"
 #include "windowsfirewall.h"
 
 #include "core/utils/networkUtilities.h"
 
 namespace {
 Logger logger("WindowsDaemon");
+
+// Never wins for ordinary sockets, so only the sockets the split tunnel
+// driver binds to the VPN address leave through it.
+constexpr ULONG VPN_FALLBACK_ROUTE_METRIC = 9000;
+
+MIB_IPFORWARD_ROW2 vpnFallbackRoute(int vpnAdapterIndex, const QString& nextHop) {
+  MIB_IPFORWARD_ROW2 route;
+  InitializeIpForwardEntry(&route);
+  route.InterfaceIndex = vpnAdapterIndex;
+  route.DestinationPrefix.Prefix.si_family = AF_INET;
+  route.DestinationPrefix.PrefixLength = 0;
+  route.NextHop.si_family = AF_INET;
+  if (!nextHop.isEmpty()) {
+    InetPtonA(AF_INET, qPrintable(nextHop), &route.NextHop.Ipv4.sin_addr);
+  }
+  route.Metric = VPN_FALLBACK_ROUTE_METRIC;
+  route.Protocol = MIB_IPPROTO_NETMGMT;
+  return route;
 }
+}  // namespace
 
 WindowsDaemon::WindowsDaemon() : Daemon(nullptr) {
   MZ_COUNT_CTOR(WindowsDaemon);
@@ -62,73 +83,87 @@ void WindowsDaemon::prepareActivation(const InterfaceConfig& config, int inetAda
 }
 
 void WindowsDaemon::activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex) {
-    if (m_splitTunnelManager == nullptr) {
-        if (config.m_vpnDisabledApps.length() > 0) {
-            logger.error() << "Split tunnel manager is not initialized";
-            emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
-        }
-        return;
-    }
+  applySplitTunnel(config, vpnAdapterIndex, config.m_serverIpv4Gateway);
+}
 
-  if (config.m_vpnDisabledApps.length() > 0) {
-      if (!m_splitTunnelManager->start(m_inetAdapterIndex, vpnAdapterIndex)) {
-          logger.error() << "Failed to start split tunnel";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-          return;
-      }
-      if (!m_splitTunnelManager->excludeApps(config.m_vpnDisabledApps)) {
-          logger.error() << "Failed to apply split tunnel app exclusions";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_EXCLUDE_FAILURE);
-          return;
-      }
-      if (!m_splitTunnelManager->isRunning()) {
-          logger.error() << "Split tunnel did not reach running state";
-          emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-      }
-  } else {
-      m_splitTunnelManager->stop();
+bool WindowsDaemon::applySplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex,
+                                     const QString& vpnGateway) {
+  const bool vpnOnlyForwardApps = !config.m_vpnEnabledApps.isEmpty();
+  const QStringList& apps = vpnOnlyForwardApps ? config.m_vpnEnabledApps : config.m_vpnDisabledApps;
+
+  if (m_splitTunnelManager == nullptr) {
+    if (apps.isEmpty()) {
+      return true;
+    }
+    // The Client has sent us a list of disabled apps, but we failed
+    // to init the the split tunnel driver.
+    // So let the client know this was not possible
+    logger.error() << "Split tunnel manager is not initialized";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
+    return false;
   }
+
+  if (apps.isEmpty()) {
+    deactivateSplitTunnel();
+    return true;
+  }
+  if (!m_splitTunnelManager->start(m_inetAdapterIndex, vpnAdapterIndex, vpnOnlyForwardApps)) {
+    logger.error() << "Failed to start split tunnel";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
+    return false;
+  }
+  if (!m_splitTunnelManager->setApps(apps)) {
+    logger.error() << "Failed to apply split tunnel app rules";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_EXCLUDE_FAILURE);
+    return false;
+  }
+  if (!m_splitTunnelManager->isRunning()) {
+    logger.error() << "Split tunnel did not reach running state";
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
+    return false;
+  }
+  if (vpnOnlyForwardApps && !addVpnFallbackRoute(vpnAdapterIndex, vpnGateway)) {
+    emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
+    return false;
+  }
+  return true;
+}
+
+void WindowsDaemon::deactivateSplitTunnel() {
+  if (m_splitTunnelManager) {
+    m_splitTunnelManager->stop();
+  }
+  deleteVpnFallbackRoute();
+}
+
+bool WindowsDaemon::addVpnFallbackRoute(int vpnAdapterIndex, const QString& vpnGateway) {
+  MIB_IPFORWARD_ROW2 route = vpnFallbackRoute(vpnAdapterIndex, vpnGateway);
+  const DWORD result = CreateIpForwardEntry2(&route);
+  if (result != NO_ERROR && result != ERROR_OBJECT_ALREADY_EXISTS) {
+    logger.error() << "Failed to create VPN fallback route, result:" << result;
+    return false;
+  }
+  m_vpnFallbackRoute = route;
+  return true;
+}
+
+void WindowsDaemon::deleteVpnFallbackRoute() {
+  if (!m_vpnFallbackRoute) {
+    return;
+  }
+  const DWORD result = DeleteIpForwardEntry2(&*m_vpnFallbackRoute);
+  if (result != NO_ERROR && result != ERROR_NOT_FOUND) {
+    logger.warning() << "Failed to delete VPN fallback route, result:" << result;
+  }
+  m_vpnFallbackRoute.reset();
 }
 
 bool WindowsDaemon::run(Op op, const InterfaceConfig& config) {
-  if (!m_splitTunnelManager) {
-    if (config.m_vpnDisabledApps.length() > 0) {
-      // The Client has sent us a list of disabled apps, but we failed
-      // to init the the split tunnel driver.
-      // So let the client know this was not possible
-      logger.error() << "Split tunnel manager is not initialized";
-      emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_INIT_FAILURE);
-      return false;
-    }
-    return true;
-  }
-
   if (op == Down) {
-    m_splitTunnelManager->stop();
+    deactivateSplitTunnel();
     return true;
   }
-  if (config.m_vpnDisabledApps.length() > 0) {
-    if (!m_splitTunnelManager->start(m_inetAdapterIndex)) {
-      logger.error() << "Split tunnel start failed";
-      emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-      return false;
-    };
-    if (!m_splitTunnelManager->excludeApps(config.m_vpnDisabledApps)) {
-      logger.error() << "Split tunnel app exclusion failed";
-      emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_EXCLUDE_FAILURE);
-      return false;
-    };
-    // Now the driver should be running (State == 4)
-    if (!m_splitTunnelManager->isRunning()) {
-      logger.error() << "Split tunnel did not reach running state";
-      emit backendFailure(DaemonError::ERROR_SPLIT_TUNNEL_START_FAILURE);
-      return false;
-    }
-    return true;
-  }
-  m_splitTunnelManager->stop();
-
-  return true;
+  return applySplitTunnel(config, WindowsCommons::VPNAdapterIndex(), {});
 }
 
 void WindowsDaemon::monitorBackendFailure() {
