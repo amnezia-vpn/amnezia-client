@@ -5,6 +5,7 @@
 #ifndef LINUXNETWORKWATCHERWORKER_H
 #define LINUXNETWORKWATCHERWORKER_H
 
+#include <QDBusUnixFileDescriptor>
 #include <QMap>
 #include <QObject>
 #include <QVariant>
@@ -28,8 +29,9 @@ class LinuxNetworkWatcherWorker final : public QObject {
 
  public slots:
   void initialize();
+  void tunnelConnected();
 
- private slots:
+  private slots:
   void propertyChanged(QString interface, QVariantMap properties,
                        QStringList list);
   void NMStateChanged(quint32 state);
@@ -39,6 +41,25 @@ class LinuxNetworkWatcherWorker final : public QObject {
   // initialization. When a property of them changes, we check if the access
   // point is active and unsecure.
   QStringList m_devicePaths;
+  void rememberGlobalPath(bool connected = false);
+  struct MetricCycle {
+    QMap<QByteArray, QPair<int, quint32>> pending;
+    QList<qint64> metrics;
+    int events = 0;
+    int increaseEvents = 2;
+    QByteArray tentativeUla;
+    bool siteSeen = false;
+    bool allowLocalAddress = false;
+    bool allowLocalPrefix = false;
+    bool readChanges(const QDBusUnixFileDescriptor &monitor, bool newSite = false, bool expectLocal = false);
+  };
+  MetricCycle m_cycle;
+  QList<qint64> m_defaultMetrics;
+  QDBusUnixFileDescriptor m_routeMonitor;
+  QStringList m_globalInterfaces;
+  QStringList m_siteInterfaces;
+  quint64 m_generation = 0;
+  quint32 m_previousState = 0;
 };
 
 #endif  // LINUXNETWORKWATCHERWORKER_H
