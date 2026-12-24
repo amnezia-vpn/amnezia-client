@@ -172,10 +172,10 @@ void OpenVpnProtocol::updateRouteGateway(QString line)
             m_routeGateway = params.at(3);
         }
     } else {
-        line = line.split("ROUTE_GATEWAY", Qt::SkipEmptyParts).at(1);
+        line = line.section("ROUTE_GATEWAY", 1, 1);
         if (!line.contains("/"))
             return;
-        m_routeGateway = line.split("/", Qt::SkipEmptyParts).first();
+        m_routeGateway = line.section("/", 0, 0);
         m_routeGateway.replace(" ", "");
     }
     qDebug() << "Set VPN route gateway" << m_routeGateway;
@@ -350,6 +350,8 @@ void OpenVpnProtocol::onReadyReadDataFromManagementServer()
 
             beg += sizeof(">BYTECOUNT:") - 1;
             QList<QByteArray> count = data.mid(beg, end - beg + 1).split(',');
+            if (count.size() < 2)
+                continue;
 
             quint64 r = static_cast<quint64>(count.at(0).trimmed().toULongLong());
             quint64 s = static_cast<quint64>(count.at(1).trimmed().toULongLong());
