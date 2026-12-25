@@ -5,11 +5,13 @@ import QtQuick.Layouts
 import Style 1.0
 
 import "../Controls2"
+import "../Controls2/TextTypes"
 import "../Config"
 
 SheetType {
     id: root
 
+    property string headerText
     property string defaultName
 
     signal saveRequested(string name)
@@ -33,6 +35,13 @@ SheetType {
         anchors.rightMargin: 16
 
         spacing: 16
+
+        H2TextType {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 8
+
+            text: root.headerText
+        }
 
         TextFieldType {
             id: nameField

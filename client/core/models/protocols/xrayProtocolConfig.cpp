@@ -288,6 +288,9 @@ QJsonObject XrayServerConfig::toJson() const
     if (!site.isEmpty()) {
         obj[configKey::site] = site;
     }
+    if (!domain.isEmpty()) {
+        obj[configKey::xrayDomain] = domain;
+    }
 
     if (isThirdPartyConfig) {
         obj[configKey::isThirdPartyConfig] = isThirdPartyConfig;
@@ -344,6 +347,7 @@ XrayServerConfig XrayServerConfig::fromJson(const QJsonObject &json)
     c.transportProto = json.value(configKey::transportProto).toString();
     c.subnetAddress = json.value(configKey::subnetAddress).toString();
     c.site = json.value(configKey::site).toString();
+    c.domain = json.value(configKey::xrayDomain).toString();
     c.isThirdPartyConfig = json.value(configKey::isThirdPartyConfig).toBool(false);
     c.settingsVersion = json.value(configKey::xraySettingsVersion).toInt(0);
 
@@ -541,6 +545,16 @@ namespace xrayEffective
                                                  : QString::fromLatin1(protocols::xray::defaultRealityFingerprint);
     }
 
+    QString clientFingerprint(const XrayServerConfig &srv)
+    {
+        const QString fingerprint = srv.fingerprint.trimmed().isEmpty()
+                ? QString::fromLatin1(protocols::xray::defaultFingerprint)
+                : srv.fingerprint.trimmed().toLower();
+        const bool replaceUnsupported =
+                !srv.isThirdPartyConfig && security(srv) == QLatin1String(protocols::xray::securityReality);
+        return replaceUnsupported ? realityFingerprint(fingerprint) : fingerprint;
+    }
+
     QString realityServerName(const XrayServerConfig &srv)
     {
         const QString sniEff = srv.sni.trimmed();
@@ -622,8 +636,7 @@ QJsonObject XrayServerConfig::streamSettingsJson(XrayStreamSide side) const
     namespace px = protocols::xray;
 
     const bool clientSide = side == XrayStreamSide::Client;
-    const QString fingerprintEff = fingerprint.trimmed().isEmpty() ? QString::fromLatin1(px::defaultFingerprint)
-                                                                   : fingerprint.trimmed().toLower();
+    const QString fingerprintEff = xrayEffective::clientFingerprint(*this);
 
     QJsonObject streamSettings;
     streamSettings[px::network] = xrayEffective::network(*this);
@@ -651,8 +664,7 @@ QJsonObject XrayServerConfig::streamSettingsJson(XrayStreamSide side) const
 
     if (clientSide && securityEff == QLatin1String(px::securityReality)) {
         QJsonObject realitySettings;
-        realitySettings[px::fingerprint] =
-                isThirdPartyConfig ? fingerprintEff : xrayEffective::realityFingerprint(fingerprintEff);
+        realitySettings[px::fingerprint] = fingerprintEff;
         realitySettings[px::serverName] = xrayEffective::realityServerName(*this);
         streamSettings[px::realitySettings] = realitySettings;
     }
@@ -1129,9 +1141,13 @@ namespace
             parseIntRange(xhttpObj.value(px::scStreamUpServerSecs), srv.xhttp.scStreamUpServerSecsMin,
                           srv.xhttp.scStreamUpServerSecsMax);
 
+            srv.xhttp.xPadding.obfsMode = false;
             if (xhttpObj.contains(px::xPaddingObfsMode) || xhttpObj.contains(px::xPaddingKey)
                 || xhttpObj.contains(px::xPaddingBytes)) {
                 readPaddingFromObject(xhttpObj, srv.xhttp.xPadding);
+                if (srv.xhttp.xPadding.obfsMode && srv.xhttp.xPadding.placement.isEmpty()) {
+                    srv.xhttp.xPadding.placement = QStringLiteral("Query in header");
+                }
             } else if (xhttpObj.value(px::legacyXPaddingBlock).isObject()) {
                 const QJsonObject nested = xhttpObj.value(px::legacyXPaddingBlock).toObject();
                 if (!nested.isEmpty()) {
@@ -1212,15 +1228,39 @@ QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs 
     QJsonObject serverJson;
     serverJson[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
     serverJson[px::inbounds] = QJsonArray { inbound };
+    serverJson[px::outbounds] = withAmneziaDnsAllowed({});
+
+    return serverJson;
+}
+
+QJsonArray XrayServerConfig::withAmneziaDnsAllowed(QJsonArray outbounds)
+{
+    namespace px = protocols::xray;
+
     const QJsonObject allowAmneziaDns { { px::action, px::actionAllow },
                                         { px::network, px::networkTcpUdp },
                                         { px::port, px::dnsPort },
                                         { px::ip, QJsonArray { protocols::dns::amneziaDnsIp } } };
-    const QJsonObject freedomSettings { { px::finalRules, QJsonArray { allowAmneziaDns } } };
-    serverJson[px::outbounds] =
-            QJsonArray { QJsonObject { { px::protocol, px::protocolFreedom }, { px::settings, freedomSettings } } };
 
-    return serverJson;
+    if (outbounds.isEmpty()) {
+        outbounds.append(QJsonObject { { px::protocol, px::protocolFreedom } });
+    }
+    for (int i = 0; i < outbounds.size(); ++i) {
+        QJsonObject outbound = outbounds[i].toObject();
+        if (outbound.value(px::protocol).toString() != QLatin1String(px::protocolFreedom)) {
+            continue;
+        }
+        QJsonObject settings = outbound.value(px::settings).toObject();
+        QJsonArray finalRules = settings.value(px::finalRules).toArray();
+        if (finalRules.contains(allowAmneziaDns)) {
+            continue;
+        }
+        finalRules.prepend(allowAmneziaDns);
+        settings[px::finalRules] = finalRules;
+        outbound[px::settings] = settings;
+        outbounds[i] = outbound;
+    }
+    return outbounds;
 }
 
 XrayServerJsonStatus XrayServerConfig::fromServerInboundJson(const QJsonObject &serverJson,
@@ -1231,12 +1271,10 @@ XrayServerJsonStatus XrayServerConfig::fromServerInboundJson(const QJsonObject &
     if (!serverJson.contains(px::inbounds)) {
         return XrayServerJsonStatus::MissingInbounds;
     }
-    const QJsonArray inbounds = serverJson.value(px::inbounds).toArray();
-    if (inbounds.isEmpty()) {
-        return XrayServerJsonStatus::EmptyInbounds;
+    const QJsonObject inbound = xrayInbound::inboundFromServerJson(serverJson);
+    if (inbound.isEmpty()) {
+        return XrayServerJsonStatus::MissingVlessInbound;
     }
-
-    const QJsonObject inbound = inbounds[0].toObject();
     if (!inbound.contains(px::streamSettings)) {
         return XrayServerJsonStatus::MissingStreamSettings;
     }
@@ -1249,6 +1287,9 @@ XrayServerJsonStatus XrayServerConfig::fromServerInboundJson(const QJsonObject &
     }
 
     applyStreamSettingsFromJson(streamSettings, srv);
+    if (srv.security == QLatin1String(px::securityTls)) {
+        srv.domain = srv.sni;
+    }
 
     if (inbound.contains(px::settings)) {
         const QJsonArray clients = inbound.value(px::settings).toObject().value(px::clients).toArray();
@@ -1267,11 +1308,7 @@ QJsonArray XrayServerConfig::clientsFromServerInboundJson(const QJsonObject &ser
 {
     namespace px = protocols::xray;
 
-    const QJsonArray inbounds = serverJson.value(px::inbounds).toArray();
-    if (inbounds.isEmpty()) {
-        return {};
-    }
-    return inbounds[0].toObject().value(px::settings).toObject().value(px::clients).toArray();
+    return xrayInbound::inboundFromServerJson(serverJson).value(px::settings).toObject().value(px::clients).toArray();
 }
 
 XrayServerJsonStatus XrayServerConfig::setClientsInServerInboundJson(QJsonObject &serverJson,
@@ -1283,11 +1320,12 @@ XrayServerJsonStatus XrayServerConfig::setClientsInServerInboundJson(QJsonObject
         return XrayServerJsonStatus::MissingInbounds;
     }
     QJsonArray inbounds = serverJson.value(px::inbounds).toArray();
-    if (inbounds.isEmpty()) {
-        return XrayServerJsonStatus::EmptyInbounds;
+    const int index = xrayInbound::vlessInboundIndex(inbounds);
+    if (index < 0) {
+        return XrayServerJsonStatus::MissingVlessInbound;
     }
 
-    QJsonObject inbound = inbounds[0].toObject();
+    QJsonObject inbound = inbounds[index].toObject();
     if (!inbound.contains(px::settings)) {
         return XrayServerJsonStatus::MissingSettings;
     }
@@ -1295,7 +1333,7 @@ XrayServerJsonStatus XrayServerConfig::setClientsInServerInboundJson(QJsonObject
     QJsonObject settings = inbound.value(px::settings).toObject();
     settings[px::clients] = clients;
     inbound[px::settings] = settings;
-    inbounds[0] = inbound;
+    inbounds[index] = inbound;
     serverJson[px::inbounds] = inbounds;
 
     return XrayServerJsonStatus::Ok;
@@ -1723,6 +1761,35 @@ void XrayProtocolConfig::setClientConfig(const XrayClientConfig &config)
 void XrayProtocolConfig::clearClientConfig()
 {
     clientConfig.reset();
+}
+
+void XrayProtocolConfig::updateClientFingerprint()
+{
+    namespace px = protocols::xray;
+
+    if (!clientConfig.has_value()) {
+        return;
+    }
+
+    QJsonObject nativeJson = QJsonDocument::fromJson(clientConfig->nativeConfig.toUtf8()).object();
+    QJsonArray outbounds = nativeJson.value(px::outbounds).toArray();
+    if (outbounds.isEmpty()) {
+        return;
+    }
+
+    QJsonObject outbound = outbounds.first().toObject();
+    QJsonObject streamSettings = outbound.value(px::streamSettings).toObject();
+    for (const char *key : { px::realitySettings, px::tlsSettings }) {
+        QJsonObject securitySettings = streamSettings.value(key).toObject();
+        if (securitySettings.contains(px::fingerprint)) {
+            securitySettings[px::fingerprint] = xrayEffective::clientFingerprint(serverConfig);
+            streamSettings[key] = securitySettings;
+        }
+    }
+    outbound[px::streamSettings] = streamSettings;
+    outbounds[0] = outbound;
+    nativeJson[px::outbounds] = outbounds;
+    clientConfig->nativeConfig = QString::fromUtf8(QJsonDocument(nativeJson).toJson(QJsonDocument::Compact));
 }
 
 } // namespace amnezia

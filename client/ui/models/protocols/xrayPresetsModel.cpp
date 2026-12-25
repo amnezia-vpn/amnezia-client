@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include <QLocale>
+
 #include "logger.h"
 
 #include "core/repositories/secureAppSettingsRepository.h"
@@ -51,7 +53,8 @@ QVariant XrayPresetsModel::data(const QModelIndex &index, int role) const
     case NameRole: return item.name;
     case DescriptionRole: return item.description;
     case CreatedAtRole:
-        return item.createdAt.isValid() ? item.createdAt.toString(QStringLiteral("dd.MM.yyyy HH:mm")) : QString();
+        return item.createdAt.isValid() ? QLocale().toString(item.createdAt, QStringLiteral("d MMM yyyy, HH:mm"))
+                                        : QString();
     case BuiltinRole: return item.builtin;
     case RecommendedRole: return item.recommended;
     case SelectedRole: return item.id == m_selectedId;
@@ -83,15 +86,27 @@ std::optional<XrayPreset> XrayPresetsModel::preset(const QString &id) const
     return std::nullopt;
 }
 
-void XrayPresetsModel::setServer(const QString &site, const QString &port)
+void XrayPresetsModel::setServer(const QString &site, const QString &domain, const QString &port)
 {
-    if (m_site == site && m_port == port) {
+    if (m_site == site && m_domain == domain && m_port == port) {
         return;
     }
-    logger.info() << "setServer: site" << site << "port" << port;
+    logger.info() << "setServer: site" << site << "domain" << domain << "port" << port;
     m_site = site;
+    m_domain = domain;
     m_port = port;
     rebuild();
+}
+
+void XrayPresetsModel::setDomain(const QString &domain)
+{
+    setServer(m_site, domain, m_port);
+}
+
+bool XrayPresetsModel::needsDomain(const QString &id) const
+{
+    const auto selected = preset(id);
+    return selected && selected->usesOwnDomain && m_domain.isEmpty();
 }
 
 void XrayPresetsModel::setSelectedId(const QString &id)
@@ -129,6 +144,23 @@ QString XrayPresetsModel::addPreset(const QString &name, const QString &inbound)
     return item.id;
 }
 
+void XrayPresetsModel::renamePreset(const QString &id, const QString &name)
+{
+    const auto hasId = [&id](const XrayPreset &item) { return item.id == id; };
+    const auto custom = std::find_if(m_custom.begin(), m_custom.end(), hasId);
+    if (custom == m_custom.end()) {
+        return;
+    }
+    custom->name = name.trimmed();
+    saveCustom();
+
+    const auto listed = std::find_if(m_presets.begin(), m_presets.end(), hasId);
+    listed->name = custom->name;
+    const QModelIndex changed = index(std::distance(m_presets.begin(), listed));
+    emit dataChanged(changed, changed, { NameRole });
+    emit presetRenamed();
+}
+
 void XrayPresetsModel::removePreset(const QString &id)
 {
     const auto before = m_custom.size();
@@ -143,7 +175,7 @@ void XrayPresetsModel::removePreset(const QString &id)
 void XrayPresetsModel::rebuild()
 {
     beginResetModel();
-    m_presets = m_site.isEmpty() ? QList<XrayPreset>() : xrayPresets::builtins(m_site, m_port);
+    m_presets = m_site.isEmpty() ? QList<XrayPreset>() : xrayPresets::builtins(m_site, m_domain, m_port);
     m_presets.append(m_custom);
     endResetModel();
     logger.info() << "rebuild: total" << QString::number(m_presets.size()) << "custom"

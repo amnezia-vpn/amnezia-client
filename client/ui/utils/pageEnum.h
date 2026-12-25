@@ -88,6 +88,7 @@ namespace PageLoader
         PageProtocolXrayConfigEditor,
         PageProtocolXrayImportPreset,
         PageProtocolXraySharePreset,
+        PageProtocolXrayOwnDomain,
 
         PageSettingsLanguage,
 

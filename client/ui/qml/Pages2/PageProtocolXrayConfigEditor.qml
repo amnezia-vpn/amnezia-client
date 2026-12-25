@@ -15,7 +15,7 @@ PageType {
 
     focusOnActivation: false
 
-    function leave() {
+    backAction: function() {
         console.log("[XrayUI][ConfigEditor] back clicked, modified", XraySettingsModel.draftModified)
         if (XraySettingsModel.draftModified) {
             discardDialog.open()
@@ -31,7 +31,7 @@ PageType {
         target: XraySettingsModel
 
         function onDraftChanged() {
-            console.log("[XrayUI][ConfigEditor] draft changed, valid", XraySettingsModel.draftValid, "errorLine", XraySettingsModel.draftErrorLine, "status", XraySettingsModel.draftStatus)
+            console.log("[XrayUI][ConfigEditor] draft changed, valid", XraySettingsModel.draftValid, "errorLines", XraySettingsModel.draftErrorLines, "status", XraySettingsModel.draftStatus)
             if (editor.text !== XraySettingsModel.draftText) {
                 console.log("[XrayUI][ConfigEditor] editor text replaced from model")
                 editor.text = XraySettingsModel.draftText
@@ -39,12 +39,8 @@ PageType {
         }
     }
 
-    AlertDialogType {
+    XrayDiscardDialog {
         id: discardDialog
-
-        headerText: qsTr("Discard changes?")
-        descriptionText: qsTr("Your edits to the config will be lost")
-        confirmButtonText: qsTr("Discard")
 
         onOpened: console.log("[XrayUI][ConfigEditor] discard dialog opened")
         onConfirmed: {
@@ -65,8 +61,7 @@ PageType {
         NavigationBarType {
             Layout.fillWidth: true
 
-            title: XraySettingsModel.presetName
-            backAction: function() { root.leave() }
+            title: qsTr("Edit config")
         }
 
         RowLayout {
@@ -122,7 +117,7 @@ PageType {
 
             logTag: "ConfigEditor"
             text: XraySettingsModel.draftText
-            errorLine: XraySettingsModel.draftErrorLine
+            errorLines: XraySettingsModel.draftErrorLines
 
             onEdited: function(text) {
                 XraySettingsModel.setDraft(text)

@@ -14,7 +14,7 @@ Rectangle {
     property alias text: textArea.text
     property alias textArea: textArea
     property bool readOnly: false
-    property int errorLine: 0
+    property list<int> errorLines: []
     property string logTag: "XrayCodeEditor"
 
     signal edited(string text)
@@ -38,7 +38,7 @@ Rectangle {
     border.color: AmneziaStyle.color.borderEmphasis
 
     Component.onCompleted: console.log("[XrayUI][" + root.logTag + "] created, readOnly", root.readOnly, "lines", root.lineStarts.length)
-    onErrorLineChanged: console.log("[XrayUI][" + root.logTag + "] errorLine", root.errorLine)
+    onErrorLinesChanged: console.log("[XrayUI][" + root.logTag + "] errorLines", root.errorLines)
 
     Flickable {
         id: flickable
@@ -118,8 +118,8 @@ Rectangle {
                         horizontalAlignment: Text.AlignRight
                         text: index + 1
                         font: textArea.font
-                        color: index + 1 === root.errorLine ? AmneziaStyle.color.statusDestructive
-                                                            : AmneziaStyle.color.textQuaternary
+                        color: root.errorLines.includes(index + 1) ? AmneziaStyle.color.statusDestructive
+                                                                   : AmneziaStyle.color.textQuaternary
                     }
                 }
             }
@@ -128,7 +128,7 @@ Rectangle {
                 textDocument: textArea.textDocument
                 valueColor: AmneziaStyle.color.accentDefault
                 errorColor: AmneziaStyle.color.statusDestructive
-                errorLine: root.errorLine
+                errorLines: root.errorLines
             }
         }
     }

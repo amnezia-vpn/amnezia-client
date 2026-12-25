@@ -15,7 +15,25 @@ import "../Components"
 PageType {
     id: root
 
+    property int peopleWithAccess: 0
+    property bool shareAfterSave: false
+    readonly property bool canShareAgain: root.peopleWithAccess > 0 && !SettingsController.isOnTv()
+
     focusOnActivation: false
+
+    backAction: function() {
+        if (XraySettingsModel.hasUnsavedChanges) {
+            discardDialog.open()
+            return
+        }
+        PageController.closePage()
+    }
+
+    function syncText(textField, value) {
+        if (textField.text !== value) {
+            textField.text = value
+        }
+    }
 
     function save() {
         const errors = XraySettingsModel.validationErrors()
@@ -24,22 +42,36 @@ PageType {
             PageController.showErrorMessage(errors.join("\n"))
             return
         }
-        saveDialog.open()
-    }
-
-    function applySave() {
         if (ConnectionController.isConnected && ServersUiController.serverDefaultContainer(ServersUiController.defaultServerId) === ServersUiController.processedContainerIndex) {
             console.log("[XrayUI][Settings] save blocked: active connection")
             PageController.showNotificationMessage(qsTr("Unable change settings while there is an active connection"))
             return
         }
 
-        const touchesServer = XraySettingsModel.touchesServer()
-        console.log("[XrayUI][Settings] save confirmed, touchesServer", touchesServer, "port", XraySettingsModel.port)
-        if (touchesServer) {
-            PageController.goToPage(PageEnum.PageSetupWizardInstalling)
+        root.shareAfterSave = false
+        if (XraySettingsModel.touchesServer()) {
+            PageController.showBusyIndicator(true)
+            InstallController.checkXrayServer(ServersUiController.processedServerId, ServersUiController.processedContainerIndex)
+        } else {
+            InstallController.updateServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex, ProtocolEnum.Xray, false)
         }
-        InstallController.updateServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex, ProtocolEnum.Xray, touchesServer)
+    }
+
+    function saveToServer() {
+        console.log("[XrayUI][Settings] save to server confirmed, port", XraySettingsModel.port)
+        root.shareAfterSave = root.canShareAgain
+        root.updateServer(false)
+    }
+
+    function updateServer(acceptKeyLoss) {
+        PageController.goToPage(PageEnum.PageSetupWizardInstalling)
+        InstallController.updateServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex, ProtocolEnum.Xray, !root.shareAfterSave, acceptKeyLoss)
+    }
+
+    function takeFromServer() {
+        console.log("[XrayUI][Settings] take settings from server")
+        PageController.showBusyIndicator(true)
+        InstallController.takeXrayServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex)
     }
 
     Component.onCompleted: console.log("[XrayUI][Settings] opened, preset", XraySettingsModel.presetId, "edited", XraySettingsModel.presetEdited, "port", XraySettingsModel.port, "unsaved", XraySettingsModel.hasUnsavedChanges)
@@ -49,6 +81,8 @@ PageType {
         target: XraySettingsModel
 
         function onChanged() {
+            root.syncText(serverNameField.textField, XraySettingsModel.serverName)
+            root.syncText(portField.textField, XraySettingsModel.port)
             console.log("[XrayUI][Settings] model changed, preset", XraySettingsModel.presetId, "edited", XraySettingsModel.presetEdited, "port", XraySettingsModel.port, "unsaved", XraySettingsModel.hasUnsavedChanges)
         }
     }
@@ -56,9 +90,34 @@ PageType {
     Connections {
         target: InstallController
 
+        function onXrayServerChecked(settingsDiffer, peopleWithAccess) {
+            console.log("[XrayUI][Settings] server checked, settings differ", settingsDiffer, "people with access", peopleWithAccess)
+            PageController.showBusyIndicator(false)
+            root.peopleWithAccess = peopleWithAccess
+            if (settingsDiffer) {
+                serverChangedDialog.open()
+            } else {
+                saveDialog.open()
+            }
+        }
+
+        function onXrayServerUnreadable() {
+            console.log("[XrayUI][Settings] server settings unreadable")
+            PageController.showBusyIndicator(false)
+            root.peopleWithAccess = 0
+            recreateDialog.open()
+        }
+
+        function onUpdateContainerFinished() {
+            PageController.showBusyIndicator(false)
+            if (root.shareAfterSave) {
+                PageController.goToPageShare(ServersUiController.processedServerId, ServersUiController.processedContainerIndex)
+            }
+        }
+
         function onXrayKeyMigrationNeedsConfirm(message) {
             console.log("[XrayUI][Settings] key migration confirmation requested")
-            PageController.showBusyIndicator(false)
+            PageController.closePage()
             Dialogs.askQuestion(
                 qsTr("Recreate XRay with new keys?"),
                 message,
@@ -66,9 +125,7 @@ PageType {
                 qsTr("Cancel"),
                 function() {
                     console.log("[XrayUI][Settings] key migration accepted")
-                    InstallController.updateServerConfig(ServersUiController.processedServerId,
-                                                         ServersUiController.processedContainerIndex,
-                                                         ProtocolEnum.Xray, true, true)
+                    root.updateServer(true)
                 },
                 function() {
                     console.log("[XrayUI][Settings] key migration declined")
@@ -80,18 +137,71 @@ PageType {
         id: saveDialog
 
         headerText: qsTr("Save settings?")
-        descriptionText: qsTr("The server configuration will be updated. Everyone you shared this connection with will lose access. Share it again after saving")
+        descriptionText: {
+            const sentences = [qsTr("The server configuration will be updated")]
+            if (root.peopleWithAccess > 0) {
+                sentences.push(qsTr("Everyone you shared this connection with will lose access, that is %n person(s) now", "", root.peopleWithAccess))
+            }
+            if (root.canShareAgain) {
+                sentences.push(qsTr("Then “Share” will open so that you can give access again"))
+            }
+            return sentences.join(". ")
+        }
         confirmButtonText: qsTr("Save")
 
         onOpened: console.log("[XrayUI][Settings] save dialog opened")
-        onConfirmed: root.applySave()
+        onConfirmed: root.saveToServer()
+    }
+
+    AlertDialogType {
+        id: serverChangedDialog
+
+        headerText: qsTr("The server has different settings")
+        descriptionText: root.peopleWithAccess > 0
+                         ? qsTr("They were changed from another device or on the server itself. “Save mine” will erase them, and everyone you shared this connection with will lose access, that is %n person(s) now. “Take from server” will erase your edits", "", root.peopleWithAccess)
+                         : qsTr("They were changed from another device or on the server itself. “Save mine” will erase them. “Take from server” will erase your edits")
+        cancelButtonText: qsTr("Take from server")
+        confirmButtonText: qsTr("Save mine")
+
+        onOpened: console.log("[XrayUI][Settings] server changed dialog opened")
+        onRejected: root.takeFromServer()
+        onConfirmed: root.saveToServer()
+    }
+
+    AlertDialogType {
+        id: recreateDialog
+
+        headerText: qsTr("Recreate XRay?")
+        descriptionText: qsTr("XRay on the server is stopped or its configuration is damaged. XRay will be recreated with your settings. Everyone you shared this connection with will lose access, share it again afterwards")
+        confirmButtonText: qsTr("Recreate")
+
+        onOpened: console.log("[XrayUI][Settings] recreate dialog opened")
+        onConfirmed: root.saveToServer()
+    }
+
+    XrayDiscardDialog {
+        id: discardDialog
+
+        onConfirmed: PageController.closePage()
+    }
+
+    XrayFingerprintSheet {
+        id: fingerprintSheet
+
+        parent: root
+    }
+
+    SmartScroll {
+        id: smartScroll
+
+        flickable: flickable
     }
 
     AlertDialogType {
         id: resetDialog
 
         headerText: qsTr("Reset settings?")
-        descriptionText: qsTr("All XRay settings will be restored to defaults")
+        descriptionText: qsTr("XRay settings will return to their defaults. To apply them, press “Save”")
         confirmButtonText: qsTr("Reset")
 
         onOpened: console.log("[XrayUI][Settings] reset dialog opened")
@@ -148,8 +258,7 @@ PageType {
                 Layout.rightMargin: 16
 
                 text: qsTr("Preset")
-                subtitle: XraySettingsModel.presetEdited ? XraySettingsModel.presetName + " · " + qsTr("edited")
-                                                         : XraySettingsModel.presetName
+                subtitle: XraySettingsModel.presetSummary
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: {
@@ -158,13 +267,80 @@ PageType {
                 }
             }
 
+            TextFieldType {
+                id: serverNameField
+
+                Layout.fillWidth: true
+                Layout.topMargin: 24
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                headerText: XraySettingsModel.usesOwnDomain ? qsTr("Domain") : qsTr("Masking site")
+                checkEmptyText: true
+
+                textField.text: XraySettingsModel.serverName
+                textField.maximumLength: 253
+                textField.onTextEdited: XraySettingsModel.serverName = textField.text
+                textField.onEditingFinished: {
+                    if (textField.text !== "" && !XraySettingsModel.serverNameValid) {
+                        serverNameField.errorText = qsTr("Enter a valid domain name")
+                    }
+                }
+                textField.onActiveFocusChanged: {
+                    if (textField.activeFocus) {
+                        smartScroll.scrollToItem(serverNameField)
+                    }
+                }
+            }
+
+            TextFieldType {
+                id: portField
+
+                Layout.fillWidth: true
+                Layout.topMargin: 16
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                headerText: qsTr("Port")
+                checkEmptyText: true
+
+                textField.text: XraySettingsModel.port
+                textField.maximumLength: 5
+                textField.inputMethodHints: Qt.ImhDigitsOnly
+                textField.validator: RegularExpressionValidator { regularExpression: /[0-9]*/ }
+                textField.onTextEdited: XraySettingsModel.port = textField.text
+                textField.onEditingFinished: {
+                    if (textField.text !== "" && !XraySettingsModel.portValid) {
+                        portField.errorText = qsTr("Enter a port from 1 to 65535")
+                    }
+                }
+                textField.onActiveFocusChanged: {
+                    if (textField.activeFocus) {
+                        smartScroll.scrollToItem(portField)
+                    }
+                }
+            }
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.topMargin: 24
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                text: qsTr("Browser fingerprint")
+                subtitle: XraySettingsModel.fingerprint
+                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                onClicked: fingerprintSheet.open()
+            }
+
             ListItemType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
                 text: qsTr("Edit config")
-                subtitle: "server.json · " + qsTr("port %1").arg(XraySettingsModel.port)
+                subtitle: "server.json · " + qsTr("for advanced users")
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: {
@@ -191,7 +367,7 @@ PageType {
         ButtonType {
             Layout.fillWidth: true
 
-            enabled: XraySettingsModel.hasUnsavedChanges
+            enabled: XraySettingsModel.hasUnsavedChanges && XraySettingsModel.serverNameValid && XraySettingsModel.portValid
             text: qsTr("Save")
 
             onClicked: {
@@ -207,7 +383,7 @@ PageType {
             text: qsTr("Reset settings")
 
             onClicked: {
-                console.log("[XrayUI][Settings] reset clicked, canReset", XraySettingsModel.canReset)
+                console.log("[XrayUI][Settings] reset clicked, preset", XraySettingsModel.presetId)
                 resetDialog.open()
             }
         }

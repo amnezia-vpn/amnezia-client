@@ -38,6 +38,11 @@ PageType {
             tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
         }
 
+        function onGoToPageShare(serverId, containerIndex) {
+            tabBar.setCurrentIndex(1)
+            tabBarStackView.goToTabBarPage(PageEnum.PageShare, { "serverId" : serverId, "containerIndex" : containerIndex })
+        }
+
         function onGoToPageViewConfig() {
             var pagePath = PageController.getPagePath(PageEnum.PageSetupWizardViewConfig)
             tabBarStackView.push(pagePath, { "objectName" : pagePath }, StackView.PushTransition)
@@ -100,7 +105,7 @@ PageType {
                     (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource))) {
                 PageController.goToPageHome()
             } else {
-                PageController.closePage()
+                tabBarStackView.currentItem.backAction()
             }
         }
     }
@@ -271,10 +276,10 @@ PageType {
 
         enabled: !root.isControlsDisabled
 
-        function goToTabBarPage(page) {
+        function goToTabBarPage(page, pageProperties) {
             var pagePath = PageController.getPagePath(page)
             tabBarStackView.clear(StackView.Immediate)
-            tabBarStackView.replace(pagePath, { "objectName" : pagePath }, StackView.Immediate)
+            tabBarStackView.replace(pagePath, Object.assign({ "objectName" : pagePath }, pageProperties), StackView.Immediate)
         }
 
         Component.onCompleted: {

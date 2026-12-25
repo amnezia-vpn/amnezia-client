@@ -98,7 +98,7 @@ ContainerConfig InstallerBase::createBaseConfig(DockerContainer container, int p
             srv.fingerprint = protocols::xray::defaultFingerprint;
             if (protocol == Proto::Xray) {
                 srv.inboundTemplate = xrayInbound::templateFromServerConfig(srv);
-                srv.presetId = xrayPresets::matchBuiltin(srv.inboundTemplate, srv.site, srv.port);
+                srv.presetId = xrayPresets::matchBuiltin(srv.inboundTemplate, srv.site, srv.domain, srv.port);
             }
             config.protocolConfig = xrayConfig;
             break;

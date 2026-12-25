@@ -5,13 +5,16 @@
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringList>
 
+#include <algorithm>
 #include <cmath>
 
 #include "logger.h"
 
 #include "core/models/protocols/xrayInbound.h"
+#include "core/models/protocols/xrayInboundSchema.h"
 #include "core/utils/constants/protocolConstants.h"
 #include "core/utils/networkUtilities.h"
 
@@ -26,8 +29,8 @@ namespace
 
     bool isValidDomainName(const QString &text)
     {
-        static const QRegularExpression label(QStringLiteral(R"(^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?$)"));
-        static const QRegularExpression topLevel(QStringLiteral(R"(^([A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,59})$)"));
+        static const QRegularExpression label(QStringLiteral(R"(^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?\z)"));
+        static const QRegularExpression topLevel(QStringLiteral(R"(^([A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,59})\z)"));
         const QStringList labels = text.split(QLatin1Char('.'));
         if (labels.size() < 2) {
             return false;
@@ -62,6 +65,14 @@ namespace
         return address.protocol() == QHostAddress::IPv4Protocol || address.protocol() == QHostAddress::IPv6Protocol;
     }
 
+    constexpr qint64 int32Max = 2147483647;
+
+    bool isWholeNumber(const QJsonValue &value, qint64 low, qint64 high)
+    {
+        const double number = value.toDouble();
+        return value.isDouble() && number >= low && number <= high && number == std::floor(number);
+    }
+
     struct IntRange
     {
         bool present = false;
@@ -73,22 +84,18 @@ namespace
     IntRange readRange(const QJsonValue &value, bool allowNegative)
     {
         IntRange range;
-        if (value.isUndefined() || value.isNull()) {
+        if (value.isUndefined() || value == QJsonValue(QString())) {
             return range;
         }
         range.present = true;
-        constexpr double int32Max = 2147483647;
         if (value.isDouble()) {
-            const double number = value.toDouble();
-            range.valid = std::abs(number) <= int32Max && number == static_cast<qint64>(number)
-                    && (allowNegative || number >= 0);
-            range.from = range.to = range.valid ? static_cast<qint64>(number) : 0;
+            range.valid = isWholeNumber(value, allowNegative ? -int32Max : 0, int32Max);
+            range.from = range.to = range.valid ? value.toInteger() : 0;
             return range;
         }
-        static const QRegularExpression unsignedRange(QStringLiteral(R"(^(\d+)(?:-(\d+))?$)"));
-        static const QRegularExpression signedRange(QStringLiteral(R"(^(-?\d+)(?:-(-?\d+))?$)"));
-        const QRegularExpressionMatch match =
-                (allowNegative ? signedRange : unsignedRange).match(value.toString().trimmed());
+        static const QRegularExpression unsignedRange(QStringLiteral(R"(^(\d+)(?:-(\d+))?\z)"));
+        static const QRegularExpression signedRange(QStringLiteral(R"(^(-?\d+)(?:-(-?\d+))?\z)"));
+        const QRegularExpressionMatch match = (allowNegative ? signedRange : unsignedRange).match(value.toString());
         if (!value.isString() || !match.hasMatch()) {
             range.valid = false;
             return range;
@@ -110,32 +117,31 @@ namespace
 
         QJsonValue parse()
         {
-            const QJsonValue value = parseValue(QString());
-            if (m_failed) {
+            skipSpaces();
+            if (atEnd()) {
+                fail(tr("JSON ends unexpectedly"));
                 return {};
             }
+            const QJsonValue value = parseValue(QString());
+            const Position closing = m_lastTokenPosition;
             skipSpaces();
-            if (m_pos < m_text.size()) {
-                fail(tr("unexpected text after the end of JSON"));
+            if (!atEnd() && (value.isObject() || m_errors.isEmpty())) {
+                if (isKeyAt(peek() == QLatin1Char(',') ? skipSpacesFrom(m_pos + 1) : m_pos)) {
+                    abort(tr("unexpected closing bracket"), closing);
+                } else {
+                    abort(tr("unexpected text after the end of JSON"), here());
+                }
             }
             return value;
         }
 
-        bool failed() const
+        bool isAborted() const
         {
-            return m_failed;
+            return m_aborted;
         }
-        int errorLine() const
+        const QList<amnezia::XrayInboundIssue> &errors() const
         {
-            return m_errorLine;
-        }
-        int errorColumn() const
-        {
-            return m_errorColumn;
-        }
-        QString errorMessage() const
-        {
-            return m_errorMessage;
+            return m_errors;
         }
         const QHash<QString, int> &lines() const
         {
@@ -143,9 +149,62 @@ namespace
         }
 
     private:
+        struct Position
+        {
+            int line = 1;
+            int column = 1;
+        };
+
+        struct OpenBracket
+        {
+            QChar bracket;
+            Position position;
+        };
+
+        struct UnmatchedClosings
+        {
+            int first = -1;
+            int count = 0;
+        };
+
+        static QChar closingFor(QChar bracket)
+        {
+            return bracket == QLatin1Char('{') ? QLatin1Char('}') : QLatin1Char(']');
+        }
+
+        static bool isOneOf(QChar c, QLatin1String characters)
+        {
+            return characters.contains(c);
+        }
+
+        static bool isJsonSpace(QChar c)
+        {
+            return isOneOf(c, QLatin1String(" \t\n\r"));
+        }
+
+        QChar charAt(int pos) const
+        {
+            return pos < m_text.size() ? m_text.at(pos) : QChar();
+        }
+
         QChar peek() const
         {
-            return m_pos < m_text.size() ? m_text.at(m_pos) : QChar();
+            return charAt(m_pos);
+        }
+
+        bool atEnd() const
+        {
+            return m_pos >= m_text.size();
+        }
+
+        bool startsWith(QLatin1String prefix) const
+        {
+            return QStringView(m_text).mid(m_pos).startsWith(prefix);
+        }
+
+        Position here() const
+        {
+            return { m_line, m_column };
         }
 
         QChar advance()
@@ -160,65 +219,216 @@ namespace
             return c;
         }
 
-        void skipSpaces()
+        void advanceBy(int count)
         {
-            while (m_pos < m_text.size() && peek().isSpace()) {
+            for (int k = 0; k < count && !atEnd(); ++k) {
                 advance();
             }
         }
 
-        void fail(const QString &message, int line = 0, int column = 0)
+        void skipSpaces()
         {
-            if (m_failed) {
+            while (!atEnd()) {
+                const QChar c = peek();
+                if (isJsonSpace(c)) {
+                    advance();
+                } else if (c.isSpace() || c == QChar(QChar::ByteOrderMark)) {
+                    failInvisible(c, here());
+                    advance();
+                } else if (c == QLatin1Char('#') || startsWith(QLatin1String("//"))) {
+                    failComment();
+                    while (!atEnd() && peek() != QLatin1Char('\n')) {
+                        advance();
+                    }
+                } else if (startsWith(QLatin1String("/*"))) {
+                    failComment();
+                    while (!atEnd() && !startsWith(QLatin1String("*/"))) {
+                        advance();
+                        failComment();
+                    }
+                    advanceBy(2);
+                } else {
+                    return;
+                }
+            }
+        }
+
+        int skipSpacesFrom(int pos) const
+        {
+            while (pos < m_text.size() && m_text.at(pos).isSpace()) {
+                ++pos;
+            }
+            return pos;
+        }
+
+        int stringEnd(int pos) const
+        {
+            ++pos;
+            while (pos < m_text.size() && !isOneOf(m_text.at(pos), QLatin1String("\"\n"))) {
+                pos += m_text.at(pos) == QLatin1Char('\\') ? 2 : 1;
+            }
+            return pos;
+        }
+
+        bool isKeyAt(int pos) const
+        {
+            if (charAt(pos) != QLatin1Char('"')) {
+                return false;
+            }
+            const int end = stringEnd(pos);
+            return charAt(end) == QLatin1Char('"') && charAt(skipSpacesFrom(end + 1)) == QLatin1Char(':');
+        }
+
+        bool isUnquotedKey() const
+        {
+            const int end = tokenEnd(m_pos);
+            return end > m_pos && charAt(skipSpacesFrom(end)) == QLatin1Char(':');
+        }
+
+        int tokenEnd(int pos) const
+        {
+            while (pos < m_text.size() && !m_text.at(pos).isSpace()
+                   && !isOneOf(m_text.at(pos), QLatin1String(",:{}[]\""))) {
+                ++pos;
+            }
+            return pos;
+        }
+
+        UnmatchedClosings unmatchedClosings() const
+        {
+            UnmatchedClosings result;
+            int depth = 0;
+            for (int pos = m_pos; pos < m_text.size(); ++pos) {
+                const QChar c = m_text.at(pos);
+                if (c == QLatin1Char('"')) {
+                    pos = stringEnd(pos);
+                } else if (isOneOf(c, QLatin1String("{["))) {
+                    ++depth;
+                } else if (isOneOf(c, QLatin1String("}]"))) {
+                    if (depth > 0) {
+                        --depth;
+                        continue;
+                    }
+                    if (result.count++ == 0) {
+                        result.first = pos;
+                    }
+                }
+            }
+            return result;
+        }
+
+        QString literal() const
+        {
+            static const QRegularExpression pattern(
+                    QStringLiteral(R"(^(?:-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null))"));
+            return pattern.match(m_text.mid(m_pos, 64)).captured(0);
+        }
+
+        void fail(const QString &message)
+        {
+            fail(message, here());
+        }
+
+        void fail(const QString &message, const Position &position)
+        {
+            const bool lineReported =
+                    std::any_of(m_errors.cbegin(), m_errors.cend(), [&position](const amnezia::XrayInboundIssue &other) {
+                        return other.line == position.line;
+                    });
+            if (m_aborted || lineReported) {
                 return;
             }
-            m_failed = true;
-            m_errorLine = line > 0 ? line : m_line;
-            m_errorColumn = column > 0 ? column : m_column;
-            m_errorMessage = message;
+            amnezia::XrayInboundIssue error;
+            error.line = position.line;
+            error.column = position.column;
+            error.message = message;
+            m_errors.append(error);
+        }
+
+        void abort(const QString &message, const Position &position)
+        {
+            fail(message, position);
+            m_aborted = true;
+            m_pos = m_text.size();
+        }
+
+        void failInvisible(QChar c, const Position &position)
+        {
+            const QString code = QString::number(c.unicode(), 16).toUpper().rightJustified(4, QLatin1Char('0'));
+            fail(tr("invisible character U+%1, delete it").arg(code), position);
+        }
+
+        void failComment()
+        {
+            fail(tr("comments are not supported"));
         }
 
         void failMissingComma()
         {
-            fail(tr("missing comma after %1").arg(m_lastToken), m_lastTokenLine, m_lastTokenColumn);
+            fail(tr("missing comma after %1").arg(m_lastToken), m_lastTokenPosition);
         }
 
-        void remember(const QString &token, int line, int column)
+        void failUnexpectedEnd(QChar closing)
+        {
+            if (m_errors.isEmpty()) {
+                fail(tr("missing closing %1").arg(closing), m_lastTokenPosition);
+            }
+            m_aborted = true;
+        }
+
+        void remember(const QString &token, const Position &position)
         {
             m_lastToken = token.size() > 40 ? token.left(37) + QStringLiteral("...") : token;
-            m_lastTokenLine = line;
-            m_lastTokenColumn = column;
+            m_lastTokenPosition = position;
         }
 
-        QString parseString()
+        void abortOnWrongClosing()
         {
-            if (peek() != QLatin1Char('"')) {
-                fail(peek() == QLatin1Char('\'') ? tr("keys and strings use double quotes")
-                                                 : tr("a string in double quotes was expected"));
-                return {};
+            const int openCount = m_open.size();
+            const QChar expected = closingFor(m_open.last().bracket);
+            const bool closesOuter = openCount > 1 && closingFor(m_open.at(openCount - 2).bracket) == peek();
+            if (closesOuter && unmatchedClosings().count < openCount) {
+                abort(tr("missing closing %1").arg(expected), m_lastTokenPosition);
+            } else {
+                abort(tr("%1 was expected instead of %2").arg(expected).arg(peek()), here());
             }
+        }
+
+        QString parseString(bool isKey = false)
+        {
+            const int start = m_pos;
+            const Position opening = here();
             advance();
             QString out;
             while (true) {
-                if (m_pos >= m_text.size()) {
-                    fail(tr("missing closing quote"));
-                    return {};
+                if (atEnd()) {
+                    fail(tr("missing closing quote"), opening);
+                    return out;
                 }
                 const QChar c = advance();
                 if (c == QLatin1Char('"')) {
                     return out;
                 }
                 if (c == QLatin1Char('\n')) {
-                    fail(tr("missing closing quote"), m_line - 1);
-                    return {};
+                    fail(tr("missing closing quote"), opening);
+                    const int colon = m_text.indexOf(QLatin1Char(':'), start);
+                    if (isKey && colon >= 0 && colon < m_pos) {
+                        m_pos = colon;
+                        m_line = opening.line;
+                        m_column = opening.column + colon - start;
+                        return m_text.mid(start + 1, colon - start - 1);
+                    }
+                    return out;
+                }
+                if (c.unicode() < 0x20) {
+                    failInvisible(c, opening);
                 }
                 if (c != QLatin1Char('\\')) {
                     out.append(c);
                     continue;
                 }
-                if (m_pos >= m_text.size()) {
-                    fail(tr("missing closing quote"));
-                    return {};
+                if (atEnd()) {
+                    continue;
                 }
                 const QChar e = advance();
                 switch (e.unicode()) {
@@ -231,184 +441,266 @@ namespace
                 case '\\': out.append(QLatin1Char('\\')); break;
                 case '/': out.append(QLatin1Char('/')); break;
                 case 'u': {
+                    static const QRegularExpression fourHexDigits(QStringLiteral("^[0-9a-fA-F]{4}\\z"));
                     const QString hex = m_text.mid(m_pos, 4);
-                    bool ok = false;
-                    const ushort code = hex.toUShort(&ok, 16);
-                    if (!ok || hex.size() != 4) {
-                        fail(tr("invalid escape sequence"));
-                        return {};
+                    if (!fourHexDigits.match(hex).hasMatch()) {
+                        fail(tr("invalid escape sequence"), opening);
+                        break;
                     }
-                    for (int k = 0; k < 4; ++k) {
-                        advance();
-                    }
-                    out.append(QChar(code));
+                    advanceBy(4);
+                    out.append(QChar(hex.toUShort(nullptr, 16)));
                     break;
                 }
-                default: fail(tr("invalid escape sequence")); return {};
+                case '\n': fail(tr("invalid escape sequence"), opening); return out;
+                default: fail(tr("invalid escape sequence"), opening); break;
                 }
             }
         }
 
-        QJsonValue parseObject(const QString &path)
+        QString skipToken()
+        {
+            const Position position = here();
+            const int start = m_pos;
+            advanceBy(tokenEnd(m_pos + 1) - m_pos);
+            const QString token = m_text.mid(start, m_pos - start);
+            remember(token, position);
+            return token;
+        }
+
+        void skipUnexpectedText()
+        {
+            fail(tr("unexpected text"));
+            skipToken();
+            skipSpaces();
+        }
+
+        void parseMember(QJsonObject &object, const QString &path)
+        {
+            const Position position = here();
+            const QString key = parseString(true);
+            remember(QStringLiteral("\"%1\"").arg(key), position);
+            skipSpaces();
+            if (peek() == QLatin1Char(':')) {
+                advance();
+            } else {
+                fail(tr("missing colon after key \"%1\"").arg(key), position);
+                if (m_line != position.line && isKeyAt(m_pos)) {
+                    return;
+                }
+            }
+            parseMemberValue(object, path, key, position);
+        }
+
+        void parseUnquotedMember(QJsonObject &object, const QString &path)
+        {
+            const Position position = here();
+            QString key = skipToken();
+            key.remove(QLatin1Char('\''));
+            skipSpaces();
+            if (peek() == QLatin1Char(':')) {
+                advance();
+                parseMemberValue(object, path, key, position);
+            }
+        }
+
+        void parseMemberValue(QJsonObject &object, const QString &path, const QString &key, const Position &position)
+        {
+            if (object.contains(key)) {
+                fail(tr("duplicate key \"%1\"").arg(key), position);
+            }
+            const QString memberPath = path.isEmpty() ? key : path + QLatin1Char('.') + key;
+            m_lines.insert(memberPath, position.line);
+            skipSpaces();
+            const bool keyFollows = isKeyAt(m_pos);
+            if (keyFollows && unmatchedClosings().count > m_open.size()) {
+                abort(tr("missing opening bracket after \"%1\"").arg(key), position);
+                return;
+            }
+            if (keyFollows || atEnd() || isOneOf(peek(), QLatin1String(",}]"))) {
+                fail(tr("missing value after \"%1\"").arg(key), position);
+                return;
+            }
+            const QJsonValue value = parseValue(memberPath);
+            if (!value.isUndefined()) {
+                object.insert(key, value);
+            }
+        }
+
+        bool closesAsArray() const
+        {
+            const int closing = unmatchedClosings().first;
+            return closing >= 0 && m_text.at(closing) == QLatin1Char(']');
+        }
+
+        QJsonObject parseObject(const QString &path)
         {
             advance();
             QJsonObject object;
-            skipSpaces();
-            if (peek() == QLatin1Char('}')) {
-                advance();
-                return object;
-            }
+            bool afterComma = false;
             while (true) {
                 skipSpaces();
-                if (peek() == QLatin1Char('}')) {
-                    fail(tr("unexpected comma before }"), m_lastTokenLine, m_lastTokenColumn);
-                    return {};
+                const QChar c = peek();
+                if (atEnd()) {
+                    failUnexpectedEnd(QLatin1Char('}'));
+                    return object;
                 }
-                const int keyLine = m_line;
-                const int keyColumn = m_column;
-                const QString key = parseString();
-                if (m_failed) {
-                    return {};
-                }
-                const QString childPath = path.isEmpty() ? key : path + QLatin1Char('.') + key;
-                if (object.contains(key)) {
-                    fail(tr("duplicate key \"%1\"").arg(key), keyLine, keyColumn);
-                    return {};
-                }
-                m_lines.insert(childPath, keyLine);
-                remember(QStringLiteral("\"%1\"").arg(key), keyLine, keyColumn);
-                skipSpaces();
-                if (peek() != QLatin1Char(':')) {
-                    fail(tr("missing colon after key \"%1\"").arg(key), keyLine, keyColumn);
-                    return {};
-                }
-                advance();
-                const QJsonValue value = parseValue(childPath);
-                if (m_failed) {
-                    return {};
-                }
-                object.insert(key, value);
-                skipSpaces();
-                if (peek() == QLatin1Char(',')) {
-                    advance();
-                    continue;
-                }
-                if (peek() == QLatin1Char('}')) {
+                if (c == QLatin1Char('}')) {
+                    if (afterComma && unmatchedClosings().count > m_open.size()) {
+                        abort(tr("unexpected closing bracket"), here());
+                        return object;
+                    }
+                    if (afterComma) {
+                        fail(tr("unexpected comma before }"), m_lastCommaPosition);
+                    }
                     advance();
                     return object;
                 }
-                if (m_pos >= m_text.size()) {
-                    fail(tr("missing closing }"));
+                if (c == QLatin1Char(']')) {
+                    abortOnWrongClosing();
+                    return object;
+                }
+                const bool bracket = isOneOf(c, QLatin1String("{["));
+                const bool lonelyString =
+                        c == QLatin1Char('"') && !isKeyAt(m_pos) && charAt(stringEnd(m_pos)) == QLatin1Char('"');
+                if (object.isEmpty() && (bracket || lonelyString) && closesAsArray()) {
+                    abort(tr("[ was expected instead of {"), m_open.last().position);
+                    return object;
+                }
+                if (bracket) {
+                    abort(tr("unexpected %1").arg(c), here());
+                    return object;
+                }
+                if (c == QLatin1Char('"')) {
+                    parseMember(object, path);
                 } else {
+                    fail(c == QLatin1Char('\'') ? tr("keys and strings use double quotes")
+                                                : tr("a string in double quotes was expected"));
+                    if (c != QLatin1Char(',')) {
+                        parseUnquotedMember(object, path);
+                    }
+                }
+                skipSpaces();
+                while (!atEnd() && !isOneOf(peek(), QLatin1String(",}]{[\"'")) && !isUnquotedKey()) {
+                    skipUnexpectedText();
+                }
+                afterComma = peek() == QLatin1Char(',');
+                if (afterComma) {
+                    m_lastCommaPosition = here();
+                    advance();
+                } else if (isOneOf(peek(), QLatin1String("{["))) {
+                    abort(tr("unexpected %1").arg(peek()), here());
+                    return object;
+                } else if (!atEnd() && !isOneOf(peek(), QLatin1String("}]"))) {
                     failMissingComma();
                 }
-                return {};
             }
         }
 
-        QJsonValue parseArray(const QString &path)
+        QJsonArray parseArray(const QString &path)
         {
             advance();
             QJsonArray array;
-            skipSpaces();
-            if (peek() == QLatin1Char(']')) {
-                advance();
-                return array;
-            }
+            bool afterComma = false;
             while (true) {
                 skipSpaces();
-                if (peek() == QLatin1Char(']')) {
-                    fail(tr("unexpected comma before ]"), m_lastTokenLine, m_lastTokenColumn);
-                    return {};
-                }
-                const QJsonValue value = parseValue(QStringLiteral("%1[%2]").arg(path).arg(array.size()));
-                if (m_failed) {
-                    return {};
-                }
-                array.append(value);
-                skipSpaces();
-                if (peek() == QLatin1Char(',')) {
-                    advance();
-                    continue;
+                if (atEnd()) {
+                    failUnexpectedEnd(QLatin1Char(']'));
+                    return array;
                 }
                 if (peek() == QLatin1Char(']')) {
+                    if (afterComma) {
+                        fail(tr("unexpected comma before ]"), m_lastCommaPosition);
+                    }
                     advance();
                     return array;
                 }
-                if (m_pos >= m_text.size()) {
-                    fail(tr("missing closing ]"));
-                } else {
+                if (peek() == QLatin1Char('}')) {
+                    abortOnWrongClosing();
+                    return array;
+                }
+                const Position previousToken = m_lastTokenPosition;
+                array.append(parseValue(QStringLiteral("%1[%2]").arg(path).arg(array.size())));
+                skipSpaces();
+                while (!atEnd() && !isOneOf(peek(), QLatin1String(",}]{[\":")) && literal().isEmpty()) {
+                    skipUnexpectedText();
+                }
+                afterComma = peek() == QLatin1Char(',');
+                if (afterComma) {
+                    m_lastCommaPosition = here();
+                    advance();
+                } else if (peek() == QLatin1Char(':')) {
+                    abortOnKeyInArray(array.size(), previousToken);
+                    return array;
+                } else if (!atEnd() && !isOneOf(peek(), QLatin1String("}]"))) {
                     failMissingComma();
                 }
-                return {};
+            }
+        }
+
+        void abortOnKeyInArray(int elementCount, const Position &previousToken)
+        {
+            if (elementCount > 1) {
+                abort(tr("missing closing %1").arg(QLatin1Char(']')), previousToken);
+                return;
+            }
+            const int closing = unmatchedClosings().first;
+            const bool insideArray = m_open.size() > 1 && m_open.at(m_open.size() - 2).bracket == QLatin1Char('[');
+            const bool closesAsObject = closing >= 0 && m_text.at(closing) == QLatin1Char('}')
+                    && charAt(skipSpacesFrom(closing + 1)) != QLatin1Char(']');
+            if (insideArray || closesAsObject) {
+                abort(tr("{ was expected instead of ["), m_open.last().position);
+            } else {
+                abort(tr("missing opening { before %1").arg(m_lastToken), m_lastTokenPosition);
             }
         }
 
         QJsonValue parseValue(const QString &path)
         {
-            skipSpaces();
-            if (!path.isEmpty() && !m_lines.contains(path)) {
+            if (!m_lines.contains(path)) {
                 m_lines.insert(path, m_line);
             }
-            if (m_pos >= m_text.size()) {
-                fail(tr("JSON ends unexpectedly"));
-                return {};
-            }
             const QChar c = peek();
-            if (c == QLatin1Char('{')) {
-                return parseObject(path);
-            }
-            if (c == QLatin1Char('[')) {
-                return parseArray(path);
-            }
-            const int line = m_line;
-            const int column = m_column;
-            if (c == QLatin1Char('"')) {
-                const QString value = parseString();
-                remember(QStringLiteral("\"%1\"").arg(value), line, column);
+            const Position position = here();
+            if (isOneOf(c, QLatin1String("{["))) {
+                m_open.append({ c, position });
+                const QJsonValue value =
+                        c == QLatin1Char('{') ? QJsonValue(parseObject(path)) : QJsonValue(parseArray(path));
+                m_open.removeLast();
+                remember(closingFor(c), here());
                 return value;
             }
-            static const QRegularExpression number(QStringLiteral("^-?(0|[1-9]\\d*)(\\.\\d+)?([eE][+-]?\\d+)?"));
-            const QRegularExpressionMatch match = number.match(m_text.mid(m_pos, 64));
-            if (match.hasMatch() && match.capturedLength() > 0) {
-                const QString token = match.captured(0);
-                for (int k = 0; k < token.size(); ++k) {
-                    advance();
+            if (c == QLatin1Char('"')) {
+                const QString value = parseString();
+                remember(QStringLiteral("\"%1\"").arg(value), position);
+                return value;
+            }
+            const QString token = literal();
+            if (!token.isEmpty()) {
+                advanceBy(token.size());
+                remember(token, position);
+                if (token == QLatin1String("null")) {
+                    return QJsonValue::Null;
                 }
-                remember(token, line, column);
-                return token.toDouble();
+                const bool isTrue = token == QLatin1String("true");
+                return isTrue || token == QLatin1String("false") ? QJsonValue(isTrue) : QJsonValue(token.toDouble());
             }
-            for (const auto &[word, value] :
-                 { std::pair<QLatin1String, QJsonValue> { QLatin1String("true"), true },
-                   std::pair<QLatin1String, QJsonValue> { QLatin1String("false"), false },
-                   std::pair<QLatin1String, QJsonValue> { QLatin1String("null"), QJsonValue() } }) {
-                if (QStringView(m_text).mid(m_pos).startsWith(word)) {
-                    for (int k = 0; k < word.size(); ++k) {
-                        advance();
-                    }
-                    remember(word, line, column);
-                    return value;
-                }
+            fail(c == QLatin1Char('\'') ? tr("keys and strings use double quotes") : tr("unexpected value"));
+            if (!isOneOf(c, QLatin1String(",}]"))) {
+                skipToken();
             }
-            if (c == QLatin1Char('\'')) {
-                fail(tr("keys and strings use double quotes"));
-            } else {
-                fail(tr("unexpected value"));
-            }
-            return {};
+            return QJsonValue::Undefined;
         }
 
         const QString &m_text;
         int m_pos = 0;
         int m_line = 1;
         int m_column = 1;
-        bool m_failed = false;
-        int m_errorLine = 1;
-        int m_errorColumn = 1;
-        QString m_errorMessage;
+        bool m_aborted = false;
+        QList<OpenBracket> m_open;
+        QList<amnezia::XrayInboundIssue> m_errors;
         QString m_lastToken;
-        int m_lastTokenLine = 1;
-        int m_lastTokenColumn = 1;
+        Position m_lastTokenPosition;
+        Position m_lastCommaPosition;
         QHash<QString, int> m_lines;
     };
 
@@ -416,256 +708,503 @@ namespace
     {
     public:
         Rules(const QJsonObject &inbound, const QHash<QString, int> &lines, QList<amnezia::XrayInboundIssue> &issues)
-            : m_inbound(inbound), m_lines(lines), m_issues(issues)
+            : m_sourceLines(lines), m_issues(issues), m_partial(!issues.isEmpty())
         {
+            m_lines.insert(QString(), lines.value(QString(), 1));
+            m_inbound = checkedObject(inbound, QString(), QString(), QString());
         }
 
         void run()
         {
-            using Level = amnezia::XrayInboundIssue::Level;
-
-            if (m_inbound.value(QStringLiteral("protocol")).toString() != QLatin1String("vless")) {
-                add(Level::Error, QStringLiteral("protocol"), tr("protocol must be \"vless\""));
+            const QString protocol = m_inbound.value(QStringLiteral("protocol")).toString();
+            if (protocol != QLatin1String("vless")) {
+                add(QStringLiteral("protocol"),
+                    protocol.isEmpty() ? tr("Protocol must be vless")
+                                       : tr("Protocol must be vless, not %1").arg(protocol));
             }
 
             const QJsonValue port = m_inbound.value(QStringLiteral("port"));
-            const double portNumber = port.toDouble(-1);
-            if (!port.isDouble() || portNumber != static_cast<int>(portNumber) || portNumber < 1 || portNumber > 65535) {
-                add(Level::Error, QStringLiteral("port"), tr("port must be a number from 1 to 65535"));
+            if (!isWholeNumber(port, 1, 65535)) {
+                add(QStringLiteral("port"), tr("port must be a number from 1 to 65535"));
+            }
+
+            static const QStringList anyAddress { QString(), QStringLiteral("0.0.0.0"), QStringLiteral("::") };
+            if (!anyAddress.contains(m_inbound.value(QStringLiteral("listen")).toString())) {
+                add(QStringLiteral("listen"), tr("listen must be 0.0.0.0, XRay runs in a container"));
+            }
+
+            static const QStringList sniffed { QStringLiteral("http"), QStringLiteral("tls"), QStringLiteral("quic"),
+                                               QStringLiteral("fakedns"), QStringLiteral("fakedns+others") };
+            const QJsonArray destOverride =
+                    m_inbound.value(QStringLiteral("sniffing")).toObject().value(QStringLiteral("destOverride")).toArray();
+            for (int k = 0; k < destOverride.size(); ++k) {
+                if (!sniffed.contains(destOverride.at(k).toString())) {
+                    add(QStringLiteral("sniffing.destOverride[%1]").arg(k),
+                        tr("destOverride must be http, tls, quic or fakedns"));
+                }
             }
 
             const QJsonObject settings = m_inbound.value(QStringLiteral("settings")).toObject();
-            const QString decryption = settings.value(QStringLiteral("decryption")).toString();
-            if (decryption != QLatin1String("none") && !decryption.startsWith(QLatin1String("mlkem768x25519plus"))) {
-                add(Level::Error, QStringLiteral("settings.decryption"), tr("settings.decryption must be \"none\""));
+            if (settings.value(QStringLiteral("decryption")).toString() != QLatin1String("none")) {
+                add(QStringLiteral("settings.decryption"), tr("settings.decryption must be \"none\""));
             }
+            checkFallbacks(settings.value(QStringLiteral("fallbacks")).toArray());
             const QJsonArray clients = settings.value(QStringLiteral("clients")).toArray();
-            for (int k = 0; k < clients.size(); ++k) {
-                const QJsonObject client = clients.at(k).toObject();
-                if (client.contains(QStringLiteral("encryption"))) {
-                    add(Level::Error, QStringLiteral("settings.clients[%1]").arg(k),
-                        tr("clients must not have an encryption field"));
-                }
-                if (client.value(QStringLiteral("id")).toString() != QLatin1String(amnezia::xrayInbound::autoValue)) {
-                    add(Level::Error, QStringLiteral("settings.clients[%1].id").arg(k),
-                        tr("clients id must be \"@auto\", the app fills in client ids"));
-                }
-            }
-            const QString flow =
-                    clients.isEmpty() ? QString() : clients.first().toObject().value(QStringLiteral("flow")).toString();
-            const QString flowPath = QStringLiteral("settings.clients[0].flow");
+            checkClients(clients);
 
             const QString sp = QStringLiteral("streamSettings");
             if (!m_inbound.value(sp).isObject()) {
-                add(Level::Error, sp, tr("streamSettings is required"));
+                add(sp, tr("streamSettings is required"));
                 return;
             }
             const QJsonObject stream = m_inbound.value(sp).toObject();
-            const QString network = stream.value(QStringLiteral("network")).toString(QStringLiteral("raw")).toLower();
-            const QString security = stream.value(QStringLiteral("security")).toString(QStringLiteral("none")).toLower();
+            const QString network = stream.value(QStringLiteral("network")).toString(QStringLiteral("raw"));
+            const QString security = stream.value(QStringLiteral("security")).toString();
             const QString networkPath = sp + QStringLiteral(".network");
             const QString securityPath = sp + QStringLiteral(".security");
 
             static const QStringList removedNetworks { QStringLiteral("http"), QStringLiteral("h2"),
                                                        QStringLiteral("h3"), QStringLiteral("quic") };
-            static const QStringList supportedNetworks { QStringLiteral("raw"), QStringLiteral("tcp"),
-                                                         QStringLiteral("xhttp"), QStringLiteral("kcp") };
+            const bool rawNetwork = network.compare(QLatin1String("raw"), Qt::CaseInsensitive) == 0
+                    || network.compare(QLatin1String("tcp"), Qt::CaseInsensitive) == 0;
+            const bool supportedNetwork =
+                    rawNetwork || network == QLatin1String("xhttp") || network == QLatin1String("kcp");
             if (removedNetworks.contains(network)) {
-                add(Level::Error, networkPath, tr("%1 transport was removed from XRay core, use xhttp").arg(network));
-            } else if (!supportedNetworks.contains(network)) {
-                add(Level::Error, networkPath, tr("network \"%1\" is not supported, use raw, xhttp or kcp").arg(network));
+                add(networkPath, tr("%1 transport was removed from XRay core, use xhttp").arg(network));
+            } else if (!supportedNetwork) {
+                add(networkPath, tr("network \"%1\" is not supported, use raw, xhttp or kcp").arg(network));
             }
 
             if (security == QLatin1String("xtls")) {
-                add(Level::Error, securityPath, tr("security \"xtls\" was removed from XRay core, use tls or reality"));
-            } else if (security != QLatin1String("none") && security != QLatin1String("tls")
-                       && security != QLatin1String("reality")) {
-                add(Level::Error, securityPath, tr("unknown security \"%1\"").arg(security));
+                add(securityPath, tr("security \"xtls\" was removed from XRay core, use tls or reality"));
+            } else if (security.isEmpty() || security == QLatin1String("none")) {
+                add(securityPath, tr("security none is not supported by XRay 26.10, use tls or reality"));
+            } else if (security != QLatin1String("tls") && security != QLatin1String("reality")) {
+                add(securityPath, tr("unknown security \"%1\", use tls or reality").arg(security));
             }
-            const bool rawNetwork = network == QLatin1String("raw") || network == QLatin1String("tcp");
-            if (security == QLatin1String("reality") && !rawNetwork && network != QLatin1String("xhttp")) {
-                add(Level::Error, securityPath, tr("Reality works only with RAW (TCP) and XHTTP transport"));
-            }
-            if (security == QLatin1String("none")) {
-                add(Level::Error, securityPath, tr("security none is not supported by XRay 26.10, use tls or reality"));
+            if (security == QLatin1String("reality") && network == QLatin1String("kcp")) {
+                add(securityPath, tr("Reality works only with RAW (TCP) and XHTTP transport"));
             }
 
-            if (!flow.isEmpty()) {
-                const QString visionMessage =
-                        tr("xtls-rprx-vision works only with RAW (TCP) transport and TLS or Reality security");
-                if (flow == QLatin1String("xtls-rprx-vision-udp443")) {
-                    add(Level::Error, flowPath,
-                        tr("xtls-rprx-vision-udp443 is a client flow, the server takes xtls-rprx-vision"));
-                } else if (flow != QLatin1String("xtls-rprx-vision")) {
-                    add(Level::Error, flowPath, tr("unknown flow \"%1\"").arg(flow));
-                } else if (!rawNetwork) {
-                    add(Level::Error, networkPath, visionMessage);
-                } else if (security != QLatin1String("tls") && security != QLatin1String("reality")) {
-                    add(Level::Error, securityPath, visionMessage);
-                }
+            const bool vision = flowOf(clients, 0) == QLatin1String(visionFlow);
+            if (vision && supportedNetwork && !rawNetwork) {
+                add(networkPath, tr("xtls-rprx-vision works only with RAW (TCP) transport and TLS or Reality security"));
             }
 
-            if (security == QLatin1String("reality")) {
-                checkReality(stream, sp + QStringLiteral(".realitySettings"));
+            if (security == QLatin1String("reality")
+                && hasSecuritySettings(stream, QStringLiteral("realitySettings"), QStringLiteral("Reality"))) {
+                checkReality(stream.value(QStringLiteral("realitySettings")).toObject(),
+                             sp + QStringLiteral(".realitySettings"));
             }
-            if (security == QLatin1String("tls")) {
-                checkTls(stream.value(QStringLiteral("tlsSettings")).toObject(), sp + QStringLiteral(".tlsSettings"));
+            if (security == QLatin1String("tls")
+                && hasSecuritySettings(stream, QStringLiteral("tlsSettings"), QStringLiteral("TLS"))) {
+                checkTls(stream.value(QStringLiteral("tlsSettings")).toObject(), sp + QStringLiteral(".tlsSettings"),
+                         vision);
             }
-            if (network == QLatin1String("xhttp")) {
+            if (stream.contains(QStringLiteral("xhttpSettings"))) {
                 checkXhttp(stream.value(QStringLiteral("xhttpSettings")).toObject(),
                            sp + QStringLiteral(".xhttpSettings"), security);
             }
-            if (network == QLatin1String("kcp")) {
+            if (stream.contains(QStringLiteral("kcpSettings"))) {
                 checkKcp(stream.value(QStringLiteral("kcpSettings")).toObject(), sp + QStringLiteral(".kcpSettings"));
             }
+            for (const QString &key : { QStringLiteral("rawSettings"), QStringLiteral("tcpSettings") }) {
+                const QJsonObject raw = stream.value(key).toObject();
+                const QString rawPath = sp + QLatin1Char('.') + key;
+                const QString headerType =
+                        raw.value(QStringLiteral("header")).toObject().value(QStringLiteral("type")).toString();
+                if (!headerType.isEmpty() && headerType != QLatin1String("none")) {
+                    add(rawPath + QStringLiteral(".header"), tr("header is not supported by the app"));
+                }
+                checkDisabled(raw, rawPath, QStringLiteral("acceptProxyProtocol"));
+            }
+            checkDisabled(stream.value(QStringLiteral("sockopt")).toObject(), sp + QStringLiteral(".sockopt"),
+                          QStringLiteral("acceptProxyProtocol"));
         }
 
     private:
-        void checkReality(const QJsonObject &stream, const QString &rp)
+        static constexpr char visionFlow[] = "xtls-rprx-vision";
+
+        static QString flowOf(const QJsonArray &clients, int index)
         {
-            using Level = amnezia::XrayInboundIssue::Level;
-            if (!stream.value(QStringLiteral("realitySettings")).isObject()) {
-                add(Level::Error, QStringLiteral("streamSettings.security"),
-                    tr("realitySettings is required for Reality"));
-                return;
+            return clients.at(index).toObject().value(QStringLiteral("flow")).toString();
+        }
+
+        static QString typeMessage(amnezia::xrayInboundSchema::Type type)
+        {
+            using Type = amnezia::xrayInboundSchema::Type;
+            switch (type) {
+            case Type::String: return tr("%1 must be a string in double quotes");
+            case Type::Bool: return tr("%1 must be true or false");
+            case Type::Integer: return tr("%1 must be a whole number");
+            case Type::Unsigned: return tr("%1 must be a whole number 0 or more");
+            case Type::Object: return tr("%1 must be an object { … }");
+            case Type::Array: return tr("%1 must be an array [ … ]");
+            case Type::StringList: return tr("%1 must be a string or an array [ … ]");
+            case Type::Any:
+            case Type::Unsupported: break;
             }
-            const QJsonObject reality = stream.value(QStringLiteral("realitySettings")).toObject();
-            if (reality.value(QStringLiteral("target")).toString().isEmpty()
-                && reality.value(QStringLiteral("dest")).toString().isEmpty()) {
-                add(Level::Error, rp, tr("realitySettings.target is required"));
+            return {};
+        }
+
+        QJsonValue checkedValue(const QJsonValue &value, const QString &sourcePath, const QString &path,
+                                const QString &schemaPath)
+        {
+            if (value.isObject()) {
+                return checkedObject(value.toObject(), sourcePath, path, schemaPath);
             }
-            const QJsonArray serverNames = reality.value(QStringLiteral("serverNames")).toArray();
-            if (serverNames.isEmpty()) {
-                add(Level::Error, rp, tr("serverNames must not be empty"));
+            if (value.isArray()) {
+                return checkedArray(value.toArray(), sourcePath, path, schemaPath + QStringLiteral("[]"));
             }
-            for (int k = 0; k < serverNames.size(); ++k) {
-                const QString name = serverNames.at(k).toString().trimmed();
-                const QString namePath = rp + QStringLiteral(".serverNames[%1]").arg(k);
-                if (isIpAddress(name)) {
-                    add(Level::Error, namePath, tr("Reality needs a domain name in serverNames, not an IP address"));
-                } else if (!isValidHost(name)) {
-                    add(Level::Error, namePath, tr("serverNames: enter a valid domain name"));
+            return value;
+        }
+
+        QJsonArray checkedArray(const QJsonArray &array, const QString &sourcePath, const QString &path,
+                                const QString &schemaPath)
+        {
+            const bool holdsObjects = amnezia::xrayInboundSchema::keysAt(schemaPath) != nullptr;
+            QJsonArray result;
+            for (int k = 0; k < array.size(); ++k) {
+                const QString index = QStringLiteral("[%1]").arg(k);
+                const QString elementPath = path + index;
+                m_lines.insert(elementPath, m_sourceLines.value(sourcePath + index, 1));
+                if (holdsObjects && !array.at(k).isObject()) {
+                    report(m_lines.value(elementPath), tr("an object { … } was expected"));
+                    m_rejected.insert(elementPath);
+                    result.append(QJsonObject());
+                    continue;
                 }
+                result.append(checkedValue(array.at(k), sourcePath + index, elementPath, schemaPath));
             }
-            if (reality.value(QStringLiteral("privateKey")).toString().isEmpty()) {
-                add(Level::Error, rp, tr("privateKey is required, keep @auto to use the server key"));
+            return result;
+        }
+
+        QJsonObject checkedObject(const QJsonObject &object, const QString &sourcePath, const QString &path,
+                                  const QString &schemaPath)
+        {
+            namespace schema = amnezia::xrayInboundSchema;
+            const schema::Keys *known = schema::keysAt(schemaPath);
+            const auto childPath = [](const QString &parent, const QString &key) {
+                return parent.isEmpty() ? key : parent + QLatin1Char('.') + key;
+            };
+
+            QJsonObject taken = object;
+            QJsonObject result;
+            for (auto it = object.begin(); it != object.end(); ++it) {
+                const QString sourceKey = it.key();
+                const QString sourceChild = childPath(sourcePath, sourceKey);
+                const int line = m_sourceLines.value(sourceChild, 1);
+                QString key = sourceKey;
+                if (known && !known->contains(key)) {
+                    static const QRegularExpression comment(QStringLiteral("^(_|\\$|#|//)"));
+                    if (comment.match(key).hasMatch()) {
+                        continue;
+                    }
+                    m_misplaced.insert(sourceKey);
+                    key = schema::similarKey(sourceKey, *known, taken);
+                    if (key.isEmpty()) {
+                        report(line, tr("unknown key \"%1\" at this level").arg(sourceKey));
+                        m_incomplete.insert(path);
+                        continue;
+                    }
+                    report(line, tr("unknown key \"%1\", did you mean \"%2\"?").arg(sourceKey, key));
+                    taken.insert(key, it.value());
+                }
+
+                const QString child = childPath(path, key);
+                m_lines.insert(child, line);
+                const schema::Key rule = known ? known->value(key) : schema::Key();
+                if (it.value().isNull()) {
+                    continue;
+                }
+                if (rule.type == schema::Type::Unsupported) {
+                    if (it.value() != QJsonValue(QString())) {
+                        report(line,
+                               rule.replacement.isEmpty()
+                                       ? tr("\"%1\" is not supported by the app").arg(key)
+                                       : tr("\"%1\" is not supported, use \"%2\"").arg(key, rule.replacement));
+                    }
+                    continue;
+                }
+                if (!schema::matches(rule.type, it.value())) {
+                    report(line, typeMessage(rule.type).arg(key));
+                    m_rejected.insert(child);
+                    continue;
+                }
+                result.insert(key, checkedValue(it.value(), sourceChild, child, childPath(schemaPath, key)));
             }
-            const QJsonArray shortIds = reality.value(QStringLiteral("shortIds")).toArray();
-            if (shortIds.isEmpty()) {
-                add(Level::Error, rp, tr("shortIds must not be empty"));
-            }
-            static const QRegularExpression hex(QStringLiteral("^[0-9a-fA-F]{0,16}$"));
-            for (int k = 0; k < shortIds.size(); ++k) {
-                const QString id = shortIds.at(k).toString();
-                if (id != QLatin1String("@auto") && !hex.match(id).hasMatch()) {
-                    add(Level::Error, rp + QStringLiteral(".shortIds[%1]").arg(k),
-                        tr("shortId must be hex, up to 16 characters"));
+            return result;
+        }
+
+        void checkClients(const QJsonArray &clients)
+        {
+            const QString firstFlow = flowOf(clients, 0);
+            for (int k = 0; k < clients.size(); ++k) {
+                const QJsonObject client = clients.at(k).toObject();
+                const QString cp = QStringLiteral("settings.clients[%1]").arg(k);
+                if (!client.value(QStringLiteral("encryption")).toString().isEmpty()) {
+                    add(cp + QStringLiteral(".encryption"), tr("clients must not have an encryption field"));
+                }
+                if (client.value(QStringLiteral("id")).toString() != QLatin1String(amnezia::xrayInbound::autoValue)) {
+                    add(cp + QStringLiteral(".id"), tr("clients id must be \"@auto\", the app fills in client ids"));
+                }
+                const QString flow = flowOf(clients, k);
+                const QString flowPath = cp + QStringLiteral(".flow");
+                if (flow == QLatin1String("xtls-rprx-vision-udp443")) {
+                    add(flowPath, tr("xtls-rprx-vision-udp443 is a client flow, the server takes xtls-rprx-vision"));
+                } else if (!flow.isEmpty() && flow != QLatin1String(visionFlow)) {
+                    add(flowPath, tr("unknown flow \"%1\"").arg(flow));
+                } else if (!flow.isEmpty() && flow != firstFlow && !m_partial) {
+                    add(flowPath, tr("all clients use the flow of the first client"));
                 }
             }
         }
 
-        void checkTls(const QJsonObject &tls, const QString &tp)
+        void checkFallbacks(const QJsonArray &fallbacks)
         {
-            using Level = amnezia::XrayInboundIssue::Level;
-            const QString serverName = tls.value(QStringLiteral("serverName")).toString().trimmed();
-            if (!serverName.isEmpty() && !isValidHost(serverName, true)) {
-                add(Level::Error, tp + QStringLiteral(".serverName"),
-                    tr("serverName: enter a valid IP address or domain name"));
+            static const QRegularExpression address(QStringLiteral(R"(^(\d+|[/@].+|.*:\d+)\z)"));
+            for (int k = 0; k < fallbacks.size(); ++k) {
+                const QJsonObject fallback = fallbacks.at(k).toObject();
+                const QString fp = QStringLiteral("settings.fallbacks[%1]").arg(k);
+                const QJsonValue dest = fallback.value(QStringLiteral("dest"));
+                if (!dest.isDouble() && !address.match(dest.toString()).hasMatch()) {
+                    add(fp + QStringLiteral(".dest"), tr("dest must be a port or an address with a port"));
+                }
+                const QString path = fallback.value(QStringLiteral("path")).toString();
+                if (!path.isEmpty() && !path.startsWith(QLatin1Char('/'))) {
+                    add(fp + QStringLiteral(".path"), tr("path must start with /"));
+                }
+                checkNumber(fallback, fp, QStringLiteral("xver"), 0, 2);
             }
-            const QJsonArray alpn = tls.value(QStringLiteral("alpn")).toArray();
-            for (int k = 0; k < alpn.size(); ++k) {
-                const QString entry = alpn.at(k).toString();
+        }
+
+        bool hasSecuritySettings(const QJsonObject &stream, const QString &key, const QString &securityName)
+        {
+            if (stream.contains(key)) {
+                return true;
+            }
+            const QString path = QStringLiteral("streamSettings.") + key;
+            if (!isAbsenceExplained(QStringLiteral("streamSettings"), path)) {
+                add(m_lines.contains(path) ? path : QStringLiteral("streamSettings.security"),
+                    tr("%1 is required for %2").arg(key, securityName));
+            }
+            return false;
+        }
+
+        void checkDisabled(const QJsonObject &parent, const QString &parentPath, const QString &key)
+        {
+            if (parent.value(key).toBool()) {
+                add(parentPath + QLatin1Char('.') + key, tr("%1 must be false, clients would not connect").arg(key));
+            }
+        }
+
+        void checkReality(const QJsonObject &reality, const QString &rp)
+        {
+            const QString target = QStringLiteral("target");
+            const QString dest = QStringLiteral("dest");
+            const bool hasTarget = m_lines.contains(rp + QLatin1Char('.') + target);
+            const bool hasDest = m_lines.contains(rp + QLatin1Char('.') + dest);
+            if (!hasTarget && !hasDest) {
+                add(rp + QLatin1Char('.') + target, tr("realitySettings.target is required"));
+            }
+            const bool targetValid = !hasTarget || checkRealityTarget(reality, rp, target);
+            const bool destValid = !hasDest || checkRealityTarget(reality, rp, dest);
+            if (hasTarget && hasDest && targetValid && destValid && reality.value(target) != reality.value(dest)) {
+                add(rp + QLatin1Char('.') + dest, tr("dest and target are different, keep one of them"));
+            }
+
+            const QJsonArray serverNames = reality.value(QStringLiteral("serverNames")).toArray();
+            if (serverNames.isEmpty()) {
+                add(rp + QStringLiteral(".serverNames"), tr("serverNames must not be empty"));
+            }
+            for (int k = 0; k < serverNames.size(); ++k) {
+                const QString name = serverNames.at(k).toString();
+                const QString namePath = rp + QStringLiteral(".serverNames[%1]").arg(k);
+                if (isIpAddress(name)) {
+                    add(namePath, tr("Reality needs a domain name in serverNames, not an IP address"));
+                } else if (!isValidHost(name)) {
+                    add(namePath, tr("serverNames: enter a valid domain name"));
+                }
+            }
+
+            const QString autoValue = QString::fromLatin1(amnezia::xrayInbound::autoValue);
+            if (reality.value(QStringLiteral("privateKey")).toString() != autoValue) {
+                add(rp + QStringLiteral(".privateKey"),
+                    tr("privateKey must be \"@auto\", clients get the key of the server"));
+            }
+            const QJsonArray shortIds = reality.value(QStringLiteral("shortIds")).toArray();
+            if (shortIds.isEmpty()) {
+                add(rp + QStringLiteral(".shortIds"), tr("shortIds must not be empty"));
+            }
+            static const QRegularExpression hex(QStringLiteral("^([0-9a-fA-F]{2}){0,8}\\z"));
+            for (int k = 0; k < shortIds.size(); ++k) {
+                const QJsonValue id = shortIds.at(k);
+                if (!id.isString() || (id.toString() != autoValue && !hex.match(id.toString()).hasMatch())) {
+                    add(rp + QStringLiteral(".shortIds[%1]").arg(k),
+                        tr("shortId must be hex, an even number of characters up to 16"));
+                }
+            }
+            if (!shortIds.isEmpty() && !shortIds.contains(autoValue)) {
+                add(rp + QStringLiteral(".shortIds[0]"),
+                    tr("shortIds must contain \"@auto\", clients use the shortId of the server"));
+            }
+
+            checkNumber(reality, rp, QStringLiteral("xver"), 0, 2);
+            static const QRegularExpression version(QStringLiteral(R"(^\d{1,3}(\.\d{1,3}){0,2}\z)"));
+            for (const QString &key : { QStringLiteral("minClientVer"), QStringLiteral("maxClientVer") }) {
+                const QString value = reality.value(key).toString();
+                if (!value.isEmpty() && !version.match(value).hasMatch()) {
+                    add(rp + QLatin1Char('.') + key, tr("%1 must look like 26.10.31").arg(key));
+                }
+            }
+        }
+
+        bool checkRealityTarget(const QJsonObject &reality, const QString &rp, const QString &key)
+        {
+            static const QRegularExpression pattern(QStringLiteral(R"(^(.*):(\d{1,5})\z)"));
+            const QRegularExpressionMatch match = pattern.match(reality.value(key).toString());
+            const int port = match.captured(2).toInt();
+            if (match.hasMatch() && amnezia::isValidXraySite(match.captured(1)) && port >= 1 && port <= 65535) {
+                return true;
+            }
+            add(rp + QLatin1Char('.') + key,
+                tr("%1 must be a domain name with a port, like www.example.com:443").arg(key));
+            return false;
+        }
+
+        void checkTls(const QJsonObject &tls, const QString &tp, bool vision)
+        {
+            const QString maxVersion = tls.value(QStringLiteral("maxVersion")).toString();
+            if (vision && !maxVersion.isEmpty() && maxVersion != QLatin1String("1.3")) {
+                add(tp + QStringLiteral(".maxVersion"), tr("xtls-rprx-vision needs TLS 1.3"));
+            }
+            if (!isValidHost(tls.value(QStringLiteral("serverName")).toString().trimmed(), true)) {
+                add(tp + QStringLiteral(".serverName"), tr("serverName: enter a valid IP address or domain name"));
+            }
+
+            const QString alpnPath = tp + QStringLiteral(".alpn");
+            const QJsonValue alpn = tls.value(QStringLiteral("alpn"));
+            const QStringList alpnList =
+                    alpn.toString().isEmpty() ? QStringList() : alpn.toString().split(QLatin1Char(','));
+            const QJsonArray alpnValues = alpn.isString() ? QJsonArray::fromStringList(alpnList) : alpn.toArray();
+            for (int k = 0; k < alpnValues.size(); ++k) {
+                const QString entry = alpnValues.at(k).toString();
                 if (entry != QLatin1String("h2") && entry != QLatin1String("http/1.1")) {
-                    add(Level::Error, tp + QStringLiteral(".alpn[%1]").arg(k),
+                    add(alpn.isString() ? alpnPath : alpnPath + QStringLiteral("[%1]").arg(k),
                         tr("alpn supports only h2 and http/1.1, got \"%1\"").arg(entry));
                 }
+            }
+
+            const QJsonArray certificates = tls.value(QStringLiteral("certificates")).toArray();
+            if (certificates.isEmpty()) {
+                add(tp + QStringLiteral(".certificates"),
+                    tr("certificates are required, keep \"@auto\" to use the server certificate"));
+            }
+            for (int k = 0; k < certificates.size(); ++k) {
+                const QJsonObject certificate = certificates.at(k).toObject();
+                for (const QString &key : { QStringLiteral("certificateFile"), QStringLiteral("keyFile") }) {
+                    if (certificate.value(key).toString() != QLatin1String(amnezia::xrayInbound::autoValue)) {
+                        add(tp + QStringLiteral(".certificates[%1].%2").arg(k).arg(key),
+                            tr("%1 must be \"@auto\", clients trust only the server certificate").arg(key));
+                    }
+                }
+            }
+
+            if (tls.value(QStringLiteral("allowInsecure")).toBool()) {
+                add(tp + QStringLiteral(".allowInsecure"), tr("allowInsecure was removed from XRay core"));
+            }
+            checkDisabled(tls, tp, QStringLiteral("rejectUnknownSni"));
+        }
+
+        void checkOneOf(const QJsonObject &parent, const QString &parentPath, const QString &key,
+                        const QStringList &allowed, const QString &message)
+        {
+            const QString value = parent.value(key).toString();
+            if (!value.isEmpty() && !allowed.contains(value)) {
+                add(parentPath + QLatin1Char('.') + key, message);
             }
         }
 
         void checkXhttp(const QJsonObject &x, const QString &xp, const QString &security)
         {
-            using Level = amnezia::XrayInboundIssue::Level;
-            const QString mode = x.value(QStringLiteral("mode")).toString(QStringLiteral("auto"));
+            const QString modePath = xp + QStringLiteral(".mode");
+            const QString modeText = x.value(QStringLiteral("mode")).toString();
+            const QString mode = modeText.isEmpty() ? QStringLiteral("auto") : modeText;
             static const QStringList modes { QStringLiteral("auto"), QStringLiteral("packet-up"),
                                              QStringLiteral("stream-up"), QStringLiteral("stream-one") };
-            if (!modes.contains(mode)) {
-                add(Level::Error, xp + QStringLiteral(".mode"),
-                    tr("mode must be auto, packet-up, stream-up or stream-one"));
+            const bool modeKnown = modes.contains(mode) && !m_rejected.contains(modePath);
+            if (!modeKnown) {
+                add(modePath, tr("mode must be auto, packet-up, stream-up or stream-one"));
             }
-            const QString host = x.value(QStringLiteral("host")).toString().trimmed();
+            const QString host = x.value(QStringLiteral("host")).toString();
             if (!host.isEmpty() && !isValidHost(host)) {
-                add(Level::Error, xp + QStringLiteral(".host"), tr("host: enter a valid IP address or domain name"));
+                add(xp + QStringLiteral(".host"), tr("host: enter a valid IP address or domain name"));
+            }
+            const QString path = x.value(QStringLiteral("path")).toString();
+            if (path != path.trimmed()) {
+                add(xp + QStringLiteral(".path"), tr("path must not start or end with a space"));
             }
             const QJsonObject headers = x.value(QStringLiteral("headers")).toObject();
             for (auto it = headers.begin(); it != headers.end(); ++it) {
                 if (it.key().compare(QLatin1String("host"), Qt::CaseInsensitive) == 0) {
-                    add(Level::Error, xp + QStringLiteral(".headers"),
+                    add(xp + QStringLiteral(".headers.") + it.key(),
                         tr("headers must not contain Host, use the host field"));
                 }
             }
 
             const QString method = x.value(QStringLiteral("uplinkHTTPMethod")).toString().toUpper();
             static const QStringList methods { QStringLiteral("POST"), QStringLiteral("PUT"), QStringLiteral("PATCH") };
-            if (!method.isEmpty() && !methods.contains(method)
-                && !(method == QLatin1String("GET") && mode == QLatin1String("packet-up"))) {
-                add(Level::Error, xp + QStringLiteral(".uplinkHTTPMethod"),
+            const bool packetUpOrUnknown = mode == QLatin1String("packet-up") || !modeKnown;
+            if (!method.isEmpty() && !methods.contains(method) && !(method == QLatin1String("GET") && packetUpOrUnknown)) {
+                add(xp + QStringLiteral(".uplinkHTTPMethod"),
                     tr("uplinkHTTPMethod must be POST, PUT or PATCH, GET works only with mode packet-up"));
             }
 
             const QString uplinkDataPlacement = x.value(QStringLiteral("uplinkDataPlacement")).toString();
-            static const QStringList dataPlacements { QStringLiteral("body"), QStringLiteral("auto"),
-                                                      QStringLiteral("header"), QStringLiteral("cookie") };
-            if (!uplinkDataPlacement.isEmpty() && !dataPlacements.contains(uplinkDataPlacement)) {
-                add(Level::Error, xp + QStringLiteral(".uplinkDataPlacement"),
-                    tr("uplinkDataPlacement must be body, auto, header or cookie"));
-            } else if ((uplinkDataPlacement == QLatin1String("header") || uplinkDataPlacement == QLatin1String("cookie"))
-                       && mode != QLatin1String("packet-up")) {
-                add(Level::Error, xp + QStringLiteral(".uplinkDataPlacement"),
+            checkOneOf(x, xp, QStringLiteral("uplinkDataPlacement"),
+                       { QStringLiteral("body"), QStringLiteral("auto"), QStringLiteral("header"),
+                         QStringLiteral("cookie") },
+                       tr("uplinkDataPlacement must be body, auto, header or cookie"));
+            if ((uplinkDataPlacement == QLatin1String("header") || uplinkDataPlacement == QLatin1String("cookie"))
+                && !packetUpOrUnknown) {
+                add(xp + QStringLiteral(".uplinkDataPlacement"),
                     tr("uplinkDataPlacement %1 works only with mode packet-up").arg(uplinkDataPlacement));
             }
 
-            static const QStringList placements { QStringLiteral("path"), QStringLiteral("cookie"),
-                                                  QStringLiteral("header"), QStringLiteral("query") };
             for (const QString &key : { QStringLiteral("sessionIDPlacement"), QStringLiteral("seqPlacement") }) {
-                if (x.contains(key) && !placements.contains(x.value(key).toString())) {
-                    add(Level::Error, xp + QLatin1Char('.') + key,
-                        tr("%1 must be path, cookie, header or query").arg(key));
-                }
+                checkOneOf(x, xp, key,
+                           { QStringLiteral("path"), QStringLiteral("cookie"), QStringLiteral("header"),
+                             QStringLiteral("query") },
+                           tr("%1 must be path, cookie, header or query").arg(key));
             }
 
-            static const QRegularExpression keyName(QStringLiteral(R"(^[A-Za-z0-9_-]*$)"));
+            static const QRegularExpression keyName(QStringLiteral(R"(^[A-Za-z0-9_-]*\z)"));
             for (const QString &key :
                  { QStringLiteral("sessionIDKey"), QStringLiteral("seqKey"), QStringLiteral("uplinkDataKey"),
                    QStringLiteral("xPaddingKey"), QStringLiteral("xPaddingHeader") }) {
-                if (x.contains(key) && !keyName.match(x.value(key).toString()).hasMatch()) {
-                    add(Level::Error, xp + QLatin1Char('.') + key,
+                if (!keyName.match(x.value(key).toString()).hasMatch()) {
+                    add(xp + QLatin1Char('.') + key,
                         tr("%1: use only Latin letters, digits, hyphen and underscore").arg(key));
                 }
             }
 
-            {
-                static const QStringList paddingPlacements { QStringLiteral("cookie"), QStringLiteral("header"),
-                                                             QStringLiteral("query"), QStringLiteral("queryInHeader") };
-                if (x.contains(QStringLiteral("xPaddingPlacement"))
-                    && !paddingPlacements.contains(x.value(QStringLiteral("xPaddingPlacement")).toString())) {
-                    add(Level::Error, xp + QStringLiteral(".xPaddingPlacement"),
-                        tr("xPaddingPlacement must be cookie, header, query or queryInHeader"));
-                }
-                static const QStringList paddingMethods { QStringLiteral("repeat-x"), QStringLiteral("tokenish") };
-                if (x.contains(QStringLiteral("xPaddingMethod"))
-                    && !paddingMethods.contains(x.value(QStringLiteral("xPaddingMethod")).toString())) {
-                    add(Level::Error, xp + QStringLiteral(".xPaddingMethod"),
-                        tr("xPaddingMethod must be repeat-x or tokenish"));
-                }
-            }
+            checkOneOf(x, xp, QStringLiteral("xPaddingPlacement"),
+                       { QStringLiteral("cookie"), QStringLiteral("header"), QStringLiteral("query"),
+                         QStringLiteral("queryInHeader") },
+                       tr("xPaddingPlacement must be cookie, header, query or queryInHeader"));
+            checkOneOf(x, xp, QStringLiteral("xPaddingMethod"),
+                       { QStringLiteral("repeat-x"), QStringLiteral("tokenish") },
+                       tr("xPaddingMethod must be repeat-x or tokenish"));
 
             const IntRange padding = checkRange(x, xp, QStringLiteral("xPaddingBytes"), false);
             if (padding.present && padding.valid && (padding.from == 0) != (padding.to == 0)) {
-                add(Level::Error, xp + QStringLiteral(".xPaddingBytes"), tr("xPaddingBytes can be 0 only as 0-0"));
+                add(xp + QStringLiteral(".xPaddingBytes"), tr("xPaddingBytes can be 0 only as 0-0"));
             }
 
             checkRange(x, xp, QStringLiteral("uplinkChunkSize"), true);
+            checkRange(x, xp, QStringLiteral("sessionIDLength"), true);
             checkNumber(x, xp, QStringLiteral("scMaxBufferedPosts"), 0, 100000);
+            checkNumber(x, xp, QStringLiteral("serverMaxHeaderBytes"), 0, int32Max);
 
             const bool packetUp = mode == QLatin1String("packet-up")
                     || (mode == QLatin1String("auto") && security != QLatin1String("reality"));
@@ -674,19 +1213,21 @@ namespace
                 const qint64 low = qMin(postBytes.from, postBytes.to);
                 const qint64 high = qMax(postBytes.from, postBytes.to);
                 if (low == 0 && high > 0) {
-                    add(Level::Error, xp + QStringLiteral(".scMaxEachPostBytes"),
+                    add(xp + QStringLiteral(".scMaxEachPostBytes"),
                         tr("scMaxEachPostBytes can start at 0 only when the upper bound is 0 too"));
                 } else if (low > 0 && low < 1000) {
-                    add(Level::Error, xp + QStringLiteral(".scMaxEachPostBytes"),
-                        tr("scMaxEachPostBytes: minimum is 1000"));
+                    add(xp + QStringLiteral(".scMaxEachPostBytes"), tr("scMaxEachPostBytes: minimum is 1000"));
                 }
             }
             checkRange(x, xp, QStringLiteral("scMinPostsIntervalMs"), true);
             const IntRange streamUpSecs = checkRange(x, xp, QStringLiteral("scStreamUpServerSecs"), true);
             if (mode == QLatin1String("stream-up") && streamUpSecs.present && streamUpSecs.valid
                 && qMin(streamUpSecs.from, streamUpSecs.to) == 0 && qMax(streamUpSecs.from, streamUpSecs.to) > 0) {
-                add(Level::Error, xp + QStringLiteral(".scStreamUpServerSecs"),
+                add(xp + QStringLiteral(".scStreamUpServerSecs"),
                     tr("scStreamUpServerSecs can start at 0 only when the upper bound is 0 too"));
+            }
+            if (mode == QLatin1String("stream-one") && x.contains(QStringLiteral("downloadSettings"))) {
+                add(xp + QStringLiteral(".downloadSettings"), tr("downloadSettings does not work with mode stream-one"));
             }
 
             const QJsonObject xmux = x.value(QStringLiteral("xmux")).toObject();
@@ -695,12 +1236,14 @@ namespace
                                         QStringLiteral("hMaxReusableSecs") }) {
                 checkRange(xmux, mp, key, true);
             }
-            checkNumber(xmux, mp, QStringLiteral("hKeepAlivePeriod"), -2147483647, 2147483647);
+            checkNumber(xmux, mp, QStringLiteral("hKeepAlivePeriod"), -int32Max, int32Max);
             const IntRange concurrency = checkRange(xmux, mp, QStringLiteral("maxConcurrency"), true);
             const IntRange connections = checkRange(xmux, mp, QStringLiteral("maxConnections"), true);
-            auto isSet = [](const IntRange &range) { return range.present && (range.from != 0 || range.to != 0); };
-            if (isSet(concurrency) && isSet(connections)) {
-                add(Level::Error, mp, tr("xmux cannot set maxConnections and maxConcurrency together"));
+            const auto isLimited = [](const IntRange &range) { return range.valid && qMax(range.from, range.to) > 0; };
+            if (isLimited(concurrency) && isLimited(connections)) {
+                for (const QString &key : { QStringLiteral("maxConcurrency"), QStringLiteral("maxConnections") }) {
+                    add(mp + QLatin1Char('.') + key, tr("xmux cannot set maxConnections and maxConcurrency together"));
+                }
             }
         }
 
@@ -708,7 +1251,7 @@ namespace
         {
             const IntRange range = readRange(parent.value(key), allowNegative);
             if (!range.valid) {
-                add(amnezia::XrayInboundIssue::Level::Error, parentPath + QLatin1Char('.') + key,
+                add(parentPath + QLatin1Char('.') + key,
                     allowNegative ? tr("%1 must be a whole number or a range like 10-20").arg(key)
                                   : tr("%1 must be a whole number 0 or more, or a range like 100-1000").arg(key));
             }
@@ -721,60 +1264,76 @@ namespace
             if (!parent.contains(key)) {
                 return -1;
             }
-            const double value = parent.value(key).toDouble(-1);
-            if (!parent.value(key).isDouble() || value != static_cast<qint64>(value) || value < low || value > high) {
-                add(amnezia::XrayInboundIssue::Level::Error, parentPath + QLatin1Char('.') + key,
-                    tr("%1: allowed range is %2–%3").arg(key).arg(low).arg(high));
+            if (!isWholeNumber(parent.value(key), low, high)) {
+                add(parentPath + QLatin1Char('.') + key, tr("%1: allowed range is %2–%3").arg(key).arg(low).arg(high));
                 return -1;
             }
-            return static_cast<qint64>(value);
+            return parent.value(key).toInteger();
         }
 
         void checkKcp(const QJsonObject &k, const QString &kp)
         {
-            using Level = amnezia::XrayInboundIssue::Level;
             checkNumber(k, kp, QStringLiteral("tti"), 10, 100);
             const qint64 mtu = checkNumber(k, kp, QStringLiteral("mtu"), 576, 1460);
             checkNumber(k, kp, QStringLiteral("uplinkCapacity"), 0, 4095);
             checkNumber(k, kp, QStringLiteral("downlinkCapacity"), 0, 4095);
             checkNumber(k, kp, QStringLiteral("cwndMultiplier"), 1, 5000);
-            const qint64 mtuEffective =
-                    mtu > 0 ? mtu : QString::fromLatin1(amnezia::protocols::xray::defaultMkcpMtu).toLongLong();
-            checkNumber(k, kp, QStringLiteral("maxSendingWindow"), mtuEffective, 2147483647);
-            if (k.contains(QStringLiteral("seed")) || k.contains(QStringLiteral("header"))) {
-                add(Level::Error, kp, tr("seed and header were removed from mKCP"));
-            }
+            const qint64 mtuDefault = QString::fromLatin1(amnezia::protocols::xray::defaultMkcpMtu).toLongLong();
+            const qint64 lowestWindow = k.contains(QStringLiteral("mtu")) ? qMax<qint64>(mtu, 0) : mtuDefault;
+            checkNumber(k, kp, QStringLiteral("maxSendingWindow"), lowestWindow, int32Max);
         }
 
-        int lineOf(QString path) const
+        QString closestKnownPath(QString path) const
         {
             static const QRegularExpression lastSegment(QStringLiteral("(\\.[^.\\[]+|\\[\\d+\\])$"));
-            while (!path.isEmpty()) {
-                const auto it = m_lines.constFind(path);
-                if (it != m_lines.constEnd()) {
-                    return it.value();
-                }
+            while (!path.isEmpty() && !m_lines.contains(path)) {
                 const QString parent = QString(path).remove(lastSegment);
-                if (parent == path) {
-                    break;
-                }
-                path = parent;
+                path = parent == path ? QString() : parent;
             }
-            return 1;
+            return path;
         }
 
-        void add(amnezia::XrayInboundIssue::Level level, const QString &path, const QString &message)
+        bool isAbsenceExplained(const QString &parent, const QString &path) const
         {
+            if (m_partial || m_incomplete.contains(parent) || m_rejected.contains(parent)) {
+                return true;
+            }
+            const QStringList missing = path.mid(parent.size()).split(QLatin1Char('.'), Qt::SkipEmptyParts);
+            return std::any_of(missing.cbegin(), missing.cend(),
+                               [this](const QString &key) { return m_misplaced.contains(key); });
+        }
+
+        void add(const QString &path, const QString &message)
+        {
+            const QString known = closestKnownPath(path);
+            if (m_rejected.contains(path) || (known != path && isAbsenceExplained(known, path))) {
+                return;
+            }
+            report(m_lines.value(known, 1), message);
+        }
+
+        void report(int line, const QString &message)
+        {
+            const bool lineReported =
+                    std::any_of(m_issues.cbegin(), m_issues.cend(),
+                                [line](const amnezia::XrayInboundIssue &other) { return other.line == line; });
+            if (lineReported) {
+                return;
+            }
             amnezia::XrayInboundIssue issue;
-            issue.level = level;
-            issue.line = lineOf(path);
+            issue.line = line;
             issue.message = message;
             m_issues.append(issue);
         }
 
-        const QJsonObject &m_inbound;
-        const QHash<QString, int> &m_lines;
+        const QHash<QString, int> &m_sourceLines;
         QList<amnezia::XrayInboundIssue> &m_issues;
+        const bool m_partial;
+        QHash<QString, int> m_lines;
+        QSet<QString> m_rejected;
+        QSet<QString> m_incomplete;
+        QSet<QString> m_misplaced;
+        QJsonObject m_inbound;
     };
 
     int levelRank(amnezia::XrayInboundIssue::Level level)
@@ -816,27 +1375,28 @@ namespace amnezia
 
         LineTrackingParser parser(text);
         const QJsonValue root = parser.parse();
-        if (parser.failed()) {
-            XrayInboundIssue issue;
-            issue.line = parser.errorLine();
-            issue.column = parser.errorColumn();
-            issue.message = parser.errorMessage();
-            result.issues.append(issue);
-            logger.info() << "validate: syntax error at line" << QString::number(issue.line) << "column"
-                          << QString::number(issue.column) << issue.message << "length" << QString::number(text.size());
-            return result;
-        }
-        if (!root.isObject()) {
-            XrayInboundIssue issue;
-            issue.message = tr("the config must be a JSON object { … }");
-            result.issues.append(issue);
-            logger.info() << "validate: root is not an object";
-            return result;
+        result.issues = parser.errors();
+        result.parsed = root.isObject() && result.issues.isEmpty();
+        if (result.parsed) {
+            result.inbound = root.toObject();
         }
 
-        result.parsed = true;
-        result.inbound = root.toObject();
-        Rules(result.inbound, parser.lines(), result.issues).run();
+        const auto addIssue = [&result, &parser](const QString &path, const QString &message) {
+            XrayInboundIssue issue;
+            issue.line = parser.lines().value(path, 1);
+            issue.message = message;
+            result.issues.append(issue);
+        };
+        const QString inbounds = QStringLiteral("inbounds");
+        if (!root.isObject()) {
+            if (result.issues.isEmpty()) {
+                addIssue(QString(), tr("the config must be a JSON object { … }"));
+            }
+        } else if (root.toObject().contains(inbounds)) {
+            addIssue(inbounds, tr("paste one inbound, not the whole server.json"));
+        } else if (!parser.isAborted()) {
+            Rules(root.toObject(), parser.lines(), result.issues).run();
+        }
         std::stable_sort(result.issues.begin(), result.issues.end(),
                          [](const XrayInboundIssue &a, const XrayInboundIssue &b) {
                              return levelRank(a.level) != levelRank(b.level) ? levelRank(a.level) < levelRank(b.level)
@@ -850,6 +1410,16 @@ namespace amnezia
         logger.info() << "validate: valid" << (result.isValid() ? "yes" : "no") << "issues"
                       << QString::number(result.issues.size()) << summary.join(QStringLiteral(" | "));
         return result;
+    }
+
+    bool isValidXraySite(const QString &name)
+    {
+        return !isIpAddress(name) && isValidHost(name);
+    }
+
+    bool isValidXrayDomain(const QString &name)
+    {
+        return isValidHost(name, true);
     }
 
 } // namespace amnezia

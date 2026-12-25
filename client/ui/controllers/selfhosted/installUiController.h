@@ -70,6 +70,9 @@ public slots:
                             bool acceptXrayKeyLoss = false);
     void updateClientConfig(const QString &serverId, int containerIndex, int protocolIndex, bool closePage = true);
 
+    void checkXrayServer(const QString &serverId, int containerIndex);
+    void takeXrayServerConfig(const QString &serverId, int containerIndex);
+
     void removeServer(const QString &serverId);
     void rebootServer(const QString &serverId);
     void updateServerPackages(const QString &serverId);
@@ -91,6 +94,8 @@ public slots:
     void setEncryptedPassphrase(QString passphrase);
 
     void addEmptyServer();
+
+    void checkDomain(const QString &serverId, const QString &domain);
 
     void validateConfig();
 
@@ -128,6 +133,8 @@ signals:
     void wrongInstallationUser(const QString &message);
 
     void xrayKeyMigrationNeedsConfirm(const QString &message);
+    void xrayServerChecked(bool settingsDiffer, int peopleWithAccess);
+    void xrayServerUnreadable();
 
     void serverAlreadyExists(int serverIndex);
 
@@ -141,6 +148,7 @@ signals:
     void apiConfigRemoved(const QString &message);
 
     void configValidated(bool isValid);
+    void domainChecked(const QString &domain, const QString &errorMessage);
 
 private:
 
@@ -170,6 +178,8 @@ private:
     QString m_privateKeyPassphrase;
 
     bool m_serverConfigUpdateInProgress = false;
+    InstallController::XrayServerState m_xrayServerState;
+    bool m_xrayServerUnreadable = false;
 
     void updateProtocolConfigModel(const QString &serverId, int containerIndex, int protocolIndex);
 

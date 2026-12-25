@@ -2,6 +2,8 @@
     <qresource prefix="/ui/qml">
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/XrayCodeEditor.qml</file>
+        <file>Components/XrayDiscardDialog.qml</file>
+        <file>Components/XrayFingerprintSheet.qml</file>
         <file>Components/XraySavePresetSheet.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>
@@ -123,6 +125,7 @@
         <file>Pages2/PageProtocolXrayConfigEditor.qml</file>
         <file>Pages2/PageProtocolXrayImportPreset.qml</file>
         <file>Pages2/PageProtocolXraySharePreset.qml</file>
+        <file>Pages2/PageProtocolXrayOwnDomain.qml</file>
         <file>Controls2/NavigationBarType.qml</file>
         <file>Controls2/PopupMenuType.qml</file>
         <file>Controls2/PopupMenuItemType.qml</file>

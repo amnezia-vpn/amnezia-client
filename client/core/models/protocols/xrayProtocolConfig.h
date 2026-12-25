@@ -110,7 +110,7 @@ struct XrayServerInboundInputs {
 enum class XrayServerJsonStatus {
     Ok,
     MissingInbounds,
-    EmptyInbounds,
+    MissingVlessInbound,
     MissingStreamSettings,
     MissingSettings,
 };
@@ -126,6 +126,7 @@ struct XrayServerConfig {
     QString transportProto;
     QString subnetAddress;
     QString site;
+    QString domain;
     bool isThirdPartyConfig = false;
 
     int settingsVersion = 0;
@@ -156,6 +157,8 @@ struct XrayServerConfig {
     QJsonObject clientStreamSettings() const;
 
     QJsonObject toServerInboundJson(const XrayServerInboundInputs &inputs) const;
+
+    static QJsonArray withAmneziaDnsAllowed(QJsonArray outbounds);
 
     static XrayServerJsonStatus fromServerInboundJson(const QJsonObject &serverJson, XrayServerConfig &outServerConfig);
 
@@ -188,6 +191,7 @@ namespace xrayEffective
 
     QString security(const XrayServerConfig &srv);
     QString realityFingerprint(const QString &fingerprint);
+    QString clientFingerprint(const XrayServerConfig &srv);
     QString realityServerName(const XrayServerConfig &srv);
     QString clientFlow(const XrayServerConfig &srv);
     QString serverFlow(const XrayServerConfig &srv);
@@ -230,6 +234,7 @@ struct XrayProtocolConfig {
     bool hasClientConfig() const;
     void setClientConfig(const XrayClientConfig &config);
     void clearClientConfig();
+    void updateClientFingerprint();
 
     bool needsClientHydration = false;
 

@@ -35,12 +35,11 @@ public:
                                                  amnezia::DockerContainer container,
                                                  amnezia::ContainerConfig &containerConfig,
                                                  const amnezia::DnsSettings &dnsSettings,
-                                                 bool useAtomicApply = false);
+                                                 bool useAtomicApply = false, bool replaceBrokenConfig = false);
 
 private:
-    QJsonArray collectServerClients(const amnezia::ServerCredentials &credentials,
-                                    amnezia::DockerContainer container, const QString &flowValue,
-                                    const QString &fallbackClientId, amnezia::ErrorCode &outError) const;
+    QJsonObject readServerJson(const amnezia::ServerCredentials &credentials, amnezia::DockerContainer container,
+                               bool replaceBrokenConfig, amnezia::ErrorCode &outError) const;
 
     amnezia::ErrorCode uploadServerConfigAtomically(const amnezia::ServerCredentials &credentials,
                                                     amnezia::DockerContainer container, const QString &listenPort,

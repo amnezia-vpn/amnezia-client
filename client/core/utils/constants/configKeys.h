@@ -183,6 +183,7 @@ namespace amnezia
         constexpr QLatin1String xraySettingsVersion("xray_settings_version");
         constexpr QLatin1String xrayInbound("xray_inbound");
         constexpr QLatin1String xrayPresetId("xray_preset_id");
+        constexpr QLatin1String xrayDomain("xray_domain");
 
         // Security
         constexpr QLatin1String xraySecurity("xray_security");       // none | tls | reality

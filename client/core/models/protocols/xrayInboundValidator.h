@@ -32,6 +32,8 @@ namespace amnezia
     };
 
     XrayInboundValidation validateXrayInbound(const QString &text);
+    bool isValidXraySite(const QString &name);
+    bool isValidXrayDomain(const QString &name);
 
 } // namespace amnezia
 

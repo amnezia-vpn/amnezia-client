@@ -33,16 +33,20 @@ public:
     int customCount() const;
 
     std::optional<amnezia::XrayPreset> preset(const QString &id) const;
-    void setServer(const QString &site, const QString &port);
+    void setServer(const QString &site, const QString &domain, const QString &port);
+    void setDomain(const QString &domain);
+    bool needsDomain(const QString &id) const;
     void setSelectedId(const QString &id);
 
     Q_INVOKABLE QString presetName(const QString &id) const;
     Q_INVOKABLE QString presetJson(const QString &id) const;
     Q_INVOKABLE QString addPreset(const QString &name, const QString &inbound);
+    Q_INVOKABLE void renamePreset(const QString &id, const QString &name);
     Q_INVOKABLE void removePreset(const QString &id);
 
 signals:
     void presetsChanged();
+    void presetRenamed();
 
 private:
     void rebuild();
@@ -50,6 +54,7 @@ private:
 
     SecureAppSettingsRepository *m_appSettings;
     QString m_site;
+    QString m_domain;
     QString m_port;
     QString m_selectedId;
     QList<amnezia::XrayPreset> m_custom;

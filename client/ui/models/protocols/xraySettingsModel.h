@@ -15,16 +15,22 @@ class XraySettingsModel : public QObject
     Q_OBJECT
     Q_PROPERTY(QString presetId READ presetId NOTIFY changed)
     Q_PROPERTY(QString presetName READ presetName NOTIFY changed)
+    Q_PROPERTY(QString presetSummary READ presetSummary NOTIFY changed)
     Q_PROPERTY(bool presetEdited READ presetEdited NOTIFY changed)
-    Q_PROPERTY(int port READ port NOTIFY changed)
+    Q_PROPERTY(bool hasJsonEdits READ hasJsonEdits NOTIFY changed)
+    Q_PROPERTY(bool usesOwnDomain READ usesOwnDomain NOTIFY changed)
+    Q_PROPERTY(QString serverName READ serverName WRITE setServerName NOTIFY changed)
+    Q_PROPERTY(bool serverNameValid READ serverNameValid NOTIFY changed)
+    Q_PROPERTY(QString port READ port WRITE setPort NOTIFY changed)
+    Q_PROPERTY(bool portValid READ portValid NOTIFY changed)
+    Q_PROPERTY(QString fingerprint READ fingerprint WRITE setFingerprint NOTIFY changed)
     Q_PROPERTY(QString inboundText READ inboundText NOTIFY changed)
     Q_PROPERTY(bool hasUnsavedChanges READ hasUnsavedChanges NOTIFY changed)
-    Q_PROPERTY(bool canReset READ canReset NOTIFY changed)
 
     Q_PROPERTY(QString draftText READ draftText NOTIFY draftChanged)
     Q_PROPERTY(bool draftModified READ draftModified NOTIFY draftChanged)
     Q_PROPERTY(bool draftValid READ draftValid NOTIFY draftChanged)
-    Q_PROPERTY(int draftErrorLine READ draftErrorLine NOTIFY draftChanged)
+    Q_PROPERTY(QList<int> draftErrorLines READ draftErrorLines NOTIFY draftChanged)
     Q_PROPERTY(QString draftStatus READ draftStatus NOTIFY draftChanged)
     Q_PROPERTY(bool draftHasError READ draftHasError NOTIFY draftChanged)
 
@@ -33,20 +39,32 @@ public:
 
     QString presetId() const;
     QString presetName() const;
+    QString presetSummary() const;
     bool presetEdited() const;
-    int port() const;
+    bool hasJsonEdits() const;
+    bool usesOwnDomain() const;
+    QString serverName() const;
+    bool serverNameValid() const;
+    QString port() const;
+    bool portValid() const;
+    QString fingerprint() const;
     QString inboundText() const;
     bool hasUnsavedChanges() const;
-    bool canReset() const;
 
     QString draftText() const;
     bool draftModified() const;
     bool draftValid() const;
-    int draftErrorLine() const;
+    QList<int> draftErrorLines() const;
     QString draftStatus() const;
     bool draftHasError() const;
 
+    void setServerName(const QString &name);
+    void setPort(const QString &port);
+    void setFingerprint(const QString &fingerprint);
+
     Q_INVOKABLE void selectPreset(const QString &id);
+    Q_INVOKABLE void selectPresetWithDomain(const QString &id, const QString &domain);
+    Q_INVOKABLE bool needsDomain(const QString &presetId) const;
     Q_INVOKABLE void resetToPreset();
     Q_INVOKABLE void openEditor();
     Q_INVOKABLE void setDraft(const QString &text);
@@ -67,6 +85,9 @@ signals:
 
 private:
     void applyInbound(const QString &text);
+    void applyServer(const QString &serverName, const QString &port);
+    void applyServerConfig(const amnezia::XrayServerConfig &updated);
+    void updatePresetsServer();
     void refreshDraftValidation();
     void forgetRemovedPreset();
 
@@ -77,7 +98,7 @@ private:
 
     QString m_draft;
     bool m_draftValid = false;
-    int m_draftErrorLine = 0;
+    QList<int> m_draftErrorLines;
     QString m_draftStatus;
 };
 
