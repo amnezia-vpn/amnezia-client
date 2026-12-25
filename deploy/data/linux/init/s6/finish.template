@@ -25,7 +25,6 @@ cleanup_amnezia_iptables() {
 case "@NAME@" in
     amneziavpn)
         cleanup_amnezia_iptables
-        rm -f /tmp/AmneziaVPN* /run/AmneziaVPN* /var/run/AmneziaVPN*
         ;;
 esac
 

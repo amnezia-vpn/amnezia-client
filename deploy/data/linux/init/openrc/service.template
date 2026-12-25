@@ -47,18 +47,12 @@ cleanup_amnezia_iptables() {
 start_pre() {
     checkpath --directory --owner root:root --mode 0755 /run
     checkpath --directory --owner root:root --mode 0755 "@LOGDIR@"
-    case "@NAME@" in
-        amneziavpn)
-            rm -f /tmp/AmneziaVPN* /run/AmneziaVPN* /var/run/AmneziaVPN*
-            ;;
-    esac
 }
 
 stop_post() {
     case "@NAME@" in
         amneziavpn)
             cleanup_amnezia_iptables
-            rm -f /tmp/AmneziaVPN* /run/AmneziaVPN* /var/run/AmneziaVPN*
             ;;
     esac
 }
