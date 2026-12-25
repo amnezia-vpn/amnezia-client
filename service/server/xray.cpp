@@ -6,8 +6,6 @@
 #endif
 
 #include <QDebug>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QNetworkInterface>
 #include <QCoreApplication>
 #include <amnezia_xray.h>
@@ -115,15 +113,7 @@ bool Xray::startXray(const QString &cfg)
 
     amnezia_xray_setloghandler(ctxLogHandler, this);
 
-    QByteArray bytes = cfg.toUtf8();
-    const QJsonDocument document = QJsonDocument::fromJson(bytes);
-    if (document.isObject()) {
-        QJsonObject config = document.object();
-        amnezia::serialization::outbounds::FlattenServerSettings(config);
-        bytes = QJsonDocument(config).toJson(QJsonDocument::Compact);
-    } else {
-        qWarning() << "[xray] config is not a JSON object, passing it to the core as is";
-    }
+    QByteArray bytes = amnezia::serialization::outbounds::FlattenServerSettings(cfg).toUtf8();
     if (auto err = amnezia_xray_configure(bytes.data()); err != nullptr) {
         qDebug() << "[xray] configuration failed: " << err;
         amnezia_xray_free(err);

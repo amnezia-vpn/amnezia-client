@@ -344,6 +344,19 @@ private slots:
         QCOMPARE(config.value("outbounds").toArray().at(0).toObject().value("settings").toObject(), expectedSettings);
     }
 
+    void flattenServerSettingsText()
+    {
+        const QString config = QStringLiteral(
+                R"({"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"203.0.113.10","port":443,"users":[{"id":"u"}]}]}}]})");
+        const QString flat = serialization::outbounds::FlattenServerSettings(config);
+
+        QCOMPARE(QJsonDocument::fromJson(flat.toUtf8()).object(),
+                 QJsonDocument::fromJson(
+                         R"({"outbounds":[{"protocol":"vless","settings":{"address":"203.0.113.10","port":443,"id":"u"}}]})")
+                         .object());
+        QCOMPARE(serialization::outbounds::FlattenServerSettings(QStringLiteral("not json")), QStringLiteral("not json"));
+    }
+
     void flattenServerSettingsWithoutOutbounds()
     {
         QJsonObject config { { "log", QJsonObject { { "loglevel", "warning" } } } };

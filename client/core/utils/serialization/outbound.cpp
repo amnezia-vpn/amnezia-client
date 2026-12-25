@@ -32,6 +32,7 @@
 
 #include <QDebug>
 #include <QString>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QList>
 #include <QStringList>
@@ -161,6 +162,19 @@ void FlattenServerSettings(QJsonObject &xrayConfig)
     if (!outbounds.isEmpty()) {
         xrayConfig["outbounds"] = outbounds;
     }
+}
+
+QString FlattenServerSettings(const QString &xrayConfig)
+{
+    const QJsonDocument document = QJsonDocument::fromJson(xrayConfig.toUtf8());
+    if (!document.isObject()) {
+        qWarning() << "Xray config is not a JSON object, passing it to the core as is";
+        return xrayConfig;
+    }
+
+    QJsonObject config = document.object();
+    FlattenServerSettings(config);
+    return QString::fromUtf8(QJsonDocument(config).toJson(QJsonDocument::Compact));
 }
 
 } // namespace amnezia::serialization::outbounds
