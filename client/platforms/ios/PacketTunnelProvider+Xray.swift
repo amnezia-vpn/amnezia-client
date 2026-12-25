@@ -173,6 +173,10 @@ extension PacketTunnelProvider {
             // Extract existing SOCKS5 credentials or generate new ones per session.
             let socksCredentials = ensureInboundAuth(jsonDict: &jsonDict, port: port, address: address)
 
+            let metricsPort = try acquireFreeLocalPort()
+            jsonDict["metrics"] = ["listen": "127.0.0.1:\(metricsPort)"]
+            MemoryProbe.shared.start(metricsPort: metricsPort)
+
             let updatedData = try JSONSerialization.data(withJSONObject: jsonDict, options: [])
 
             setTunnelNetworkSettings(settings) { [weak self] error in
@@ -206,6 +210,7 @@ extension PacketTunnelProvider {
     }
 
     func stopXray(completionHandler: @escaping () -> Void) {
+        MemoryProbe.shared.stop()
         Socks5Tunnel.quit()
         LibXrayStopXray()
         hevSocksTunnelGroup.notify(queue: .main, execute: completionHandler)
@@ -352,6 +357,102 @@ extension PacketTunnelProvider {
             let result = Socks5Tunnel.run(withConfig: configurationFilePath)
             xrayLog(.info, message: "Hev socks stopped: \(result)")
             hevSocksTunnelGroup.leave()
+        }
+    }
+}
+
+final class MemoryProbe {
+    static let shared = MemoryProbe()
+    private var timer: DispatchSourceTimer?
+    private var metricsPort = 0
+    private let queue = DispatchQueue(label: "org.amnezia.memory-probe")
+    private let directory = Log.neLogURL.deletingLastPathComponent()
+    private var tick = 0
+    private var lastDumpFootprint = 0.0
+    private var lastDumpTick = 0
+
+    func start(metricsPort: Int) {
+        stop()
+        self.metricsPort = metricsPort
+        tick = 0
+        lastDumpFootprint = 0
+        lastDumpTick = 0
+        log("start metricsPort=\(metricsPort)")
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + 2, repeating: 1)
+        timer.setEventHandler { [weak self] in self?.sample() }
+        timer.resume()
+        self.timer = timer
+    }
+
+    func stop() {
+        guard timer != nil else { return }
+        timer?.cancel()
+        timer = nil
+        log("stop")
+    }
+
+    private func sample() {
+        tick += 1
+        let tick = self.tick
+        let footprint = Double(physFootprint()) / 1048576
+        log(String(format: "tick=%d footprint=%.2fMiB", tick, footprint))
+        fetch("vars") { data in
+            guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let m = root["memstats"] as? [String: Any] else { return }
+            let mb: (String) -> String = { String(format: "%.1f", ((m[$0] as? Double) ?? 0) / 1048576) }
+            self.log("tick=\(tick) go Sys=\(mb("Sys")) HeapSys=\(mb("HeapSys")) HeapAlloc=\(mb("HeapAlloc")) HeapInuse=\(mb("HeapInuse")) HeapIdle=\(mb("HeapIdle")) HeapReleased=\(mb("HeapReleased")) NextGC=\(mb("NextGC")) StackInuse=\(mb("StackInuse")) MSpan=\(mb("MSpanInuse")) Other=\(mb("OtherSys")) GCSys=\(mb("GCSys")) NumGC=\(Int((m["NumGC"] as? Double) ?? 0))")
+        }
+        let grew = footprint - lastDumpFootprint >= 3
+        let periodic = tick - lastDumpTick >= 10
+        let nearLimit = footprint >= 44
+        guard grew || periodic || nearLimit else { return }
+        lastDumpFootprint = footprint
+        lastDumpTick = tick
+        let fds = (0..<Int32(getdtablesize())).filter { fcntl($0, F_GETFD) != -1 }.count
+        log("tick=\(tick) fds=\(fds) dump")
+        let suffix = String(format: "%d-t%04d-%.0fMiB", Int(Date().timeIntervalSince1970), tick, footprint)
+        fetch("pprof/heap") { data in self.write(data, name: "probe-heap-\(suffix).pb.gz") }
+        fetch("pprof/goroutine?debug=1") { data in
+            let first = String(decoding: data.prefix(80), as: UTF8.self).split(separator: "\n").first.map(String.init) ?? ""
+            self.log("tick=\(tick) \(first)")
+            self.write(data, name: "probe-goroutine-\(suffix).txt")
+        }
+    }
+
+    private func physFootprint() -> UInt64 {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? info.phys_footprint : 0
+    }
+
+    private func fetch(_ path: String, _ done: @escaping (Data) -> Void) {
+        guard let url = URL(string: "http://127.0.0.1:\(metricsPort)/debug/\(path)") else { return }
+        URLSession.shared.dataTask(with: url) { data, _, error in
+            if let error { self.log("\(path): \(error.localizedDescription)"); return }
+            if let data { done(data) }
+        }.resume()
+    }
+
+    private func write(_ data: Data, name: String) {
+        try? data.write(to: directory.appendingPathComponent(name))
+    }
+
+    private func log(_ message: String) {
+        let line = String(format: "%.3f %@\n", Date().timeIntervalSince1970, message)
+        guard let data = line.data(using: .utf8) else { return }
+        let url = directory.appendingPathComponent("probe.log")
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(data)
+            handle.closeFile()
+        } else {
+            try? data.write(to: url)
         }
     }
 }
