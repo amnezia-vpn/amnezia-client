@@ -42,6 +42,6 @@ $(BUILD_DIR)/$(LIB_LIB): $(BUILD_DIR)/$(LIB_DLL)
 	cd $(BUILD_DIR) && dlltool -d $(LIB_DEF) -l $(LIB_LIB) -D $(LIB_DLL)
 	rm $(BUILD_DIR)/$(LIB_DEF)
 
-PHONY: clean
+.PHONY: clean
 clean:
 	rm -rf $(BUILD_DIR)

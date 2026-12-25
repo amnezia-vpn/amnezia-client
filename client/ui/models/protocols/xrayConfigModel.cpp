@@ -83,6 +83,11 @@ QString XrayConfigModel::security() const
     return m_protocolConfig.serverConfig.security;
 }
 
+bool XrayConfigModel::isThirdPartyConfig() const
+{
+    return m_protocolConfig.serverConfig.isThirdPartyConfig;
+}
+
 void XrayConfigModel::setSecurity(const QString &value)
 {
     assignField(m_protocolConfig.serverConfig.security, value);
@@ -952,8 +957,9 @@ QStringList XrayConfigModel::validationErrors() const
         if (!isValidSni(srv.sni)) {
             errs << tr("SNI: enter a valid IP address or domain name");
         }
-    } else {
-        errs << tr("Security: select TLS or REALITY. mKCP supports only TLS");
+    } else if (!srv.isThirdPartyConfig) {
+        errs << (srv.security == QLatin1String("reality") ? tr("REALITY is not supported with the mKCP transport. Select TLS")
+                                                          : tr("Security: select TLS or REALITY"));
     }
 
     if (srv.transport == QLatin1String("xhttp")) {

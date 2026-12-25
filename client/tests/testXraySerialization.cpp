@@ -378,7 +378,9 @@ private slots:
         const QJsonArray rules = config["routing"].toObject().value("rules").toArray();
         QCOMPARE(rules.size(), 2);
         QCOMPARE(rules.at(0).toObject().value("inboundTag").toArray(), QJsonArray { "socks-in" });
+        QCOMPARE(rules.at(0).toObject().value("ip").toArray(), QJsonArray({ "1.1.1.1", "1.0.0.1" }));
         QCOMPARE(rules.at(0).toObject().value("port").toString(), QString("53"));
+        QCOMPARE(rules.at(0).toObject().value("network").toString(), QString("udp"));
         QCOMPARE(rules.at(0).toObject().value("outboundTag").toString(), QString("builtin-dns-out"));
         QCOMPARE(rules.at(1).toObject().value("inboundTag").toArray(), QJsonArray { "builtin-dns" });
         QCOMPARE(rules.at(1).toObject().value("outboundTag").toString(), QString("proxy"));
@@ -433,6 +435,64 @@ private slots:
         QCOMPARE(dialerProxyOf(config["outbounds"].toArray().last().toObject()), QString("proxy"));
     }
 
+    void builtinDnsIgnoresRulesThatCannotCatchDns()
+    {
+        QJsonObject proxy = vlessOutbound();
+        proxy["tag"] = "proxy";
+        const QJsonArray userRules {
+            QJsonObject { { "type", "field" }, { "inboundTag", QJsonArray { "other" } }, { "outboundTag", "direct" } },
+            QJsonObject { { "type", "field" }, { "network", "tcp" }, { "outboundTag", "direct" } },
+            QJsonObject { { "type", "field" }, { "port", "80,443" }, { "outboundTag", "direct" } },
+        };
+        QJsonObject config { { "inbounds", QJsonArray { socksInbound("in") } },
+                             { "outbounds",
+                               QJsonArray { proxy, QJsonObject { { "protocol", "freedom" }, { "tag", "direct" } } } },
+                             { "routing", QJsonObject { { "rules", userRules } } } };
+
+        serialization::dns::RouteSocksDnsToBuiltinResolver(config, { "1.1.1.1" });
+
+        QVERIFY(config.contains("dns"));
+        QCOMPARE(dialerProxyOf(config["outbounds"].toArray().last().toObject()), QString("proxy"));
+    }
+
+    void builtinDnsKeepsPrivateIpRuleForPublicDns()
+    {
+        QJsonObject proxy = vlessOutbound();
+        proxy["tag"] = "proxy";
+        const QJsonArray userRules {
+            QJsonObject { { "type", "field" }, { "ip", QJsonArray { "geoip:private" } }, { "outboundTag", "direct" } },
+            QJsonObject { { "type", "field" }, { "inboundTag", "in" }, { "outboundTag", "proxy" } },
+        };
+        QJsonObject config { { "inbounds", QJsonArray { socksInbound("in") } },
+                             { "outbounds",
+                               QJsonArray { QJsonObject { { "protocol", "freedom" }, { "tag", "direct" } }, proxy } },
+                             { "routing", QJsonObject { { "rules", userRules } } } };
+
+        serialization::dns::RouteSocksDnsToBuiltinResolver(config, { "1.1.1.1" });
+
+        QVERIFY(config.contains("dns"));
+        QCOMPARE(dialerProxyOf(config["outbounds"].toArray().last().toObject()), QString("proxy"));
+    }
+
+    void builtinDnsFollowsCatchAllRule()
+    {
+        QJsonObject proxy = vlessOutbound();
+        proxy["tag"] = "proxy";
+        const QJsonArray userRules {
+            QJsonObject { { "type", "field" }, { "protocol", QJsonArray { "bittorrent" } }, { "outboundTag", "direct" } },
+            QJsonObject { { "type", "field" }, { "network", "tcp,udp" }, { "outboundTag", "proxy" } },
+        };
+        QJsonObject config { { "inbounds", QJsonArray { socksInbound("in") } },
+                             { "outbounds",
+                               QJsonArray { QJsonObject { { "protocol", "freedom" }, { "tag", "direct" } }, proxy } },
+                             { "routing", QJsonObject { { "rules", userRules } } } };
+
+        serialization::dns::RouteSocksDnsToBuiltinResolver(config, { "1.1.1.1" });
+
+        QVERIFY(config.contains("dns"));
+        QCOMPARE(dialerProxyOf(config["outbounds"].toArray().last().toObject()), QString("proxy"));
+    }
+
     void builtinDnsSkipsUnsupportedConfigs_data()
     {
         QTest::addColumn<QJsonObject>("config");
@@ -465,6 +525,68 @@ private slots:
                 << QStringList { "1.1.1.1" };
         QTest::newRow("no dns servers") << QJsonObject { { "inbounds", inbounds }, { "outbounds", outbounds } }
                                         << QStringList { };
+
+        QJsonObject proxy = vlessOutbound();
+        proxy["tag"] = "proxy";
+        const QJsonObject direct { { "protocol", "freedom" }, { "tag", "direct" } };
+        const QJsonObject wholeInboundToProxy { { "type", "field" },
+                                                { "inboundTag", QJsonArray { "in" } },
+                                                { "outboundTag", "proxy" } };
+        QTest::newRow("udp rule before whole inbound rule")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds", QJsonArray { proxy, direct } },
+                                 { "routing",
+                                   QJsonObject { { "rules",
+                                                   QJsonArray { QJsonObject { { "type", "field" },
+                                                                              { "inboundTag", QJsonArray { "in" } },
+                                                                              { "network", "udp" },
+                                                                              { "outboundTag", "direct" } },
+                                                                wholeInboundToProxy } } } } }
+                << QStringList { "1.1.1.1" };
+        QTest::newRow("dns port rule without inbound tag")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds", QJsonArray { direct, proxy } },
+                                 { "routing",
+                                   QJsonObject { { "rules",
+                                                   QJsonArray { QJsonObject { { "type", "field" },
+                                                                              { "port", "53" },
+                                                                              { "outboundTag", "proxy" } } } } } } }
+                << QStringList { "1.1.1.1" };
+        QTest::newRow("freedom by default")
+                << QJsonObject { { "inbounds", inbounds }, { "outbounds", QJsonArray { direct, proxy } } }
+                << QStringList { "1.1.1.1" };
+        QTest::newRow("blackhole by default")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds",
+                                   QJsonArray { QJsonObject { { "protocol", "blackhole" }, { "tag", "block" } }, proxy } } }
+                << QStringList { "1.1.1.1" };
+        QTest::newRow("udp rule as array")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds", QJsonArray { proxy, direct } },
+                                 { "routing",
+                                   QJsonObject { { "rules",
+                                                   QJsonArray { QJsonObject { { "type", "field" },
+                                                                              { "network", QJsonArray { "udp" } },
+                                                                              { "outboundTag", "direct" } } } } } } }
+                << QStringList { "1.1.1.1" };
+        QTest::newRow("private ip rule catches private dns")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds", QJsonArray { proxy, direct } },
+                                 { "routing",
+                                   QJsonObject { { "rules",
+                                                   QJsonArray { QJsonObject { { "type", "field" },
+                                                                              { "ip", QJsonArray { "geoip:private" } },
+                                                                              { "outboundTag", "direct" } } } } } } }
+                << QStringList { "172.29.172.254" };
+        QTest::newRow("whole inbound rule to freedom")
+                << QJsonObject { { "inbounds", inbounds },
+                                 { "outbounds", QJsonArray { proxy, direct } },
+                                 { "routing",
+                                   QJsonObject { { "rules",
+                                                   QJsonArray { QJsonObject { { "type", "field" },
+                                                                              { "inboundTag", QJsonArray { "in" } },
+                                                                              { "outboundTag", "direct" } } } } } } }
+                << QStringList { "1.1.1.1" };
     }
 
     void builtinDnsSkipsUnsupportedConfigs()

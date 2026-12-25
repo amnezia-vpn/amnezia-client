@@ -30,6 +30,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this file. If not, see <https://www.gnu.org/licenses/>.
 
+#include <QDebug>
 #include <QString>
 #include <QJsonObject>
 #include <QList>
@@ -141,6 +142,10 @@ void FlattenServerSettings(QJsonObject &xrayConfig)
         QJsonObject server = servers.isEmpty() ? QJsonObject() : servers.at(0).toObject();
         const QJsonArray users = server.take("users").toArray();
         const QJsonObject user = users.isEmpty() ? QJsonObject() : users.at(0).toObject();
+        if (servers.size() > 1 || users.size() > 1) {
+            qWarning() << "Xray outbound" << outbound.value("tag").toString() << "keeps only the first of" << servers.size()
+                       << "servers and" << users.size() << "users";
+        }
 
         for (auto it = server.constBegin(); it != server.constEnd(); ++it) {
             settings.insert(it.key(), it.value());
