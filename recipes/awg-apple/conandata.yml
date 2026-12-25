@@ -1,0 +1,2 @@
+patches:
+  - patch_file: "patches/0001-update-xray-core-to-26.12.22.patch"

@@ -28,18 +28,18 @@ class AmneziaVPN(ConanFile):
             else:
                 self.requires("awg-go/3.1.20261221")
 
-            self.requires("amnezia-xray-bindings/1.5.0")
+            self.requires("amnezia-xray-bindings/1.5.0-x261222")
             self.requires("tun2socks/2.6.0")
             self.requires("openvpn/2.7.0")
             self.requires("v2ray-rules-dat/202603162227")
 
         if has_ne:
-            self.requires("awg-apple/3.1.5")
+            self.requires("awg-apple/3.1.6-x261222")
             self.requires("hev-socks5-tunnel/2.15.0", options={"as_framework": True})
             self.requires("openvpnadapter/1.0.0")
 
         if os == "Android":
-            self.requires("amnezia-libxray/1.0.3")
+            self.requires("amnezia-libxray/1.0.3-x261222")
             self.requires("awg-android/3.1.20260814")
             self.requires("openvpn-pt-android/1.0.0")
 

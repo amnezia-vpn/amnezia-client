@@ -56,6 +56,8 @@ namespace amnezia::serialization
                                        const QJsonObject &streamSettings, //
                                        const QJsonObject &mux = {},       //
                                        const QString &sendThrough = "0.0.0.0");
+        void FlattenServerSettings(QJsonObject &xrayConfig);
+        QString FlattenServerSettings(const QString &xrayConfig);
     } // namespace outbounds
 
     namespace inbounds

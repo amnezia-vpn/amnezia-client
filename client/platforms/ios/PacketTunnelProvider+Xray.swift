@@ -296,12 +296,26 @@ extension PacketTunnelProvider {
         }
         LibXraySetSockCallback(cb, ctx)
 
-        LibXrayRunXray(nil,
-                       path,
-                       Int64.max)
+        xrayLog(.info, message: "Xray version: \(takeString(LibXrayXrayVersion()))")
+        let runError = takeString(LibXrayRunXray(nil,
+                                                 path,
+                                                 Int64.max))
 
         completionHandler(nil)
-        xrayLog(.info, message: "Xray started")
+        if runError.isEmpty {
+            xrayLog(.info, message: "Xray started")
+        } else {
+            let safeError = runError.replacingOccurrences(of: #"((?:invalid|too long) [^:>]+: ).*"#,
+                                                          with: "$1<hidden>",
+                                                          options: .regularExpression)
+            xrayLog(.error, message: "Xray failed to start: \(safeError)")
+        }
+    }
+
+    private func takeString(_ cString: UnsafeMutablePointer<CChar>?) -> String {
+        guard let cString else { return "" }
+        defer { free(cString) }
+        return String(cString: cString)
     }
 
     private func hevSocksLogFile() -> String {
@@ -331,6 +345,8 @@ extension PacketTunnelProvider {
           udp: 'udp'
         misc:
           task-stack-size: 20480
+          tcp-buffer-size: 24576
+          udp-copy-buffer-nums: 2
           connect-timeout: 5000
           read-write-timeout: 60000
           log-file: '\(hevSocksLogFile())'

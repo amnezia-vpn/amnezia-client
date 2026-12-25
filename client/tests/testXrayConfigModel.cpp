@@ -104,7 +104,10 @@ void TestXrayConfigModel::validationErrors_data()
     QTest::newRow("port 70000") << "raw" << "reality" << "port=70000" << "Port must be";
     QTest::newRow("tls sni *") << "raw" << "tls" << "sni=*" << "SNI";
     QTest::newRow("reality wildcard sni") << "xhttp" << "reality" << "sni=*.asd.com" << "SNI";
-    QTest::newRow("none ignores sni") << "raw" << "none" << "sni=*" << "";
+    QTest::newRow("none is rejected") << "raw" << "none" << "sni=*" << "Security";
+    QTest::newRow("mkcp reality is rejected") << "mkcp" << "reality" << "" << "mKCP";
+    QTest::newRow("native none is allowed") << "raw" << "none" << "native" << "";
+    QTest::newRow("mkcp tls") << "mkcp" << "tls" << "" << "";
     QTest::newRow("packet-up + reality") << "xhttp" << "reality" << "mode=Packet-up" << "";
     QTest::newRow("packet-up + tls") << "xhttp" << "tls" << "mode=Packet-up" << "";
     QTest::newRow("auto + reality") << "xhttp" << "reality" << "mode=Auto" << "";
@@ -121,8 +124,10 @@ void TestXrayConfigModel::validationErrors()
     QFETCH(QString, edit);
     QFETCH(QString, expected);
 
+    XrayServerConfig srv = baseConfig(transport, security, "");
+    srv.isThirdPartyConfig = edit == QLatin1String("native");
     XrayConfigModel model;
-    model.updateModel(DockerContainer::Xray, issued(baseConfig(transport, security, "")));
+    model.updateModel(DockerContainer::Xray, issued(srv));
 
     const QString value = edit.section(QLatin1Char('='), 1);
     if (edit.startsWith("port="))

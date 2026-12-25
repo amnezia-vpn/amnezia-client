@@ -17,6 +17,7 @@ class XrayConfigModel : public QObject
     Q_PROPERTY(QString port READ port WRITE setPort NOTIFY changed)
     Q_PROPERTY(QString transport READ transport WRITE setTransport NOTIFY changed)
     Q_PROPERTY(QString security READ security WRITE setSecurity NOTIFY changed)
+    Q_PROPERTY(bool isThirdPartyConfig READ isThirdPartyConfig NOTIFY changed)
     Q_PROPERTY(QString flow READ flow WRITE setFlow NOTIFY changed)
     Q_PROPERTY(QString fingerprint READ fingerprint WRITE setFingerprint NOTIFY changed)
     Q_PROPERTY(QString sni READ sni WRITE setSni NOTIFY changed)
@@ -81,6 +82,7 @@ public:
 
     QString security() const;
     void setSecurity(const QString &value);
+    bool isThirdPartyConfig() const;
 
     QString flow() const;
     void setFlow(const QString &value);
