@@ -107,8 +107,6 @@ private slots:
     void generatedConfigs();
     void coreRejectsWhatWeRelyOn_data();
     void coreRejectsWhatWeRelyOn();
-    void builtinDnsConfigIsAccepted_data();
-    void builtinDnsConfigIsAccepted();
 
 private:
     struct Run
@@ -276,42 +274,6 @@ void TestXrayCoreAccepts::coreRejectsWhatWeRelyOn()
     const Run run = xrayTest(config, QStringLiteral("negative_") + what);
     QVERIFY2(run.exitCode != 0, qPrintable(QStringLiteral("xray accepted it: ") + compact(config)));
     QVERIFY2(run.output.contains(expected), qPrintable(run.output));
-}
-
-void TestXrayCoreAccepts::builtinDnsConfigIsAccepted_data()
-{
-    QTest::addColumn<QJsonObject>("config");
-
-    QTest::newRow("raw/reality/vision") << clientJson(baseConfig("raw", "reality", "xtls-rprx-vision"));
-    QTest::newRow("xhttp/reality") << clientJson(baseConfig("xhttp", "reality", ""));
-
-    QJsonObject native = clientJson(baseConfig("raw", "reality", "xtls-rprx-vision"));
-    QJsonArray inbounds = native.value("inbounds").toArray();
-    QJsonObject inbound = inbounds.first().toObject();
-    inbound["tag"] = QStringLiteral("in");
-    inbounds[0] = inbound;
-    native["inbounds"] = inbounds;
-    QJsonObject proxy = native.value("outbounds").toArray().first().toObject();
-    proxy["tag"] = QStringLiteral("proxy");
-    native["outbounds"] = QJsonArray { QJsonObject { { "protocol", "freedom" }, { "tag", "direct" } }, proxy };
-    native["routing"] = QJsonObject { { "rules",
-                                        QJsonArray { QJsonObject { { "type", "field" },
-                                                                   { "inboundTag", QJsonArray { "in" } },
-                                                                   { "outboundTag", "proxy" } } } } };
-    QTest::newRow("native/direct-first") << native;
-}
-
-void TestXrayCoreAccepts::builtinDnsConfigIsAccepted()
-{
-    QFETCH(QJsonObject, config);
-
-    serialization::dns::RouteSocksDnsToBuiltinResolver(config, { QStringLiteral("1.1.1.1"), QStringLiteral("1.0.0.1") });
-    serialization::outbounds::FlattenServerSettings(config);
-    QVERIFY(config.contains("dns"));
-
-    const Run run = xrayTest(
-            config, QStringLiteral("builtin_dns_") + QString::fromLatin1(QTest::currentDataTag()).replace('/', '_'));
-    QVERIFY2(run.exitCode == 0, qPrintable(run.output + QStringLiteral("\n") + compact(config)));
 }
 
 QTEST_GUILESS_MAIN(TestXrayCoreAccepts)

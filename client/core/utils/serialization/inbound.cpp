@@ -30,7 +30,7 @@ const static QString listen = "127.0.0.1";
 const static int defaultPort = 10808;
 const static QString protocol = "socks";
 
-int IndexOfSocksInbound(const QJsonArray &inbounds)
+static int indexOfSocksInbound(const QJsonArray &inbounds)
 {
     for (int i = 0; i < inbounds.size(); ++i) {
         const QString p = inbounds.at(i).toObject().value(QLatin1String("protocol")).toString();
@@ -81,7 +81,7 @@ InboundCredentials GetInboundCredentials(const QJsonObject &xrayConfig)
     creds.port = defaultPort;
 
     const QJsonArray inbounds = xrayConfig.value("inbounds").toArray();
-    const int socksIdx = IndexOfSocksInbound(inbounds);
+    const int socksIdx = indexOfSocksInbound(inbounds);
     if (socksIdx < 0)
         return creds;
 
@@ -102,7 +102,7 @@ InboundCredentials GetInboundCredentials(const QJsonObject &xrayConfig)
 InboundCredentials EnsureInboundAuth(QJsonObject &xrayConfig)
 {
     QJsonArray inbounds = xrayConfig.value("inbounds").toArray();
-    const int socksIdx = IndexOfSocksInbound(inbounds);
+    const int socksIdx = indexOfSocksInbound(inbounds);
     if (socksIdx < 0)
         return GetInboundCredentials(xrayConfig); // no SOCKS inbound to patch
 
