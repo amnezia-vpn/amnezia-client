@@ -37,6 +37,7 @@ private:
     void onTrayActivated(QSystemTrayIcon::ActivationReason reason);
 
     void setTrayIcon(const QString &iconPath);
+    void setTrayToolTip(Vpn::ConnectionState state);
 
 private:
     QMenu m_menu;
@@ -45,6 +46,8 @@ private:
 #else
     QSystemTrayIcon m_systemTrayIcon;
 #endif
+
+    Vpn::ConnectionState m_connectionState = Vpn::ConnectionState::Disconnected;
 
     QAction* m_trayActionShow = nullptr;
     QAction* m_trayActionConnect = nullptr;
