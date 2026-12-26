@@ -20,6 +20,7 @@
 #include "core/utils/constants/protocolConstants.h"
 #include "core/models/containerConfig.h"
 #include "core/models/protocols/xrayProtocolConfig.h"
+#include "core/models/protocols/xrayInbound.h"
 
 namespace {
     Logger logger("XrayConfigurator");
@@ -220,8 +221,8 @@ ErrorCode XrayConfigurator::applyServerSettingsToRemote(const ServerCredentials 
         if (errorCode != ErrorCode::NoError) {
             return errorCode;
         }
+        logger.info() << "Xray applyServerSettings: server config uploaded and container restarted";
     }
-    logger.info() << "Xray applyServerSettings: server config uploaded and container restarted";
 
     if (outClientId) {
         *outClientId = clientId;
@@ -236,7 +237,7 @@ ErrorCode XrayConfigurator::applyServerSettingsToRemote(const ServerCredentials 
         return errorCode;
     }
     containerConfig.protocolConfig = updated;
-    logger.info() << "Xray applyServerSettings: done, clientId=" << clientId;
+    logger.info() << "Xray applyServerSettings: done";
     return ErrorCode::NoError;
 }
 
@@ -267,7 +268,7 @@ ErrorCode XrayConfigurator::readContainerKeyFile(DockerContainer container, cons
 
 ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &credentials, DockerContainer container,
                                                       ContainerConfig &containerConfig, const DnsSettings &dnsSettings,
-                                                      bool useAtomicApply)
+                                                      bool useAtomicApply, bool replaceBrokenConfig)
 {
     Q_UNUSED(dnsSettings);
 
@@ -314,29 +315,55 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
             return errorCode;
     }
 
-    const QString flowValue = effectiveServerFlow(srv);
-    const QJsonArray clients = collectServerClients(credentials, container, flowValue, clientId, errorCode);
+    const QJsonObject currentServerJson = readServerJson(credentials, container, replaceBrokenConfig, errorCode);
     if (errorCode != ErrorCode::NoError) {
-        logger.error() << "Xray writeServerConfigForSetup: upload failed, error=" << static_cast<int>(errorCode);
+        logger.error() << "Xray writeServerConfigForSetup: reading server config failed, error="
+                       << static_cast<int>(errorCode);
         return errorCode;
+    }
+
+    const QString flowValue = effectiveServerFlow(srv);
+    QJsonArray clients =
+            XrayServerConfig::applyFlowToClients(XrayServerConfig::clientsFromServerInboundJson(currentServerJson),
+                                                 flowValue, XrayClientListFilter::DropWithoutId);
+    if (XrayServerConfig::indexOfClient(clients, clientId) < 0) {
+        clients.append(XrayServerConfig::makeClientEntry(clientId, flowValue));
     }
 
     const QString portEff = srv.port.isEmpty() ? QString::fromLatin1(amnezia::protocols::xray::defaultPort) : srv.port;
 
 
-    XrayServerInboundInputs inputs;
-    inputs.clients = clients;
-    inputs.realityPrivateKey = realityPrivateKey;
-    inputs.realityShortId = realityShortId;
-
-    const QJsonObject inboundJson = srv.toServerInboundJson(inputs);
+    QJsonObject serverJson;
+    if (!srv.inboundTemplate.isEmpty()) {
+        const QJsonObject inboundTemplate = amnezia::xrayInbound::parse(srv.inboundTemplate);
+        if (inboundTemplate.isEmpty()) {
+            logger.error() << "Xray writeServerConfigForSetup: inbound template is not valid JSON, preset" << srv.presetId;
+            return ErrorCode::XrayServerConfigInvalid;
+        }
+        amnezia::xrayInbound::Secrets secrets;
+        secrets.clients = clients;
+        secrets.realityPrivateKey = realityPrivateKey;
+        secrets.realityShortId = realityShortId;
+        serverJson = amnezia::xrayInbound::toServerJson(currentServerJson, inboundTemplate, secrets);
+        logger.info() << "Xray writeServerConfigForSetup: built server.json from inbound template, preset" << srv.presetId
+                      << "port" << portEff << "security" << securityEff << "flow" << flowValue << "clients"
+                      << QString::number(clients.size()) << "atomic" << (useAtomicApply ? "yes" : "no");
+    } else {
+        XrayServerInboundInputs inputs;
+        inputs.clients = clients;
+        inputs.realityPrivateKey = realityPrivateKey;
+        inputs.realityShortId = realityShortId;
+        serverJson = amnezia::xrayInbound::withInbound(
+                currentServerJson, amnezia::xrayInbound::inboundFromServerJson(srv.toServerInboundJson(inputs)));
+        logger.info() << "Xray writeServerConfigForSetup: built server.json from typed settings, port" << portEff;
+    }
     if (useAtomicApply) {
-        errorCode = uploadServerConfigAtomically(credentials, container, portEff, inboundJson);
+        errorCode = uploadServerConfigAtomically(credentials, container, portEff, serverJson);
         if (errorCode != ErrorCode::NoError) {
             return errorCode;
         }
     } else {
-        const QString json = QString::fromUtf8(QJsonDocument(inboundJson).toJson());
+        const QString json = QString::fromUtf8(QJsonDocument(serverJson).toJson());
         errorCode = m_sshSession->uploadTextFileToContainer(container, credentials, json,
                                                             QString::fromLatin1(amnezia::protocols::xray::serverConfigPath),
                                                             libssh::ScpOverwriteMode::ScpOverwriteExisting);
@@ -354,13 +381,12 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
         return errorCode;
     }
     containerConfig.protocolConfig = updated;
-    logger.info() << "Xray writeServerConfigForSetup: done, clientId=" << clientId;
+    logger.info() << "Xray writeServerConfigForSetup: done";
     return ErrorCode::NoError;
 }
 
-QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &credentials, DockerContainer container,
-                                                   const QString &flowValue, const QString &fallbackClientId,
-                                                   ErrorCode &outError) const
+QJsonObject XrayConfigurator::readServerJson(const ServerCredentials &credentials, DockerContainer container,
+                                             bool replaceBrokenConfig, ErrorCode &outError) const
 {
     outError = ErrorCode::NoError;
     const QString configPath = QString::fromLatin1(amnezia::protocols::xray::serverConfigPath);
@@ -378,7 +404,6 @@ QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &crede
         }
     }
 
-    QJsonArray existing;
     if (currentConfig.trimmed().isEmpty()) {
         QString probeOut;
         auto collect = [&probeOut](const QString &data, libssh::Client &) {
@@ -396,26 +421,19 @@ QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &crede
         }
         if (probeOut.contains(QLatin1String("amnezia_config=present"))) {
             outError = ErrorCode::XrayServerConfigInvalid;
-            return {};
         }
-    } else {
-        const QJsonDocument doc = QJsonDocument::fromJson(currentConfig.toUtf8());
-        if (!doc.isObject()) {
-            outError = ErrorCode::XrayServerConfigInvalid;
-            return {};
-        }
-        existing = XrayServerConfig::clientsFromServerInboundJson(doc.object());
+        return {};
     }
 
-    QJsonArray clients =
-            XrayServerConfig::applyFlowToClients(existing, flowValue, XrayClientListFilter::DropWithoutId);
-
-    if (!fallbackClientId.isEmpty()
-        && XrayServerConfig::indexOfClient(clients, fallbackClientId) < 0) {
-        clients.append(XrayServerConfig::makeClientEntry(fallbackClientId, flowValue));
+    const QJsonDocument doc = QJsonDocument::fromJson(currentConfig.toUtf8());
+    if (!doc.isObject()) {
+        outError = replaceBrokenConfig
+                ? m_sshSession->uploadTextFileToContainer(container, credentials, currentConfig,
+                                                          configPath + QStringLiteral(".broken"))
+                : ErrorCode::XrayServerConfigInvalid;
+        return {};
     }
-
-    return clients;
+    return doc.object();
 }
 
 ErrorCode XrayConfigurator::ensureTlsCertificate(const ServerCredentials &credentials, DockerContainer container,

@@ -12,29 +12,13 @@
 #include "core/utils/selfhosted/sshSession.h"
 #include "core/configurators/xrayConfigurator.h"
 #include "core/models/protocols/xrayProtocolConfig.h"
+#include "core/models/protocols/xrayInbound.h"
+#include "core/models/protocols/xrayPresets.h"
 #include "logger.h"
 
 namespace
 {
     Logger logger("XrayInstaller");
-
-    // Xray expects uTLS preset names (chrome, firefox, …). Old Amnezia/server templates used "Mozilla/5.0".
-    QString describeServerJsonStatus(amnezia::XrayServerJsonStatus status)
-    {
-        switch (status) {
-        case amnezia::XrayServerJsonStatus::MissingInbounds:
-            return QStringLiteral("server config missing 'inbounds' field");
-        case amnezia::XrayServerJsonStatus::EmptyInbounds:
-            return QStringLiteral("server config has empty 'inbounds' array");
-        case amnezia::XrayServerJsonStatus::MissingStreamSettings:
-            return QStringLiteral("inbound missing 'streamSettings' field");
-        case amnezia::XrayServerJsonStatus::MissingSettings:
-            return QStringLiteral("inbound missing 'settings' field");
-        case amnezia::XrayServerJsonStatus::Ok:
-            break;
-        }
-        return QStringLiteral("ok");
-    }
 }
 
 using namespace amnezia;
@@ -45,8 +29,8 @@ XrayInstaller::XrayInstaller(QObject *parent)
 {
 }
 
-ErrorCode XrayInstaller::extractConfigFromContainer(DockerContainer container, const ServerCredentials &credentials,
-                                                     SshSession* sshSession, ContainerConfig &config)
+ErrorCode XrayInstaller::readServerConfig(DockerContainer container, const ServerCredentials &credentials,
+                                          SshSession *sshSession, XrayServerConfig &serverConfig, QJsonArray &clients)
 {
     ErrorCode errorCode = ErrorCode::NoError;
 
@@ -60,20 +44,34 @@ ErrorCode XrayInstaller::extractConfigFromContainer(DockerContainer container, c
     QJsonDocument doc = QJsonDocument::fromJson(currentConfig.toUtf8());
     if (doc.isNull() || !doc.isObject()) {
         logger.error() << "Failed to parse server config JSON";
-        return ErrorCode::InternalError;
+        return ErrorCode::XrayServerConfigInvalid;
     }
+
+    const QJsonObject inbound = xrayInbound::inboundFromServerJson(doc.object());
+    if (!xrayInbound::applyTemplate(xrayInbound::format(xrayInbound::toTemplate(inbound)), serverConfig)) {
+        logger.error() << "readServerConfig: cannot use the VLESS inbound from server.json";
+        return ErrorCode::XrayServerConfigInvalid;
+    }
+    serverConfig.presetId = xrayPresets::matchBuiltin(serverConfig.inboundTemplate, serverConfig.site,
+                                                      serverConfig.domain, serverConfig.port);
+    clients = XrayServerConfig::clientsFromServerInboundJson(doc.object());
+
+    logger.info() << "readServerConfig: preset"
+                  << (serverConfig.presetId.isEmpty() ? QStringLiteral("custom") : serverConfig.presetId) << "port"
+                  << serverConfig.port << "transport" << serverConfig.transport << "security" << serverConfig.security
+                  << "clients" << QString::number(clients.size());
+    return ErrorCode::NoError;
+}
+
+ErrorCode XrayInstaller::extractConfigFromContainer(DockerContainer container, const ServerCredentials &credentials,
+                                                     SshSession* sshSession, ContainerConfig &config)
+{
     auto *xrayConfig = config.getXrayProtocolConfig();
     if (!xrayConfig) {
         logger.error() << "No XrayProtocolConfig in ContainerConfig";
         return ErrorCode::InternalError;
     }
 
-    const amnezia::XrayServerJsonStatus status =
-            XrayServerConfig::fromServerInboundJson(doc.object(), xrayConfig->serverConfig);
-    if (status != amnezia::XrayServerJsonStatus::Ok) {
-        return ErrorCode::InternalError;
-    }
-
-    return ErrorCode::NoError;
+    QJsonArray clients;
+    return readServerConfig(container, credentials, sshSession, xrayConfig->serverConfig, clients);
 }
-
