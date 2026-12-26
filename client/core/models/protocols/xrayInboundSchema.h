@@ -29,8 +29,17 @@ namespace amnezia::xrayInboundSchema
     using Keys = QMap<QString, Key>;
 
     const Keys *keysAt(const QString &path);
+    const Key *keyAt(const QString &path);
+    bool isKnownAnywhere(const QString &key);
+    bool belongsToOuterLevel(const QString &path, const QString &key);
     bool matches(Type type, const QJsonValue &value);
-    QString similarKey(const QString &key, const Keys &known, const QJsonObject &present);
+    struct IntendedKey
+    {
+        QString name;
+        bool isOnlyMatch = true;
+    };
+
+    IntendedKey intendedKey(const QString &key, const QJsonValue &value, const QString &path, const QJsonObject &present);
 
 } // namespace amnezia::xrayInboundSchema
 

@@ -22,6 +22,29 @@ namespace
     {
         return QObject::tr("Line %1: %2").arg(issue.line).arg(issue.message);
     }
+
+    QString fixLabel(const XrayInboundFix &fix, const QString &text)
+    {
+        if (fix.length > 0 && !fix.text.isEmpty()) {
+            return QObject::tr("Replace");
+        }
+        if (fix.length == 0) {
+            return QObject::tr("Add comma");
+        }
+        return text.at(fix.offset) == QLatin1Char(',') ? QObject::tr("Remove comma") : QObject::tr("Remove character");
+    }
+
+    QVariantMap draftError(const XrayInboundIssue &issue, const QString &text)
+    {
+        QVariantMap error { { QStringLiteral("line"), issue.line }, { QStringLiteral("message"), issueText(issue) } };
+        if (issue.fix) {
+            error.insert(QStringLiteral("fixLabel"), fixLabel(*issue.fix, text));
+            error.insert(QStringLiteral("fixOffset"), issue.fix->offset);
+            error.insert(QStringLiteral("fixLength"), issue.fix->length);
+            error.insert(QStringLiteral("fixText"), issue.fix->text);
+        }
+        return error;
+    }
 }
 
 XraySettingsModel::XraySettingsModel(XrayPresetsModel *presetsModel, QObject *parent)
@@ -164,9 +187,9 @@ QString XraySettingsModel::draftStatus() const
     return m_draftStatus;
 }
 
-bool XraySettingsModel::draftHasError() const
+QVariantList XraySettingsModel::draftErrors() const
 {
-    return !m_draftValid;
+    return m_draftErrors;
 }
 
 void XraySettingsModel::selectPreset(const QString &id)
@@ -391,9 +414,11 @@ void XraySettingsModel::refreshDraftValidation()
     const XrayInboundIssue *error = validation.firstError();
     m_draftValid = validation.isValid();
     m_draftErrorLines.clear();
+    m_draftErrors.clear();
     for (const XrayInboundIssue &issue : validation.issues) {
         if (issue.level == XrayInboundIssue::Level::Error) {
             m_draftErrorLines.append(issue.line);
+            m_draftErrors.append(draftError(issue, m_draft));
         }
     }
     if (error) {

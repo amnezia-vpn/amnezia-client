@@ -5,8 +5,17 @@
 #include <QList>
 #include <QString>
 
+#include <optional>
+
 namespace amnezia
 {
+
+    struct XrayInboundFix
+    {
+        int offset = 0;
+        int length = 0;
+        QString text;
+    };
 
     struct XrayInboundIssue
     {
@@ -19,6 +28,7 @@ namespace amnezia
         int line = 1;
         int column = 0;
         QString message;
+        std::optional<XrayInboundFix> fix;
     };
 
     struct XrayInboundValidation

@@ -15,6 +15,8 @@ Rectangle {
     property alias textArea: textArea
     property bool readOnly: false
     property list<int> errorLines: []
+    property int currentLine: 0
+    property bool replacing: false
     property string logTag: "XrayCodeEditor"
 
     signal edited(string text)
@@ -28,6 +30,27 @@ Rectangle {
             }
         }
         return starts
+    }
+
+    function lineTop(line) {
+        textArea.contentHeight
+        textArea.width
+        const start = root.lineStarts[line - 1] ?? 0
+        return start <= textArea.length ? textArea.positionToRectangle(start).y : 0
+    }
+
+    function goToLine(line) {
+        textArea.forceActiveFocus()
+        textArea.cursorPosition = root.lineStarts[line - 1]
+    }
+
+    function replaceText(position, length, replacement) {
+        root.replacing = true
+        textArea.remove(position, position + length)
+        textArea.insert(position, replacement)
+        textArea.cursorPosition = position + replacement.length
+        root.replacing = false
+        root.edited(textArea.text)
     }
 
     implicitHeight: Math.min(textArea.implicitHeight + 2, 560)
@@ -77,13 +100,28 @@ Rectangle {
             background: null
 
             onTextChanged: {
-                if (textArea.activeFocus) {
+                if (textArea.activeFocus && !root.replacing) {
                     console.log("[XrayUI][" + root.logTag + "] edited, length", textArea.length, "lines", root.lineStarts.length)
                     root.edited(textArea.text)
                 }
             }
 
             onActiveFocusChanged: console.log("[XrayUI][" + root.logTag + "] focus", textArea.activeFocus)
+
+            Rectangle {
+                z: -1
+                x: 8
+                y: root.lineTop(root.currentLine)
+                width: textArea.width - 16
+                height: {
+                    const isLast = root.currentLine >= root.lineStarts.length
+                    return (isLast ? textArea.topPadding + textArea.contentHeight : root.lineTop(root.currentLine + 1)) - y
+                }
+
+                visible: root.currentLine > 0
+                radius: 4
+                color: AmneziaStyle.color.bgStateLayerPressed
+            }
 
             Item {
                 id: gutter
@@ -105,14 +143,9 @@ Rectangle {
 
                     Text {
                         required property int index
-                        required property int modelData
 
                         x: 0
-                        y: {
-                            textArea.contentHeight
-                            textArea.width
-                            return modelData <= textArea.length ? textArea.positionToRectangle(modelData).y : 0
-                        }
+                        y: root.lineTop(index + 1)
                         width: gutter.width - 4
 
                         horizontalAlignment: Text.AlignRight

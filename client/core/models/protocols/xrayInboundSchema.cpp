@@ -1,9 +1,13 @@
 #include "xrayInboundSchema.h"
 
+#include <QJsonArray>
+#include <QRegularExpression>
 #include <QStringList>
 
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <optional>
 #include <utility>
 
 namespace amnezia::xrayInboundSchema
@@ -117,39 +121,143 @@ namespace amnezia::xrayInboundSchema
             };
         }
 
+        const QMap<QString, Keys> &schema()
+        {
+            static const QMap<QString, Keys> instance = buildSchema();
+            return instance;
+        }
+
         bool isWhole(const QJsonValue &value)
         {
             return value.isDouble() && value.toDouble() == std::floor(value.toDouble());
         }
 
-        bool containsInOrder(const QString &text, const QString &letters)
+        int editDistance(const QString &a, const QString &b)
         {
-            qsizetype found = 0;
-            for (const QChar c : text) {
-                if (found < letters.size() && c == letters.at(found)) {
-                    ++found;
+            QList<QList<int>> distance(a.size() + 1, QList<int>(b.size() + 1));
+            for (int i = 0; i <= a.size(); ++i) {
+                for (int j = 0; j <= b.size(); ++j) {
+                    if (i == 0 || j == 0) {
+                        distance[i][j] = i + j;
+                        continue;
+                    }
+                    const int replaced = distance[i - 1][j - 1] + (a.at(i - 1) == b.at(j - 1) ? 0 : 1);
+                    distance[i][j] = std::min({ distance[i - 1][j] + 1, distance[i][j - 1] + 1, replaced });
+                    if (i > 1 && j > 1 && a.at(i - 1) == b.at(j - 2) && a.at(i - 2) == b.at(j - 1)) {
+                        distance[i][j] = std::min(distance[i][j], distance[i - 2][j - 2] + 1);
+                    }
                 }
             }
-            return found == letters.size();
+            return distance[a.size()][b.size()];
         }
 
-        bool isSimilar(const QString &key, const QString &known)
+        std::optional<int> typoDistance(const QString &key, const QString &known)
         {
             const QString a = key.toLower();
             const QString b = known.toLower();
-            if (a.size() * 2 < b.size()) {
-                return false;
+            const int distance = editDistance(a, b);
+            const int shorter = std::min(a.size(), b.size());
+            const int longer = std::max(a.size(), b.size());
+            const bool onlyLettersAdded = distance == longer - shorter && shorter * 2 >= longer;
+            const bool similar = a.contains(b) || distance <= std::max(1, shorter / 3) || onlyLettersAdded;
+            return similar ? std::optional<int>(distance) : std::nullopt;
+        }
+
+        QString withoutIndexes(QString path)
+        {
+            static const QRegularExpression index(QStringLiteral("\\[\\d+\\]"));
+            return path.replace(index, QStringLiteral("[]"));
+        }
+
+        QString joined(const QString &path, const QString &key)
+        {
+            return path.isEmpty() ? key : path + QLatin1Char('.') + key;
+        }
+
+        QString keyWithSameContent(const QJsonValue &value, const QString &path, const QJsonObject &present)
+        {
+            QJsonObject inner = value.toObject();
+            for (const QJsonValue &element : value.toArray()) {
+                const QJsonObject object = element.toObject();
+                for (auto it = object.begin(); it != object.end(); ++it) {
+                    inner.insert(it.key(), it.value());
+                }
             }
-            return b.contains(a) || a.contains(b) || containsInOrder(b, a)
-                    || (containsInOrder(a, b) && b.size() * 2 >= a.size());
+
+            const Type type = value.isObject() ? Type::Object : Type::Array;
+            QString best;
+            int bestCount = 0;
+            QStringList plainArrays;
+            const Keys *known = keysAt(path);
+            for (auto it = known->begin(); it != known->end(); ++it) {
+                if (it.value().type != type || present.contains(it.key())) {
+                    continue;
+                }
+                const QString child = joined(path, it.key());
+                const Keys *content = keysAt(value.isObject() ? child : child + QStringLiteral("[]"));
+                if (!content) {
+                    plainArrays.append(it.key());
+                    continue;
+                }
+                const QStringList innerKeys = inner.keys();
+                const int count = std::count_if(innerKeys.cbegin(), innerKeys.cend(),
+                                                [content](const QString &key) { return content->contains(key); });
+                if (count > bestCount) {
+                    best = it.key();
+                    bestCount = count;
+                }
+            }
+            if (best.isEmpty() && value.isArray() && inner.isEmpty() && plainArrays.size() == 1) {
+                return plainArrays.first();
+            }
+            return best;
         }
     }
 
     const Keys *keysAt(const QString &path)
     {
-        static const QMap<QString, Keys> schema = buildSchema();
-        const auto it = schema.constFind(path);
-        return it == schema.constEnd() ? nullptr : &it.value();
+        const QMap<QString, Keys> &all = schema();
+        const auto it = all.constFind(path);
+        return it == all.constEnd() ? nullptr : &it.value();
+    }
+
+    bool isKnownAnywhere(const QString &key)
+    {
+        const QMap<QString, Keys> &all = schema();
+        return std::any_of(all.cbegin(), all.cend(), [&key](const Keys &keys) { return keys.contains(key); });
+    }
+
+    const Key *keyAt(const QString &path)
+    {
+        const QString schemaPath = withoutIndexes(path);
+        const int dot = schemaPath.lastIndexOf(QLatin1Char('.'));
+        const Keys *keys = keysAt(schemaPath.left(std::max(dot, 0)));
+        if (!keys) {
+            return nullptr;
+        }
+        const auto it = keys->constFind(schemaPath.mid(dot + 1));
+        return it == keys->constEnd() ? nullptr : &it.value();
+    }
+
+    bool belongsToOuterLevel(const QString &path, const QString &key)
+    {
+        QString level = withoutIndexes(path);
+        const Keys *own = keysAt(level);
+        if (!own || own->contains(key)) {
+            return false;
+        }
+        while (!level.isEmpty()) {
+            if (level.endsWith(QLatin1String("[]"))) {
+                level.chop(2);
+            } else {
+                level.truncate(std::max<qsizetype>(level.lastIndexOf(QLatin1Char('.')), 0));
+            }
+            const Keys *outer = keysAt(level);
+            if (outer && outer->contains(key)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     bool matches(Type type, const QJsonValue &value)
@@ -168,16 +276,32 @@ namespace amnezia::xrayInboundSchema
         return true;
     }
 
-    QString similarKey(const QString &key, const Keys &known, const QJsonObject &present)
+    IntendedKey intendedKey(const QString &key, const QJsonValue &value, const QString &path, const QJsonObject &present)
     {
-        QString closest;
-        for (auto it = known.begin(); it != known.end(); ++it) {
-            if (it.value().type == Type::Unsupported || present.contains(it.key()) || !isSimilar(key, it.key())) {
+        const Keys *known = keysAt(path);
+        if (!known) {
+            return {};
+        }
+        IntendedKey closest;
+        std::pair<bool, int> closestRank;
+        for (auto it = known->begin(); it != known->end(); ++it) {
+            const std::optional<int> distance = typoDistance(key, it.key());
+            if (it.value().type == Type::Unsupported || !distance) {
                 continue;
             }
-            if (closest.isEmpty() || qAbs(it.key().size() - key.size()) < qAbs(closest.size() - key.size())) {
-                closest = it.key();
+            const std::pair<bool, int> rank { !value.isNull() && !matches(it.value().type, value), *distance };
+            if (closest.name.isEmpty() || rank < closestRank) {
+                closest = { it.key() };
+                closestRank = rank;
+            } else if (rank == closestRank) {
+                closest.isOnlyMatch = false;
             }
+        }
+        if (!closest.name.isEmpty() && present.contains(closest.name)) {
+            return {};
+        }
+        if (closest.name.isEmpty() && (value.isObject() || value.isArray())) {
+            return { keyWithSameContent(value, path, present) };
         }
         return closest;
     }

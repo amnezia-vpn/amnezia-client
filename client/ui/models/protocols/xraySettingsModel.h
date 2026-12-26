@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
 #include <QVariantMap>
 
 #include "core/models/protocols/xrayProtocolConfig.h"
@@ -32,7 +33,7 @@ class XraySettingsModel : public QObject
     Q_PROPERTY(bool draftValid READ draftValid NOTIFY draftChanged)
     Q_PROPERTY(QList<int> draftErrorLines READ draftErrorLines NOTIFY draftChanged)
     Q_PROPERTY(QString draftStatus READ draftStatus NOTIFY draftChanged)
-    Q_PROPERTY(bool draftHasError READ draftHasError NOTIFY draftChanged)
+    Q_PROPERTY(QVariantList draftErrors READ draftErrors NOTIFY draftChanged)
 
 public:
     explicit XraySettingsModel(XrayPresetsModel *presetsModel, QObject *parent = nullptr);
@@ -56,7 +57,7 @@ public:
     bool draftValid() const;
     QList<int> draftErrorLines() const;
     QString draftStatus() const;
-    bool draftHasError() const;
+    QVariantList draftErrors() const;
 
     void setServerName(const QString &name);
     void setPort(const QString &port);
@@ -100,6 +101,7 @@ private:
     bool m_draftValid = false;
     QList<int> m_draftErrorLines;
     QString m_draftStatus;
+    QVariantList m_draftErrors;
 };
 
 #endif // XRAYSETTINGSMODEL_H

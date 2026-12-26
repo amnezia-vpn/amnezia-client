@@ -3,6 +3,7 @@
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/XrayCodeEditor.qml</file>
         <file>Components/XrayDiscardDialog.qml</file>
+        <file>Components/XrayErrorPanel.qml</file>
         <file>Components/XrayFingerprintSheet.qml</file>
         <file>Components/XraySavePresetSheet.qml</file>
         <file>Components/CascadeSettings.qml</file>

@@ -96,8 +96,8 @@ PageType {
             ButtonType {
                 variant: ButtonType.Surface
                 size: ButtonType.Small
+                horizontalPadding: 8
                 leftImageSource: "qrc:/images/controls/copy.svg"
-                text: qsTr("Copy")
 
                 onClicked: {
                     console.log("[XrayUI][ConfigEditor] copy clicked, length", editor.text.length)
@@ -118,6 +118,7 @@ PageType {
             logTag: "ConfigEditor"
             text: XraySettingsModel.draftText
             errorLines: XraySettingsModel.draftErrorLines
+            currentLine: errorPanel.currentError?.line ?? 0
 
             onEdited: function(text) {
                 XraySettingsModel.setDraft(text)
@@ -130,9 +131,30 @@ PageType {
             Layout.leftMargin: 16
             Layout.rightMargin: 16
 
+            visible: XraySettingsModel.draftValid
             text: XraySettingsModel.draftStatus
-            color: XraySettingsModel.draftHasError ? AmneziaStyle.color.statusDestructive
-                                                   : AmneziaStyle.color.textTertiary
+        }
+
+        XrayErrorPanel {
+            id: errorPanel
+
+            Layout.fillWidth: true
+            Layout.topMargin: 24
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+
+            visible: !XraySettingsModel.draftValid
+            errors: XraySettingsModel.draftErrors
+
+            onLineRequested: function(line) {
+                console.log("[XrayUI][ConfigEditor] error selected, line", line)
+                editor.goToLine(line)
+            }
+
+            onFixRequested: function(error) {
+                console.log("[XrayUI][ConfigEditor] fix clicked, line", error.line, error.fixLabel)
+                editor.replaceText(error.fixOffset, error.fixLength, error.fixText)
+            }
         }
     }
 
