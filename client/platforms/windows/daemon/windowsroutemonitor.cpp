@@ -366,14 +366,14 @@ void WindowsRouteMonitor::updateCapturedRoutes(int family, void* ptable) {
 }
 
 bool WindowsRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
-  logger.debug() << "Adding exclusion route for" << prefix.toString();
-
   // Silently ignore non-routeable addresses.
   QHostAddress addr = prefix.address();
-  if (addr.isLoopback() || addr.isBroadcast() || addr.isLinkLocal() ||
-      addr.isMulticast()) {
+  if (addr.isNull() || addr.isLoopback() || addr.isBroadcast() ||
+      addr.isLinkLocal() || addr.isMulticast()) {
     return true;
   }
+
+  logger.debug() << "Adding exclusion route for" << prefix.toString();
 
   if (m_exclusionRoutes.contains(prefix)) {
     logger.warning() << "Exclusion route already exists";
