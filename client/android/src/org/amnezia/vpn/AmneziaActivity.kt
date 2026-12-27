@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.ContentValues
 import android.content.Intent
 import android.content.Intent.EXTRA_MIME_TYPES
 import android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
@@ -24,6 +25,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.InputDevice
@@ -37,13 +39,14 @@ import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.graphics.Insets
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
-import java.io.IOException
+import java.io.OutputStream
 import kotlin.LazyThreadSafetyMode.NONE
 import kotlin.coroutines.CoroutineContext
 import kotlin.text.RegexOption.IGNORE_CASE
@@ -77,6 +80,7 @@ private const val CHECK_NOTIFICATION_PERMISSION_ACTION_CODE = 4
 private const val PREFS_NOTIFICATION_PERMISSION_ASKED = "NOTIFICATION_PERMISSION_ASKED"
 private const val OPEN_FILE_AFTER_RESUME_DELAY_MS = 400L
 private const val KEY_PENDING_OPEN_FILE_URI = "pending_open_file_uri"
+private const val FILE_PROVIDER_AUTHORITY = "org.amnezia.vpn.qtprovider"
 
 class AmneziaActivity : QtActivity() {
 
@@ -369,12 +373,13 @@ class AmneziaActivity : QtActivity() {
     }
 
     override fun onResume() {
-        super.onResume()
-        isActivityResumed = true
-        Log.d(TAG, "Resume Amnezia activity")
+        // Before super.onResume(): it wakes the Qt event loop, which must not deliver a stale pause first
         if (qtInitialized.isCompleted) {
             QtAndroidController.onActivityResumed()
         }
+        super.onResume()
+        isActivityResumed = true
+        Log.d(TAG, "Resume Amnezia activity")
 
         if (pendingOpenFileUri != null && !openFileDeliveryScheduled) {
             val uri = pendingOpenFileUri!!
@@ -733,28 +738,136 @@ class AmneziaActivity : QtActivity() {
     @Suppress("unused")
     fun saveFile(fileName: String, data: String) {
         Log.d(TAG, "Save file $fileName")
+        createFile(fileName, "text/*") { os -> os.bufferedWriter().use { it.write(data) } }
+    }
+
+    @Suppress("unused")
+    fun saveFileBytes(fileName: String, data: ByteArray, mime: String) {
+        Log.d(TAG, "Save file $fileName, ${data.size} bytes, $mime")
+        createFile(fileName, mime) { os -> os.write(data) }
+    }
+
+    private fun createFile(fileName: String, mime: String, write: (OutputStream) -> Unit) {
         mainScope.launch {
-            Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
-                type = "text/*"
+                type = mime
                 putExtra(Intent.EXTRA_TITLE, fileName)
+            }
+            val resultHandler = ActivityResultHandler(
+                onSuccess = {
+                    val saved = it?.data?.let { uri -> writeToUri(uri, write) } ?: false
+                    QtAndroidController.onFileSaved(saved, false)
+                },
+                onFail = {
+                    QtAndroidController.onFileSaved(false, true)
+                }
+            )
+            if (!packageManager.hasDocumentPicker(intent)) {
+                saveWithoutPicker(fileName, mime, write, resultHandler)
+                return@launch
+            }
+            try {
+                startActivityForResult(intent, CREATE_FILE_ACTION_CODE, resultHandler)
+            } catch (e: ActivityNotFoundException) {
+                Log.e(TAG, "Failed to start document picker: $e")
+                actionResultHandlers.remove(CREATE_FILE_ACTION_CODE)
+                Toast.makeText(this@AmneziaActivity, "Unsupported", Toast.LENGTH_LONG).show()
+                QtAndroidController.onFileSaved(false, false)
+            }
+        }
+    }
+
+    private fun writeToUri(uri: Uri, write: (OutputStream) -> Unit): Boolean {
+        Log.v(TAG, "Save file to $uri")
+        return try {
+            contentResolver.openOutputStream(uri)?.use { os ->
+                write(os)
+                true
+            } ?: false
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save file $uri: $e")
+            if (uri.scheme == "file") uri.path?.let { File(it).delete() }
+            false
+        }
+    }
+
+    private fun saveWithoutPicker(
+        fileName: String,
+        mime: String,
+        write: (OutputStream) -> Unit,
+        resultHandler: ActivityResultHandler
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveToDownloads(fileName, mime, write)
+        } else {
+            startActivityForResult(
+                Intent(this, TvFilePicker::class.java).putExtra(Intent.EXTRA_TITLE, fileName),
+                CREATE_FILE_ACTION_CODE,
+                resultHandler
+            )
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveToDownloads(fileName: String, mime: String, write: (OutputStream) -> Unit) {
+        val concreteMime = mime.takeUnless { '*' in it }
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(fileName.substringAfterLast('.', ""))
+            ?: "application/octet-stream"
+        val uri = try {
+            contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                put(MediaStore.Downloads.MIME_TYPE, concreteMime)
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            })
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to create $fileName in Downloads: $e")
+            null
+        }
+        val saved = uri != null && writeToUri(uri, write) && try {
+            contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null) > 0
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Failed to publish $uri: $e")
+            false
+        }
+        if (uri != null) {
+            if (saved) {
+                val savedName = try {
+                    contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+                } catch (e: RuntimeException) {
+                    Log.e(TAG, "Failed to read the saved name of $uri: $e")
+                    null
+                } ?: fileName
+                Toast.makeText(this, "Saved to Download/$savedName", Toast.LENGTH_LONG).show()
+            } else {
+                try {
+                    contentResolver.delete(uri, null, null)
+                } catch (e: RuntimeException) {
+                    Log.e(TAG, "Failed to remove $uri: $e")
+                }
+            }
+        }
+        QtAndroidController.onFileSaved(saved, false)
+    }
+
+    @Suppress("unused")
+    fun shareFile(path: String, mime: String) {
+        Log.d(TAG, "Share file $path, $mime")
+        mainScope.launch {
+            val uri = try {
+                FileProvider.getUriForFile(this@AmneziaActivity, FILE_PROVIDER_AUTHORITY, File(path))
+            } catch (e: IllegalArgumentException) {
+                Log.e(TAG, "Failed to share file $path: $e")
+                return@launch
+            }
+            Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }.also {
                 try {
-                    startActivityForResult(it, CREATE_FILE_ACTION_CODE, ActivityResultHandler(
-                        onSuccess = {
-                            it?.data?.let { uri ->
-                                Log.v(TAG, "Save file to $uri")
-                                try {
-                                    contentResolver.openOutputStream(uri)?.use { os ->
-                                        os.bufferedWriter().use { it.write(data) }
-                                    }
-                                } catch (e: IOException) {
-                                    Log.e(TAG, "Failed to save file $uri: $e")
-                                    // todo: send error to Qt
-                                }
-                            }
-                        }
-                    ))
+                    startActivity(Intent.createChooser(it, null))
                 } catch (_: ActivityNotFoundException) {
                     Toast.makeText(this@AmneziaActivity, "Unsupported", Toast.LENGTH_LONG).show()
                 }
@@ -968,20 +1081,6 @@ class AmneziaActivity : QtActivity() {
                     putBoolean(MSG_SAVE_LOGS, enabled)
                 }
             }
-        }
-    }
-
-    @Suppress("unused")
-    fun exportLogsFile(fileName: String) {
-        Log.v(TAG, "Export logs file")
-        saveFile(fileName, Log.getLogs())
-    }
-
-    @Suppress("unused")
-    fun clearLogs() {
-        Log.v(TAG, "Clear logs")
-        mainScope.launch {
-            Log.clearLogs()
         }
     }
 

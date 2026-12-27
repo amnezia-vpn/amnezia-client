@@ -10,6 +10,7 @@
 
 #include "core/controllers/gatewayController.h"
 #include "core/models/api/apiConfig.h"
+#include "core/utils/api/apiUtils.h"
 #include "core/utils/api/gatewayPayloadBuilder.h"
 #include "core/utils/constants/apiConstants.h"
 #include "core/utils/constants/apiKeys.h"
@@ -108,8 +109,8 @@ StorePurchaseController::StorePurchaseController(SecureServersRepository *server
 ErrorCode StorePurchaseController::executeRequest(const QString &endpoint, const QJsonObject &apiPayload,
                                                   QByteArray &responseBody, bool isTestPurchase)
 {
-    GatewayController gatewayController(m_appSettingsRepository->getGatewayEndpoint(isTestPurchase),
-                                        m_appSettingsRepository->isDevGatewayEnv(isTestPurchase), apiDefs::requestTimeoutMsecs,
+    GatewayController gatewayController(m_appSettingsRepository->gatewayEnvironment(isTestPurchase),
+                                        apiDefs::requestTimeoutMsecs,
                                         m_appSettingsRepository->isStrictKillSwitchEnabled(), m_appSettingsRepository);
     return gatewayController.post(endpoint, apiPayload, responseBody);
 }
@@ -173,12 +174,7 @@ ErrorCode StorePurchaseController::importServiceFromMarket(const QString &userCo
         }
     }
 
-    QByteArray configString = QByteArray::fromBase64(normalizedKey.toUtf8(), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    QByteArray configUncompressed = qUncompress(configString);
-    if (!configUncompressed.isEmpty()) {
-        configString = configUncompressed;
-    }
-
+    const QByteArray configString = apiUtils::decodeVpnKey(normalizedKey);
     if (configString.isEmpty()) {
         qWarning().noquote() << "[IAP] Subscription response config payload is empty";
         return ErrorCode::ApiPurchaseError;

@@ -54,6 +54,14 @@ public slots:
     bool importFreeFromGateway();
     bool restoreServiceFromStore();
     bool importTrialFromGateway(const QString &email);
+    bool startFreeAccountLogin();
+    bool startFreeAccountLoginForServer(const QString &serverId);
+    bool requestFreeEmailCode(const QString &email);
+    bool resendFreeEmailCode();
+    bool confirmFreeEmailCode(const QString &code);
+    void cancelFreeAccountLogin();
+    QString freeAccountEmail() const;
+    int freeAccountRetryAfterSec() const;
     bool updateServiceFromGateway(const QString &serverId, const QString &newCountryCode, const QString &newCountryName,
                                   bool reloadServiceConfig = false);
     bool deactivateDevice(const QString &serverId);
@@ -77,13 +85,17 @@ public slots:
     bool getAccountInfo(const QString &serverId, bool reload);
     void getRenewalLink(const QString &serverId);
 
-    void updateApiCountryModel();
+    void updateApiCountryModel(const QString &serverId);
     void updateApiDevicesModel();
 
 signals:
     void configValidated(bool isValid);
     void errorOccurred(ErrorCode errorCode);
     void trialEmailError(const QString &message);
+    void freeEmailCodeSent(int retryAfterSec);
+    void freeAccountLoginFailed(ErrorCode errorCode, int retryAfterSec);
+    void freeAccountLoginFinished();
+    void freeAccountLoginRequired();
     void subscriptionExpiredOnServer();
     void renewalLinkReceived(const QString &url);
 
@@ -106,7 +118,8 @@ signals:
 private:
     enum class CaptchaFlow {
         Import,
-        Update
+        Update,
+        FreeAccount
     };
 
     struct CaptchaState {
@@ -123,7 +136,7 @@ private:
 
         // Update flow
         QString serverId;
-        QString newCountryCode;
+        QString serverCountryCode;
         QString newCountryName;
         bool isConnectEvent = false;
         bool reloadServiceConfig = false;
@@ -136,11 +149,16 @@ private:
 
 private:
     void emitUpdateSuccess(bool wasSubscriptionExpired, bool reloadServiceConfig, const QString &newCountryName);
+    void finishCaptchaFlow();
     void emitCaptchaUpdateSuccess();
     void resolveUpdateCaptcha(const QString &captchaId, const QString &solution);
 
     bool selectPremiumServiceQuietly();
     void applyDefaultServerAfterInstall(int preferredDefaultServerIndex);
+
+    bool sendFreeEmailCode(bool refreshCaptcha);
+    bool showFreeAccountCaptcha(const SubscriptionController::CaptchaInfo &captchaInfo);
+    bool importFreeAccountConfig();
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     void onStoreTransactionUpdated(const QVariantMap &transaction);
@@ -156,6 +174,21 @@ private:
     QList<QString> getQrCodes();
     int getQrCodesCount();
     QString getVpnKey();
+
+    struct FreeAccountState {
+        QString userCountryCode;
+        QString serviceType;
+        QString serviceProtocol;
+        QString serviceName;
+        QString serverId;
+        QString captchaId;
+        QString captchaSolution;
+        QString email;
+        QString consumeCode;
+        QString consumeIdempotencyKey;
+        int retryAfterSec = 0;
+        QString accessToken;
+    } m_freeAccount;
 
     QList<QString> m_qrCodes;
     QString m_vpnKey;

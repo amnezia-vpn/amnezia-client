@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
+import PageEnum 1.0
 import Style 1.0
 
 import "./"
@@ -15,6 +16,7 @@ PageType {
 
     property string freeHeaderName: ""
     property string freeHeaderDescription: ""
+    property bool emailSignInRequested: false
 
     function syncFromModel() {
         root.freeHeaderName = String(ApiServicesModel.getSelectedServiceData("name"))
@@ -23,120 +25,116 @@ PageType {
 
     Component.onCompleted: syncFromModel()
 
-    BackButtonType {
-        id: backButton
+    Component.onDestruction: SubscriptionUiController.cancelFreeAccountLogin()
 
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.topMargin: 20 + PageController.safeAreaTopMargin
+    function startEmailSignIn() {
+        if (SubscriptionUiController.startFreeAccountLogin()) {
+            PageController.goToPage(PageEnum.PageSetupWizardApiFreeEmail)
+        }
+    }
 
-        onFocusChanged: {
-            if (activeFocus) {
-                flick.contentY = 0
-            }
+    Connections {
+        target: SubscriptionUiController
+        enabled: root.visible
+
+        function onFreeAccountLoginRequired() {
+            root.emailSignInRequested = true
         }
     }
 
     FlickableType {
         id: flick
 
-        anchors.top: backButton.bottom
-        anchors.bottom: continueButton.top
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: bottomBar.top
 
-        contentHeight: scrollColumn.childrenRect.height + 24
+        contentHeight: scrollColumn.implicitHeight + 16
 
         ColumnLayout {
             id: scrollColumn
 
-            width: flick.width
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+
             spacing: 0
 
-            BaseHeaderType {
+            NavigationBarType {
                 Layout.fillWidth: true
-                Layout.topMargin: 8
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 24
 
-                headerText: root.freeHeaderName
-                descriptionText: root.freeHeaderDescription
+                title: root.freeHeaderName
+                description: root.freeHeaderDescription
             }
 
-            LabelTextType {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                Layout.bottomMargin: 12
 
-                text: qsTr("Free features")
-                color: AmneziaStyle.color.mutedGray
-                font.pixelSize: 13
-            }
+                spacing: 24
 
-            BenefitsPanel {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 24
+                ColumnLayout {
+                    Layout.fillWidth: true
 
-                benefitsModel: ApiBenefitsModel
-            }
+                    spacing: 12
 
-            TermsAndPrivacyText {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 16
+                    visible: benefitsPanel.benefitsCount > 0
 
-                visible: !(Qt.platform.os === "ios" || IsMacOsNeBuild)
+                    BodyTextType {
+                        Layout.fillWidth: true
 
-                termsUrl: String(ApiServicesModel.getSelectedServiceData("termsOfUseUrl"))
-                privacyUrl: String(ApiServicesModel.getSelectedServiceData("privacyPolicyUrl"))
-            }
+                        text: qsTr("Free features")
+                        color: AmneziaStyle.color.textTertiary
+                    }
 
-            TermsAndPrivacyText {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 24
+                    BenefitsPanel {
+                        id: benefitsPanel
 
-                visible: (Qt.platform.os === "ios" || IsMacOsNeBuild)
+                        Layout.fillWidth: true
 
-                termsUrl: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
-                privacyUrl: LanguageUiController.getCurrentSiteUrl("policy")
+                        benefitsModel: ApiBenefitsModel
+                    }
+                }
+
+                TermsAndPrivacyText {}
             }
         }
     }
 
-    BasicButtonType {
-        id: continueButton
+    BottomBarType {
+        id: bottomBar
 
-        z: 2
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
-        anchors.bottomMargin: 16 + PageController.safeAreaBottomMargin
 
-        text: qsTr("Continue")
+        ButtonType {
+            id: continueButton
 
-        clickedFunc: function() {
-            PageController.showBusyIndicator(true)
-            var result = SubscriptionUiController.importFreeFromGateway()
-            PageController.showBusyIndicator(false)
+            Layout.fillWidth: true
 
-            if (!result) {
-                if (SubscriptionUiController.isCaptchaAwaitingUser()) {
+            text: qsTr("Continue")
+
+            onClicked: {
+                if (ApiServicesModel.getSelectedServiceData("emailRegistrationRequired") === true) {
+                    root.startEmailSignIn()
                     return
                 }
-                var endpoint = ApiServicesModel.getStoreEndpoint()
-                Qt.openUrlExternally(endpoint)
-                PageController.closePage()
-                PageController.closePage()
+
+                root.emailSignInRequested = false
+                PageController.showBusyIndicator(true)
+                var result = SubscriptionUiController.importFreeFromGateway()
+                PageController.showBusyIndicator(false)
+
+                if (!result) {
+                    if (SubscriptionUiController.isCaptchaAwaitingUser() || root.emailSignInRequested) {
+                        return
+                    }
+                    var endpoint = ApiServicesModel.getStoreEndpoint()
+                    Qt.openUrlExternally(endpoint)
+                    PageController.closePage()
+                    PageController.closePage()
+                }
             }
         }
     }

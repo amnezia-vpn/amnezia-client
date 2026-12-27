@@ -15,7 +15,7 @@ import shutil
 
 class AwgGo(ConanFile):
     name = "awg-go"
-    version = "3.1.20260814"
+    version = "3.1.20261221"
     package_type = "application"
     settings = "os", "arch"
     exports_sources = "patches/*"
@@ -48,7 +48,7 @@ class AwgGo(ConanFile):
         basic_layout(self, build_folder=".")
 
     def build_requirements(self):
-        self.tool_requires("go/1.26.0")
+        self.tool_requires("go/1.27.1")
 
     def validate(self):
         if not self._goos or not all(arch in self._arch_map for arch in self._archs):
@@ -63,7 +63,7 @@ class AwgGo(ConanFile):
 
     def source(self):
         get(self, f"https://github.com/amnezia-vpn/amneziawg-go/archive/refs/tags/v{self.version}.zip",
-            sha256="a95853baa25d438a3e92ea5207bd315e3a45143b5209488ebf7f0b44e2e2bcc3", strip_root=True
+            sha256="fa8821c0bf0641605bb24f8a1aa9d4e39c2b45a650ce6a814135a9659b7f09e4", strip_root=True
         )
 
     def generate(self):

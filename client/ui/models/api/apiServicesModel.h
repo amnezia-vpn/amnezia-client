@@ -32,6 +32,7 @@ public:
     struct ApiServicesData
     {
         bool isServiceAvailable;
+        bool emailRegistrationRequired = false;
 
         QString type;
         QString protocol;
@@ -61,7 +62,8 @@ public:
         TermsOfUseUrlRole,
         PrivacyPolicyUrlRole,
         ShowRecommendedRole,
-        OrderRole
+        OrderRole,
+        EmailRegistrationRequiredRole
     };
 
     explicit ApiServicesModel(QObject *parent = nullptr);

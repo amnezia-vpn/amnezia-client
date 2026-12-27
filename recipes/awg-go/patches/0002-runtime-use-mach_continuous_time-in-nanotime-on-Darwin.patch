@@ -15,7 +15,7 @@ Change-Id: Ia3282e8bd86f95ad2b76427063e60a005563f4eb
 diff --git a/src/runtime/sys_darwin.go b/src/runtime/sys_darwin.go
 --- a/src/runtime/sys_darwin.go
 +++ b/src/runtime/sys_darwin.go
-@@ -620,7 +620,7 @@
+@@ -602,7 +602,7 @@
  //go:cgo_import_dynamic libc_mach_task_self_ mach_task_self_ "/usr/lib/libSystem.B.dylib""
  //go:cgo_import_dynamic libc_mach_vm_region mach_vm_region "/usr/lib/libSystem.B.dylib""
  //go:cgo_import_dynamic libc_mach_timebase_info mach_timebase_info "/usr/lib/libSystem.B.dylib"

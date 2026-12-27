@@ -15,6 +15,7 @@
 #include <QEventLoop>
 #include <QFutureWatcher>
 #include <QTimer>
+#include <QUuid>
 
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     #include "platforms/ios/ios_controller.h"
@@ -25,6 +26,11 @@
 namespace
 {
 constexpr char premiumServiceType[] = "amnezia-premium";
+
+QString newIdempotencyKey()
+{
+    return QUuid::createUuid().toString(QUuid::WithoutBraces);
+}
 }
 
 SubscriptionUiController::SubscriptionUiController(ServersController* serversController,
@@ -110,6 +116,10 @@ bool SubscriptionUiController::exportNativeConfig(const QString &serverId, const
 
     QString nativeConfig;
     ErrorCode errorCode = m_subscriptionController->exportNativeConfig(serverId, serverCountryCode, nativeConfig);
+    if (errorCode == ErrorCode::ApiEmailSignInRequiredError && startFreeAccountLoginForServer(serverId)) {
+        emit freeAccountLoginRequired();
+        return false;
+    }
     if (errorCode != ErrorCode::NoError) {
         emit errorOccurred(errorCode);
         return false;
@@ -450,6 +460,11 @@ bool SubscriptionUiController::importFreeFromGateway()
         emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
                              captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
         return false;
+    } else if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
+        return false;
     } else {
         emit errorOccurred(errorCode);
         return false;
@@ -459,11 +474,23 @@ bool SubscriptionUiController::importFreeFromGateway()
 void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const QString &solution)
 {
     if (!m_captchaState.isPending) {
+        emit captchaFlowDismissRequested();
         return;
     }
 
     if (m_captchaState.flow == CaptchaFlow::Update) {
         resolveUpdateCaptcha(captchaId, solution);
+        return;
+    }
+
+    if (m_captchaState.flow == CaptchaFlow::FreeAccount) {
+        m_freeAccount.captchaId = captchaId;
+        m_freeAccount.captchaSolution = solution;
+        if (m_freeAccount.accessToken.isEmpty()) {
+            sendFreeEmailCode(false);
+        } else {
+            importFreeAccountConfig();
+        }
         return;
     }
 
@@ -484,9 +511,16 @@ void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const Q
             &retryCaptcha);
 
     if (errorCode == ErrorCode::NoError) {
-        m_captchaState.isPending = false;
-        emit captchaFlowDismissRequested();
+        finishCaptchaFlow();
         emit installServerFromApiFinished(tr("%1 installed successfully.").arg(m_apiServicesModel->getSelectedServiceName()));
+        return;
+    }
+
+    if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
+        finishCaptchaFlow();
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
         return;
     }
 
@@ -498,7 +532,7 @@ void SubscriptionUiController::onCaptchaSolved(const QString &captchaId, const Q
         return;
     }
 
-    m_captchaState.isPending = false;
+    finishCaptchaFlow();
     emit errorOccurred(errorCode);
 }
 
@@ -508,12 +542,23 @@ void SubscriptionUiController::onRefreshCaptchaRequested()
         return;
     }
 
+    if (m_captchaState.flow == CaptchaFlow::FreeAccount) {
+        m_freeAccount.captchaSolution.clear();
+        if (m_freeAccount.accessToken.isEmpty()) {
+            sendFreeEmailCode(true);
+        } else {
+            m_freeAccount.captchaId.clear();
+            importFreeAccountConfig();
+        }
+        return;
+    }
+
     if (m_captchaState.flow == CaptchaFlow::Update) {
         SubscriptionController::CaptchaInfo captchaInfo;
         SubscriptionController::ProtocolData usedProtocolData;
         ErrorCode errorCode = m_subscriptionController->updateServiceFromGateway(
                 m_captchaState.serverId,
-                m_captchaState.newCountryCode,
+                m_captchaState.serverCountryCode,
                 m_captchaState.isConnectEvent,
                 &captchaInfo,
                 &usedProtocolData);
@@ -525,7 +570,7 @@ void SubscriptionUiController::onRefreshCaptchaRequested()
         } else if (errorCode == ErrorCode::NoError) {
             emitCaptchaUpdateSuccess();
         } else {
-            m_captchaState.isPending = false;
+            finishCaptchaFlow();
             if (errorCode == ErrorCode::ApiSubscriptionExpiredError) {
                 emit subscriptionExpiredOnServer();
             } else {
@@ -553,8 +598,13 @@ void SubscriptionUiController::onRefreshCaptchaRequested()
     if (errorCode == ErrorCode::ApiCaptchaRequiredError && captchaInfo.isRequired) {
         emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
                              captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
+    } else if (errorCode == ErrorCode::ApiEmailSignInRequiredError) {
+        finishCaptchaFlow();
+        if (startFreeAccountLogin()) {
+            emit freeAccountLoginRequired();
+        }
     } else if (errorCode != ErrorCode::NoError) {
-        m_captchaState.isPending = false;
+        finishCaptchaFlow();
         emit errorOccurred(errorCode);
     }
 }
@@ -564,7 +614,7 @@ void SubscriptionUiController::resolveUpdateCaptcha(const QString &captchaId, co
     SubscriptionController::CaptchaInfo retryCaptcha;
     ErrorCode errorCode = m_subscriptionController->resolveUpdateServiceCaptcha(
             m_captchaState.serverId,
-            m_captchaState.newCountryCode,
+            m_captchaState.serverCountryCode,
             m_captchaState.isConnectEvent,
             m_captchaState.updateProtocolData,
             captchaId,
@@ -584,7 +634,7 @@ void SubscriptionUiController::resolveUpdateCaptcha(const QString &captchaId, co
         return;
     }
 
-    m_captchaState.isPending = false;
+    finishCaptchaFlow();
     if (errorCode == ErrorCode::ApiSubscriptionExpiredError) {
         emit subscriptionExpiredOnServer();
     } else {
@@ -613,19 +663,204 @@ bool SubscriptionUiController::importTrialFromGateway(const QString &email)
     return true;
 }
 
+bool SubscriptionUiController::startFreeAccountLogin()
+{
+    m_freeAccount = FreeAccountState{};
+    m_freeAccount.userCountryCode = m_apiServicesModel->getCountryCode();
+    m_freeAccount.serviceType = m_apiServicesModel->getSelectedServiceType();
+    m_freeAccount.serviceProtocol = m_apiServicesModel->getSelectedServiceProtocol();
+    m_freeAccount.serviceName = m_apiServicesModel->getSelectedServiceName();
+
+    if (m_serversController->isServerFromApiAlreadyExists(m_freeAccount.userCountryCode, m_freeAccount.serviceType,
+                                                          m_freeAccount.serviceProtocol)) {
+        emit errorOccurred(ErrorCode::ApiConfigAlreadyAdded);
+        return false;
+    }
+    return true;
+}
+
+bool SubscriptionUiController::startFreeAccountLoginForServer(const QString &serverId)
+{
+    const auto apiV2 = m_serversController->apiV2Config(serverId);
+    if (!apiV2.has_value() || !apiV2->isFree()) {
+        return false;
+    }
+
+    m_freeAccount = FreeAccountState{};
+    m_freeAccount.serverId = serverId;
+    m_freeAccount.userCountryCode = apiV2->apiConfig.userCountryCode;
+    m_freeAccount.serviceType = apiV2->apiConfig.serviceType;
+    m_freeAccount.serviceProtocol = apiV2->apiConfig.serviceProtocol;
+    m_freeAccount.serviceName = apiV2->name.isEmpty() ? QStringLiteral("Amnezia Free") : apiV2->name;
+    return true;
+}
+
+bool SubscriptionUiController::showFreeAccountCaptcha(const SubscriptionController::CaptchaInfo &captchaInfo)
+{
+    const bool isCaptchaShown = m_captchaState.isPending && m_captchaState.flow == CaptchaFlow::FreeAccount;
+    if (!captchaInfo.isRequired) {
+        if (isCaptchaShown) {
+            finishCaptchaFlow();
+        }
+        return false;
+    }
+
+    m_captchaState = CaptchaState{};
+    m_captchaState.flow = CaptchaFlow::FreeAccount;
+    m_captchaState.isPending = true;
+    m_freeAccount.captchaId = captchaInfo.captchaId;
+    m_freeAccount.captchaSolution.clear();
+    emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
+                         captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
+    return true;
+}
+
+bool SubscriptionUiController::requestFreeEmailCode(const QString &email)
+{
+    const QString trimmedEmail = email.trimmed();
+    if (trimmedEmail.isEmpty()) {
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
+        return false;
+    }
+
+    if (trimmedEmail != m_freeAccount.email) {
+        m_freeAccount.captchaId.clear();
+        m_freeAccount.captchaSolution.clear();
+    }
+    m_freeAccount.email = trimmedEmail;
+    return sendFreeEmailCode(false);
+}
+
+bool SubscriptionUiController::resendFreeEmailCode()
+{
+    return sendFreeEmailCode(false);
+}
+
+bool SubscriptionUiController::sendFreeEmailCode(bool refreshCaptcha)
+{
+    if (m_freeAccount.email.isEmpty()) {
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
+        return false;
+    }
+
+    SubscriptionController::CaptchaInfo captchaInfo;
+    int retryAfterSec = 0;
+    const ErrorCode errorCode = m_subscriptionController->requestEmailCode(
+            m_freeAccount.email, m_freeAccount.userCountryCode, newIdempotencyKey(), m_freeAccount.captchaId,
+            refreshCaptcha ? QString() : m_freeAccount.captchaSolution, refreshCaptcha, captchaInfo, retryAfterSec);
+    if (showFreeAccountCaptcha(captchaInfo)) {
+        return false;
+    }
+    if (errorCode != ErrorCode::NoError) {
+        emit freeAccountLoginFailed(errorCode, retryAfterSec);
+        return false;
+    }
+
+    m_freeAccount.captchaId.clear();
+    m_freeAccount.captchaSolution.clear();
+    m_freeAccount.consumeCode.clear();
+    m_freeAccount.consumeIdempotencyKey.clear();
+    m_freeAccount.accessToken.clear();
+    m_freeAccount.retryAfterSec = retryAfterSec;
+    emit freeEmailCodeSent(retryAfterSec);
+    return true;
+}
+
+bool SubscriptionUiController::confirmFreeEmailCode(const QString &code)
+{
+    if (m_freeAccount.email.isEmpty()) {
+        emit freeAccountLoginFailed(ErrorCode::InternalError, 0);
+        return false;
+    }
+
+    if (m_freeAccount.accessToken.isEmpty()) {
+        const QString trimmedCode = code.trimmed().toUpper();
+        if (trimmedCode != m_freeAccount.consumeCode || m_freeAccount.consumeIdempotencyKey.isEmpty()) {
+            m_freeAccount.consumeCode = trimmedCode;
+            m_freeAccount.consumeIdempotencyKey = newIdempotencyKey();
+        }
+
+        int retryAfterSec = 0;
+        const ErrorCode errorCode = m_subscriptionController->consumeEmailCode(m_freeAccount.email, trimmedCode,
+                                                                               m_freeAccount.userCountryCode,
+                                                                               m_freeAccount.consumeIdempotencyKey,
+                                                                               m_freeAccount.accessToken, retryAfterSec);
+        if (errorCode != ErrorCode::NoError) {
+            emit freeAccountLoginFailed(errorCode, retryAfterSec);
+            return false;
+        }
+    }
+
+    return importFreeAccountConfig();
+}
+
+bool SubscriptionUiController::importFreeAccountConfig()
+{
+    SubscriptionController::CaptchaInfo captchaInfo;
+    QString serverId;
+    const ErrorCode importError = m_subscriptionController->importFreeAccountFromGateway(
+            m_freeAccount.userCountryCode, m_freeAccount.serviceType, m_freeAccount.accessToken,
+            m_freeAccount.captchaId, m_freeAccount.captchaSolution, captchaInfo, m_freeAccount.serverId, serverId);
+    if (showFreeAccountCaptcha(captchaInfo)) {
+        return false;
+    }
+    if (importError != ErrorCode::NoError) {
+        if (importError == ErrorCode::ApiAccountSessionError) {
+            m_freeAccount.accessToken.clear();
+            m_freeAccount.consumeCode.clear();
+            m_freeAccount.consumeIdempotencyKey.clear();
+        }
+        emit freeAccountLoginFailed(importError, 0);
+        return false;
+    }
+
+    getAccountInfo(serverId, false);
+
+    const QString serviceName = m_freeAccount.serviceName;
+    const bool boundToExistingServer = !m_freeAccount.serverId.isEmpty();
+    m_freeAccount = FreeAccountState{};
+    emit freeAccountLoginFinished();
+    if (boundToExistingServer) {
+        emit installServerFromApiFinished(tr("Signed in to %1 successfully.").arg(serviceName),
+                                          m_serversController->indexOfServerId(serverId));
+    } else {
+        emit installServerFromApiFinished(tr("%1 installed successfully.").arg(serviceName));
+    }
+    return true;
+}
+
+void SubscriptionUiController::cancelFreeAccountLogin()
+{
+    showFreeAccountCaptcha({});
+    m_freeAccount = FreeAccountState{};
+}
+
+QString SubscriptionUiController::freeAccountEmail() const
+{
+    return m_freeAccount.email;
+}
+
+int SubscriptionUiController::freeAccountRetryAfterSec() const
+{
+    return m_freeAccount.retryAfterSec;
+}
+
 bool SubscriptionUiController::updateServiceFromGateway(const QString &serverId, const QString &newCountryCode, const QString &newCountryName,
                                                     bool reloadServiceConfig)
 {
-    bool isConnectEvent = newCountryCode.isEmpty() && newCountryName.isEmpty() && !reloadServiceConfig;
     bool wasSubscriptionExpired = false;
+    QString serverCountryCode = newCountryCode;
     if (const auto oldApiV2 = m_serversController->apiV2Config(serverId)) {
         wasSubscriptionExpired = oldApiV2->apiConfig.subscriptionExpiredByServer
                 || oldApiV2->apiConfig.isSubscriptionExpired();
+        if (serverCountryCode.isEmpty()) {
+            serverCountryCode = oldApiV2->apiConfig.serverCountryCode;
+        }
     }
 
     SubscriptionController::CaptchaInfo captchaInfo;
     SubscriptionController::ProtocolData usedProtocolData;
-    ErrorCode errorCode = m_subscriptionController->updateServiceFromGateway(serverId, newCountryCode, isConnectEvent,
+    ErrorCode errorCode = m_subscriptionController->updateServiceFromGateway(serverId, serverCountryCode, false,
                                                                              &captchaInfo, &usedProtocolData);
 
     if (errorCode == ErrorCode::NoError) {
@@ -635,9 +870,8 @@ bool SubscriptionUiController::updateServiceFromGateway(const QString &serverId,
         m_captchaState = CaptchaState{};
         m_captchaState.flow = CaptchaFlow::Update;
         m_captchaState.serverId = serverId;
-        m_captchaState.newCountryCode = newCountryCode;
+        m_captchaState.serverCountryCode = serverCountryCode;
         m_captchaState.newCountryName = newCountryName;
-        m_captchaState.isConnectEvent = isConnectEvent;
         m_captchaState.reloadServiceConfig = reloadServiceConfig;
         m_captchaState.wasSubscriptionExpired = wasSubscriptionExpired;
         m_captchaState.updateProtocolData = usedProtocolData;
@@ -649,6 +883,8 @@ bool SubscriptionUiController::updateServiceFromGateway(const QString &serverId,
     } else {
         if (errorCode == ErrorCode::ApiSubscriptionExpiredError) {
             emit subscriptionExpiredOnServer();
+        } else if (errorCode == ErrorCode::ApiEmailSignInRequiredError && startFreeAccountLoginForServer(serverId)) {
+            emit freeAccountLoginRequired();
         } else {
             emit errorOccurred(errorCode);
         }
@@ -670,6 +906,12 @@ void SubscriptionUiController::emitUpdateSuccess(bool wasSubscriptionExpired, bo
     }
 }
 
+void SubscriptionUiController::finishCaptchaFlow()
+{
+    m_captchaState.isPending = false;
+    emit captchaFlowDismissRequested();
+}
+
 void SubscriptionUiController::emitCaptchaUpdateSuccess()
 {
     const bool fromValidateConfig = m_captchaState.fromValidateConfig;
@@ -677,8 +919,7 @@ void SubscriptionUiController::emitCaptchaUpdateSuccess()
     const bool reloadServiceConfig = m_captchaState.reloadServiceConfig;
     const QString newCountryName = m_captchaState.newCountryName;
 
-    m_captchaState.isPending = false;
-    emit captchaFlowDismissRequested();
+    finishCaptchaFlow();
 
     if (fromValidateConfig) {
         emit configValidated(true);
@@ -732,12 +973,21 @@ void SubscriptionUiController::validateConfig()
         m_captchaState.flow = CaptchaFlow::Update;
         m_captchaState.fromValidateConfig = true;
         m_captchaState.serverId = serverId;
+        if (const auto apiV2 = m_serversController->apiV2Config(serverId)) {
+            m_captchaState.serverCountryCode = apiV2->apiConfig.serverCountryCode;
+        }
         m_captchaState.isConnectEvent = true;
         m_captchaState.updateProtocolData = usedProtocolData;
         m_captchaState.isPending = true;
 
         emit captchaRequired(captchaInfo.captchaId, captchaInfo.captchaImageBase64,
                              captchaInfo.hint.isEmpty() ? tr("Enter the digits from the image to continue") : captchaInfo.hint);
+        emit configValidated(false);
+        return;
+    }
+
+    if (errorCode == ErrorCode::ApiEmailSignInRequiredError && startFreeAccountLoginForServer(serverId)) {
+        emit freeAccountLoginRequired();
         emit configValidated(false);
         return;
     }
@@ -831,16 +1081,22 @@ bool SubscriptionUiController::getAccountInfo(const QString &serverId, bool relo
     m_apiAccountInfoModel->updateModel(accountInfo, apiV2->toJson());
 
     if (reload) {
-        updateApiCountryModel();
+        updateApiCountryModel(serverId);
         updateApiDevicesModel();
     }
 
     return true;
 }
 
-void SubscriptionUiController::updateApiCountryModel()
+void SubscriptionUiController::updateApiCountryModel(const QString &serverId)
 {
-    m_apiCountryModel->updateModel(m_apiAccountInfoModel->getAvailableCountries(), "");
+    const auto apiV2 = m_serversController->apiV2Config(serverId);
+    const QString currentCountryCode = apiV2.has_value() ? apiV2->apiConfig.serverCountryCode : QString();
+    const QString userCountryCode = apiV2.has_value() ? apiV2->apiConfig.userCountryCode : QString();
+
+    m_apiCountryModel->setServerId(serverId);
+    m_apiCountryModel->updateModel(m_apiAccountInfoModel->getAvailableCountries(), currentCountryCode,
+                                   userCountryCode);
     m_apiCountryModel->updateIssuedConfigsInfo(m_apiAccountInfoModel->getIssuedConfigsInfo());
 }
 
