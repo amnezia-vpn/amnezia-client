@@ -644,15 +644,17 @@ QJsonObject ImportController::extractWireGuardConfig(const QString &data, Config
     config[configKey::description] = m_serversRepository->nextAvailableServerName();
 
     QStringList dnsServers;
-    const QStringList dnsEntries = configMap.value(protocols::wireguard::DNS).split(',', Qt::SkipEmptyParts);
+    const QStringList dnsEntries = configMap.value(protocols::wireguard::DNS).section('#', 0, 0).split(',');
     for (const QString &entry : dnsEntries) {
         const QString address = entry.trimmed();
         if (NetworkUtilities::checkIPv4Format(address)) {
             dnsServers.append(address);
+            if (dnsServers.size() == 2) {
+                break;
+            }
         }
     }
     if (!dnsServers.isEmpty()) {
-        // A single server fills both slots, otherwise the secondary one falls back to the app DNS and leaks queries
         config[configKey::dns1] = dnsServers.at(0);
         config[configKey::dns2] = dnsServers.value(1, dnsServers.at(0));
     }

@@ -220,6 +220,9 @@ private slots:
         QTest::newRow("pair") << "DNS = 1.1.1.1, 8.8.8.8" << "1.1.1.1" << "8.8.8.8";
         QTest::newRow("no spaces") << "DNS=10.0.0.1,10.0.0.2" << "10.0.0.1" << "10.0.0.2";
         QTest::newRow("ipv6 and search domain") << "DNS = 2001:db8::1, 172.16.3.254, lan" << "172.16.3.254" << "172.16.3.254";
+        QTest::newRow("inline comment") << "DNS = 192.0.2.1 # home" << "192.0.2.1" << "192.0.2.1";
+        QTest::newRow("comment after pair") << "DNS = 192.0.2.1, 192.0.2.2# office" << "192.0.2.1" << "192.0.2.2";
+        QTest::newRow("commented addresses") << "DNS = # disabled, 192.0.2.3" << "" << "";
         QTest::newRow("none") << "" << "" << "";
     }
 
