@@ -51,7 +51,8 @@ void ManagementServer::onNewConnection()
 
     QObject::connect(m_socket.data(), &QTcpSocket::disconnected, this, &ManagementServer::onSocketDisconnected);
     QObject::connect(m_socket.data(), &QTcpSocket::errorOccurred, this, &ManagementServer::onSocketError);
-    QObject::connect(m_socket.data(), &QTcpSocket::readyRead, this, &ManagementServer::onReadyRead);
+    // A management command can run a nested event loop that closes the socket.
+    QObject::connect(m_socket.data(), &QTcpSocket::readyRead, this, &ManagementServer::onReadyRead, Qt::QueuedConnection);
 }
 
 void ManagementServer::onSocketError(QAbstractSocket::SocketError socketError)
