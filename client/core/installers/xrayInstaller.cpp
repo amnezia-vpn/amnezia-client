@@ -26,6 +26,8 @@ namespace
             return QStringLiteral("server config missing 'inbounds' field");
         case amnezia::XrayServerJsonStatus::EmptyInbounds:
             return QStringLiteral("server config has empty 'inbounds' array");
+        case amnezia::XrayServerJsonStatus::InvalidInbound:
+            return QStringLiteral("expected a VLESS inbound with a valid port");
         case amnezia::XrayServerJsonStatus::MissingStreamSettings:
             return QStringLiteral("inbound missing 'streamSettings' field");
         case amnezia::XrayServerJsonStatus::MissingSettings:

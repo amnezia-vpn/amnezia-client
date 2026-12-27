@@ -83,6 +83,8 @@ private slots:
     void rebuildFromServerLosesOnlyDeviceSettings();
     void realityIsDowngradedOnlyForMkcp_data();
     void realityIsDowngradedOnlyForMkcp();
+    void refreshClientFromRemoteInbound();
+    void rejectUnsupportedRemoteInbound();
     void udp443FlowStaysOnTheDevice();
     void mkcpTlsOutboundHasNoFingerprint();
     void xhttpPathGetsLeadingSlash();
@@ -229,6 +231,50 @@ void TestXrayServerInbound::realityIsDowngradedOnlyForMkcp()
 
     QCOMPARE(xrayEffective::security(c), effective);
     QCOMPARE(c.security, security);
+}
+
+void TestXrayServerInbound::refreshClientFromRemoteInbound()
+{
+    auto server = fullyConfigured().toServerInboundJson(inboundInputs());
+    auto inbound = server.value("inbounds").toArray().first().toObject();
+    inbound["port"] = "8443";
+    server["inbounds"] = QJsonArray { inbound };
+
+    XrayProtocolConfig cached;
+    cached.serverConfig.port = "443";
+    cached.serverConfig.transport = "raw";
+    cached.serverConfig.security = "none";
+    cached.serverConfig.fingerprint = "safari";
+    QCOMPARE(XrayServerConfig::fromServerInboundJson(server, cached.serverConfig), XrayServerJsonStatus::Ok);
+
+    const auto outbound = cached.toClientOutboundJson({}).value("outbounds").toArray().first().toObject();
+    const auto peer = outbound.value("settings").toObject().value("vnext").toArray().first().toObject();
+    QCOMPARE(peer.value("port").toInt(), 8443);
+    const auto stream = outbound.value("streamSettings").toObject();
+    QCOMPARE(stream.value("network").toString(), QStringLiteral("xhttp"));
+    QCOMPARE(stream.value("security").toString(), QStringLiteral("reality"));
+    const auto reality = stream.value("realitySettings").toObject();
+    QCOMPARE(reality.value("serverName").toString(), QStringLiteral("sni.example.com"));
+    QCOMPARE(reality.value("fingerprint").toString(), QStringLiteral("safari"));
+}
+
+void TestXrayServerInbound::rejectUnsupportedRemoteInbound()
+{
+    auto server = fullyConfigured().toServerInboundJson(inboundInputs());
+    const auto original = server.value("inbounds").toArray().first().toObject();
+    auto socks = original;
+    socks["protocol"] = "socks";
+    auto zeroPort = original;
+    zeroPort["port"] = 0;
+    auto overflow = original;
+    overflow["port"] = "65536";
+    XrayServerConfig cached;
+    cached.port = "443";
+    for (const auto &entry : { socks, zeroPort, overflow }) {
+        server["inbounds"] = QJsonArray { entry };
+        QVERIFY(XrayServerConfig::fromServerInboundJson(server, cached) != XrayServerJsonStatus::Ok);
+        QCOMPARE(cached.port, QStringLiteral("443"));
+    }
 }
 
 void TestXrayServerInbound::udp443FlowStaysOnTheDevice()
