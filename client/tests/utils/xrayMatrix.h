@@ -46,6 +46,7 @@ namespace xraytest
         amnezia::XrayServerConfig srv;
         srv.port = QStringLiteral("443");
         srv.transportProto = QStringLiteral("tcp");
+        srv.fingerprint = QStringLiteral("chrome");
         srv.transport = transport;
         srv.security = security;
         srv.flow = flow;
