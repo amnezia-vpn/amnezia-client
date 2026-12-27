@@ -22,11 +22,16 @@ Popup {
     }
 
     function openBelow(anchorItem) {
+        const point = anchorItem.mapToItem(root.parent, anchorItem.width, anchorItem.height)
+        const belowY = Math.round(point.y + 4)
+        if (belowY + root.implicitHeight > root.parent.height - PageController.safeAreaBottomMargin - 16) {
+            root.openAbove(anchorItem)
+            return
+        }
         root.openerItem = anchorItem
         root.openFocusReason = anchorItem.visualFocus ? Qt.TabFocusReason : Qt.OtherFocusReason
-        const point = anchorItem.mapToItem(root.parent, anchorItem.width, anchorItem.height)
         root.x = Math.max(16, Math.round(point.x - root.width))
-        root.y = Math.round(point.y + 4)
+        root.y = belowY
         root.open()
     }
 
@@ -34,6 +39,7 @@ Popup {
 
     width: Math.min(301, parent ? parent.width - 32 : 301)
 
+    rightMargin: 16
     padding: 4
 
     modal: true

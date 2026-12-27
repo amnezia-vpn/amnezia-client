@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 import "../Controls2"
+import "../Config"
 
 PageType {
     id: root
@@ -48,9 +49,11 @@ PageType {
     FlickableType {
         id: flickable
 
-        anchors.fill: parent
+        anchors.top: parent.top
+        anchors.bottom: checkButton.top
+        anchors.bottomMargin: 24
 
-        contentHeight: content.implicitHeight + 16 + PageController.safeAreaBottomMargin + PageController.imeHeight
+        contentHeight: content.implicitHeight
 
         ColumnLayout {
             id: content
@@ -81,19 +84,23 @@ PageType {
                 textField.readOnly: root.checking
                 textField.onAccepted: root.checkDomain()
             }
-
-            ButtonType {
-                Layout.fillWidth: true
-                Layout.topMargin: 24
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-
-                enabled: root.domain !== "" && !root.checking
-                loading: root.checking
-                text: qsTr("Check domain")
-
-                onClicked: root.checkDomain()
-            }
         }
+    }
+
+    ButtonType {
+        id: checkButton
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        anchors.bottomMargin: 8 + PageController.safeAreaBottomMargin + GC.keyboardHeight(root.height)
+
+        enabled: root.domain !== "" && !root.checking
+        loading: root.checking
+        text: qsTr("Check domain")
+
+        onClicked: root.checkDomain()
     }
 }

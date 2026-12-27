@@ -5,6 +5,7 @@
         <file>Components/XrayDiscardDialog.qml</file>
         <file>Components/XrayErrorPanel.qml</file>
         <file>Components/XrayFingerprintSheet.qml</file>
+        <file>Components/XrayPresetNameField.qml</file>
         <file>Components/XraySavePresetSheet.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>

@@ -83,6 +83,7 @@ public slots:
 signals:
     void changed();
     void draftChanged();
+    void invalidFieldRequested();
 
 private:
     void applyInbound(const QString &text);

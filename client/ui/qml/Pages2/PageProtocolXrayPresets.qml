@@ -38,6 +38,16 @@ PageType {
         discardDialog.open()
     }
 
+    function saveAsPreset() {
+        if (XraySettingsModel.serverNameValid && XraySettingsModel.portValid) {
+            savePresetSheet.open()
+            return
+        }
+        console.log("[XrayUI][Presets] save as preset blocked, site valid", XraySettingsModel.serverNameValid, "port valid", XraySettingsModel.portValid)
+        XraySettingsModel.invalidFieldRequested()
+        PageController.closePage()
+    }
+
     Component.onCompleted: console.log("[XrayUI][Presets] opened, presets", presetsRepeater.count, "custom", XrayPresetsModel.customCount, "selected", XraySettingsModel.presetId)
     Component.onDestruction: console.log("[XrayUI][Presets] closed")
 
@@ -70,7 +80,7 @@ PageType {
 
             onClicked: {
                 pageMenu.close()
-                savePresetSheet.open()
+                root.saveAsPreset()
             }
         }
 
@@ -134,8 +144,6 @@ PageType {
         parent: root
 
         headerText: qsTr("Save as preset")
-        defaultName: XraySettingsModel.presetEdited ? XraySettingsModel.presetName + " · " + qsTr("edited")
-                                                    : XraySettingsModel.presetName
 
         onSaveRequested: function(name) {
             const id = XraySettingsModel.saveAsPreset(name)
@@ -151,6 +159,7 @@ PageType {
 
         headerText: qsTr("Rename preset")
         defaultName: root.menuPresetName
+        presetId: root.menuPresetId
 
         onSaveRequested: function(name) {
             XrayPresetsModel.renamePreset(root.menuPresetId, name)
@@ -187,13 +196,14 @@ PageType {
                 }
             }
 
-            SmallTextType {
+            BodyTextType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 Layout.bottomMargin: 12
 
                 text: qsTr("Built-in")
+                color: AmneziaStyle.color.textTertiary
             }
 
             ListGroupType {
@@ -220,6 +230,7 @@ PageType {
                         visible: builtin
                         text: name
                         subtitle: description
+                        badgeText: recommended ? qsTr("Recommended") : ""
                         checked: selected
                         showSeparator: index < root.builtinCount - 1
 
@@ -227,16 +238,11 @@ PageType {
                             console.log("[XrayUI][Presets] built-in preset clicked", presetId, name)
                             root.choosePreset(presetId)
                         }
-
-                        RecommendationBadgeType {
-                            visible: recommended
-                            text: qsTr("Recommended")
-                        }
                     }
                 }
             }
 
-            SmallTextType {
+            BodyTextType {
                 Layout.fillWidth: true
                 Layout.topMargin: 24
                 Layout.leftMargin: 16
@@ -245,6 +251,7 @@ PageType {
 
                 visible: XrayPresetsModel.customCount > 0
                 text: qsTr("Custom")
+                color: AmneziaStyle.color.textTertiary
             }
 
             ListGroupType {

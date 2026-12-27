@@ -40,14 +40,14 @@ Rectangle {
 
         spacing: 4
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
 
             text: qsTr("Error %1 of %2").arg(root.currentIndex + 1).arg(root.errors.length)
             color: AmneziaStyle.color.textSecondary
         }
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
 
             text: root.currentError?.message ?? ""

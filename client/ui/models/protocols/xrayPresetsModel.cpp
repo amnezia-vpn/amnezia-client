@@ -134,6 +134,25 @@ QString XrayPresetsModel::presetJson(const QString &id) const
     return item ? item->inbound : QString();
 }
 
+bool XrayPresetsModel::isNameTaken(const QString &name, const QString &exceptId) const
+{
+    const QString trimmed = name.trimmed();
+    return std::any_of(m_presets.cbegin(), m_presets.cend(), [&trimmed, &exceptId](const XrayPreset &item) {
+        return item.id != exceptId && item.name == trimmed;
+    });
+}
+
+QString XrayPresetsModel::availableName(const QString &name, int maxLength) const
+{
+    const QString trimmed = name.trimmed();
+    QString candidate = trimmed.left(maxLength);
+    for (int number = 2; isNameTaken(candidate); ++number) {
+        const QString suffix = QStringLiteral(" (%1)").arg(number);
+        candidate = trimmed.left(maxLength - suffix.size()) + suffix;
+    }
+    return candidate;
+}
+
 QString XrayPresetsModel::addPreset(const QString &name, const QString &inbound)
 {
     const XrayPreset item = xrayPresets::makeCustom(name, inbound);

@@ -68,11 +68,11 @@ PageType {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.bottomMargin: 16
+            Layout.bottomMargin: 24
 
             spacing: 8
 
-            SmallTextType {
+            CaptionTextType {
                 Layout.fillWidth: true
 
                 text: "server.json"
@@ -112,6 +112,7 @@ PageType {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.maximumHeight: editor.implicitHeight
             Layout.leftMargin: 16
             Layout.rightMargin: 16
 
@@ -125,7 +126,7 @@ PageType {
             }
         }
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
             Layout.topMargin: 24
             Layout.leftMargin: 16
@@ -156,6 +157,10 @@ PageType {
                 editor.replaceText(error.fixOffset, error.fixLength, error.fixText)
             }
         }
+
+        Item {
+            Layout.fillHeight: true
+        }
     }
 
     ButtonType {
@@ -166,7 +171,7 @@ PageType {
         anchors.bottom: parent.bottom
         anchors.leftMargin: 16
         anchors.rightMargin: 16
-        anchors.bottomMargin: 8 + PageController.safeAreaBottomMargin + PageController.imeHeight
+        anchors.bottomMargin: 8 + PageController.safeAreaBottomMargin + GC.keyboardHeight(root.height)
 
         enabled: XraySettingsModel.draftValid
         text: qsTr("Done")

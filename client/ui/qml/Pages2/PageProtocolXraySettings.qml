@@ -17,6 +17,7 @@ PageType {
 
     property int peopleWithAccess: 0
     property bool shareAfterSave: false
+    property bool returnsToInvalidField: false
     readonly property bool canShareAgain: root.peopleWithAccess > 0 && !SettingsController.isOnTv()
 
     focusOnActivation: false
@@ -74,11 +75,24 @@ PageType {
         InstallController.takeXrayServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex)
     }
 
+    StackView.onActivated: {
+        if (!root.returnsToInvalidField) {
+            return
+        }
+        root.returnsToInvalidField = false
+        const field = XraySettingsModel.serverNameValid ? portField : serverNameField
+        field.textField.forceActiveFocus()
+    }
+
     Component.onCompleted: console.log("[XrayUI][Settings] opened, preset", XraySettingsModel.presetId, "edited", XraySettingsModel.presetEdited, "port", XraySettingsModel.port, "unsaved", XraySettingsModel.hasUnsavedChanges)
     Component.onDestruction: console.log("[XrayUI][Settings] closed, unsaved", XraySettingsModel.hasUnsavedChanges)
 
     Connections {
         target: XraySettingsModel
+
+        function onInvalidFieldRequested() {
+            root.returnsToInvalidField = true
+        }
 
         function onChanged() {
             root.syncText(serverNameField.textField, XraySettingsModel.serverName)
@@ -251,19 +265,24 @@ PageType {
                 }
             }
 
-            ListItemType {
+            ListGroupType {
                 Layout.fillWidth: true
                 Layout.topMargin: 24
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: qsTr("Preset")
-                subtitle: XraySettingsModel.presetSummary
-                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+                ListItemType {
+                    Layout.fillWidth: true
 
-                onClicked: {
-                    console.log("[XrayUI][Settings] preset row clicked")
-                    PageController.goToPage(PageEnum.PageProtocolXrayPresets)
+                    showSeparator: false
+                    text: qsTr("Preset")
+                    subtitle: XraySettingsModel.presetSummary
+                    trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                    onClicked: {
+                        console.log("[XrayUI][Settings] preset row clicked")
+                        PageController.goToPage(PageEnum.PageProtocolXrayPresets)
+                    }
                 }
             }
 
@@ -321,32 +340,35 @@ PageType {
                 }
             }
 
-            ListItemType {
+            ListGroupType {
                 Layout.fillWidth: true
                 Layout.topMargin: 24
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: qsTr("Browser fingerprint")
-                subtitle: XraySettingsModel.fingerprint
-                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+                ListItemType {
+                    Layout.fillWidth: true
 
-                onClicked: fingerprintSheet.open()
-            }
+                    text: qsTr("Browser fingerprint")
+                    subtitle: XraySettingsModel.fingerprint
+                    trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
-            ListItemType {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+                    onClicked: fingerprintSheet.open()
+                }
 
-                text: qsTr("Edit config")
-                subtitle: "server.json · " + qsTr("for advanced users")
-                trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+                ListItemType {
+                    Layout.fillWidth: true
 
-                onClicked: {
-                    console.log("[XrayUI][Settings] edit config clicked")
-                    XraySettingsModel.openEditor()
-                    PageController.goToPage(PageEnum.PageProtocolXrayConfigEditor)
+                    showSeparator: false
+                    text: qsTr("Edit config")
+                    subtitle: "server.json · " + qsTr("for advanced users")
+                    trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                    onClicked: {
+                        console.log("[XrayUI][Settings] edit config clicked")
+                        XraySettingsModel.openEditor()
+                        PageController.goToPage(PageEnum.PageProtocolXrayConfigEditor)
+                    }
                 }
             }
         }

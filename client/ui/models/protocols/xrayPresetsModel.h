@@ -40,6 +40,8 @@ public:
 
     Q_INVOKABLE QString presetName(const QString &id) const;
     Q_INVOKABLE QString presetJson(const QString &id) const;
+    Q_INVOKABLE bool isNameTaken(const QString &name, const QString &exceptId = QString()) const;
+    Q_INVOKABLE QString availableName(const QString &name, int maxLength) const;
     Q_INVOKABLE QString addPreset(const QString &name, const QString &inbound);
     Q_INVOKABLE void renamePreset(const QString &id, const QString &name);
     Q_INVOKABLE void removePreset(const QString &id);

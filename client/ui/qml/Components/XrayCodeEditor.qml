@@ -53,7 +53,7 @@ Rectangle {
         root.edited(textArea.text)
     }
 
-    implicitHeight: Math.min(textArea.implicitHeight + 2, 560)
+    implicitHeight: textArea.implicitHeight + 2
 
     radius: 16
     color: AmneziaStyle.color.bgSurface
@@ -78,8 +78,8 @@ Rectangle {
         TextArea.flickable: TextArea {
             id: textArea
 
-            leftPadding: gutter.width + 12
-            rightPadding: 12
+            leftPadding: gutter.width + 10
+            rightPadding: 16
             topPadding: 16
             bottomPadding: 16
 
@@ -95,7 +95,7 @@ Rectangle {
             selectedTextColor: AmneziaStyle.color.textPrimary
 
             font.family: GC.monospaceFontFamily
-            font.pixelSize: 13
+            font.pixelSize: 12
 
             background: null
 
@@ -128,7 +128,7 @@ Rectangle {
 
                 x: 0
                 y: 0
-                width: 12 + numberMetrics.advanceWidth * Math.max(2, String(root.lineStarts.length).length)
+                width: 20 + numberMetrics.advanceWidth * Math.max(2, String(root.lineStarts.length).length)
                 height: textArea.height
 
                 TextMetrics {
@@ -152,7 +152,7 @@ Rectangle {
                         text: index + 1
                         font: textArea.font
                         color: root.errorLines.includes(index + 1) ? AmneziaStyle.color.statusDestructive
-                                                                   : AmneziaStyle.color.textQuaternary
+                                                                   : AmneziaStyle.color.textTertiary
                     }
                 }
             }

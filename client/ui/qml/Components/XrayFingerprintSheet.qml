@@ -28,26 +28,24 @@ SheetType {
 
         H2TextType {
             Layout.fillWidth: true
-            Layout.bottomMargin: 24
+            Layout.bottomMargin: 32
 
             text: qsTr("Browser fingerprint")
         }
 
-        SmallTextType {
+        BodyTextType {
             Layout.fillWidth: true
             Layout.bottomMargin: 12
 
             visible: !XraySettingsModel.usesOwnDomain
             text: qsTr("For REALITY")
+            color: AmneziaStyle.color.textTertiary
         }
 
         Repeater {
-            id: fingerprints
-
             model: [root.defaultFingerprint, "chrome", "safari"]
 
             delegate: RadioItemType {
-                required property int index
                 required property string modelData
 
                 Layout.fillWidth: true
@@ -55,7 +53,7 @@ SheetType {
                 text: modelData
                 subtitle: modelData === root.defaultFingerprint ? qsTr("Default") : ""
                 checked: XraySettingsModel.fingerprint === modelData
-                showSeparator: index < fingerprints.count - 1
+                showSeparator: false
 
                 onClicked: {
                     XraySettingsModel.fingerprint = modelData

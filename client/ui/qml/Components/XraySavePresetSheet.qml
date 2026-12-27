@@ -13,14 +13,16 @@ SheetType {
 
     property string headerText
     property string defaultName
+    property alias presetId: nameField.presetId
 
     signal saveRequested(string name)
 
     expandedHeight: content.implicitHeight + 16 + 8 + PageController.safeAreaBottomMargin + PageController.imeHeight
 
-    onOpened: {
+    onAboutToShow: {
         console.log("[XrayUI][SavePresetSheet] opened, default name", root.defaultName)
         nameField.textField.text = root.defaultName
+        nameField.validate()
     }
     onClosed: console.log("[XrayUI][SavePresetSheet] closed")
 
@@ -34,35 +36,30 @@ SheetType {
         anchors.leftMargin: 16
         anchors.rightMargin: 16
 
-        spacing: 16
+        spacing: 12
 
         H2TextType {
             Layout.fillWidth: true
-            Layout.bottomMargin: 8
+            Layout.bottomMargin: 12
 
             text: root.headerText
         }
 
-        TextFieldType {
+        XrayPresetNameField {
             id: nameField
 
             Layout.fillWidth: true
-
-            headerText: qsTr("Name")
-            textField.maximumLength: 60
-            checkEmptyText: true
         }
 
         ButtonType {
             Layout.fillWidth: true
 
-            enabled: nameField.textField.text.trim() !== ""
+            enabled: nameField.accepted
             text: qsTr("Save")
 
             onClicked: {
-                const name = nameField.textField.text.trim()
-                console.log("[XrayUI][SavePresetSheet] save clicked, name", name)
-                root.saveRequested(name)
+                console.log("[XrayUI][SavePresetSheet] save clicked, name", nameField.name)
+                root.saveRequested(nameField.name)
                 root.close()
             }
         }

@@ -114,8 +114,9 @@ Rectangle {
         height: 40
         spacing: 12
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignBottom
 
             visible: root.hasError
             text: root.errorText
