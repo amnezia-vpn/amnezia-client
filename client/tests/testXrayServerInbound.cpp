@@ -162,13 +162,16 @@ void TestXrayServerInbound::freedomOutboundAllowsAmneziaDns()
 void TestXrayServerInbound::addingClientRepairsLegacyFreedom()
 {
     auto server = fullyConfigured().toServerInboundJson(inboundInputs());
-    const auto expected = server.value("outbounds").toArray().first();
-    const QJsonObject custom { { "protocol", "blackhole" } };
-    server["outbounds"] = QJsonArray { custom, QJsonObject { { "protocol", "freedom" } } };
+    const QJsonObject expected = server.value("outbounds").toArray().first().toObject();
+    const QJsonObject block { { "protocol", "blackhole" } };
+    const QJsonObject tagged { { "protocol", "freedom" }, { "tag", "direct" } };
+    const QJsonObject rules { { "finalRules", QJsonArray { QJsonObject { { "action", "block" } } } } };
+    const QJsonObject custom { { "protocol", "freedom" }, { "settings", rules } };
+    server["outbounds"] = QJsonArray { block, QJsonObject { { "protocol", "freedom" } }, tagged, custom };
     const auto clients = inboundInputs().clients;
     for (int attempt = 0; attempt < 2; ++attempt) {
         QCOMPARE(XrayServerConfig::setClientsInServerInboundJson(server, clients), XrayServerJsonStatus::Ok);
-        QCOMPARE(server.value("outbounds").toArray(), (QJsonArray { custom, expected }));
+        QCOMPARE(server.value("outbounds").toArray(), (QJsonArray { block, expected, tagged, custom }));
     }
 }
 
