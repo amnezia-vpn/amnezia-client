@@ -1134,35 +1134,44 @@ QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs 
 {
     namespace px = protocols::xray;
 
-    QJsonObject streamSettings = serverStreamSettings();
-    if (xrayEffective::security(*this) == QLatin1String(px::securityReality)) {
-        QJsonObject realitySettings;
-        realitySettings[px::dest] = site + QStringLiteral(":443");
-        realitySettings[px::privateKey] = inputs.realityPrivateKey;
-        realitySettings[px::serverNames] = QJsonArray { sni.isEmpty() ? site : sni };
-        realitySettings[px::shortIds] = QJsonArray { inputs.realityShortId };
-        streamSettings[px::realitySettings] = realitySettings;
-    }
-
-    QJsonObject settings;
-    settings[px::clients] = inputs.clients;
-    settings[px::decryption] = QString::fromLatin1(px::decryptionNone);
-
+    QJsonObject result = inputs.existingServer;
+    auto inbounds = result.value(px::inbounds).toArray();
     QJsonObject inbound;
-    inbound[px::port] = port.isEmpty() ? QString::fromLatin1(px::defaultPort).toInt() : port.toInt();
-    inbound[px::protocol] = QString::fromLatin1(px::protocolVless);
-    inbound[px::settings] = settings;
-    inbound[px::streamSettings] = streamSettings;
-
-    if (!inputs.existingServer.isEmpty()) {
-        QJsonObject result = inputs.existingServer;
-        QJsonArray inbounds = result.value(px::inbounds).toArray();
-        if (inbounds.isEmpty() || inbounds.first().toObject().value(px::protocol) != QLatin1String(px::protocolVless)) {
+    if (!result.isEmpty()) {
+        if (inbounds.isEmpty()) {
             return {};
         }
-        auto current = inbounds.first().toObject();
-        current[px::port] = inbound.value(px::port);
-        auto stream = current.value(px::streamSettings).toObject();
+        inbound = inbounds.first().toObject();
+        if (inbound.value(px::protocol) != QLatin1String(px::protocolVless) || !inbound.value(px::settings).isObject()) {
+            return {};
+        }
+    }
+
+    auto stream = inbound.value(px::streamSettings).toObject();
+    QJsonObject streamSettings = serverStreamSettings();
+    if (xrayEffective::security(*this) == QLatin1String(px::securityReality)) {
+        auto reality = stream.value(px::realitySettings).toObject();
+        const auto oldNames = reality.value(px::serverNames).toArray();
+        QJsonArray names { sni.isEmpty() ? site : sni };
+        for (qsizetype i = 1; i < oldNames.size(); ++i) {
+            if (!names.contains(oldNames.at(i))) {
+                names.append(oldNames.at(i));
+            }
+        }
+        auto ids = reality.value(px::shortIds).toArray();
+        if (!ids.contains(inputs.realityShortId)) {
+            ids.prepend(inputs.realityShortId);
+        }
+
+        reality[px::dest] = site + QStringLiteral(":443");
+        reality[px::privateKey] = inputs.realityPrivateKey;
+        reality[px::serverNames] = names;
+        reality[px::shortIds] = ids;
+        streamSettings[px::realitySettings] = reality;
+    }
+
+    inbound[px::port] = port.isEmpty() ? QString::fromLatin1(px::defaultPort).toInt() : port.toInt();
+    if (!result.isEmpty()) {
         for (const auto key : { px::realitySettings, px::tlsSettings, px::xhttpSettings, px::kcpSettings }) {
             if (!streamSettings.contains(key)) {
                 stream.remove(key);
@@ -1171,14 +1180,21 @@ QJsonObject XrayServerConfig::toServerInboundJson(const XrayServerInboundInputs 
         for (auto it = streamSettings.constBegin(); it != streamSettings.constEnd(); ++it) {
             stream[it.key()] = it.value();
         }
-        current[px::streamSettings] = stream;
-        inbounds[0] = current;
+        inbound[px::streamSettings] = stream;
+        inbounds[0] = inbound;
         result[px::inbounds] = inbounds;
         if (setClientsInServerInboundJson(result, inputs.clients) != XrayServerJsonStatus::Ok) {
             return {};
         }
         return result;
     }
+
+    QJsonObject settings;
+    settings[px::clients] = inputs.clients;
+    settings[px::decryption] = QString::fromLatin1(px::decryptionNone);
+    inbound[px::protocol] = QString::fromLatin1(px::protocolVless);
+    inbound[px::settings] = settings;
+    inbound[px::streamSettings] = streamSettings;
 
     QJsonObject serverJson;
     serverJson[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
