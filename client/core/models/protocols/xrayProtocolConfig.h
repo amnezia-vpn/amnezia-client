@@ -110,6 +110,7 @@ enum class XrayServerJsonStatus {
     Ok,
     MissingInbounds,
     EmptyInbounds,
+    InvalidInbound,
     MissingStreamSettings,
     MissingSettings,
 };
