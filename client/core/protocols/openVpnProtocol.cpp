@@ -39,7 +39,12 @@ QString OpenVpnProtocol::defaultConfigPath()
     return p;
 }
 
-void OpenVpnProtocol::cleanupResources()
+bool OpenVpnProtocol::killSwitchEnabled() const
+{
+    return m_rawConfig.value(configKey::killSwitchOption).toVariant().toBool();
+}
+
+void OpenVpnProtocol::cleanupResources(Cleanup reason)
 {
     if (m_openVpnProcess || openVpnProcessIsRunning()) {
         if (!sendTermSignal()) {
@@ -49,17 +54,34 @@ void OpenVpnProtocol::cleanupResources()
     }
     m_managementServer.stop();
 
+#ifdef Q_OS_LINUX
+    if (reason == Cleanup::Restart && killSwitchEnabled()) {
+        return;
+    }
+#else
+    Q_UNUSED(reason)
+#endif
+    disableKillSwitch();
+}
+
+void OpenVpnProtocol::disableKillSwitch()
+{
 #if defined(Q_OS_WIN) || defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
     IpcClient::withInterface([](QSharedPointer<IpcInterfaceReplica> iface) {
         QRemoteObjectPendingReply<bool> reply = iface->disableKillSwitch();
-        if (!reply.waitForFinished(1000) && !reply.returnValue()) {
-            qWarning() << "OpenVpnProtocol::cleanupResources(): Failed to disable killswitch";
+    #ifdef Q_OS_LINUX
+        constexpr int timeout = 5000;
+    #else
+        constexpr int timeout = 1000;
+    #endif
+        if (!reply.waitForFinished(timeout) || !reply.returnValue()) {
+            qWarning() << "OpenVpnProtocol::disableKillSwitch(): Failed to disable killswitch";
         }
     });
 #endif
 }
 
-void OpenVpnProtocol::stop()
+void OpenVpnProtocol::stop(Cleanup reason)
 {
     if (guardStop()) {
         return;
@@ -76,7 +98,7 @@ void OpenVpnProtocol::stop()
         setConnectionState(Vpn::ConnectionState::Disconnecting);
     }
 
-    cleanupResources();
+    cleanupResources(reason);
 
     if (wasActive || m_connectionState == Vpn::ConnectionState::Disconnecting) {
         setConnectionState(Vpn::ConnectionState::Disconnected);
@@ -185,7 +207,7 @@ ErrorCode OpenVpnProtocol::start()
 {
     resetStopGuard();
 
-    cleanupResources();
+    cleanupResources(Cleanup::Restart);
 
     if (!QFileInfo::exists(configPath())) {
         setLastError(ErrorCode::OpenVpnConfigMissing);
@@ -195,7 +217,11 @@ ErrorCode OpenVpnProtocol::start()
 #ifdef AMNEZIA_DESKTOP
     const ErrorCode res = IpcClient::withInterface([&](QSharedPointer<IpcInterfaceReplica> iface) {
         QString ip = NetworkUtilities::getIPAddress(m_configData.value(amnezia::configKey::hostName).toString());
-        QRemoteObjectPendingReply<bool> reply = iface->addKillSwitchAllowedRange(QStringList(ip));
+    #ifdef Q_OS_LINUX
+        auto reply = iface->resetKillSwitchAllowedRange({ ip });
+    #else
+        auto reply = iface->addKillSwitchAllowedRange({ ip });
+    #endif
         if (!reply.waitForFinished(1000) || !reply.returnValue()) {
             return ErrorCode::AmneziaServiceConnectionFailed;
         }
@@ -379,7 +405,7 @@ void OpenVpnProtocol::updateVpnGateway(const QString &line)
                         {
                             // killSwitch toggle
                             if (m_vpnLocalAddress == netInterfaces.at(i).addressEntries().at(j).ip().toString()) {
-                                if (QVariant(m_configData.value(configKey::killSwitchOption).toString()).toBool()) {
+                                if (killSwitchEnabled()) {
                                     iface->enableKillSwitch(m_configData, netInterfaces.at(i).index());
                                 }
                                 m_configData.insert("vpnAdapterIndex", netInterfaces.at(i).index());
@@ -394,7 +420,7 @@ void OpenVpnProtocol::updateVpnGateway(const QString &line)
 #endif
 #if defined(Q_OS_LINUX) || defined(Q_OS_MACOS)
                 // killSwitch toggle
-                if (QVariant(m_configData.value(configKey::killSwitchOption).toString()).toBool()) {
+                if (killSwitchEnabled()) {
                     m_configData.insert("vpnServer",
                                         NetworkUtilities::getIPAddress(m_configData.value(amnezia::configKey::hostName).toString()));
                     IpcClient::withInterface([&](QSharedPointer<IpcInterfaceReplica> iface) {

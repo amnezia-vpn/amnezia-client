@@ -342,7 +342,11 @@ void VpnConnection::connectToVpn(const QString &serverId, DockerContainer contai
 #ifdef AMNEZIA_DESKTOP
     if (m_vpnProtocol) {
         disconnect(m_vpnProtocol.data(), &VpnProtocol::protocolError, this, &VpnConnection::vpnProtocolError);
-        m_vpnProtocol->stop();
+        if (container == DockerContainer::OpenVpn) {
+            m_vpnProtocol->stopForReconnect();
+        } else {
+            m_vpnProtocol->stop();
+        }
         m_vpnProtocol.reset();
     }
     appendKillSwitchConfig();
@@ -568,7 +572,7 @@ void VpnConnection::reconnectToVpn() {
 
     setConnectionState(Vpn::ConnectionState::Reconnecting);
 
-    m_vpnProtocol->stop();
+    m_vpnProtocol->stopForReconnect();
     if (ErrorCode err = m_vpnProtocol->start(); err != ErrorCode::NoError) {
         setConnectionState(Vpn::ConnectionState::Error);
         emit vpnProtocolError(err);
