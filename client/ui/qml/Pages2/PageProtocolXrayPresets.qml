@@ -38,14 +38,14 @@ PageType {
         discardDialog.open()
     }
 
-    function saveAsPreset() {
+    function requireValidFields() {
         if (XraySettingsModel.serverNameValid && XraySettingsModel.portValid) {
-            savePresetSheet.open()
-            return
+            return true
         }
-        console.log("[XrayUI][Presets] save as preset blocked, site valid", XraySettingsModel.serverNameValid, "port valid", XraySettingsModel.portValid)
+        console.log("[XrayUI][Presets] back to the invalid field, site valid", XraySettingsModel.serverNameValid, "port valid", XraySettingsModel.portValid)
         XraySettingsModel.invalidFieldRequested()
         PageController.closePage()
+        return false
     }
 
     Component.onCompleted: console.log("[XrayUI][Presets] opened, presets", presetsRepeater.count, "custom", XrayPresetsModel.customCount, "selected", XraySettingsModel.presetId)
@@ -80,7 +80,9 @@ PageType {
 
             onClicked: {
                 pageMenu.close()
-                root.saveAsPreset()
+                if (root.requireValidFields()) {
+                    savePresetSheet.open()
+                }
             }
         }
 
@@ -92,7 +94,9 @@ PageType {
 
             onClicked: {
                 pageMenu.close()
-                PageController.goToPage(PageEnum.PageProtocolXraySharePreset, true, { presetId: "" })
+                if (root.requireValidFields()) {
+                    PageController.goToPage(PageEnum.PageProtocolXraySharePreset, true, { presetId: "" })
+                }
             }
         }
     }
@@ -254,49 +258,43 @@ PageType {
                 color: AmneziaStyle.color.textTertiary
             }
 
-            ListGroupType {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
+            Repeater {
+                model: XrayPresetsModel
 
-                visible: XrayPresetsModel.customCount > 0
+                delegate: RadioItemType {
+                    id: customItem
 
-                Repeater {
-                    model: XrayPresetsModel
+                    required property int index
+                    required property string presetId
+                    required property string name
+                    required property string createdAt
+                    required property bool builtin
+                    required property bool selected
 
-                    delegate: RadioItemType {
-                        id: customItem
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 16
+                    Layout.rightMargin: 16
 
-                        required property int index
-                        required property string presetId
-                        required property string name
-                        required property string createdAt
-                        required property bool builtin
-                        required property bool selected
+                    visible: !builtin
+                    text: name
+                    subtitle: createdAt
+                    checked: selected
+                    showSeparator: index < root.listCount - 1
 
-                        Layout.fillWidth: true
+                    onClicked: {
+                        console.log("[XrayUI][Presets] custom preset clicked", presetId, name)
+                        root.choosePreset(presetId)
+                    }
 
-                        visible: !builtin
-                        text: name
-                        subtitle: createdAt
-                        checked: selected
-                        showSeparator: index < root.listCount - 1
+                    IconButtonType {
+                        id: menuButton
+
+                        icon.source: "qrc:/images/controls/more-vertical.svg"
 
                         onClicked: {
-                            console.log("[XrayUI][Presets] custom preset clicked", presetId, name)
-                            root.choosePreset(presetId)
-                        }
-
-                        IconButtonType {
-                            id: menuButton
-
-                            icon.source: "qrc:/images/controls/more-vertical.svg"
-
-                            onClicked: {
-                                root.menuPresetId = customItem.presetId
-                                root.menuPresetName = customItem.name
-                                presetMenu.openBelow(menuButton)
-                            }
+                            root.menuPresetId = customItem.presetId
+                            root.menuPresetName = customItem.name
+                            presetMenu.openBelow(menuButton)
                         }
                     }
                 }

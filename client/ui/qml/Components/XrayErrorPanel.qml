@@ -81,8 +81,8 @@ Rectangle {
             }
 
             Rectangle {
-                implicitWidth: arrows.implicitWidth
-                implicitHeight: arrows.implicitHeight
+                implicitWidth: arrows.implicitWidth - 16
+                implicitHeight: arrows.implicitHeight - 12
 
                 radius: 12
                 color: AmneziaStyle.color.bgSurfaceAlt
@@ -90,10 +90,21 @@ Rectangle {
                 Row {
                     id: arrows
 
-                    spacing: 8
+                    anchors.centerIn: parent
 
                     IconButtonType {
+                        implicitWidth: 48
+                        implicitHeight: 48
+                        verticalPadding: 6
+                        leftPadding: 8
+                        rightPadding: 4
+                        topInset: 6
+                        bottomInset: 6
+                        leftInset: 8
+                        rightInset: 4
+
                         focusPolicy: Qt.TabFocus
+                        Accessible.name: qsTr("Previous error")
 
                         size: IconButtonType.Small
                         icon.source: "qrc:/images/controls/chevron-up.svg"
@@ -102,7 +113,18 @@ Rectangle {
                     }
 
                     IconButtonType {
+                        implicitWidth: 48
+                        implicitHeight: 48
+                        verticalPadding: 6
+                        leftPadding: 4
+                        rightPadding: 8
+                        topInset: 6
+                        bottomInset: 6
+                        leftInset: 4
+                        rightInset: 8
+
                         focusPolicy: Qt.TabFocus
+                        Accessible.name: qsTr("Next error")
 
                         size: IconButtonType.Small
                         icon.source: "qrc:/images/controls/chevron-down.svg"

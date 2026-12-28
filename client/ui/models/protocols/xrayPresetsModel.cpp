@@ -138,7 +138,7 @@ bool XrayPresetsModel::isNameTaken(const QString &name, const QString &exceptId)
 {
     const QString trimmed = name.trimmed();
     return std::any_of(m_presets.cbegin(), m_presets.cend(), [&trimmed, &exceptId](const XrayPreset &item) {
-        return item.id != exceptId && item.name == trimmed;
+        return item.id != exceptId && item.name.compare(trimmed, Qt::CaseInsensitive) == 0;
     });
 }
 
