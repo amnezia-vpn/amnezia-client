@@ -33,6 +33,10 @@ XrayProtocol::XrayProtocol(const QJsonObject &configuration, QObject *parent) : 
     m_routeGateway = NetworkUtilities::getGatewayAndIface().first;
 
     m_routeMode = static_cast<amnezia::RouteMode>(configuration.value(amnezia::configKey::splitTunnelType).toInt());
+#ifdef Q_OS_WIN
+    m_vpnOnlyForwardApps = configuration.value(amnezia::configKey::appSplitTunnelType).toInt()
+            == amnezia::AppsRouteMode::VpnOnlyForwardApps;
+#endif
     m_remoteAddress = NetworkUtilities::getIPAddress(m_rawConfig.value(amnezia::configKey::hostName).toString());
 
     const QString primaryDns = configuration.value(amnezia::configKey::dns1).toString();
@@ -117,6 +121,10 @@ void XrayProtocol::stop()
         auto disableKillSwitch = iface->disableKillSwitch();
         if (!disableKillSwitch.waitForFinished() || !disableKillSwitch.returnValue())
             qWarning() << "Failed to disable killswitch";
+
+        auto disablePeerTraffic = iface->disablePeerTraffic();
+        if (!disablePeerTraffic.waitForFinished() || !disablePeerTraffic.returnValue())
+            qWarning() << "Failed to disable peer traffic";
 
         auto StartRoutingIpv6 = iface->StartRoutingIpv6();
         if (!StartRoutingIpv6.waitForFinished() || !StartRoutingIpv6.returnValue())
@@ -278,7 +286,7 @@ ErrorCode XrayProtocol::setupRouting()
                 static const int vpnAdapterIndex = 0;
 #endif
                 const bool killSwitchEnabled = QVariant(m_rawConfig.value(configKey::killSwitchOption).toString()).toBool();
-                if (killSwitchEnabled) {
+                if (killSwitchEnabled && !m_vpnOnlyForwardApps) {
                     if (vpnAdapterIndex != -1) {
                         QJsonObject config = m_rawConfig;
                         config.insert("vpnServer", m_remoteAddress);
@@ -292,7 +300,7 @@ ErrorCode XrayProtocol::setupRouting()
                         qWarning() << "Failed to get vpnAdapterIndex. Killswitch disabled";
                 }
 
-                if (m_routeMode == amnezia::RouteMode::VpnAllSites) {
+                if (m_routeMode == amnezia::RouteMode::VpnAllSites && !m_vpnOnlyForwardApps) {
                     static const QStringList subnets = { "1.0.0.0/8",  "2.0.0.0/7",  "4.0.0.0/6",  "8.0.0.0/5",
                                                          "16.0.0.0/4", "32.0.0.0/3", "64.0.0.0/2", "128.0.0.0/1" };
 

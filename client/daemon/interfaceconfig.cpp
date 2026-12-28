@@ -65,6 +65,12 @@ QJsonObject InterfaceConfig::toJson() const {
   }
   json.insert("vpnDisabledApps", disabledApps);
 
+  QJsonArray enabledApps;
+  for (const QString& i : m_vpnEnabledApps) {
+    enabledApps.append(QJsonValue(i));
+  }
+  json.insert("vpnEnabledApps", enabledApps);
+
   return json;
 }
 

@@ -46,6 +46,7 @@ private:
     ManagementServer m_managementServer;
     QString m_configFileName;
     QJsonObject m_configData;
+    bool m_vpnOnlyForwardApps = false;
     QTemporaryFile m_configFile;
 
     uint selectMgmtPort();

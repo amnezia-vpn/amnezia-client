@@ -41,6 +41,7 @@ class Daemon : public QObject {
       Q_UNUSED(config)  };
   virtual void activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex = 0) {
       Q_UNUSED(config)  };
+  virtual void deactivateSplitTunnel() {}
 
   QString logs();
   void cleanLogs();

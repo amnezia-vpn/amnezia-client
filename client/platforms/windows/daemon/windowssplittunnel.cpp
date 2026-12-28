@@ -290,7 +290,7 @@ WindowsSplitTunnel::~WindowsSplitTunnel() {
   uninstallDriver();
 }
 
-bool WindowsSplitTunnel::excludeApps(const QStringList& appPaths) {
+bool WindowsSplitTunnel::setApps(const QStringList& appPaths) {
   auto state = getState();
   if (state != STATE_READY && state != STATE_RUNNING) {
     logger.warning() << "Driver is not in the right State to set Rules"
@@ -319,7 +319,8 @@ bool WindowsSplitTunnel::excludeApps(const QStringList& appPaths) {
   return true;
 }
 
-bool WindowsSplitTunnel::start(int inetAdapterIndex, int vpnAdapterIndex) {
+bool WindowsSplitTunnel::start(int inetAdapterIndex, int vpnAdapterIndex,
+                               bool vpnOnlyForwardApps) {
   // To Start we need to send 2 things:
   // Network info (what is vpn what is network)
   logger.debug() << "Starting SplitTunnel";
@@ -361,7 +362,8 @@ bool WindowsSplitTunnel::start(int inetAdapterIndex, int vpnAdapterIndex) {
   }
   logger.debug() << "Driver is  ready || new State:" << stateString();
 
-  auto config = generateIPConfiguration(inetAdapterIndex, vpnAdapterIndex);
+  auto config = generateIPConfiguration(inetAdapterIndex, vpnAdapterIndex,
+                                        vpnOnlyForwardApps);
   if (config.empty()) {
     logger.error() << "Network configuration blob is empty. Internet adapter:"
                    << inetAdapterIndex << "VPN adapter:" << vpnAdapterIndex;
@@ -480,13 +482,27 @@ std::vector<uint8_t> WindowsSplitTunnel::generateAppConfiguration(
 }
 
 std::vector<std::byte> WindowsSplitTunnel::generateIPConfiguration(
-    int inetAdapterIndex, int vpnAdapterIndex) {
+    int inetAdapterIndex, int vpnAdapterIndex, bool vpnOnlyForwardApps) {
   std::vector<std::byte> out(sizeof(IP_ADDRESSES_CONFIG));
 
   auto config = reinterpret_cast<IP_ADDRESSES_CONFIG*>(&out[0]);
 
   if (vpnAdapterIndex == 0) {
     vpnAdapterIndex = WindowsCommons::VPNAdapterIndex();
+  }
+  if (vpnOnlyForwardApps) {
+    // The driver can only move listed apps from the "tunnel" address to the
+    // "internet" one, so the roles are swapped on purpose to force them into
+    // the VPN. IPv6 is left out: it is blackholed while the VPN is up.
+    if (!getAddress(inetAdapterIndex, &config->TunnelIpv4,
+                    &config->TunnelIpv6) ||
+        !getAddress(vpnAdapterIndex, &config->InternetIpv4,
+                    &config->InternetIpv6)) {
+      return {};
+    }
+    std::memset(&config->TunnelIpv6, 0x00, sizeof(IN6_ADDR));
+    std::memset(&config->InternetIpv6, 0x00, sizeof(IN6_ADDR));
+    return out;
   }
   // Always the VPN
   if (!getAddress(vpnAdapterIndex, &config->TunnelIpv4,

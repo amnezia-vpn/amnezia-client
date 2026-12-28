@@ -4099,8 +4099,8 @@ Cree una a partir de los ajustes actuales.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
-        <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Solo el modo &quot;Las aplicaciones de la lista no deben tener acceso a través de la VPN&quot; está disponible en Windows</translation>
+        <source>On Windows, &quot;Via VPN&quot; mode does not work with IPsec (IKEv2): it sends all traffic through the VPN in this mode</source>
+        <translation>En Windows, el modo &quot;Por VPN&quot; no funciona con IPsec (IKEv2): en este modo todo el tráfico pasa por la VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>

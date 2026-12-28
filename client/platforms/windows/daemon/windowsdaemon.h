@@ -7,6 +7,8 @@
 
 #include <qpointer.h>
 
+#include <optional>
+
 #include "daemon/daemon.h"
 #include "dnsutilswindows.h"
 #include "windowsfirewall.h"
@@ -25,6 +27,7 @@ class WindowsDaemon final : public Daemon {
 
   void prepareActivation(const InterfaceConfig& config, int inetAdapterIndex = 0) override;
   void activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex = 0) override;
+  void deactivateSplitTunnel() override;
 
  protected:
   bool run(Op op, const InterfaceConfig& config) override;
@@ -33,6 +36,10 @@ class WindowsDaemon final : public Daemon {
 
  private:
   void monitorBackendFailure();
+  bool applySplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex,
+                        const QString& vpnGateway);
+  bool addVpnFallbackRoute(int vpnAdapterIndex, const QString& vpnGateway);
+  void deleteVpnFallbackRoute();
 
  private:
   enum State {
@@ -41,6 +48,7 @@ class WindowsDaemon final : public Daemon {
   };
 
   int m_inetAdapterIndex = -1;
+  std::optional<MIB_IPFORWARD_ROW2> m_vpnFallbackRoute;
 
   std::unique_ptr<WireguardUtilsWindows> m_wgutils;
   DnsUtilsWindows* m_dnsutils = nullptr;
