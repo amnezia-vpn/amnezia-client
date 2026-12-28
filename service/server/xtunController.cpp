@@ -318,17 +318,28 @@ bool XtunController::addKillSwitchAllowedRanges(const QStringList &ranges)
 
 bool XtunController::startLocalProxy(const QString &config)
 {
-    Q_UNUSED(config)
-    qWarning() << "XtunController::startLocalProxy: xtun does not support local proxy mode yet";
-    return false;
+    stopLocalProxy();
+
+    auto localProxy = std::make_unique<Proxy>();
+    localProxy->handle.loghandler = &XtunController::onLog;
+    if (const int error =
+                libxtun_proxy_new(&localProxy->handle, LIBXTUN_PROXY_PROTO_XRAY, config.toStdString().c_str(), nullptr);
+        error != LIBXTUN_OK) {
+        qCritical() << "XtunController::startLocalProxy: failed to create proxy:" << libxtun_strerror(error);
+        return false;
+    }
+
+    m_localProxy = std::move(localProxy);
+    return true;
 }
 
 bool XtunController::stopLocalProxy()
 {
+    m_localProxy.reset();
     return true;
 }
 
 bool XtunController::isLocalProxyRunning() const
 {
-    return false;
+    return m_localProxy != nullptr;
 }

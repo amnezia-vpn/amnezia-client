@@ -52,6 +52,7 @@ private:
 
     libxtun_tunnel m_tunnel {};
     std::unique_ptr<Proxy> m_proxy;
+    std::unique_ptr<Proxy> m_localProxy;
     quint64 m_proxyGeneration = 0;
 };
 
