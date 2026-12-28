@@ -157,6 +157,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         do {
             let settings = try JSONDecoder().decode(TunnelSettings.self, from: Data(configJson.utf8))
             let proxy = try makeProxy(settings: settings)
+            if let oldProxy = self.proxy {
+                tunnel.detach(oldProxy)
+            }
             try tunnel.attach(proxy)
             self.proxy = proxy
             return true

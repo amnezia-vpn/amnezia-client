@@ -262,6 +262,9 @@ ErrorCode XtunController::attachProxy(std::unique_ptr<Proxy> proxy)
     }
 
     m_proxyGeneration = proxy->generation;
+    if (m_proxy) {
+        libxtun_tunnel_detach_proxy(&m_tunnel, &m_proxy->handle);
+    }
     m_proxy = std::move(proxy);
     return ErrorCode::NoError;
 }

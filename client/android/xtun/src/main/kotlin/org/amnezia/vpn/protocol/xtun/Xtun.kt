@@ -73,6 +73,7 @@ class Xtun : Protocol() {
         tunBuilder = vpnBuilder
         proxyGeneration = generation
         try {
+            oldProxy?.let(currentTunnel::detachProxy)
             currentTunnel.attachProxy(newProxy)
         } catch (e: XtunException) {
             oldProxy?.close()

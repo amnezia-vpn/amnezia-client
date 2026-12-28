@@ -17,7 +17,7 @@ class AmneziaVPN(ConanFile):
 
         self.requires("libagw/1.0.8@amnezia")
         if has_service:
-            self.requires("xtun/0.0.2-rc5@amnezia")
+            self.requires("xtun/0.0.2-rc7@amnezia")
         if os == "Windows":
             self.requires("win-split-tunnel/1.2.5.0@amnezia")
         self.requires("libssh/0.11.3@amnezia")
