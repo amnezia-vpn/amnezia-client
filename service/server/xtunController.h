@@ -47,6 +47,7 @@ private:
     amnezia::ErrorCode attachProxy(std::unique_ptr<Proxy> proxy);
 
     static void onLog(const char *line, void *controller);
+    static void onTunnelLog(int level, const char *line, void *controller);
     static void onStatus(int status, void *proxy);
 
     libxtun_tunnel m_tunnel {};

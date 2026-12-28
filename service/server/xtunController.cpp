@@ -133,6 +133,7 @@ XtunController::Proxy::~Proxy()
 
 XtunController::XtunController(QObject *parent) : QObject(parent)
 {
+    m_tunnel.loghandler = &XtunController::onTunnelLog;
 }
 
 XtunController::~XtunController()
@@ -273,6 +274,16 @@ void XtunController::onLog(const char *line, void *controller)
 {
     Q_UNUSED(controller)
     qInfo().noquote() << "xtun:" << line;
+}
+
+void XtunController::onTunnelLog(int level, const char *line, void *controller)
+{
+    Q_UNUSED(controller)
+    switch (level) {
+    case LIBXTUN_LOG_ERROR: qCritical().noquote() << "xtun tunnel:" << line; break;
+    case LIBXTUN_LOG_WARNING: qWarning().noquote() << "xtun tunnel:" << line; break;
+    default: qInfo().noquote() << "xtun tunnel:" << line; break;
+    }
 }
 
 void XtunController::onStatus(int status, void *proxy)

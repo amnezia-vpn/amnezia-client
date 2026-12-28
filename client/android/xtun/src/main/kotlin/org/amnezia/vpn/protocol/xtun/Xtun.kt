@@ -21,6 +21,8 @@ private const val TAG = "Xtun"
 
 private const val DEFAULT_MTU = 1280
 private const val STATUS_CONNECTED = 2
+private const val LOG_ERROR = 1
+private const val LOG_WARNING = 2
 
 private val INTERFACE_ADDRESSES = listOf(InetNetwork("172.19.0.1", 30), InetNetwork("fdfe:dcba:9876::1", 126))
 
@@ -46,7 +48,8 @@ class Xtun : Protocol() {
             val newTunnel = XtunTunnel(
                 { dns, includeRoutes, excludeRoutes, mtu -> createTun(dns, includeRoutes, excludeRoutes, mtu) },
                 INTERFACE_ADDRESSES.map { it.toString() }.toTypedArray(),
-                config.stringArray("dns")
+                config.stringArray("dns"),
+                ::onTunnelLog
             )
             tunnel = newTunnel
             newTunnel.attachProxy(newProxy)
@@ -97,6 +100,14 @@ class Xtun : Protocol() {
             state.value = CONNECTED
         } else if (state.value == CONNECTED) {
             state.value = RECONNECTING
+        }
+    }
+
+    private fun onTunnelLog(level: Int, message: String) {
+        when (level) {
+            LOG_ERROR -> Log.e(TAG, message)
+            LOG_WARNING -> Log.w(TAG, message)
+            else -> Log.i(TAG, message)
         }
     }
 

@@ -73,6 +73,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     guard let self else { throw TunnelError("The tunnel provider is gone") }
                     return try self.createTun(settings: settings, dns: dns, includeRoutes: includeRoutes,
                                               excludeRoutes: excludeRoutes, mtu: mtu)
+                } onLog: { level, message in
+                    neLog(Self.logType(level), title: "xtun", message: message)
                 }
                 try tunnel.attach(proxy)
 
@@ -184,6 +186,14 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         case .connected: status = .connected
         case .noNetwork: status = .noNetwork
         default: status = .disconnected
+        }
+    }
+
+    private static func logType(_ level: XtunTunnel.LogLevel) -> OSLogType {
+        switch level {
+        case .error: return .error
+        case .warning: return .default
+        default: return .info
         }
     }
 
