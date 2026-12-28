@@ -144,8 +144,18 @@ QString SystemController::getFileName(const QString &acceptLabel, const QString 
     mainFileDialog->setProperty("nameFilters", QVariant::fromValue(QStringList(nameFilter)));
     mainFileDialog->setProperty("defaultSuffix", QVariant::fromValue(defaultSuffix));
     mainFileDialog->setProperty("isSaveMode", QVariant::fromValue(isSaveMode));
-    if (!selectedFile.isEmpty()) {
-        mainFileDialog->setProperty("selectedFile", QVariant::fromValue(QUrl(selectedFile)));
+    QString suggestedFile = selectedFile;
+#ifdef Q_OS_MACOS
+    // NSSavePanel takes the extension from the system file type registry, where another app can remap ours,
+    // unless the suggested name already carries it
+    const QString extension = defaultSuffix.startsWith('.') ? defaultSuffix : '.' + defaultSuffix;
+    if (isSaveMode && !defaultSuffix.isEmpty() && !suggestedFile.isEmpty()
+        && !suggestedFile.endsWith(extension, Qt::CaseInsensitive)) {
+        suggestedFile += extension;
+    }
+#endif
+    if (!suggestedFile.isEmpty()) {
+        mainFileDialog->setProperty("selectedFile", QVariant::fromValue(QUrl(suggestedFile)));
     }
     QMetaObject::invokeMethod(mainFileDialog, "open");
 
