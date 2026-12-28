@@ -1,6 +1,7 @@
 #ifndef INSTALLCONTROLLER_H
 #define INSTALLCONTROLLER_H
 
+#include <QHostAddress>
 #include <QObject>
 #include <QJsonObject>
 #include <QScopedPointer>
@@ -28,15 +29,33 @@ class InstallController : public QObject
     Q_OBJECT
 
 public:
+    enum class DomainCheckResult {
+        PointsToServer,
+        PointsToCloudflare,
+        PointsElsewhere,
+        NotFound,
+        InvalidName,
+        Failed,
+    };
+
+    struct XrayServerState {
+        ContainerConfig containerConfig;
+        bool settingsDiffer = false;
+        int peopleWithAccess = 0;
+    };
+
     explicit InstallController(SecureServersRepository* serversRepository,
                               SecureAppSettingsRepository* appSettingsRepository,
                               QObject *parent = nullptr);
     ~InstallController();
 
-    ErrorCode setupContainer(const ServerCredentials &credentials, DockerContainer container, ContainerConfig &config, bool isUpdate = false, bool acceptXrayKeyLoss = false);
+    ErrorCode setupContainer(const ServerCredentials &credentials, DockerContainer container, ContainerConfig &config, bool isUpdate = false, bool acceptXrayKeyLoss = false, bool recreateXray = false);
 
     // Updates server-side container settings (admin self-hosted only): reconfigures the container over SSH.
-    ErrorCode updateServerConfig(const QString &serverId, DockerContainer container, const ContainerConfig &oldConfig, ContainerConfig &newConfig, bool acceptXrayKeyLoss = false);
+    ErrorCode updateServerConfig(const QString &serverId, DockerContainer container, const ContainerConfig &oldConfig, ContainerConfig &newConfig, bool acceptXrayKeyLoss = false, bool recreateXray = false);
+
+    ErrorCode readXrayServerState(const QString &serverId, DockerContainer container, XrayServerState &state);
+    ErrorCode takeXrayServerConfig(const QString &serverId, DockerContainer container, ContainerConfig serverConfig);
 
     // Updates client-local settings only: rewrites the stored container config for any self-hosted/native server. No SSH.
     ErrorCode updateClientConfig(const QString &serverId, DockerContainer container, ContainerConfig &newConfig);
@@ -90,9 +109,12 @@ public:
 
     void addEmptyServer(const ServerCredentials &credentials);
 
+    void checkDomain(const QString &serverId, const QString &domain);
+
 signals:
     void configValidated(bool isValid);
     void validationErrorOccurred(ErrorCode errorCode);
+    void domainChecked(const QString &domain, DomainCheckResult result);
 
     void serverIsBusy(const bool isBusy);
     void cancelInstallationRequested();
@@ -100,6 +122,8 @@ signals:
     void clientAppendRequested(const QString &serverId, const QString &clientId, const QString &clientName, DockerContainer container);
 
 private:
+    void compareDomainWithServer(const QString &domain, const QList<QHostAddress> &serverAddresses);
+
     ErrorCode installDockerWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
     ErrorCode prepareHostWorker(const ServerCredentials &credentials, DockerContainer container, SshSession &sshSession);
     ErrorCode buildContainerWorker(const ServerCredentials &credentials, DockerContainer container, const ContainerConfig &config, SshSession &sshSession);

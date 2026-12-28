@@ -10,6 +10,8 @@ Item {
 
     readonly property int defaultMargin: 20
 
+    readonly property string monospaceFontFamily: Qt.platform.os === "ios" || Qt.platform.os === "osx" ? "Menlo" : "monospace"
+
     function isMobile() {
         if (Qt.platform.os === "android" ||
                 Qt.platform.os === "ios") {
@@ -25,6 +27,17 @@ Item {
             return true
         }
         return false
+    }
+
+    function keyboardHeight(windowHeight) {
+        if (PageController.imeHeight > 0) {
+            return PageController.imeHeight
+        }
+        if (Qt.platform.os === "ios" && Qt.inputMethod.visible) {
+            const keyboard = Qt.inputMethod.keyboardRectangle
+            return keyboard.height > 0 ? Math.max(0, Math.round(windowHeight - keyboard.y)) : 0
+        }
+        return 0
     }
 
     TextEdit{

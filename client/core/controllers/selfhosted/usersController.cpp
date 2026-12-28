@@ -16,6 +16,7 @@
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/constants/protocolConstants.h"
 #include "core/models/containerConfig.h"
+#include "core/models/protocols/xrayInbound.h"
 
 using namespace amnezia;
 
@@ -294,12 +295,7 @@ ErrorCode UsersController::getXrayClients(const DockerContainer container, const
         return ErrorCode::InternalError;
     }
 
-    if (!serverConfig.object().contains(protocols::xray::inbounds) || serverConfig.object()[protocols::xray::inbounds].toArray().isEmpty()) {
-        logger.error() << "Invalid xray server config structure";
-        return ErrorCode::InternalError;
-    }
-
-    const QJsonObject inbound = serverConfig.object()[protocols::xray::inbounds].toArray()[0].toObject();
+    const QJsonObject inbound = xrayInbound::inboundFromServerJson(serverConfig.object());
     if (!inbound.contains(protocols::xray::settings)) {
         logger.error() << "Missing settings in xray inbound config";
         return ErrorCode::InternalError;
@@ -707,32 +703,9 @@ ErrorCode UsersController::revokeXray(const int row,
     }
 
     QJsonObject configObj = serverConfig.object();
-    if (!configObj.contains(protocols::xray::inbounds)) {
-        logger.error() << "Missing inbounds in xray config";
-        return ErrorCode::InternalError;
-    }
-
-    QJsonArray inbounds = configObj[protocols::xray::inbounds].toArray();
-    if (inbounds.isEmpty()) {
-        logger.error() << "Empty inbounds array in xray config";
-        return ErrorCode::InternalError;
-    }
-
-    QJsonObject inbound = inbounds[0].toObject();
-    if (!inbound.contains(protocols::xray::settings)) {
-        logger.error() << "Missing settings in xray inbound config";
-        return ErrorCode::InternalError;
-    }
-
-    QJsonObject settings = inbound[protocols::xray::settings].toObject();
-    if (!settings.contains(protocols::xray::clients)) {
-        logger.error() << "Missing clients in xray settings";
-        return ErrorCode::InternalError;
-    }
-
-    QJsonArray clients = settings[protocols::xray::clients].toArray();
+    QJsonArray clients = XrayServerConfig::clientsFromServerInboundJson(configObj);
     if (clients.isEmpty()) {
-        logger.error() << "Empty clients array in xray config";
+        logger.error() << "No clients in xray config";
         return ErrorCode::InternalError;
     }
 
@@ -744,10 +717,10 @@ ErrorCode UsersController::revokeXray(const int row,
         }
     }
 
-    settings[protocols::xray::clients] = clients;
-    inbound[protocols::xray::settings] = settings;
-    inbounds[0] = inbound;
-    configObj[protocols::xray::inbounds] = inbounds;
+    if (XrayServerConfig::setClientsInServerInboundJson(configObj, clients) != XrayServerJsonStatus::Ok) {
+        logger.error() << "Failed to update clients in xray config";
+        return ErrorCode::InternalError;
+    }
 
     error = sshSession->uploadTextFileToContainer(
         container, 

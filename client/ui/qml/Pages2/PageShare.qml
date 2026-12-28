@@ -96,6 +96,8 @@ PageType {
         }
     }
 
+    property string serverId: ServersUiController.defaultServerId
+    property int containerIndex: -1
     property bool isSearchBarVisible: false
     property bool showContent: false
     property bool shareButtonEnabled: true
@@ -336,10 +338,10 @@ PageType {
                     }
 
                     Component.onCompleted: {
-                        if (ServersUiController.isServerHasWriteAccess(ServersUiController.defaultServerId)
-                            && ServersUiController.serverHasInstalledContainers(ServersUiController.defaultServerId)) {
+                        if (ServersUiController.isServerHasWriteAccess(root.serverId)
+                            && ServersUiController.serverHasInstalledContainers(root.serverId)) {
                             serverSelectorListView.selectedIndex =
-                                proxyServersModel.mapFromSource(ServersUiController.getServerIndexById(ServersUiController.defaultServerId))
+                                proxyServersModel.mapFromSource(ServersUiController.getServerIndexById(root.serverId))
                         } else {
                             serverSelectorListView.selectedIndex = 0
                         }
@@ -405,8 +407,12 @@ PageType {
                                 return
                             }
 
+                            const opensRequestedContainer = root.containerIndex >= 0
+                                                          && ServersUiController.processedServerId === root.serverId
                             var defaultContainer = proxyContainersModel.mapFromSource(
-                                        ServersUiController.serverDefaultContainer(ServersUiController.processedServerId))
+                                        opensRequestedContainer
+                                        ? root.containerIndex
+                                        : ServersUiController.serverDefaultContainer(ServersUiController.processedServerId))
                             if (defaultContainer < 0) {
                                 defaultContainer = 0
                             }

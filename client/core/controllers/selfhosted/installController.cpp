@@ -6,12 +6,15 @@
 #include <QDebug>
 #include <QEventLoop>
 #include <QFutureWatcher>
+#include <QHostInfo>
 #include <QRegularExpression>
 #include <QThread>
 #include <QtConcurrent>
 
 #include "core/configurators/configuratorBase.h"
 #include "core/configurators/xrayConfigurator.h"
+#include "core/models/protocols/xrayInbound.h"
+#include "core/models/protocols/xrayInboundValidator.h"
 #include "core/models/protocols/xrayProtocolConfig.h"
 #include "core/utils/containerEnum.h"
 #include "core/utils/containers/containerUtils.h"
@@ -50,6 +53,7 @@
 #include <QStandardPaths>
 #include <QUrl>
 #include <QSysInfo>
+#include <algorithm>
 #ifdef Q_OS_WINDOWS
     #include <windows.h>
 #endif
@@ -186,7 +190,7 @@ InstallController::~InstallController()
 }
 
 ErrorCode InstallController::setupContainer(const ServerCredentials &credentials, DockerContainer container, ContainerConfig &config,
-                                            bool isUpdate, bool acceptXrayKeyLoss)
+                                            bool isUpdate, bool acceptXrayKeyLoss, bool recreateXray)
 {
     SshSession sshSession;
     ErrorCode e = ErrorCode::NoError;
@@ -264,7 +268,7 @@ ErrorCode InstallController::setupContainer(const ServerCredentials &credentials
     if (container == DockerContainer::Xray || container == DockerContainer::SSXray) {
         DnsSettings dnsSettings = { m_appSettingsRepository->primaryDns(), m_appSettingsRepository->secondaryDns() };
         XrayConfigurator xrayConfigurator(&sshSession);
-        e = xrayConfigurator.writeServerConfigForSetup(credentials, container, config, dnsSettings);
+        e = xrayConfigurator.writeServerConfigForSetup(credentials, container, config, dnsSettings, false, recreateXray);
         if (e)
             return e;
     }
@@ -275,7 +279,7 @@ ErrorCode InstallController::setupContainer(const ServerCredentials &credentials
 }
 
 ErrorCode InstallController::updateServerConfig(const QString &serverId, DockerContainer container, const ContainerConfig &oldConfig,
-                                                ContainerConfig &newConfig, bool acceptXrayKeyLoss)
+                                                ContainerConfig &newConfig, bool acceptXrayKeyLoss, bool recreateXray)
 {
     const bool serverSettingsChanged = isUpdateDockerContainerRequired(container, oldConfig, newConfig);
 
@@ -294,7 +298,7 @@ ErrorCode InstallController::updateServerConfig(const QString &serverId, DockerC
             return ErrorCode::InternalError;
         }
         portReinstall = isReinstallContainerRequired(container, oldConfig, newConfig);
-        reinstallRequired = portReinstall;
+        reinstallRequired = portReinstall || recreateXray;
     }
     if (container == DockerContainer::Xray && serverSettingsChanged) {
         if (credentials.isValid()) {
@@ -315,6 +319,10 @@ ErrorCode InstallController::updateServerConfig(const QString &serverId, DockerC
             ServerCredentials credentials = adminConfig->credentials();
             SshSession sshSession;
             TProxyInstaller::uploadClientSettingsSnapshot(sshSession, credentials, container, newConfig);
+        } else if (container == DockerContainer::Xray) {
+            if (auto *xrayConfig = newConfig.getXrayProtocolConfig()) {
+                xrayConfig->updateClientFingerprint();
+            }
         }
         adminConfig->updateContainerConfig(container, newConfig);
         m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
@@ -338,7 +346,7 @@ ErrorCode InstallController::updateServerConfig(const QString &serverId, DockerC
             }
         }
 
-        errorCode = setupContainer(credentials, container, newConfig, true, acceptXrayKeyLoss);
+        errorCode = setupContainer(credentials, container, newConfig, true, acceptXrayKeyLoss, recreateXray);
 
         // Reinstall pulls the latest container image, so the server runs the latest protocol version
         if (errorCode == ErrorCode::NoError && container == DockerContainer::Awg2) {
@@ -383,6 +391,75 @@ ErrorCode InstallController::updateServerConfig(const QString &serverId, DockerC
     }
 
     return errorCode;
+}
+
+ErrorCode InstallController::readXrayServerState(const QString &serverId, DockerContainer container,
+                                                 XrayServerState &state)
+{
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+    const ServerCredentials credentials = adminConfig->credentials();
+    const ContainerConfig savedConfig = adminConfig->containerConfig(container);
+    const XrayProtocolConfig *savedXray = savedConfig.getXrayProtocolConfig();
+    if (!credentials.isValid() || !savedXray) {
+        return ErrorCode::InternalError;
+    }
+
+    SshSession sshSession;
+    XrayProtocolConfig serverXray;
+    serverXray.serverConfig = savedXray->serverConfig;
+    QJsonArray clients;
+    ErrorCode errorCode =
+            XrayInstaller::readServerConfig(container, credentials, &sshSession, serverXray.serverConfig, clients);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+    const QString serviceClientId = QString::fromUtf8(sshSession.getTextFileFromContainer(
+            container, credentials, QString::fromLatin1(protocols::xray::uuidPath), errorCode)).trimmed();
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    XrayServerConfig savedServer = savedXray->serverConfig;
+    if (!savedServer.inboundTemplate.isEmpty()) {
+        savedServer.inboundTemplate =
+                xrayInbound::format(xrayInbound::toTemplate(xrayInbound::parse(savedServer.inboundTemplate)));
+    }
+    state.settingsDiffer = !savedServer.hasEqualServerSettings(serverXray.serverConfig);
+
+    const QString ownClientId = savedConfig.protocolConfig.clientId();
+    state.peopleWithAccess = std::count_if(clients.begin(), clients.end(), [&](const QJsonValue &client) {
+        const QString clientId = client.toObject().value(protocols::xray::id).toString();
+        return !clientId.isEmpty() && clientId != ownClientId && clientId != serviceClientId;
+    });
+
+    state.containerConfig = savedConfig;
+    state.containerConfig.protocolConfig = serverXray;
+    logger.info() << "readXrayServerState: settings differ" << (state.settingsDiffer ? "yes" : "no")
+                  << "people with access" << QString::number(state.peopleWithAccess);
+    return ErrorCode::NoError;
+}
+
+ErrorCode InstallController::takeXrayServerConfig(const QString &serverId, DockerContainer container,
+                                                  ContainerConfig serverConfig)
+{
+    auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        return ErrorCode::InternalError;
+    }
+
+    SshSession sshSession;
+    const ErrorCode errorCode =
+            prepareContainerConfig(container, adminConfig->credentials(), serverConfig, sshSession);
+    if (errorCode != ErrorCode::NoError) {
+        return errorCode;
+    }
+
+    adminConfig->updateContainerConfig(container, serverConfig);
+    m_serversRepository->editServer(serverId, adminConfig->toJson(), serverConfigUtils::ConfigType::SelfHostedAdmin);
+    return ErrorCode::NoError;
 }
 
 ErrorCode InstallController::updateClientConfig(const QString &serverId, DockerContainer container, ContainerConfig &newConfig)
@@ -533,6 +610,57 @@ void InstallController::validateConfig(const QString &serverId)
         emit configValidated(false);
     });
     watcher->setFuture(future);
+}
+
+void InstallController::checkDomain(const QString &serverId, const QString &domain)
+{
+    if (!isValidXraySite(domain)) {
+        emit domainChecked(domain, DomainCheckResult::InvalidName);
+        return;
+    }
+    const auto adminConfig = m_serversRepository->selfHostedAdminConfig(serverId);
+    if (!adminConfig.has_value()) {
+        emit domainChecked(domain, DomainCheckResult::Failed);
+        return;
+    }
+    const QString serverHost = adminConfig->credentials().hostName;
+    const QHostAddress serverAddress(serverHost);
+    if (!serverAddress.isNull()) {
+        compareDomainWithServer(domain, { serverAddress });
+        return;
+    }
+    QHostInfo::lookupHost(serverHost, this, [this, domain](const QHostInfo &serverInfo) {
+        if (serverInfo.addresses().isEmpty()) {
+            logger.warning() << "checkDomain: cannot resolve the server address";
+            emit domainChecked(domain, DomainCheckResult::Failed);
+            return;
+        }
+        compareDomainWithServer(domain, serverInfo.addresses());
+    });
+}
+
+void InstallController::compareDomainWithServer(const QString &domain, const QList<QHostAddress> &serverAddresses)
+{
+    QHostInfo::lookupHost(domain, this, [this, domain, serverAddresses](const QHostInfo &domainInfo) {
+        const QList<QHostAddress> addresses = domainInfo.addresses();
+        const auto isServerAddress = [&serverAddresses](const QHostAddress &address) {
+            return serverAddresses.contains(address);
+        };
+
+        DomainCheckResult result = DomainCheckResult::PointsElsewhere;
+        if (domainInfo.error() == QHostInfo::UnknownError) {
+            result = DomainCheckResult::Failed;
+        } else if (addresses.isEmpty()) {
+            result = DomainCheckResult::NotFound;
+        } else if (std::any_of(addresses.cbegin(), addresses.cend(), isServerAddress)) {
+            result = DomainCheckResult::PointsToServer;
+        } else if (std::any_of(addresses.cbegin(), addresses.cend(), NetworkUtilities::isCloudflareAddress)) {
+            result = DomainCheckResult::PointsToCloudflare;
+        }
+        logger.info() << "checkDomain: addresses" << QString::number(addresses.size()) << "result"
+                      << QString::number(static_cast<int>(result));
+        emit domainChecked(domain, result);
+    });
 }
 
 void InstallController::addEmptyServer(const ServerCredentials &credentials)

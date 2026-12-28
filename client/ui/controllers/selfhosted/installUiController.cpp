@@ -23,7 +23,7 @@
 #include "ui/models/protocols/awgConfigModel.h"
 #include "ui/models/protocols/wireguardConfigModel.h"
 #include "ui/models/protocols/openvpnConfigModel.h"
-#include "ui/models/protocols/xrayConfigModel.h"
+#include "ui/models/protocols/xraySettingsModel.h"
 #ifdef Q_OS_WINDOWS
 #include "ui/models/protocols/ikev2ConfigModel.h"
 #endif
@@ -37,6 +37,29 @@
 #include "core/models/protocols/openVpnProtocolConfig.h"
 #include "core/models/protocols/xrayProtocolConfig.h"
 
+namespace
+{
+    QString domainCheckError(InstallController::DomainCheckResult result)
+    {
+        using Result = InstallController::DomainCheckResult;
+        switch (result) {
+        case Result::PointsToServer: return {};
+        case Result::PointsToCloudflare:
+            return InstallUiController::tr("The domain points to Cloudflare, not to this server. "
+                                           "Turn off the proxy for it in the Cloudflare dashboard");
+        case Result::PointsElsewhere:
+            return InstallUiController::tr("The domain points to another address, not to this server. "
+                                           "Change its DNS record");
+        case Result::NotFound:
+            return InstallUiController::tr("Domain not found. Check the spelling and the DNS record");
+        case Result::InvalidName: return InstallUiController::tr("Enter a valid domain name");
+        case Result::Failed:
+            return InstallUiController::tr("Could not check the domain. Check your internet connection");
+        }
+        return {};
+    }
+}
+
 InstallUiController::InstallUiController(InstallController *installController,
                                          ServersController *serversController,
                                          SettingsController *settingsController,
@@ -45,7 +68,7 @@ InstallUiController::InstallUiController(InstallController *installController,
                                          AwgConfigModel *awgConfigModel,
                                          WireGuardConfigModel *wireGuardConfigModel,
                                          OpenVpnConfigModel *openVpnConfigModel,
-                                         XrayConfigModel *xrayConfigModel,
+                                         XraySettingsModel *xraySettingsModel,
                                          TorConfigModel *torConfigModel,
 #ifdef Q_OS_WINDOWS
                                          Ikev2ConfigModel *ikev2ConfigModel,
@@ -66,7 +89,7 @@ InstallUiController::InstallUiController(InstallController *installController,
       m_awgConfigModel(awgConfigModel),
       m_wireGuardConfigModel(wireGuardConfigModel),
       m_openVpnConfigModel(openVpnConfigModel),
-      m_xrayConfigModel(xrayConfigModel),
+      m_xraySettingsModel(xraySettingsModel),
       m_torConfigModel(torConfigModel),
 #ifdef Q_OS_WINDOWS
       m_ikev2ConfigModel(ikev2ConfigModel),
@@ -80,6 +103,10 @@ InstallUiController::InstallUiController(InstallController *installController,
 {
     connect(m_installController, &InstallController::configValidated, this, &InstallUiController::configValidated);
     connect(m_installController, &InstallController::validationErrorOccurred, this, &InstallUiController::installationErrorOccurred);
+    connect(m_installController, &InstallController::domainChecked, this,
+            [this](const QString &domain, InstallController::DomainCheckResult result) {
+                emit domainChecked(domain, domainCheckError(result));
+            });
 }
 
 InstallUiController::~InstallUiController()
@@ -242,7 +269,7 @@ bool InstallUiController::buildContainerConfigFromModel(int containerIndex, int 
     }
     case Proto::Xray:
     case Proto::SSXray: {
-        containerConfig.protocolConfig = m_xrayConfigModel->getProtocolConfig();
+        containerConfig.protocolConfig = m_xraySettingsModel->getProtocolConfig();
         break;
     }
     case Proto::TorWebSite: {
@@ -311,7 +338,7 @@ void InstallUiController::updateServerConfig(const QString &serverId, int contai
     Proto protocolType = static_cast<Proto>(protocolIndex);
 
     if (protocolType == Proto::Xray || protocolType == Proto::SSXray) {
-        const QStringList errs = m_xrayConfigModel->validationErrors();
+        const QStringList errs = m_xraySettingsModel->validationErrors();
         if (!errs.isEmpty()) {
             emit installationErrorOccurred(ErrorCode::XrayServerConfigInvalid);
             return;
@@ -323,6 +350,11 @@ void InstallUiController::updateServerConfig(const QString &serverId, int contai
         return;
     }
     ContainerConfig oldContainerConfig = m_serversController->getContainerConfig(serverId, container);
+    const bool touchesXrayServer = container == DockerContainer::Xray && m_xraySettingsModel->touchesServer();
+    const bool recreateXray = touchesXrayServer && m_xrayServerUnreadable;
+    if (touchesXrayServer && m_xrayServerState.settingsDiffer) {
+        oldContainerConfig = m_xrayServerState.containerConfig;
+    }
 
     const bool asyncUpdate = container == DockerContainer::MtProxy || container == DockerContainer::Telemt
             || container == DockerContainer::TProxy
@@ -367,8 +399,9 @@ void InstallUiController::updateServerConfig(const QString &serverId, int contai
         InstallController *installController = m_installController;
         QFuture<ErrorCode> future =
                 QtConcurrent::run([installController, serverId, container, oldConfigCopy,
-                                   newConfigCopy, acceptXrayKeyLoss]() mutable -> ErrorCode {
-                    return installController->updateServerConfig(serverId, container, oldConfigCopy, newConfigCopy, acceptXrayKeyLoss);
+                                   newConfigCopy, acceptXrayKeyLoss, recreateXray]() mutable -> ErrorCode {
+                    return installController->updateServerConfig(serverId, container, oldConfigCopy, newConfigCopy,
+                                                                 acceptXrayKeyLoss, recreateXray);
                 });
         watcher->setFuture(future);
         return;
@@ -385,6 +418,67 @@ void InstallUiController::updateServerConfig(const QString &serverId, int contai
     }
 
     emit installationErrorOccurred(errorCode);
+}
+
+void InstallUiController::checkXrayServer(const QString &serverId, int containerIndex)
+{
+    m_xrayServerState = {};
+    m_xrayServerUnreadable = false;
+
+    using CheckResult = std::pair<ErrorCode, InstallController::XrayServerState>;
+    const DockerContainer container = static_cast<DockerContainer>(containerIndex);
+    InstallController *installController = m_installController;
+    auto *watcher = new QFutureWatcher<CheckResult>(this);
+    QObject::connect(watcher, &QFutureWatcher<CheckResult>::finished, this, [this, watcher]() {
+        const auto [errorCode, state] = watcher->result();
+        watcher->deleteLater();
+
+        if (errorCode == ErrorCode::XrayServerConfigInvalid) {
+            m_xrayServerUnreadable = true;
+            emit xrayServerUnreadable();
+            return;
+        }
+        if (errorCode != ErrorCode::NoError) {
+            emit installationErrorOccurred(errorCode);
+            return;
+        }
+        m_xrayServerState = state;
+        emit xrayServerChecked(state.settingsDiffer, state.peopleWithAccess);
+    });
+    watcher->setFuture(QtConcurrent::run([installController, serverId, container]() -> CheckResult {
+        InstallController::XrayServerState state;
+        const ErrorCode errorCode = installController->readXrayServerState(serverId, container, state);
+        return { errorCode, state };
+    }));
+}
+
+void InstallUiController::takeXrayServerConfig(const QString &serverId, int containerIndex)
+{
+    if (m_serverConfigUpdateInProgress) {
+        return;
+    }
+    m_serverConfigUpdateInProgress = true;
+
+    const DockerContainer container = static_cast<DockerContainer>(containerIndex);
+    InstallController *installController = m_installController;
+    auto *watcher = new QFutureWatcher<ErrorCode>(this);
+    QObject::connect(watcher, &QFutureWatcher<ErrorCode>::finished, this, [this, watcher, serverId, container]() {
+        const ErrorCode errorCode = watcher->result();
+        watcher->deleteLater();
+        m_serverConfigUpdateInProgress = false;
+
+        if (errorCode != ErrorCode::NoError) {
+            emit installationErrorOccurred(errorCode);
+            return;
+        }
+        m_protocolModel->updateModel(m_serversController->getContainerConfig(serverId, container));
+        updateProtocolConfigModel(serverId, static_cast<int>(container), static_cast<int>(Proto::Xray));
+        emit updateContainerFinished(tr("Settings updated successfully"), false);
+    });
+    watcher->setFuture(QtConcurrent::run(
+            [installController, serverId, container, serverConfig = m_xrayServerState.containerConfig]() -> ErrorCode {
+                return installController->takeXrayServerConfig(serverId, container, serverConfig);
+            }));
 }
 
 void InstallUiController::setContainerEnabled(const QString &serverId, int containerIndex, bool enabled)
@@ -678,6 +772,11 @@ void InstallUiController::addEmptyServer()
     emit installServerFinished(tr("Server added successfully"));
 }
 
+void InstallUiController::checkDomain(const QString &serverId, const QString &domain)
+{
+    m_installController->checkDomain(serverId, domain);
+}
+
 void InstallUiController::validateConfig()
 {
     const QString serverId = m_serversController->getDefaultServerId();
@@ -752,7 +851,7 @@ void InstallUiController::updateProtocolConfigModel(const QString &serverId, int
     case Proto::WireGuard: updateIfPresent(m_wireGuardConfigModel, containerConfig.getWireGuardProtocolConfig()); break;
     case Proto::OpenVpn: updateIfPresent(m_openVpnConfigModel, containerConfig.getOpenVpnProtocolConfig()); break;
     case Proto::Xray:
-    case Proto::SSXray: updateIfPresent(m_xrayConfigModel, containerConfig.getXrayProtocolConfig()); break;
+    case Proto::SSXray: updateIfPresent(m_xraySettingsModel, containerConfig.getXrayProtocolConfig()); break;
     case Proto::TorWebSite: updateIfPresent(m_torConfigModel, containerConfig.getTorProtocolConfig()); break;
     case Proto::Sftp: updateIfPresent(m_sftpConfigModel, containerConfig.getSftpProtocolConfig()); break;
     case Proto::Socks5Proxy: updateIfPresent(m_socks5ConfigModel, containerConfig.getSocks5ProxyProtocolConfig()); break;

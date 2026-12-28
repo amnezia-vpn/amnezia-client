@@ -59,6 +59,7 @@ signals:
     void goToStartPage();
     void goToPageHome();
     void goToPageSettings();
+    void goToPageShare(const QString &serverId, int containerIndex);
     void goToPageViewConfig();
     void goToPageSettingsServerServices();
     void goToPageSettingsBackup();
