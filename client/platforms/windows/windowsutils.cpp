@@ -7,6 +7,7 @@
 #include <Windows.h>
 #include <errhandlingapi.h>
 
+#include <QScopeGuard>
 #include <QSettings>
 #include <QSysInfo>
 
@@ -18,6 +19,8 @@ Logger logger("WindowsUtils");
 
 constexpr const int WINDOWS_11_BUILD =
     22000;  // Build Number of the first release win 11 iso
+
+constexpr const wchar_t* NETWORK_SETUP_SERVICE = L"NetSetupSvc";
 
 QString WindowsUtils::getErrorMessage(quint32 code) {
   LPSTR messageBuffer = nullptr;
@@ -59,4 +62,36 @@ QString WindowsUtils::windowsVersion() {
 // static
 void WindowsUtils::forceCrash() {
   RaiseException(0x0000DEAD, EXCEPTION_NONCONTINUABLE, 0, NULL);
+}
+
+// static
+void WindowsUtils::warnIfNetworkSetupServiceDisabled() {
+  SC_HANDLE scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (scm == nullptr) {
+    windowsLog("Failed to open SCManager");
+    return;
+  }
+  auto scmGuard = qScopeGuard([&] { CloseServiceHandle(scm); });
+
+  SC_HANDLE service =
+      OpenService(scm, NETWORK_SETUP_SERVICE, SERVICE_QUERY_CONFIG);
+  if (service == nullptr) {
+    windowsLog("Failed to open the Network Setup Service");
+    return;
+  }
+  auto serviceGuard = qScopeGuard([&] { CloseServiceHandle(service); });
+
+  DWORD required = 0;
+  QueryServiceConfig(service, nullptr, 0, &required);
+  QByteArray buffer(required, 0);
+  auto* config = reinterpret_cast<LPQUERY_SERVICE_CONFIG>(buffer.data());
+  if (!QueryServiceConfig(service, config, required, &required)) {
+    windowsLog("Failed to read the Network Setup Service config");
+    return;
+  }
+
+  if (config->dwStartType == SERVICE_DISABLED) {
+    logger.error() << "The Network Setup Service is disabled, Windows may fail "
+                      "to set up the VPN adapter";
+  }
 }
