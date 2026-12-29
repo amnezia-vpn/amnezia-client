@@ -70,6 +70,15 @@ void SystemTrayNotificationHandler::setConnectionState(Vpn::ConnectionState stat
     NotificationHandler::setConnectionState(state);
 }
 
+void SystemTrayNotificationHandler::setSystemColorScheme(Qt::ColorScheme colorScheme)
+{
+    if (m_systemColorScheme == colorScheme) {
+        return;
+    }
+    m_systemColorScheme = colorScheme;
+    setTrayIcon(":/images/tray/" + trayIconName());
+}
+
 void SystemTrayNotificationHandler::onTranslationsUpdated()
 {
     m_trayActionShow->setText(tr("Show") + " " + APPLICATION_NAME);
@@ -89,10 +98,24 @@ void SystemTrayNotificationHandler::setTrayIcon(const QString &iconPath)
 #ifdef Q_OS_MAC
     m_statusIcon->setIcon(iconPath);
 #else
-    QIcon trayIconMask(QPixmap(iconPath).scaled(128,128));
+    QIcon trayIconMask(QPixmap(iconPath).scaled(128, 128));
     trayIconMask.setIsMask(true);
     m_systemTrayIcon.setIcon(trayIconMask);
 #endif
+}
+
+QString SystemTrayNotificationHandler::trayIconName() const
+{
+    if (m_connectionState == Vpn::ConnectionState::Error) {
+        return ErrorTrayIconName;
+    }
+    if (m_systemColorScheme == Qt::ColorScheme::Unknown) {
+        return m_connectionState == Vpn::ConnectionState::Connected ? ConnectedTrayIconName : DisconnectedTrayIconName;
+    }
+    if (m_connectionState == Vpn::ConnectionState::Connected) {
+        return DisconnectedTrayIconName;
+    }
+    return m_systemColorScheme == Qt::ColorScheme::Light ? DisconnectedLightThemeTrayIconName : ConnectedTrayIconName;
 }
 
 void SystemTrayNotificationHandler::onTrayActivated(QSystemTrayIcon::ActivationReason reason)
@@ -104,41 +127,35 @@ void SystemTrayNotificationHandler::onTrayActivated(QSystemTrayIcon::ActivationR
 
 void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
 {
-    QString resourcesPath = ":/images/tray/%1";
+    m_connectionState = state;
+    setTrayIcon(":/images/tray/" + trayIconName());
 
     switch (state) {
     case Vpn::ConnectionState::Disconnected:
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
         m_trayActionConnect->setEnabled(true);
         m_trayActionDisconnect->setEnabled(false);
         break;
     case Vpn::ConnectionState::Preparing:
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
         break;
     case Vpn::ConnectionState::Connecting:
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
         break;
     case Vpn::ConnectionState::Connected:
-        setTrayIcon(QString(resourcesPath).arg(ConnectedTrayIconName));
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
         break;
     case Vpn::ConnectionState::Disconnecting:
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
         break;
     case Vpn::ConnectionState::Reconnecting:
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
         break;
     case Vpn::ConnectionState::Error:
-        setTrayIcon(QString(resourcesPath).arg(ErrorTrayIconName));
         m_trayActionConnect->setEnabled(true);
         m_trayActionDisconnect->setEnabled(false);
         break;
@@ -146,7 +163,7 @@ void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
     default:
         m_trayActionConnect->setEnabled(false);
         m_trayActionDisconnect->setEnabled(true);
-        setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
+        break;
     }
 
     //#ifdef Q_OS_MAC
@@ -157,7 +174,6 @@ void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
     //    useIconName = useIconName.replace(".png", darkTaskBar ? "@2x.png" : " dark@2x.png");
     //#endif
 }
-
 
 void SystemTrayNotificationHandler::notify(NotificationHandler::Message type,
                                            const QString& title,

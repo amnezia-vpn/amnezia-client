@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 
 import Style 1.0
 
@@ -10,17 +11,28 @@ Item {
     implicitWidth: 24
     implicitHeight: 24
 
-    Rectangle {
+    Shape {
         anchors.fill: parent
-        anchors.margins: 0.5
 
-        radius: width / 2
-        color: root.checked ? AmneziaStyle.color.bgBase : AmneziaStyle.color.transparent
-        border.width: 1
-        border.color: root.checked ? AmneziaStyle.color.accentDark : AmneziaStyle.color.iconDefault
+        preferredRendererType: Shape.CurveRenderer
 
-        Behavior on border.color {
-            ColorAnimation { duration: 150 }
+        ShapePath {
+            fillColor: root.checked ? AmneziaStyle.color.bgBase : AmneziaStyle.color.transparent
+            strokeWidth: 1
+            strokeColor: root.checked ? AmneziaStyle.color.accentDark : AmneziaStyle.color.iconDefault
+
+            Behavior on strokeColor {
+                ColorAnimation { duration: 150 }
+            }
+
+            PathAngleArc {
+                centerX: root.width / 2
+                centerY: root.height / 2
+                radiusX: centerX - 1
+                radiusY: centerY - 1
+                startAngle: 0
+                sweepAngle: 360
+            }
         }
     }
 
@@ -32,15 +44,25 @@ Item {
         color: AmneziaStyle.color.accentLight
     }
 
-    Rectangle {
+    Shape {
         id: dot
 
-        anchors.centerIn: parent
-        width: 12
-        height: 12
-
-        radius: 6
-        color: AmneziaStyle.color.accentLight
+        anchors.fill: parent
         visible: root.checked
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: AmneziaStyle.color.accentLight
+            strokeWidth: -1
+
+            PathAngleArc {
+                centerX: root.width / 2
+                centerY: root.height / 2
+                radiusX: 6
+                radiusY: 6
+                startAngle: 0
+                sweepAngle: 360
+            }
+        }
     }
 }

@@ -1,6 +1,8 @@
 set(CLIENT_ROOT_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
 
 set(HEADERS ${HEADERS}
+    ${CLIENT_ROOT_DIR}/core/controllers/themeController.h
+    ${CLIENT_ROOT_DIR}/platforms/systemThemeListener.h
     ${CLIENT_ROOT_DIR}/core/utils/migrations.h
     ${CLIENT_ROOT_DIR}/../ipc/ipc.h
     ${CLIENT_ROOT_DIR}/amneziaApplication.h
@@ -101,6 +103,8 @@ if(NOT ANDROID)
 endif()
 
 set(SOURCES ${SOURCES}
+    ${CLIENT_ROOT_DIR}/core/controllers/themeController.cpp
+    ${CLIENT_ROOT_DIR}/platforms/systemThemeListener.cpp
     ${CLIENT_ROOT_DIR}/core/utils/migrations.cpp
     ${CLIENT_ROOT_DIR}/amneziaApplication.cpp
     ${CLIENT_ROOT_DIR}/core/utils/errorStrings.cpp
@@ -271,10 +275,12 @@ set(SOURCES ${SOURCES}
 
 if(WIN32)
     set(HEADERS ${HEADERS}
+        ${CLIENT_ROOT_DIR}/platforms/windows/windowsThemeListener.h
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.h
     )
 
     set(SOURCES ${SOURCES}
+        ${CLIENT_ROOT_DIR}/platforms/windows/windowsThemeListener.cpp
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.cpp
     )
 

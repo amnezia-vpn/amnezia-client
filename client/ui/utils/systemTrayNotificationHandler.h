@@ -25,6 +25,7 @@ public:
 
 public slots:
     void updateWebsiteUrl(const QString &newWebsiteUrl);
+    void setSystemColorScheme(Qt::ColorScheme colorScheme);
 
 protected:
     virtual void notify(Message type, const QString& title,
@@ -37,6 +38,7 @@ private:
     void onTrayActivated(QSystemTrayIcon::ActivationReason reason);
 
     void setTrayIcon(const QString &iconPath);
+    QString trayIconName() const;
 
 private:
     QMenu m_menu;
@@ -54,8 +56,11 @@ private:
     QAction* m_statusLabel = nullptr;    
     QAction* m_separator = nullptr;
 
+    Vpn::ConnectionState m_connectionState = Vpn::ConnectionState::Disconnected;
+    Qt::ColorScheme m_systemColorScheme = Qt::ColorScheme::Unknown;
     const QString ConnectedTrayIconName = "active.png";
     const QString DisconnectedTrayIconName = "default.png";
+    const QString DisconnectedLightThemeTrayIconName = "default-dark.png";
     const QString ErrorTrayIconName = "error.png";
     QString  websiteUrl = "https://amnezia.org";
 };
