@@ -14,6 +14,7 @@ using namespace amnezia;
 namespace
 {
     const QString site = QStringLiteral("www.apple.com");
+    const QString domain = QStringLiteral("vpn.example.com");
     const QString port = QStringLiteral("443");
 
     xrayInbound::Secrets secrets()
@@ -28,12 +29,17 @@ namespace
 
     XrayPreset builtin(const QString &id)
     {
-        for (const XrayPreset &preset : xrayPresets::builtins(site, port)) {
+        for (const XrayPreset &preset : xrayPresets::builtins(site, domain, port)) {
             if (preset.id == id) {
                 return preset;
             }
         }
         return {};
+    }
+
+    QJsonObject streamOf(const QString &inbound)
+    {
+        return xrayInbound::parse(inbound).value("streamSettings").toObject();
     }
 }
 
@@ -44,8 +50,8 @@ class TestXrayPresets : public QObject
 private slots:
     void builtinsAreComplete()
     {
-        const QList<XrayPreset> presets = xrayPresets::builtins(site, port);
-        QCOMPARE(presets.size(), 5);
+        const QList<XrayPreset> presets = xrayPresets::builtins(site, domain, port);
+        QCOMPARE(presets.size(), 4);
         int recommended = 0;
         for (const XrayPreset &preset : presets) {
             QVERIFY(preset.builtin);
@@ -53,10 +59,20 @@ private slots:
             QVERIFY(!preset.description.isEmpty());
             QVERIFY(validateXrayInbound(preset.inbound).isValid());
             QVERIFY(preset.inbound.contains(QLatin1String(xrayInbound::autoValue)));
+            QVERIFY(preset.description.endsWith(preset.summary));
             recommended += preset.recommended ? 1 : 0;
         }
         QCOMPARE(recommended, 1);
         QCOMPARE(presets.first().id, QString::fromLatin1(xrayPresets::defaultPresetId));
+    }
+
+    void onlyTlsPresetsUseOwnDomain()
+    {
+        for (const XrayPreset &preset : xrayPresets::builtins(site, domain, port)) {
+            const bool tls = streamOf(preset.inbound).value("security").toString() == QLatin1String("tls");
+            QCOMPARE(preset.usesOwnDomain, tls);
+            QCOMPARE(xrayInbound::templateServerName(xrayInbound::parse(preset.inbound)), tls ? domain : site);
+        }
     }
 
     void builtinTemplateHasNoSecrets()
@@ -74,7 +90,7 @@ private slots:
     void toServerJsonFillsEveryAuto_data()
     {
         QTest::addColumn<QString>("id");
-        for (const XrayPreset &preset : xrayPresets::builtins(site, port)) {
+        for (const XrayPreset &preset : xrayPresets::builtins(site, domain, port)) {
             QTest::newRow(qPrintable(preset.id)) << preset.id;
         }
     }
@@ -83,7 +99,7 @@ private slots:
     {
         QFETCH(QString, id);
         const QJsonObject inboundTemplate = xrayInbound::parse(builtin(id).inbound);
-        const QJsonObject serverJson = xrayInbound::toServerJson(inboundTemplate, secrets());
+        const QJsonObject serverJson = xrayInbound::toServerJson({}, inboundTemplate, secrets());
         const QString text = QString::fromUtf8(QJsonDocument(serverJson).toJson(QJsonDocument::Compact));
         QVERIFY2(!text.contains(QLatin1String(xrayInbound::autoValue)), qPrintable(text));
         QVERIFY(serverJson.contains("log"));
@@ -119,6 +135,8 @@ private slots:
         QCOMPARE(srv.port, QStringLiteral("443"));
         QCOMPARE(srv.transport, QStringLiteral("xhttp"));
         QCOMPARE(srv.security, QStringLiteral("tls"));
+        QCOMPARE(srv.domain, domain);
+        QCOMPARE(srv.site, site);
         QVERIFY(srv.flow.isEmpty());
         QVERIFY(!srv.inboundTemplate.isEmpty());
 
@@ -128,6 +146,7 @@ private slots:
         QCOMPARE(srv.port, QStringLiteral("8443"));
         QCOMPARE(srv.security, QStringLiteral("reality"));
         QCOMPARE(srv.site, site);
+        QCOMPARE(srv.domain, domain);
 
         QVERIFY(!xrayInbound::applyTemplate(QStringLiteral("{ not json"), srv));
         QCOMPARE(srv.port, QStringLiteral("8443"));
@@ -135,11 +154,14 @@ private slots:
 
     void matchBuiltin()
     {
-        QCOMPARE(xrayPresets::matchBuiltin(builtin("tls-mkcp").inbound, site, port), QStringLiteral("tls-mkcp"));
-        QString edited = builtin("tls-mkcp").inbound;
+        QCOMPARE(xrayPresets::matchBuiltin(builtin("tls-raw-vision").inbound, site, domain, port),
+                 QStringLiteral("tls-raw-vision"));
+        QString edited = builtin("tls-raw-vision").inbound;
         edited.replace(QStringLiteral("\"port\": 443"), QStringLiteral("\"port\": 8443"));
-        QVERIFY(xrayPresets::matchBuiltin(edited, site, port).isEmpty());
-        QCOMPARE(xrayPresets::matchBuiltin(edited, site, QStringLiteral("8443")), QStringLiteral("tls-mkcp"));
+        QVERIFY(xrayPresets::matchBuiltin(edited, site, domain, port).isEmpty());
+        QCOMPARE(xrayPresets::matchBuiltin(edited, site, domain, QStringLiteral("8443")),
+                 QStringLiteral("tls-raw-vision"));
+        QVERIFY(xrayPresets::matchBuiltin(edited, site, site, QStringLiteral("8443")).isEmpty());
     }
 
     void legacyServerRecordGetsTemplate()
@@ -160,23 +182,70 @@ private slots:
 
         const QString inbound = xrayInbound::templateFromServerConfig(restored);
         QVERIFY(validateXrayInbound(inbound).isValid());
-        QCOMPARE(xrayPresets::matchBuiltin(inbound, site, restored.port), QString::fromLatin1(xrayPresets::defaultPresetId));
-        QVERIFY(xrayPresets::matchBuiltin(inbound, site, port).isEmpty());
+        QCOMPARE(xrayPresets::matchBuiltin(inbound, site, QString(), restored.port),
+                 QString::fromLatin1(xrayPresets::defaultPresetId));
+        QVERIFY(xrayPresets::matchBuiltin(inbound, site, QString(), port).isEmpty());
 
         XrayServerConfig withTemplate = restored;
         withTemplate.inboundTemplate = inbound;
-        withTemplate.presetId = QStringLiteral("tls-mkcp");
+        withTemplate.presetId = QStringLiteral("tls-raw-vision");
+        withTemplate.domain = domain;
         const XrayServerConfig again = XrayProtocolConfig::fromJson(withTemplate.toJson()).serverConfig;
         QCOMPARE(again.inboundTemplate, inbound);
-        QCOMPARE(again.presetId, QStringLiteral("tls-mkcp"));
+        QCOMPARE(again.presetId, QStringLiteral("tls-raw-vision"));
+        QCOMPARE(again.domain, domain);
+    }
+
+    void withServerReplacesNameAndPort_data()
+    {
+        QTest::addColumn<QString>("id");
+        QTest::addColumn<QString>("name");
+        QTest::newRow("reality") << "reality-raw-vision" << "www.example.com";
+        QTest::newRow("reality xhttp") << "reality-xhttp" << "www.example.com";
+        QTest::newRow("tls") << "tls-raw-vision" << "new.example.com";
+        QTest::newRow("tls ip address") << "tls-xhttp-padding" << "203.0.113.10";
+    }
+
+    void withServerReplacesNameAndPort()
+    {
+        QFETCH(QString, id);
+        QFETCH(QString, name);
+        const XrayPreset preset = builtin(id);
+        const QString updated = xrayInbound::withServer(preset.inbound, name, QStringLiteral("8443"));
+
+        QCOMPARE(xrayInbound::templatePort(xrayInbound::parse(updated)), 8443);
+        QCOMPARE(xrayInbound::templateServerName(xrayInbound::parse(updated)), name);
+        QVERIFY(validateXrayInbound(updated).isValid());
+        QCOMPARE(xrayInbound::withServer(updated, preset.usesOwnDomain ? domain : site, port), preset.inbound);
+    }
+
+    void withServerKeepsTargetPortAndOtherNames()
+    {
+        QString edited = builtin("reality-raw-vision").inbound;
+        edited.replace(site + QStringLiteral(":443"), site + QStringLiteral(":8443"));
+        edited.replace(QStringLiteral("\"%1\"").arg(site), QStringLiteral("\"%1\", \"other.example.com\"").arg(site));
+        QVERIFY(validateXrayInbound(edited).isValid());
+
+        const QString updated = xrayInbound::withServer(edited, QStringLiteral("www.example.com"), port);
+        const QJsonObject reality = streamOf(updated).value("realitySettings").toObject();
+        const QString target = reality.value(reality.contains("dest") ? "dest" : "target").toString();
+        QCOMPARE(target, QStringLiteral("www.example.com:8443"));
+        const QJsonArray expected { QStringLiteral("www.example.com"), QStringLiteral("other.example.com") };
+        QCOMPARE(reality.value("serverNames").toArray(), expected);
+    }
+
+    void withServerLeavesBrokenTextAlone()
+    {
+        const QString broken = QStringLiteral("{ not json");
+        QCOMPARE(xrayInbound::withServer(broken, site, port), broken);
     }
 
     void builtinsUseServerPort()
     {
-        for (const XrayPreset &preset : xrayPresets::builtins(site, QStringLiteral("8443"))) {
+        for (const XrayPreset &preset : xrayPresets::builtins(site, domain, QStringLiteral("8443"))) {
             QCOMPARE(xrayInbound::templatePort(xrayInbound::parse(preset.inbound)), 8443);
         }
-        for (const XrayPreset &preset : xrayPresets::builtins(site, QString())) {
+        for (const XrayPreset &preset : xrayPresets::builtins(site, domain, QString())) {
             QCOMPARE(xrayInbound::templatePort(xrayInbound::parse(preset.inbound)), 443);
         }
     }

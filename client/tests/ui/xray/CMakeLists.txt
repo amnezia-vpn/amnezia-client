@@ -8,6 +8,7 @@ add_executable(test_xray_pages_ui
     main.cpp
     pageSettings.cpp
     pagePresets.cpp
+    pageOwnDomain.cpp
     pageConfigEditor.cpp
     pageImportShare.cpp
     ${XRAY_PAGES_UI_QRC}

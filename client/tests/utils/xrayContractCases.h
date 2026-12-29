@@ -337,7 +337,8 @@ namespace xraytest
             out.append(kase(rawReality, QStringLiteral("serverNames=") + shown(name), realityServerName(name))
                                .stricter(anyServerName));
         }
-        out.append(kase(rawTls, QStringLiteral("serverName=empty"), tlsValue(QStringLiteral("serverName"), removed)));
+        out.append(kase(rawTls, QStringLiteral("serverName=empty"), tlsValue(QStringLiteral("serverName"), removed))
+                           .stricter(QStringLiteral("the settings page cannot be saved without a domain")));
         for (const QString ip : { QStringLiteral("203.0.113.10"), QStringLiteral("2001:db8::1") }) {
             out.append(kase(rawTls, QStringLiteral("serverName=") + ip, tlsValue(QStringLiteral("serverName"), ip)));
             out.append(kase(rawReality, QStringLiteral("serverNames=") + ip, realityServerName(ip))

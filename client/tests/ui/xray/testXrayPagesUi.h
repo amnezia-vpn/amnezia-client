@@ -87,12 +87,30 @@ private:
         return xraytest::baseConfig(QStringLiteral("raw"), QStringLiteral("reality"), QStringLiteral("xtls-rprx-vision"));
     }
 
+    static amnezia::XrayServerConfig tlsVision()
+    {
+        return xraytest::baseConfig(QStringLiteral("raw"), QStringLiteral("tls"), QStringLiteral("xtls-rprx-vision"));
+    }
+
+    static QList<amnezia::XrayPreset> builtins()
+    {
+        return amnezia::xrayPresets::builtins(QStringLiteral("www.example.com"), QString(), QStringLiteral("443"));
+    }
+
     static QString builtinName(const QString &id)
     {
-        for (const amnezia::XrayPreset &preset :
-             amnezia::xrayPresets::builtins(QStringLiteral("www.example.com"), QStringLiteral("443"))) {
+        for (const amnezia::XrayPreset &preset : builtins()) {
             if (preset.id == id)
                 return preset.name;
+        }
+        return {};
+    }
+
+    static QString builtinSummary(const QString &id)
+    {
+        for (const amnezia::XrayPreset &preset : builtins()) {
+            if (preset.id == id)
+                return preset.name + QStringLiteral(" · ") + preset.summary;
         }
         return {};
     }
@@ -111,11 +129,10 @@ private:
         return m_core->m_serversRepository->serversCount() == before + 1 ? id : QString();
     }
 
-    void storeAndOpen(const amnezia::XrayServerConfig &srv)
+    void storeAndOpen(const amnezia::XrayServerConfig &srv, const QString &host = QStringLiteral("203.0.113.10"))
     {
-        m_core->m_serversRepository->editServer(
-                m_serverId, serverJson(QStringLiteral("203.0.113.10"), QStringLiteral("not-used"), srv),
-                m_core->m_serversRepository->serverKind(m_serverId));
+        m_core->m_serversRepository->editServer(m_serverId, serverJson(host, QStringLiteral("not-used"), srv),
+                                                m_core->m_serversRepository->serverKind(m_serverId));
         m_core->m_installUiController->openServerSettings(m_serverId, static_cast<int>(amnezia::DockerContainer::Xray),
                                                           static_cast<int>(amnezia::Proto::Xray));
     }
@@ -126,6 +143,14 @@ private:
                 m_core->m_serversController->getContainerConfig(m_serverId, amnezia::DockerContainer::Xray);
         const auto *xray = container.getXrayProtocolConfig();
         return xray ? xray->serverConfig : amnezia::XrayServerConfig {};
+    }
+
+    QString storedClientConfig() const
+    {
+        const amnezia::ContainerConfig container =
+                m_core->m_serversController->getContainerConfig(m_serverId, amnezia::DockerContainer::Xray);
+        const auto *xray = container.getXrayProtocolConfig();
+        return xray && xray->clientConfig ? xray->clientConfig->nativeConfig : QString();
     }
 
     void selectServer(const QString &serverId)
@@ -178,21 +203,30 @@ private:
         return withReplaced(m_model->inboundText(), from, to);
     }
 
+    QString inboundWithFallbacks() const
+    {
+        return editedInbound(QStringLiteral("\"decryption\": \"none\""),
+                             QStringLiteral("\"decryption\": \"none\", \"fallbacks\": []"));
+    }
+
     void loadPage(const QString &page)
     {
         closePage();
         step(QStringLiteral("load page %1").arg(page));
-        const QByteArray qml = QStringLiteral("import QtQuick\n"
-                                              "import QtQuick.Controls\n"
-                                              "import \"../Config\"\n"
-                                              "ApplicationWindow {\n"
-                                              "    width: 420; height: 800; visible: true\n"
-                                              "    property var dialogs: Dialogs\n"
-                                              "    Loader { objectName: \"pageLoader\"; anchors.fill: parent; source: "
-                                              "\"qrc:/ui/qml/Pages2/%1.qml\" }\n"
-                                              "}\n")
-                                       .arg(page)
-                                       .toUtf8();
+        const QByteArray qml =
+                QByteArrayLiteral("import QtQuick\n"
+                                  "import QtQuick.Controls\n"
+                                  "import \"../Config\"\n"
+                                  "import \"../Controls2\"\n"
+                                  "ApplicationWindow {\n"
+                                  "    width: 420; height: 800; visible: true\n"
+                                  "    property var dialogs: Dialogs\n"
+                                  "    property alias page: stack.currentItem\n"
+                                  "    function openPage(url) { stack.push(url, {}, StackView.Immediate) }\n"
+                                  "    property alias pageChanging: stack.busy\n"
+                                  "    function goBack() { stack.pop() }\n"
+                                  "    StackViewType { id: stack; anchors.fill: parent; initialItem: Item {} }\n"
+                                  "}\n");
         m_engine->loadData(qml, QUrl(QStringLiteral("qrc:/ui/qml/Pages2/xrayUiTestHost.qml")));
         QVERIFY2(!m_engine->rootObjects().isEmpty(), "test host window did not load");
         m_window = qobject_cast<QQuickWindow *>(m_engine->rootObjects().last());
@@ -202,15 +236,31 @@ private:
         m_window->requestActivate();
         step(QStringLiteral("wait for window active"));
         QVERIFY(QTest::qWaitForWindowActive(m_window));
-        auto *loader = m_window->findChild<QObject *>(QStringLiteral("pageLoader"));
-        QVERIFY(loader);
-        QTRY_VERIFY2(loader->property("status").toInt() != 2, qPrintable(page + QStringLiteral(" is still loading")));
-        const int status = loader->property("status").toInt();
-        step(QStringLiteral("loader status %1").arg(status));
-        QVERIFY2(status == 1, qPrintable(page + QStringLiteral(" failed to load, see the QWARN lines above")));
-        m_page = qvariant_cast<QQuickItem *>(loader->property("item"));
-        QVERIFY(m_page);
+        openPage(page);
+    }
+
+    void openPage(const QString &page)
+    {
+        const QQuickItem *previous = m_page;
+        QVERIFY(QMetaObject::invokeMethod(m_window, "openPage",
+                                          Q_ARG(QVariant, QStringLiteral("qrc:/ui/qml/Pages2/%1.qml").arg(page))));
+        m_page = currentPage();
+        QVERIFY2(m_page && m_page != previous,
+                 qPrintable(page + QStringLiteral(" failed to load, see the QWARN lines above")));
         step(QStringLiteral("page %1 loaded").arg(page));
+    }
+
+    void goBack()
+    {
+        QVERIFY(QMetaObject::invokeMethod(m_window, "goBack"));
+        QTRY_VERIFY(!m_window->property("pageChanging").toBool());
+        m_page = currentPage();
+        step(QStringLiteral("went back to the previous page"));
+    }
+
+    QQuickItem *currentPage() const
+    {
+        return qvariant_cast<QQuickItem *>(m_window->property("page"));
     }
 
     void closePage()
@@ -302,6 +352,11 @@ private:
         return input(typed("TextFieldType", "headerText", headerText, root));
     }
 
+    QQuickItem *presetName(QQuickItem *root = nullptr)
+    {
+        return allOfType("XrayPresetNameField", root).value(0);
+    }
+
     QQuickItem *row(const QString &text)
     {
         return typed("ListItemType", "text", text);
@@ -360,6 +415,47 @@ private:
     QObject *alert(const QString &headerText) const
     {
         return popup("AlertDialogType", "headerText", headerText);
+    }
+
+    QObject *discardDialog() const
+    {
+        return popup("XrayDiscardDialog");
+    }
+
+    QObject *openMenu(QQuickItem *menuButton)
+    {
+        click(menuButton);
+        QObject *menu = nullptr;
+        const bool opened = QTest::qWaitFor(
+                [this, &menu] {
+                    for (QObject *child : m_page->findChildren<QObject *>()) {
+                        if (isType(child, "PopupMenuType") && child->property("opened").toBool())
+                            menu = child;
+                    }
+                    return menu != nullptr;
+                },
+                3000);
+        step(opened ? QStringLiteral("menu opened") : QStringLiteral("menu did not open"));
+        return menu;
+    }
+
+    QObject *openPresetMenu(const QString &name)
+    {
+        return openMenu(iconButton(QStringLiteral("more-vertical.svg"), radio(name)));
+    }
+
+    QObject *openPageMenu(const QString &title)
+    {
+        return openMenu(iconButton(QStringLiteral("more-vertical.svg"), typed("NavigationBarType", "title", title)));
+    }
+
+    bool clickMenuItem(QObject *menu, const QString &text)
+    {
+        QQuickItem *target = typed("PopupMenuItemType", "text", text, popupContent(menu));
+        if (!target)
+            return false;
+        click(target);
+        return waitClosed(menu);
     }
 
     static QQuickItem *popupContent(QObject *popup)
@@ -463,20 +559,40 @@ private slots:
     void settingsEditRowOpensEditor();
     void settingsPresetChangeTogglesSave();
     void settingsEditedPresetSubtitle();
+    void settingsServerName();
+    void settingsServerNameOfTlsIsDomain();
+    void settingsPort();
+    void settingsFocusesInvalidFieldAfterReturn_data();
+    void settingsFocusesInvalidFieldAfterReturn();
+    void settingsFingerprintSavedWithoutServer();
+    void settingsSaveChecksServerFirst();
+    void settingsSaveDialogTexts_data();
+    void settingsSaveDialogTexts();
     void settingsSaveDialogCancelled();
+    void settingsSaveOpensShareOnlyForPeople_data();
+    void settingsSaveOpensShareOnlyForPeople();
+    void settingsServerChangedDialog();
+    void settingsRecreateDialog();
     void settingsResetDialogTexts();
     void settingsResetAccepted();
     void settingsResetCancelled();
+    void settingsResetWithoutSavedDomain();
     void settingsKeyMigrationDialog();
     void settingsBackButtonClosesPage();
+    void settingsBackAsksToDiscard();
 
     void presetsBuiltinList();
     void presetsBuiltinClickSelects();
+    void presetsOwnDomainIsAskedOnce();
+    void presetsJsonEditsAskBeforeChange();
     void presetsCustomGroupHiddenWhenEmpty();
     void presetsCustomListed();
     void presetsCustomClickSelects();
     void presetsMenuButtonDoesNotSelect();
     void presetsMenuShareNavigates();
+    void presetsMenuStaysInWindow();
+    void presetsPageMenuKeepsRightMargin();
+    void presetsRename();
     void presetsDeleteCancelled();
     void presetsDeleteConfirmed();
     void presetsDeleteSelectedFallsBackToBuiltin();
@@ -484,9 +600,22 @@ private slots:
     void presetsShareCurrentNavigates();
     void presetsSaveAsSheet();
     void presetsSaveAsSheetNeedsName();
+    void presetsSaveAsRefusesTakenName_data();
+    void presetsSaveAsRefusesTakenName();
+    void presetsReturnToInvalidField_data();
+    void presetsReturnToInvalidField();
+    void presetsRenameRefusesTakenName();
+    void presetsAvailableName();
 
     void editorShowsDraft();
     void editorTypingBreaksJson();
+    void editorMarksEveryErrorLine();
+    void editorArrowsSwitchErrors();
+    void editorArrowsAreLargeAndNamed_data();
+    void editorArrowsAreLargeAndNamed();
+    void editorFixButtonRepairsTheText();
+    void editorFixMovesCursorToTheNextError();
+    void editorHidesFixWithoutTheOnlyVariant();
     void editorRuleErrors_data();
     void editorRuleErrors();
     void editorFormat();
@@ -497,11 +626,17 @@ private slots:
     void editorBackDiscardConfirmed();
     void editorCopy();
 
+    void ownDomainInvalidName();
+    void ownDomainAppliesPreset();
+    void ownDomainErrorKeepsPage();
+    void ownDomainIgnoresReplyAfterBack();
+
     void importAddDisabledInitially();
     void importInvalidJsonShowsError_data();
     void importInvalidJsonShowsError();
     void importValidJsonNeedsName();
     void importAddsPreset();
+    void importRefusesTakenName();
     void shareCurrentPreset();
     void shareCustomPreset();
     void shareCopyJson();

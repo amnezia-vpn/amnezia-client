@@ -2,7 +2,9 @@
 #include <QJsonObject>
 #include <QTest>
 
+#include "core/models/protocols/xrayInbound.h"
 #include "core/models/protocols/xrayProtocolConfig.h"
+#include "utils/xrayMatrix.h"
 
 using namespace amnezia;
 
@@ -67,6 +69,41 @@ namespace
     {
         return QString::fromUtf8(QJsonDocument(obj).toJson(QJsonDocument::Compact));
     }
+
+    QJsonObject amneziaDnsRule()
+    {
+        return {
+            { "action", "allow" }, { "network", "tcp,udp" }, { "port", "53" }, { "ip", QJsonArray { "172.29.172.254" } }
+        };
+    }
+
+    QJsonArray clientsWithIds(const QStringList &ids)
+    {
+        QJsonArray clients;
+        for (const QString &id : ids)
+            clients.append(QJsonObject { { "id", id } });
+        return clients;
+    }
+
+    QJsonObject foreignInbound()
+    {
+        return { { "tag", "admin" },
+                 { "port", 1080 },
+                 { "protocol", "socks" },
+                 { "settings", QJsonObject { { "clients", clientsWithIds({ "foreign" }) } } } };
+    }
+
+    QJsonObject serverJsonEditedByAdmin()
+    {
+        QJsonObject serverJson = fullyConfigured().toServerInboundJson(inboundInputs());
+        const QJsonArray ownInbounds = serverJson.value("inbounds").toArray();
+        serverJson["inbounds"] = QJsonArray { foreignInbound(), ownInbounds.first() };
+        serverJson["log"] = QJsonObject { { "loglevel", "warning" } };
+        serverJson["routing"] = QJsonObject { { "domainStrategy", "IPIfNonMatch" } };
+        serverJson["outbounds"] = QJsonArray { QJsonObject { { "protocol", "blackhole" }, { "tag", "block" } },
+                                               QJsonObject { { "protocol", "freedom" }, { "tag", "direct" } } };
+        return serverJson;
+    }
 }
 
 class TestXrayServerInbound : public QObject
@@ -79,6 +116,14 @@ private slots:
     void clientOutboundCarriesDeviceSettings();
     void serverInboundStillCarriesWhatTheServerListensWith();
     void freedomOutboundAllowsAmneziaDns();
+    void amneziaDnsRuleIsAddedOnce();
+    void savingKeepsForeignPartsOfServerJson();
+    void inboundIsAddedWhenServerJsonHasNone();
+    void templateWithoutShortIdsStaysWithoutThem();
+    void clientsComeFromTheVlessInbound();
+    void serverJsonWithoutVlessIsRejected();
+    void fingerprintUpdateMatchesRebuiltClient_data();
+    void fingerprintUpdateMatchesRebuiltClient();
     void rebuildFromServerLosesOnlyDeviceSettings();
     void realityIsDowngradedOnlyForMkcp_data();
     void realityIsDowngradedOnlyForMkcp();
@@ -87,6 +132,8 @@ private slots:
     void xhttpPathGetsLeadingSlash();
     void emptyRangeStaysCoreDefault();
     void halfEmptyRangeUsesCoreDefault();
+    void missingPaddingKeysUseCoreDefaults_data();
+    void missingPaddingKeysUseCoreDefaults();
 };
 
 void TestXrayServerInbound::serverInboundCarriesNoDeviceSettings_data()
@@ -158,6 +205,138 @@ void TestXrayServerInbound::freedomOutboundAllowsAmneziaDns()
     QCOMPARE(rule.value("network").toString(), QStringLiteral("tcp,udp"));
     QCOMPARE(rule.value("port").toString(), QStringLiteral("53"));
     QCOMPARE(rule.value("ip").toArray(), QJsonArray { QStringLiteral("172.29.172.254") });
+}
+
+void TestXrayServerInbound::amneziaDnsRuleIsAddedOnce()
+{
+    const QJsonObject adminRule { { "action", "block" }, { "ip", QJsonArray { "geoip:private" } } };
+    const QJsonObject blackhole { { "protocol", "blackhole" }, { "tag", "block" } };
+    const QJsonObject freedom {
+        { "protocol", "freedom" },
+        { "settings", QJsonObject { { "domainStrategy", "UseIPv4" }, { "finalRules", QJsonArray { adminRule } } } }
+    };
+
+    const QJsonArray updated = XrayServerConfig::withAmneziaDnsAllowed({ blackhole, freedom });
+    QCOMPARE(updated.size(), 2);
+    QCOMPARE(updated.first().toObject(), blackhole);
+
+    const QJsonObject settings = updated.last().toObject().value("settings").toObject();
+    const QJsonArray expectedRules { amneziaDnsRule(), adminRule };
+    QCOMPARE(settings.value("domainStrategy").toString(), QStringLiteral("UseIPv4"));
+    QCOMPARE(settings.value("finalRules").toArray(), expectedRules);
+    QCOMPARE(XrayServerConfig::withAmneziaDnsAllowed(updated), updated);
+}
+
+void TestXrayServerInbound::savingKeepsForeignPartsOfServerJson()
+{
+    const QJsonObject current = serverJsonEditedByAdmin();
+    XrayServerConfig changed = fullyConfigured();
+    changed.port = "8443";
+
+    xrayInbound::Secrets secrets;
+    secrets.clients = clientsWithIds({ "11111111-2222-3333-4444-555555555555" });
+    secrets.realityPrivateKey = "private-key";
+    secrets.realityShortId = "abcd";
+    const QJsonObject saved = xrayInbound::toServerJson(
+            current, xrayInbound::parse(xrayInbound::templateFromServerConfig(changed)), secrets);
+
+    QCOMPARE(saved.value("log"), current.value("log"));
+    QCOMPARE(saved.value("routing"), current.value("routing"));
+
+    const QJsonArray inbounds = saved.value("inbounds").toArray();
+    QCOMPARE(inbounds.size(), 2);
+    QCOMPARE(inbounds.first().toObject(), foreignInbound());
+    QCOMPARE(inbounds.last().toObject().value("protocol").toString(), QStringLiteral("vless"));
+    QCOMPARE(inbounds.last().toObject().value("port").toInt(), 8443);
+
+    const QJsonArray outbounds = saved.value("outbounds").toArray();
+    QCOMPARE(outbounds.size(), 2);
+    QCOMPARE(outbounds.first().toObject().value("tag").toString(), QStringLiteral("block"));
+    QCOMPARE(outbounds.last().toObject().value("tag").toString(), QStringLiteral("direct"));
+    QCOMPARE(outbounds.last().toObject().value("settings").toObject().value("finalRules").toArray(),
+             QJsonArray { amneziaDnsRule() });
+}
+
+void TestXrayServerInbound::inboundIsAddedWhenServerJsonHasNone()
+{
+    const QJsonObject inbound =
+            xrayInbound::inboundFromServerJson(fullyConfigured().toServerInboundJson(inboundInputs()));
+    QCOMPARE(xrayInbound::withInbound({}, inbound), fullyConfigured().toServerInboundJson(inboundInputs()));
+
+    const QJsonObject onlyForeign { { "inbounds", QJsonArray { foreignInbound() } } };
+    const QJsonArray expected { foreignInbound(), inbound };
+    QCOMPARE(xrayInbound::withInbound(onlyForeign, inbound).value("inbounds").toArray(), expected);
+}
+
+void TestXrayServerInbound::templateWithoutShortIdsStaysWithoutThem()
+{
+    QJsonObject config {
+        { "inbounds", QJsonArray { xrayInbound::parse(xrayInbound::templateFromServerConfig(fullyConfigured())) } }
+    };
+    xraytest::editSection(config, "inbounds", "realitySettings",
+                          [](QJsonObject &reality) { reality.remove("shortIds"); });
+
+    const QJsonObject saved = xrayInbound::toServerJson({}, xrayInbound::inboundFromServerJson(config), {});
+    const QJsonObject reality =
+            xrayInbound::inboundFromServerJson(saved).value("streamSettings").toObject().value("realitySettings").toObject();
+    QVERIFY(!reality.isEmpty());
+    QVERIFY(!reality.contains("shortIds"));
+}
+
+void TestXrayServerInbound::clientsComeFromTheVlessInbound()
+{
+    QJsonObject serverJson = serverJsonEditedByAdmin();
+    const QJsonArray clients = XrayServerConfig::clientsFromServerInboundJson(serverJson);
+    QCOMPARE(clients, inboundInputs().clients);
+
+    XrayServerConfig rebuilt;
+    QCOMPARE(XrayServerConfig::fromServerInboundJson(serverJson, rebuilt), XrayServerJsonStatus::Ok);
+    QCOMPARE(rebuilt.port, QStringLiteral("444"));
+
+    const QJsonArray changed = clientsWithIds({ "first", "second" });
+    QCOMPARE(XrayServerConfig::setClientsInServerInboundJson(serverJson, changed), XrayServerJsonStatus::Ok);
+    QCOMPARE(XrayServerConfig::clientsFromServerInboundJson(serverJson), changed);
+    QCOMPARE(serverJson.value("inbounds").toArray().first().toObject(), foreignInbound());
+}
+
+void TestXrayServerInbound::serverJsonWithoutVlessIsRejected()
+{
+    QJsonObject serverJson { { "inbounds", QJsonArray { foreignInbound() } } };
+    XrayServerConfig rebuilt;
+    QCOMPARE(XrayServerConfig::fromServerInboundJson(serverJson, rebuilt), XrayServerJsonStatus::MissingVlessInbound);
+    QCOMPARE(XrayServerConfig::setClientsInServerInboundJson(serverJson, {}), XrayServerJsonStatus::MissingVlessInbound);
+    QVERIFY(XrayServerConfig::clientsFromServerInboundJson(serverJson).isEmpty());
+}
+
+void TestXrayServerInbound::fingerprintUpdateMatchesRebuiltClient_data()
+{
+    QTest::addColumn<QString>("transport");
+    QTest::addColumn<QString>("security");
+    QTest::addColumn<QString>("fingerprint");
+
+    QTest::newRow("raw + reality") << "raw" << "reality" << "safari";
+    QTest::newRow("xhttp + tls") << "xhttp" << "tls" << "safari";
+    QTest::newRow("mkcp + tls has no fingerprint") << "mkcp" << "tls" << "safari";
+    QTest::newRow("unsupported by reality") << "raw" << "reality" << "hellochrome_120";
+}
+
+void TestXrayServerInbound::fingerprintUpdateMatchesRebuiltClient()
+{
+    QFETCH(QString, transport);
+    QFETCH(QString, security);
+    QFETCH(QString, fingerprint);
+
+    XrayProtocolConfig cfg;
+    cfg.serverConfig = xraytest::baseConfig(transport, security, QString());
+    cfg.serverConfig.fingerprint = "chrome";
+    XrayClientConfig client;
+    client.nativeConfig = compact(xraytest::clientJson(cfg.serverConfig));
+    client.id = xraytest::clientId();
+    cfg.setClientConfig(client);
+
+    cfg.serverConfig.fingerprint = fingerprint;
+    cfg.updateClientFingerprint();
+    QCOMPARE(cfg.clientConfig->nativeConfig, compact(xraytest::clientJson(cfg.serverConfig)));
 }
 
 void TestXrayServerInbound::rebuildFromServerLosesOnlyDeviceSettings()
@@ -292,6 +471,48 @@ void TestXrayServerInbound::halfEmptyRangeUsesCoreDefault()
 
     const QString inbound = compact(c.toServerInboundJson(inboundInputs()));
     QVERIFY2(inbound.contains(QStringLiteral("\"scStreamUpServerSecs\":\"20-50\"")), qPrintable(inbound));
+}
+
+void TestXrayServerInbound::missingPaddingKeysUseCoreDefaults_data()
+{
+    QTest::addColumn<QJsonObject>("padding");
+    QTest::addColumn<bool>("obfsMode");
+    QTest::addColumn<QString>("placement");
+
+    QTest::newRow("no keys") << QJsonObject {} << false << QString();
+    QTest::newRow("only bytes") << QJsonObject { { "xPaddingBytes", "200-400" } } << false << QString();
+    QTest::newRow("only key") << QJsonObject { { "xPaddingKey", "x_pad" } } << false << QString();
+    QTest::newRow("only obfs mode") << QJsonObject { { "xPaddingObfsMode", true } } << true << "queryInHeader";
+    QTest::newRow("obfs mode with placement")
+            << QJsonObject { { "xPaddingObfsMode", true }, { "xPaddingPlacement", "cookie" } } << true << "cookie";
+}
+
+void TestXrayServerInbound::missingPaddingKeysUseCoreDefaults()
+{
+    QFETCH(QJsonObject, padding);
+    QFETCH(bool, obfsMode);
+    QFETCH(QString, placement);
+
+    QJsonObject config {
+        { "inbounds", QJsonArray { xrayInbound::parse(xrayInbound::templateFromServerConfig(fullyConfigured())) } }
+    };
+    xraytest::editSection(config, "inbounds", "xhttpSettings", [&padding](QJsonObject &xhttp) {
+        for (const QString &key : xhttp.keys()) {
+            if (key.startsWith("xPadding"))
+                xhttp.remove(key);
+        }
+        for (auto it = padding.begin(); it != padding.end(); ++it)
+            xhttp[it.key()] = it.value();
+    });
+
+    XrayServerConfig srv;
+    QVERIFY(xrayInbound::applyTemplate(xrayInbound::format(xrayInbound::inboundFromServerJson(config)), srv));
+
+    const QJsonObject client = xraytest::clientJson(srv).value("outbounds").toArray().first().toObject();
+    const QJsonObject xhttp = client.value("streamSettings").toObject().value("xhttpSettings").toObject();
+    QVERIFY(!xhttp.isEmpty());
+    QCOMPARE(xhttp.value("xPaddingObfsMode").toBool(), obfsMode);
+    QCOMPARE(xhttp.value("xPaddingPlacement").toString(), placement);
 }
 
 QTEST_APPLESS_MAIN(TestXrayServerInbound)

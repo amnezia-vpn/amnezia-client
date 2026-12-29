@@ -515,7 +515,7 @@ void TestXrayCoreAccepts::contract()
     const ContractResult result = runContract(c);
     const AppVerdict app = result.errors.isEmpty() ? AppVerdict::Ok : AppVerdict::Blocked;
 
-    QJsonObject server = xrayInbound::toServerJson(xrayInbound::parse(result.templateText), contractSecrets());
+    QJsonObject server = xrayInbound::toServerJson({}, xrayInbound::parse(result.templateText), contractSecrets());
     useLocalCertificate(server);
     const QJsonObject client = result.applied ? clientJson(result.srv) : QJsonObject();
     const QString base = QStringLiteral("contract_%1").arg(index);

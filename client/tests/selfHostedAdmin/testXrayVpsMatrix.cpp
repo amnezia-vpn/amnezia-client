@@ -15,6 +15,7 @@
 #include <QNetworkReply>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
@@ -615,29 +616,34 @@ private:
                 fingerprint.isNull() ? QString::fromLatin1(protocols::xray::defaultFingerprint) : fingerprint;
         d.fingerprintChanged = stored.serverConfig.fingerprint != effective;
         d.pending.serverConfig.fingerprint = effective;
-        if (d.fingerprintChanged)
-            d.pending.clearClientConfig();
         return d;
     }
 
-    ErrorCode save(const XrayProtocolConfig &protocolConfig, bool rebuildClient)
+    ErrorCode save(const Deploy &d, bool recreateXray = false)
     {
-        ContainerConfig oldConfig = storedContainer();
+        const ContainerConfig oldConfig = storedContainer();
         ContainerConfig newConfig = oldConfig;
-        newConfig.protocolConfig = protocolConfig;
-        // The app rebuilds the client config only together with a server change, while a stored fingerprint
-        // reaches the client only through that rebuild. Marking the old template as different forces it.
-        if (rebuildClient) {
-            if (auto *oldXray = oldConfig.getXrayProtocolConfig())
-                oldXray->serverConfig.inboundTemplate = QStringLiteral("{}");
-        }
+        newConfig.protocolConfig = d.pending;
         return m_coreController->m_installController->updateServerConfig(m_serverId, DockerContainer::Xray, oldConfig,
-                                                                         newConfig, true);
+                                                                         newConfig, true, recreateXray);
     }
 
-    ErrorCode save(const Deploy &d)
+    ErrorCode readServerState(InstallController::XrayServerState &state)
     {
-        return save(d.pending, d.fingerprintChanged);
+        return m_coreController->m_installController->readXrayServerState(m_serverId, DockerContainer::Xray, state);
+    }
+
+    ErrorCode uploadServerJson(const QJsonObject &json)
+    {
+        SshSession ssh;
+        return ssh.uploadTextFileToContainer(DockerContainer::Xray, m_credentials,
+                                             QString::fromUtf8(QJsonDocument(json).toJson()),
+                                             QString::fromLatin1(protocols::xray::serverConfigPath));
+    }
+
+    Carrier realityVision() const
+    {
+        return rawC(QStringLiteral("reality"), QStringLiteral("xtls-rprx-vision"));
     }
 
     ErrorCode deploy(const QJsonObject &inbound, const QString &fingerprint = QString())
@@ -1006,7 +1012,7 @@ private:
         const bool unsaved = d.touchesServer || d.fingerprintChanged;
         const QString deployKind = portChanged ? QStringLiteral("reinstall")
                 : d.touchesServer              ? QStringLiteral("server")
-                : d.fingerprintChanged         ? QStringLiteral("fingerprint only, forced rebuild")
+                : d.fingerprintChanged         ? QStringLiteral("fingerprint only")
                                                : QStringLiteral("nothing to save");
 
         if (dedupe) {
@@ -1300,8 +1306,7 @@ private slots:
 
     void portChangeRecreatesContainer()
     {
-        const Carrier realityVision = rawC(QStringLiteral("reality"), QStringLiteral("xtls-rprx-vision"));
-        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision, vpsPort(), vpsSite)), ErrorCode::NoError);
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite)), ErrorCode::NoError);
 
         const QString originalPort = storedXray().serverConfig.port;
         const int newPort = originalPort.toInt() == 8443 ? 8444 : 8443;
@@ -1331,6 +1336,88 @@ private slots:
         QCOMPARE(save(d), ErrorCode::NoError);
         m_lastReason = QStringLiteral("a server setting change without a port change recreated the container");
         QVERIFY2(xrayContainerId() == before, qPrintable(m_lastReason));
+        verifyTunnel();
+    }
+
+    void peopleWithAccessAreCounted()
+    {
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite)), ErrorCode::NoError);
+        InstallController::XrayServerState before;
+        QCOMPARE(readServerState(before), ErrorCode::NoError);
+        QVERIFY(!before.settingsDiffer);
+
+        const ExportController::ExportResult exported = m_coreController->m_exportController->generateXrayConfig(
+                m_serverId, QStringLiteral("e2e-people-%1").arg(QUuid::createUuid().toString(QUuid::Id128).left(8)));
+        QCOMPARE(exported.errorCode, ErrorCode::NoError);
+        InstallController::XrayServerState shared;
+        const ErrorCode sharedError = readServerState(shared);
+        revokeExportedClient(QUrl(exported.nativeConfigString).userName());
+        QCOMPARE(sharedError, ErrorCode::NoError);
+        QCOMPARE(shared.peopleWithAccess, before.peopleWithAccess + 1);
+
+        InstallController::XrayServerState revoked;
+        QCOMPARE(readServerState(revoked), ErrorCode::NoError);
+        QCOMPARE(revoked.peopleWithAccess, before.peopleWithAccess);
+    }
+
+    void serverEditsAreSeenAndKept()
+    {
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite)), ErrorCode::NoError);
+        const QJsonObject original = serverJson();
+        QVERIFY(!original.isEmpty());
+        const auto restoreOriginal = qScopeGuard([this, original] {
+            if (uploadServerJson(original) != ErrorCode::NoError)
+                qWarning().noquote() << "Could not restore server.json";
+        });
+
+        QJsonObject edited = original;
+        QJsonArray outbounds = edited.value("outbounds").toArray();
+        outbounds.append(QJsonObject { { "protocol", "blackhole" }, { "tag", "e2e-block" } });
+        edited["outbounds"] = outbounds;
+        QCOMPARE(uploadServerJson(edited), ErrorCode::NoError);
+        InstallController::XrayServerState foreignOnly;
+        QCOMPARE(readServerState(foreignOnly), ErrorCode::NoError);
+        QVERIFY(!foreignOnly.settingsDiffer);
+
+        QJsonArray inbounds = edited.value("inbounds").toArray();
+        QJsonObject inbound = inbounds.first().toObject();
+        inbound["tag"] = "e2e-edited";
+        inbounds[0] = inbound;
+        edited["inbounds"] = inbounds;
+        QCOMPARE(uploadServerJson(edited), ErrorCode::NoError);
+        InstallController::XrayServerState changed;
+        QCOMPARE(readServerState(changed), ErrorCode::NoError);
+        QVERIFY(changed.settingsDiffer);
+
+        QCOMPARE(m_coreController->m_installController->takeXrayServerConfig(m_serverId, DockerContainer::Xray,
+                                                                             changed.containerConfig),
+                 ErrorCode::NoError);
+        QCOMPARE(storedInbound().value("tag").toString(), QStringLiteral("e2e-edited"));
+        verifyTunnel();
+
+        QCOMPARE(deploy(xrayexplore::carrierInbound(xhttpC(QStringLiteral("reality")), vpsPort(), vpsSite)),
+                 ErrorCode::NoError);
+        QCOMPARE(serverJson().value("outbounds").toArray(), outbounds);
+        verifyTunnel();
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite)), ErrorCode::NoError);
+    }
+
+    void stoppedContainerIsRecreated()
+    {
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite)), ErrorCode::NoError);
+        const QString before = xrayContainerId();
+        QVERIFY2(!before.isEmpty(), "cannot read the xray container id over ssh");
+        const Deploy d =
+                prepare(xrayexplore::carrierInbound(xhttpC(QStringLiteral("reality")), vpsPort(), vpsSite), QString());
+        QVERIFY2(!d.refused, qPrintable(d.errors.join("; ")));
+
+        runOnServer(QStringLiteral("sudo docker stop %1").arg(ContainerUtils::containerToString(DockerContainer::Xray)));
+        InstallController::XrayServerState state;
+        const ErrorCode stateError = readServerState(state);
+        const ErrorCode saveError = save(d, true);
+        QCOMPARE(stateError, ErrorCode::XrayServerConfigInvalid);
+        QCOMPARE(saveError, ErrorCode::NoError);
+        QVERIFY(xrayContainerId() != before);
         verifyTunnel();
     }
 
@@ -1444,8 +1531,7 @@ private slots:
 
     void rescanKeepsTemplateAndFingerprint()
     {
-        const Carrier realityVision = rawC(QStringLiteral("reality"), QStringLiteral("xtls-rprx-vision"));
-        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision, vpsPort(), vpsSite), QStringLiteral("safari")),
+        QCOMPARE(deploy(xrayexplore::carrierInbound(realityVision(), vpsPort(), vpsSite), QStringLiteral("safari")),
                  ErrorCode::NoError);
         const QString templateBefore = storedXray().serverConfig.inboundTemplate;
 

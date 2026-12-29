@@ -18,7 +18,7 @@ void TestXrayPagesUi::importInvalidJsonShowsError_data()
     QTest::addColumn<QString>("to");
     QTest::addColumn<QString>("fragment");
     QTest::newRow("syntax") << "\"port\": 443," << "\"port\": 443" << "Line 2: missing comma";
-    QTest::newRow("protocol") << "\"vless\"" << "\"vmess\"" << "protocol must be";
+    QTest::newRow("protocol") << "\"vless\"" << "\"vmess\"" << "Protocol must be vless, not vmess";
     QTest::newRow("real client id") << "\"id\": \"@auto\"" << "\"id\": \"11111111-2222-4333-8444-555555555555\""
                                     << "clients id must be";
 }
@@ -31,7 +31,7 @@ void TestXrayPagesUi::importInvalidJsonShowsError()
     QFETCH(QString, fragment);
 
     XRAY_LOAD("PageProtocolXrayImportPreset");
-    clearAndType(field(QStringLiteral("Name")), QStringLiteral("Office"));
+    clearAndType(input(presetName()), QStringLiteral("Office"));
     QQuickItem *area = allOfType("TextAreaType").value(0);
     QVERIFY(area);
     area->setProperty("textAreaText", editedInbound(from, to));
@@ -52,7 +52,7 @@ void TestXrayPagesUi::importValidJsonNeedsName()
     QCOMPARE(area->property("errorText").toString(), QString());
     QQuickItem *add = button(QStringLiteral("Add preset"));
     QVERIFY(!add->isEnabled());
-    clearAndType(field(QStringLiteral("Name")), QStringLiteral("Office"));
+    clearAndType(input(presetName()), QStringLiteral("Office"));
     QVERIFY(add->isEnabled());
 }
 
@@ -62,7 +62,7 @@ void TestXrayPagesUi::importAddsPreset()
     XRAY_LOAD("PageProtocolXrayImportPreset");
     const QString text = editedInbound(QStringLiteral("\"port\": 443"), QStringLiteral("\"port\": 8443"));
     allOfType("TextAreaType").value(0)->setProperty("textAreaText", text);
-    clearAndType(field(QStringLiteral("Name")), QStringLiteral("Office"));
+    clearAndType(input(presetName()), QStringLiteral("Office"));
     QSignalSpy closed(m_pages, &PageController::closePage);
     QSignalSpy notes(m_pages, &PageController::showNotificationMessage);
 
@@ -75,6 +75,22 @@ void TestXrayPagesUi::importAddsPreset()
     QCOMPARE(m_presets->presetName(ids.first()), QStringLiteral("Office"));
     QCOMPARE(m_presets->presetJson(ids.first()), text);
     QCOMPARE(m_model->presetId(), QString::fromLatin1(xrayPresets::defaultPresetId));
+}
+
+void TestXrayPagesUi::importRefusesTakenName()
+{
+    step(QStringLiteral("checks: a preset cannot be imported under a name from the list"));
+    m_presets->addPreset(QStringLiteral("Office"), m_model->inboundText());
+    XRAY_LOAD("PageProtocolXrayImportPreset");
+    allOfType("TextAreaType").value(0)->setProperty("textAreaText", m_model->inboundText());
+    clearAndType(input(presetName()), QStringLiteral("Office"));
+
+    QCOMPARE(presetName()->property("errorText").toString(),
+             QStringLiteral("This name already exists. Enter another one"));
+    QQuickItem *add = button(QStringLiteral("Add preset"));
+    QVERIFY(!add->isEnabled());
+    type(QStringLiteral("2"));
+    QVERIFY(add->isEnabled());
 }
 
 void TestXrayPagesUi::shareCurrentPreset()
