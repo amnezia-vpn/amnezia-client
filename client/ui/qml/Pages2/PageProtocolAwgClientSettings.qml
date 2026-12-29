@@ -402,7 +402,7 @@ PageType {
 
             var yesButtonFunction = function() {
                 if (ConnectionController.isConnected && ServersUiController.serverDefaultContainer(ServersUiController.defaultServerId) === ServersUiController.processedContainerIndex) {
-                    PageController.showNotificationMessage(qsTr("Unable change settings while there is an active connection"))
+                    PageController.showNotificationMessage(qsTr("Unable to change settings while there is an active connection"))
                     return
                 }
 

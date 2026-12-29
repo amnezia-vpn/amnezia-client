@@ -6,7 +6,7 @@
     <message>
         <location filename="../ui/qml/Controls2/AlertDialogType.qml" line="16"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -19,17 +19,17 @@
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="38"/>
         <source>New DNS server added: %1</source>
-        <translation>Додано новий DNS сервер: %1</translation>
+        <translation>Додано новий DNS-сервер: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="40"/>
         <source>DNS server already exists: %1</source>
-        <translation>DNS сервер вже існує: %1</translation>
+        <translation>DNS-сервер уже існує: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="49"/>
         <source>DNS server removed: %1</source>
-        <translation>DNS сервер видалено: %1</translation>
+        <translation>DNS-сервер видалено: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="56"/>
@@ -39,12 +39,12 @@
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="62"/>
         <source>Failed to parse JSON data from file: %1</source>
-        <translation>Не вдалося розібрати JSON-данні із файлу: %1</translation>
+        <translation>Не вдалося розібрати JSON-дані з файлу: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="67"/>
         <source>The JSON data is not an array in file: %1</source>
-        <translation>Данні JSON не являються масивом в файлі: %1</translation>
+        <translation>Дані JSON у файлі не є масивом: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="86"/>
@@ -68,7 +68,7 @@
     <message>
         <location filename="../ui/models/api/apiAccountInfoModel.cpp" line="37"/>
         <source>Inactive</source>
-        <translation>Не активна</translation>
+        <translation>Неактивна</translation>
     </message>
     <message>
         <location filename="../ui/models/api/apiAccountInfoModel.cpp" line="51"/>
@@ -128,6 +128,29 @@
         <location filename="../ui/qml/Controls2/CaptchaDialogType.qml" line="211"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
+    </message>
+</context>
+<context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>Каскадне підключення</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>Адреса та порт каскаду — це адреса та порт вхідного сервера, який пересилає трафік на цей сервер. Нові клієнтські конфігурації підключатимуться до них замість адреси та порту цього сервера. Наявні конфігурації не змінюються</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>Адреса каскаду</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>Порт каскаду</translation>
     </message>
 </context>
 <context>
@@ -521,7 +544,7 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
+        <source>Unable to change protocol while there is an active connection</source>
         <translation>Неможливо змінити протокол при активному підключенні</translation>
     </message>
 </context>
@@ -543,7 +566,7 @@
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="34"/>
         <source>Allows you to connect to some sites or applications through a VPN connection and bypass others</source>
-        <translation>Дозволяє підключатись до одних сайтів та застосунків через захищене з&apos;єднання, а іншим в обхід нього</translation>
+        <translation>Дозволяє підключатися до одних сайтів і застосунків через VPN, а до інших — в обхід нього</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="45"/>
@@ -560,7 +583,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="61"/>
         <source>Site-based split tunneling</source>
-        <translation>Роздільне тунелювання по сайтам</translation>
+        <translation>Роздільне тунелювання сайтів</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="62"/>
@@ -653,11 +676,6 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
         <translation>Кешований профіль %1 очищено</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>Буль-ласка, увійдіть в систему від імені користувача</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -790,7 +808,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>Назад</translation>
     </message>
@@ -821,7 +839,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
-        <translation>Знайдена не захищена мережа: </translation>
+        <translation>Виявлено незахищену мережу: </translation>
     </message>
 </context>
 <context>
@@ -834,7 +852,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageDeinstalling.qml" line="22"/>
         <source>Usually it takes no more than 5 minutes</source>
-        <translation>Зазвичай, це займає не більше 5 хвилин</translation>
+        <translation>Зазвичай це займає не більше 5 хвилин</translation>
     </message>
 </context>
 <context>
@@ -845,17 +863,27 @@ Already installed containers were found on the server. All installed containers 
         <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
-        <translation>Зберегти налаштування</translation>
+        <translation>Налаштування збережено</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
         <translation>Dev gateway environment</translation>
     </message>
@@ -889,7 +917,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>Не можна змінити протокол під час спроби підключення</translation>
     </message>
     <message>
@@ -908,7 +936,7 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageHome.qml" line="397"/>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="480"/>
         <source>VPN protocol</source>
-        <translation>VPN протокол</translation>
+        <translation>VPN-протокол</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
@@ -921,7 +949,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="52"/>
         <source>AmneziaWG settings</source>
-        <translation>налаштування AmneziaWG</translation>
+        <translation>Налаштування AmneziaWG</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="62"/>
@@ -999,43 +1027,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>Налаштування сервера</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>Зберегти налаштування?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Буде змінено лише налаштування для цього пристрою</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1044,7 +1072,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="110"/>
         <source>AmneziaWG settings</source>
-        <translation>налаштування AmneziaWG</translation>
+        <translation>Налаштування AmneziaWG</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="122"/>
@@ -1182,7 +1210,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
@@ -1203,7 +1231,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього.</translation>
     </message>
     <message>
@@ -1214,11 +1242,11 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="66"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1237,7 +1265,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="90"/>
         <source>Network protocol</source>
-        <translation>Мережевий притокол</translation>
+        <translation>Мережевий протокол</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="124"/>
@@ -1247,7 +1275,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="146"/>
         <source>Auto-negotiate encryption</source>
-        <translation>Автоматично отримувати шифрування</translation>
+        <translation>Автоматично узгоджувати шифрування</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="161"/>
@@ -1256,120 +1284,20 @@ Already installed containers were found on the server. All installed containers 
         <translation>Хеш</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>whirlpool</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
         <translation>Шифрування</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>none</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
         <source>TLS auth</source>
-        <translation>TLS авторизація</translation>
+        <translation>TLS-автентифікація</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="322"/>
         <source>Block DNS requests outside of VPN</source>
-        <translation>Блокувати DNS запити за межами VPN тунеля</translation>
+        <translation>Блокувати DNS-запити за межами VPN-тунелю</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="346"/>
@@ -1385,7 +1313,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="376"/>
         <source>Additional server configuration commands</source>
-        <translation>Додаткові команти конфігурації сервера</translation>
+        <translation>Додаткові команди конфігурації сервера</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="415"/>
@@ -1399,7 +1327,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього.</translation>
     </message>
     <message>
@@ -1410,11 +1338,11 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="421"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1447,7 +1375,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього.</translation>
     </message>
     <message>
@@ -1458,7 +1386,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="162"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -1474,43 +1402,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>Налаштування сервера</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>Зберегти налаштування?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Буде змінено лише налаштування для цього пристрою</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Already installed containers were found on the server. All installed containers 
         <translation>Порт</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>Зберегти налаштування?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1602,11 +1530,11 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="116"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1620,7 +1548,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>Немає</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1646,46 +1574,46 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
         <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>Ім&apos;я сервера (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>Введіть коректну IP-адресу або доменне ім&apos;я</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>Зберегти налаштування?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -1747,11 +1675,11 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="77"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="235"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
     <message>
@@ -1888,7 +1816,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySnapshots.qml" line="257"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -2160,11 +2088,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="611"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -2198,11 +2126,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="97"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -2268,11 +2196,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="196"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -2342,11 +2270,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="200"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Неможливо змінити налаштування, поки є активне підключення</translation>
     </message>
 </context>
@@ -2356,13 +2284,13 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="37"/>
         <source>A DNS service is installed on your server, and it is only accessible via VPN.
 </source>
-        <translation>На вашому сервері встановлено DNS-сервіс, доступ до нього можливо тільки через VPN.
+        <translation>На вашому сервері встановлено DNS-сервіс, доступ до нього можливий лише через VPN.
 </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="38"/>
         <source>The DNS address is the same as the address of your server. You can configure DNS in the settings, under the connections tab.</source>
-        <translation>Адреса DNS сервера співпадає з адресою вашого сервера. Налаштувати DNS можливо на вкладці &quot;Підключення&quot; налаштувань застосунку.</translation>
+        <translation>Адреса DNS-сервера збігається з адресою вашого сервера. Налаштувати DNS можна на вкладці «Підключення» в налаштуваннях застосунку.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="48"/>
@@ -2382,7 +2310,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="55"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="60"/>
@@ -2517,7 +2445,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="748"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="850"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="814"/>
@@ -2689,7 +2617,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1367"/>
         <source>Workers are set to 0 automatically for FakeTLS mode.</source>
-        <translation>У режимі FakeTLS кількість воркерів автоматично встановлюється в 0.</translation>
+        <translation>У режимі FakeTLS кількість робочих процесів автоматично встановлюється в 0.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1376"/>
@@ -2922,12 +2850,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="150"/>
         <source>Mount folder on device</source>
-        <translation>Змонтувати папку з вашого пристрою</translation>
+        <translation>Змонтувати папку на пристрої</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="176"/>
         <source>In order to mount remote SFTP folder as local drive, perform following steps: &lt;br&gt;</source>
-        <translation>Для того щоб додати SFTP-папку, як локальний диск на вашому пристрої, виконайте наступні дії: &lt;br&gt;</translation>
+        <translation>Для того, щоб додати SFTP-папку як локальний диск на вашому пристрої, виконайте такі дії: &lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="178"/>
@@ -3007,7 +2935,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
         <translation>Змінити налаштування підключення</translation>
     </message>
@@ -3148,7 +3076,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="537"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="566"/>
@@ -3313,7 +3241,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="45"/>
         <source>Tor website settings</source>
-        <translation>Налаштування сайту в мережі Тоr</translation>
+        <translation>Налаштування сайту в мережі Tor</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="58"/>
@@ -3338,8 +3266,8 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
-        <translation>При налаштуванні WordPress, вкажіть цей Onion в якості домена.</translation>
+        <source>When configuring WordPress set this onion address as domain.</source>
+        <translation>Під час налаштування WordPress вкажіть цю onion-адресу як домен.</translation>
     </message>
 </context>
 <context>
@@ -3410,7 +3338,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
         <source>Amnezia is a free and open-source application. You can support the developers if you like it.</source>
-        <translation>Amnezia — це безкоштовний додаток з відкритим кодом. Якщо вам подобається цей додаток, ви можете підтримати розробників.</translation>
+        <translation>Amnezia — це безкоштовний застосунок із відкритим кодом. Якщо він вам подобається, ви можете підтримати розробників.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="101"/>
@@ -3500,7 +3428,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="152"/>
         <source>Website</source>
-        <translation>Веб-сайт</translation>
+        <translation>Вебсайт</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
@@ -3537,12 +3465,12 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>Неможливо змінити локацію сервера під час спроби підключення</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>Неможливо змінити локацію сервера за активного підключення</translation>
     </message>
 </context>
@@ -3606,7 +3534,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="89"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -3697,7 +3625,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="21"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Зберегти config AmneziaVPN</translation>
+        <translation>Зберегти конфігурацію AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="186"/>
@@ -3797,7 +3725,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="363"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -3920,7 +3848,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="425"/>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="463"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="394"/>
@@ -3955,12 +3883,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="458"/>
         <source>Remove from application</source>
-        <translation>Видалити з додатку</translation>
+        <translation>Видалити із застосунку</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="461"/>
         <source>Remove from application?</source>
-        <translation>Видалити з додатку?</translation>
+        <translation>Видалити із застосунку?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="467"/>
@@ -3998,7 +3926,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="111"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Зберегти config AmneziaVPN</translation>
+        <translation>Зберегти конфігурацію AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="112"/>
@@ -4041,7 +3969,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="85"/>
         <source>Website</source>
-        <translation>Веб-сайт</translation>
+        <translation>Вебсайт</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="38"/>
@@ -4074,7 +4002,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="35"/>
         <source>Only the apps from the list should have access via VPN</source>
-        <translation>Доступ через VPN мають лише програми зі списку</translation>
+        <translation>Доступ через VPN повинні мати лише застосунки зі списку</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="35"/>
@@ -4084,7 +4012,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="36"/>
         <source>Apps from the list should not have access via VPN</source>
-        <translation>Програми зі списку не мають доступ через VPN</translation>
+        <translation>Застосунки зі списку не повинні мати доступу через VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="36"/>
@@ -4095,40 +4023,40 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="80"/>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="90"/>
         <source>App split tunneling</source>
-        <translation>Split tunneling для додатка</translation>
+        <translation>Роздільне тунелювання застосунків</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
         <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>У Windows доступний лише режим «Застосунки зі списку не повинні мати доступ через VPN»</translation>
+        <translation>У Windows доступний лише режим «Застосунки зі списку не повинні мати доступу через VPN»</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>Видалити </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
-        <translation>назва додатка</translation>
+        <translation>назва застосунку</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>Відкрити виконуваний файл</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>Виконувані файли (*.*)</translation>
     </message>
@@ -4153,7 +4081,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="82"/>
         <source>Enable notifications to show the VPN state in the status bar</source>
-        <translation>Увімкнути сповіщення (показує стан VPN у статус барі) </translation>
+        <translation>Увімкнути сповіщення, щоб показувати стан VPN у рядку стану</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="97"/>
@@ -4162,7 +4090,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
+        <source>Launch the application every time the device starts</source>
         <translation>Запускати застосунок під час завантаження пристрою</translation>
     </message>
     <message>
@@ -4238,7 +4166,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="274"/>
         <source>All settings will be reset to default. All installed AmneziaVPN services will still remain on the server.</source>
-        <translation>Всі дані із застосунку будуть видалені, всі встановлені сервіси AmneziaVPN залишаться на сервері.</translation>
+        <translation>Усі налаштування буде скинуто до значень за замовчуванням. Усі встановлені сервіси AmneziaVPN залишаться на сервері.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="275"/>
@@ -4248,7 +4176,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="276"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="280"/>
@@ -4261,7 +4189,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="25"/>
         <source>Settings restored from backup file</source>
-        <translation>Відновлення налаштувань із бекап файлу</translation>
+        <translation>Налаштування відновлено з резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="54"/>
@@ -4271,7 +4199,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="55"/>
         <source>You can save your settings to a backup file to restore them the next time you install the application.</source>
-        <translation>Ви можете зберегти свої налаштування у бекап файл (резервну копію), щоб відновити їх під час наступного встановлення програми.</translation>
+        <translation>Ви можете зберегти свої налаштування у файл резервної копії, щоб відновити їх під час наступного встановлення застосунку.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
@@ -4281,12 +4209,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
-        <translation>Зробити бекап (резервну копію)</translation>
+        <translation>Зробити резервну копію</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="94"/>
         <source>Save backup file</source>
-        <translation>Зберегти бекап файл</translation>
+        <translation>Зберегти файл резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="95"/>
@@ -4297,22 +4225,22 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="104"/>
         <source>Backup file saved</source>
-        <translation>Бекап файл збережено</translation>
+        <translation>Файл резервної копії збережено</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="117"/>
         <source>Restore from backup</source>
-        <translation>Відновити із бекапа</translation>
+        <translation>Відновити з резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="123"/>
         <source>Open backup file</source>
-        <translation>Відкрити бекап файл</translation>
+        <translation>Відкрити файл резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="137"/>
         <source>Import settings from a backup file?</source>
-        <translation>Імпортувати налаштування із бекап файлу?</translation>
+        <translation>Імпортувати налаштування з файлу резервної копії?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="138"/>
@@ -4327,7 +4255,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="140"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
@@ -4340,7 +4268,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="36"/>
         <source>Connection</source>
-        <translation>З&apos;єднання</translation>
+        <translation>Підключення</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="52"/>
@@ -4355,12 +4283,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="79"/>
         <source>DNS servers</source>
-        <translation>DNS сервер</translation>
+        <translation>DNS-сервери</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="80"/>
         <source>When AmneziaDNS is not used or installed</source>
-        <translation>Ці адреси будуть використовуватись коли вимкнений AmneziaDNS</translation>
+        <translation>Коли AmneziaDNS вимкнено або не встановлено</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="93"/>
@@ -4375,7 +4303,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="109"/>
         <source>App-based split tunneling</source>
-        <translation>Роздільне VPN-тунелювання застосунків</translation>
+        <translation>Роздільне тунелювання застосунків</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="110"/>
@@ -4403,7 +4331,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="44"/>
         <source>DNS servers</source>
-        <translation>DNS сервер</translation>
+        <translation>DNS-сервери</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="45"/>
@@ -4438,7 +4366,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="112"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="119"/>
@@ -4458,7 +4386,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="149"/>
         <source>Settings saved</source>
-        <translation>Зберегти налаштування</translation>
+        <translation>Налаштування збережено</translation>
     </message>
 </context>
 <context>
@@ -4507,7 +4435,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="130"/>
         <source>If the VPN disconnects or drops while Strict KillSwitch is enabled, internet access will be blocked. To restore access, reconnect VPN or disable/change the KillSwitch.</source>
-        <translation>Якщо за увімкненого суворого KillSwitch з&apos;єднання VPN обірветься, доступ до інтернету буде заблоковано. Щоб відновити доступ, перепідключіть VPN або вимкніть чи змініть KillSwitch.</translation>
+        <translation>Якщо VPN відключиться або підключення обірветься, коли увімкнено Strict KillSwitch, доступ до інтернету буде заблоковано. Щоб відновити доступ, перепідключіть VPN або вимкніть чи змініть KillSwitch.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="131"/>
@@ -4517,12 +4445,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="132"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="151"/>
         <source>DNS Exceptions</source>
-        <translation>Виключення DNS</translation>
+        <translation>Винятки DNS</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="152"/>
@@ -4535,7 +4463,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="58"/>
         <source>DNS Exceptions</source>
-        <translation>Виключення DNS</translation>
+        <translation>Винятки DNS</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="59"/>
@@ -4555,7 +4483,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="82"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="104"/>
@@ -4879,7 +4807,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="101"/>
         <source>Check the server for previously installed Amnezia services</source>
-        <translation>Проверить сервер на наличие ранее установленных сервисов Amnezia</translation>
+        <translation>Перевірити сервер на наявність раніше встановлених сервісів Amnezia</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="102"/>
@@ -4899,7 +4827,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="155"/>
         <source>The reboot process may take approximately 30 seconds. Are you sure you wish to proceed?</source>
-        <translation>Процес перезавантаження може зайняти близько 30 сек. Ви впевені, що хочете продовжити?</translation>
+        <translation>Процес перезавантаження може зайняти близько 30 секунд. Ви впевнені, що хочете продовжити?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="125"/>
@@ -4917,7 +4845,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="212"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="244"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="22"/>
@@ -4972,7 +4900,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="172"/>
         <source>Remove server from application</source>
-        <translation>Видалити сервер з додатка</translation>
+        <translation>Видалити сервер із застосунку</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="176"/>
@@ -5012,12 +4940,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
         <source>Reset API config</source>
-        <translation>Скинути API конфігурацію</translation>
+        <translation>Скинути конфігурацію API</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="241"/>
         <source>Do you want to reset API config?</source>
-        <translation>Ви хочете скинути API конфігурацію?</translation>
+        <translation>Ви хочете скинути конфігурацію API?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="248"/>
@@ -5028,17 +4956,17 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>Протоколи</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>Сервіси</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>Управління</translation>
     </message>
@@ -5048,7 +4976,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="39"/>
         <source> settings</source>
-        <translation> Налаштування</translation>
+        <translation> налаштування</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="40"/>
@@ -5100,7 +5028,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="127"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="164"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="131"/>
@@ -5120,7 +5048,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="162"/>
         <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
-        <translation>Користувачі, з якими ви поділились цим протоколм, більше не зможуть до нього підключитись.</translation>
+        <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="169"/>
@@ -5172,7 +5100,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="103"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="113"/>
         <source>Split tunneling</source>
-        <translation>Роздільне VPN-тунелювання</translation>
+        <translation>Роздільне тунелювання</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="189"/>
@@ -5189,7 +5117,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="191"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="290"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="213"/>
@@ -5249,14 +5177,110 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
 </context>
 <context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>Введіть код із листа</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Занадто багато запитів. Спробуйте ще раз через %1 с</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>Термін дії коду закінчився. Запросіть новий</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>Неправильний код. Перевірте його та спробуйте ще раз</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>Занадто багато спроб. Спробуйте пізніше</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>Перевірте електронну пошту</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>Ми надіслали код на %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>Код</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>Код із листа</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>Продовжити</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>Надіслати код повторно через %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>Надіслати код повторно</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Занадто багато запитів. Спробуйте ще раз через %1 с</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>Увійдіть або зареєструйтеся</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>Введіть адресу електронної пошти, щоб увійти або створити акаунт</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>Введіть адресу електронної пошти</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>Продовжити</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>Не вдається увійти?</translation>
+    </message>
+</context>
+<context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>Безкоштовні можливості</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
@@ -5293,13 +5317,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Списання здійснюється з вашого Apple ID при підтвердженні. Підписка продовжується автоматично, якщо автопродовження не вимкнено не пізніше ніж за 24 години до кінця періоду. Керувати можна в налаштуваннях Apple ID.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>Почати безкоштовний період на %n день</numerusform>
@@ -5308,47 +5332,47 @@ Only one can be active at a time: VPN or local proxy</source>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
         <translation>Підписатися — %1 за %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>Перейти на дорожчий тариф?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>Поточний тариф буде замінено на тариф %1 / %2. Зміна набуде чинності одразу після підтвердження</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>Перейти на дешевший тариф?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>Поточний тариф буде замінено на тариф %1 / %2. Магазин застосує зміну за своїми правилами оплати</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
         <translation>Підтвердити зміну підписки?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
         <translation>Активна підписка вже існує. Поточний тариф буде замінено на тариф %1 / %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>%n день безкоштовно, потім %1/%2. Автопродовження до скасування. Скасувати можна в налаштуваннях.</numerusform>
@@ -5357,7 +5381,7 @@ Only one can be active at a time: VPN or local proxy</source>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2, автопродовження. Скасувати можна будь-коли в налаштуваннях.</translation>
     </message>
@@ -5398,12 +5422,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Ел. пошта</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
         <translation>Ми створимо акаунт для вашого пробного періоду та надсилатимемо важливі повідомлення про підписку на цю адресу електронної пошти</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>Продовжити</translation>
     </message>
@@ -5514,12 +5538,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="168"/>
         <source>Restore from backup</source>
-        <translation>Відновити із бекапа</translation>
+        <translation>Відновити з резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="178"/>
         <source>Open backup file</source>
-        <translation>Відкрити бекап файл</translation>
+        <translation>Відкрити файл резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="179"/>
@@ -5562,7 +5586,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="106"/>
         <source>Password or SSH private key</source>
-        <translation>Пароль або SSH ключ</translation>
+        <translation>Пароль або приватний SSH-ключ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="115"/>
@@ -5602,7 +5626,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="24"/>
         <source>Ip address cannot be empty</source>
-        <translation>Поле IP address не може бути пустим</translation>
+        <translation>IP-адреса не може бути порожньою</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="27"/>
@@ -5612,12 +5636,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="31"/>
         <source>Login cannot be empty</source>
-        <translation>Поле Login не може бути пустим</translation>
+        <translation>Ім&apos;я користувача не може бути порожнім</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="36"/>
         <source>Password/private key cannot be empty</source>
-        <translation>Поле Password/Private key не може бути пустим</translation>
+        <translation>Пароль або приватний ключ не може бути порожнім</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="64"/>
@@ -5672,39 +5696,39 @@ Only one can be active at a time: VPN or local proxy</source>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
-        <translation>Зазвичай, займає не більше 5 хвилин</translation>
+        <translation>Зазвичай це займає не більше 5 хвилин</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>Сервер уже додано в застосунок</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
         <source>Amnezia has detected that your server is currently </source>
         <translation>Amnezia виявила, що сервер </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
         <source>busy installing other software. Amnezia installation </source>
-        <translation>зайнятий встановленням інших протоколів та сервісів. Встановлення Amnezia </translation>
+        <translation>зайнятий встановленням іншого програмного забезпечення. Встановлення Amnezia </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
         <source>will pause until the server finishes installing other software</source>
         <translation>буде призупинено, поки сервер не завершить встановлення</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>Встановлення</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
-        <translation>Відмінити встановлення</translation>
+        <translation>Скасувати встановлення</translation>
     </message>
 </context>
 <context>
@@ -5796,12 +5820,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocols.qml" line="52"/>
         <source>VPN protocol</source>
-        <translation>VPN протокол</translation>
+        <translation>VPN-протокол</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocols.qml" line="53"/>
         <source>Choose the one with the highest priority for you. Later, you can install other protocols and additional services, such as DNS proxy and SFTP.</source>
-        <translation>Виберіть протокол, який вам більше підходить. Пізніше можна встановити інші протоколи і додаткові сервіси, такі як DNS-проксі, TOR-сайт и SFTP.</translation>
+        <translation>Виберіть протокол, який вам більше підходить. Пізніше можна встановити інші протоколи та додаткові сервіси, такі як DNS-проксі та SFTP.</translation>
     </message>
 </context>
 <context>
@@ -5830,7 +5854,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="37"/>
         <source>A line that starts with vpn://...</source>
-        <translation>Стрічка, яка починається з vpn://...</translation>
+        <translation>Рядок, який починається з vpn://...</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="47"/>
@@ -5886,27 +5910,27 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="35"/>
         <source>Config revoked</source>
-        <translation>Кофігурацію відкликано</translation>
+        <translation>Конфігурацію відкликано</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="51"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Зберегти config AmneziaVPN</translation>
+        <translation>Зберегти конфігурацію AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="58"/>
         <source>Save OpenVPN config</source>
-        <translation>Зберегти OpenVPN конфігурацію</translation>
+        <translation>Зберегти конфігурацію OpenVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="65"/>
         <source>Save WireGuard config</source>
-        <translation>Збергти WireGuard конфігурацію</translation>
+        <translation>Зберегти конфігурацію WireGuard</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="72"/>
         <source>Save AmneziaWG config</source>
-        <translation>Зберегти AmneziaWG конфігурацію</translation>
+        <translation>Зберегти конфігурацію AmneziaWG</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="79"/>
@@ -5941,7 +5965,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="105"/>
         <source>AmneziaWG native format</source>
-        <translation>нативний формат AmneziaWG</translation>
+        <translation>AmneziaWG нативний формат</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="106"/>
@@ -5951,12 +5975,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="236"/>
         <source>Share VPN Access</source>
-        <translation>Поділитись VPN з&apos;єднанням</translation>
+        <translation>Поділитися доступом до VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="192"/>
         <source>Share full access to the server and VPN</source>
-        <translation>Поділитись повним доступом до серверу</translation>
+        <translation>Поділитися повним доступом до сервера та VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="193"/>
@@ -5972,7 +5996,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="252"/>
         <source>Connection</source>
-        <translation>З&apos;єднання</translation>
+        <translation>Підключення</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="252"/>
@@ -6061,7 +6085,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="144"/>
         <source>The user will no longer be able to connect to your server.</source>
-        <translation>Користувач більше не зможе підключатись до вашого сервера </translation>
+        <translation>Користувач більше не зможе підключатися до вашого сервера.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="145"/>
@@ -6071,7 +6095,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="146"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
 </context>
 <context>
@@ -6089,12 +6113,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="30"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Зберегти config AmneziaVPN</translation>
+        <translation>Зберегти конфігурацію AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="125"/>
         <source>Copy config string</source>
-        <translation>Скопіювати стрічку конфігурації</translation>
+        <translation>Скопіювати рядок конфігурації</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="142"/>
@@ -6122,7 +6146,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="43"/>
         <source>Full access to the server and VPN</source>
-        <translation>Повний доступ до серверу та VPN</translation>
+        <translation>Повний доступ до сервера та VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="44"/>
@@ -6134,7 +6158,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="45"/>
         <source>If you share full access with other people, they can remove and add protocols and services to the server, which will cause the VPN to work incorrectly for all users. </source>
-        <translation>Якщо ви ділитеся повним доступом з іншими людьми, вони можуть видаляти та додавати протоколи та служби на сервер, що призведе до некоректної роботи VPN для всіх користувачів.</translation>
+        <translation>Якщо ви поділитеся повним доступом з іншими людьми, вони зможуть видаляти та додавати протоколи й сервіси на сервері, що призведе до некоректної роботи VPN для всіх користувачів. </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="60"/>
@@ -6168,35 +6192,35 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="199"/>
         <source>Logging was disabled after 14 days, log files were deleted</source>
-        <translation>Логування було вимкнене через 14 днів, файли журналів були видалені</translation>
+        <translation>Логування було вимкнено через 14 днів, файли логів видалено</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="203"/>
         <source>Settings restored from backup file</source>
-        <translation>Відновлення налаштувань із бекап файлу</translation>
+        <translation>Налаштування відновлено з резервної копії</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>Логування увімкнено. Зверніть увагу: через 14 днів воно автоматично вимкнеться, а всі файли логів буде видалено.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>Головна</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>Поділитись</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>Додати</translation>
     </message>
@@ -6469,7 +6493,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="106"/>
         <source>The config does not contain any containers and credentials for connecting to the server</source>
-        <translation>Конфігурація не містить контейнерів і облікових даних для підключення до серверу</translation>
+        <translation>Конфігурація не містить контейнерів і облікових даних для підключення до сервера</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="108"/>
@@ -6498,72 +6522,82 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Ця конфігурація вже була додана в застосунок</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>Не вдалося увійти в акаунт. Будь ласка, спробуйте ще раз</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>Увійдіть за допомогою електронної пошти, щоб користуватися безкоштовним сервісом</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="145"/>
         <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
         <translation>Ваш платіж очікує підтвердження в Google Play. Після завершення оплати підписку буде додано автоматично під час наступного запуску застосунку.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="145"/>
+        <location filename="../core/utils/errorStrings.cpp" line="147"/>
         <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
         <translation>Ваш платіж очікує підтвердження. Після схвалення підписку буде додано автоматично.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="147"/>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
         <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
         <translation>Ваш платіж очікує підтвердження. Будь ласка, завершіть оплату, а потім відновіть підписку.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
+        <location filename="../core/utils/errorStrings.cpp" line="154"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
-        <translation>Немає покупок для відновлення. Якщо у вас є активна підписка, переконайтеся, що ви увійшли в той самий обліковий запис Google, з якого здійснювали покупку.</translation>
+        <translation>Немає покупок для відновлення. Якщо у вас є активна підписка, переконайтеся, що ви увійшли в той самий акаунт Google, з якого здійснювали покупку.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="154"/>
+        <location filename="../core/utils/errorStrings.cpp" line="156"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
         <translation>Немає покупок для відновлення. Якщо у вас є активна підписка, переконайтеся, що ви увійшли з тим самим Apple ID, з якого здійснювали покупку.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="156"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
-        <translation>Немає покупок для відновлення. Якщо у вас є активна підписка, переконайтеся, що ви увійшли в той самий обліковий запис, з якого здійснювали покупку.</translation>
+        <translation>Немає покупок для відновлення. Якщо у вас є активна підписка, переконайтеся, що ви увійшли в той самий акаунт, з якого здійснювали покупку.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>Транзакцію скасовано користувачем</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>Помилка оплати</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>Внутрішня помилка Google Play, спробуйте пізніше</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>Оплата недоступна, спробуйте пізніше</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
+        <location filename="../core/utils/errorStrings.cpp" line="175"/>
         <source>You already own this subscription</source>
         <translation>У вас уже є ця підписка</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
         <source>The requested subscription is not available for purchase</source>
         <translation>Запитана підписка недоступна для купівлі</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>Під час операції сталася мережева помилка, перевірте підключення до інтернету</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
         <translation>Код помилки: %1. </translation>
     </message>
@@ -6595,7 +6629,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="102"/>
         <source>Can&apos;t connect: another VPN connection is active</source>
-        <translation>Не вдалося підключитися: активне інше VPN-з&apos;єднання</translation>
+        <translation>Не вдалося підключитися: активне інше VPN-підключення</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="103"/>
@@ -6636,8 +6670,8 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/errorStrings.cpp" line="115"/>
         <source>VPN Protocols is not installed.
  Please install VPN container at first</source>
-        <translation>VPN протоколи не встановлено.
- Будь-ласка, встановіть VPN контейнер</translation>
+        <translation>VPN-протоколи не встановлено.
+ Будь ласка, спочатку встановіть VPN-контейнер</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="118"/>
@@ -6734,37 +6768,37 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>Занадто багато запитів. Будь ласка, спробуйте пізніше</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>Помилка QFile: не вдалося відкрити файл</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
         <translation>Помилка QFile: сталася помилка під час читання з файлу</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>Помилка QFile: не вдалося отримати доступ до файлу</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
+        <location filename="../core/utils/errorStrings.cpp" line="166"/>
         <source>QFile error: An unspecified error occurred</source>
         <translation>Помилка QFile: сталася невизначена помилка</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
         <source>QFile error: A fatal error occurred</source>
         <translation>Помилка QFile: сталася критична помилка</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="166"/>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
         <source>QFile error: The operation was aborted</source>
         <translation>Помилка QFile: операцію було перервано</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
         <translation>Внутрішня помилка</translation>
     </message>
@@ -6786,7 +6820,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="187"/>
         <source>DNS Service</source>
-        <translation>DNS Сервіс</translation>
+        <translation>DNS-сервіс</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="78"/>
@@ -6797,7 +6831,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/containers/containerUtils.cpp" line="76"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="186"/>
         <source>Website in Tor network</source>
-        <translation>Веб-сайт в мережі Tor</translation>
+        <translation>Вебсайт у мережі Tor</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="77"/>
@@ -6805,19 +6839,19 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>AmneziaDNS</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -6825,7 +6859,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="89"/>
         <source>OpenVPN is the most popular VPN protocol, with flexible configuration options. It uses its own security protocol with SSL/TLS for key exchange.</source>
-        <translation>OpenVPN - популярний VPN-протокол, гнучний в налаштуваннях. Має власний протокол оснований на обміні ключами SSL/TLS.</translation>
+        <translation>OpenVPN — найпопулярніший VPN-протокол із гнучкими налаштуваннями. Використовує власний протокол безпеки з обміном ключами через SSL/TLS.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="92"/>
@@ -6836,7 +6870,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="118"/>
         <source>Telegram MTProto proxy server</source>
-        <translation>Telegram MTProto проксі сервер</translation>
+        <translation>Проксі-сервер Telegram MTProto</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="120"/>
@@ -6950,7 +6984,7 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="195"/>
         <source>Telegram MTProto proxy server. Allows Telegram clients to connect through your server using the MTProto protocol. Supports FakeTLS mode for bypassing DPI-based blocking.</source>
-        <translation>Telegram MTProto проксі сервер. Дозволяє клієнтам Telegram підключатися через ваш сервер за протоколом MTProto. Підтримує режим FakeTLS для обходу блокувань на основі DPI.</translation>
+        <translation>Проксі-сервер Telegram MTProto. Дозволяє клієнтам Telegram підключатися через ваш сервер за протоколом MTProto. Підтримує режим FakeTLS для обходу блокувань на основі DPI.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="200"/>
@@ -6965,7 +6999,7 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="340"/>
         <source>Automatic</source>
-        <translation>Автоматична</translation>
+        <translation>Автоматично</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="348"/>
@@ -6987,17 +7021,17 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="105"/>
         <source>XRay with REALITY masks VPN traffic as web traffic and protects against active probing. It is highly resistant to detection and offers high speed.</source>
-        <translation>XRay з REALITY маскує VPN-трафік під веб-трафік і захищає від активного зондування. Має високу стійкість до виявлення та забезпечує високу швидкість.</translation>
+        <translation>XRay з REALITY маскує VPN-трафік під вебтрафік і захищає від активного зондування. Має високу стійкість до виявлення та забезпечує високу швидкість.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="111"/>
         <source>Deploy a WordPress site on the Tor network in two clicks.</source>
-        <translation>Розгорніть сайт WordPress в мережі Tor в два кліка.</translation>
+        <translation>Розгорніть сайт WordPress у мережі Tor у два кліки.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="113"/>
         <source>Replace the current DNS server with your own. This will increase your privacy level.</source>
-        <translation>Замініть DNS-сервер на AmneziaDNS. Це підвищить вашу рівень захищеності в інтернеті.</translation>
+        <translation>Замініть поточний DNS-сервер на власний. Це підвищить ваш рівень приватності.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="189"/>
@@ -7009,22 +7043,22 @@ Features:
 
 For more detailed information, you can
  find it in the support section under &quot;Create SFTP file storage.&quot; </source>
-        <translation>Після встановлення Amnezia створить 
+        <translation>Після встановлення Amnezia створить
 
- файл-сховище на вашому сервері. Ви зможете отримати
- доступ до нього за допомогою FileZilla та інших SFTP-клієнтів, 
-а також змонтувати диск на вашому пристрої для безпосереднього доступу до нього.
+ файлове сховище на вашому сервері. Ви зможете отримати
+ доступ до нього за допомогою FileZilla та інших SFTP-клієнтів, а також змонтувати диск на вашому пристрої
+ для безпосереднього доступу до нього.
 
-Для більш детальної інформації зверніться
- до розділу підтримки під заголовком «Створення SFTP файл-сховища». </translation>
+Докладнішу інформацію
+ можна знайти в розділі підтримки під заголовком «Створення файлового сховища SFTP». </translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>Сервіс SFTP</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
@@ -7162,17 +7196,17 @@ For more detailed information, you can
         <translation>Не вдалося знайти розділювач : між іменем хоста та портом</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (версія 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (версія 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (версія 1.5)</translation>
     </message>
@@ -7229,7 +7263,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Components/SelectLanguageDrawer.qml" line="56"/>
         <source>Choose language</source>
-        <translation>Выберите язык</translation>
+        <translation>Виберіть мову</translation>
     </message>
 </context>
 <context>
@@ -7254,7 +7288,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
+        <source>Unable to change server while there is an active connection</source>
         <translation>Не можна змінити сервер при активному підключенні</translation>
     </message>
 </context>
@@ -7291,7 +7325,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/controllers/settingsUiController.cpp" line="159"/>
         <source>All settings have been reset to default values</source>
-        <translation>Всі налаштування були скинуті до значення &quot;По замовчуванню&quot;</translation>
+        <translation>Усі налаштування скинуто до значень за замовчуванням</translation>
     </message>
 </context>
 <context>
@@ -7351,72 +7385,79 @@ For more detailed information, you can
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
         <translation>Вашу підписку підвищено</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
         <translation>Ця підписка вже додана</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>%1 додано до застосунку</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
         <translation>Підписку успішно відновлено</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
         <translation>Покупку підтверджено. Підписку додано до застосунку</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
         <translation>%1 встановлено успішно.</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>Введіть цифри з зображення, щоб продовжити</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
         <translation>Ця адреса електронної пошти вже використовувалася для активації пробного періоду. Сподобався сервіс? Перейдіть на Premium</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>Вхід до %1 виконано успішно.</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
         <source>API config reloaded</source>
         <translation>Конфігурацію API перезавантажено</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>Успішно змінено країну підключення на %1</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
         <translation>Конфігурацію API видалено</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>Сервер &apos;%1&apos; був видалений</translation>
     </message>
@@ -7457,7 +7498,7 @@ For more detailed information, you can
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>Продовжуючи, ви погоджуєтеся з &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Умовами використання&lt;/a&gt; та &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Політикою конфіденційності&lt;/a&gt;</translation>
     </message>
@@ -7467,7 +7508,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Controls2/TextFieldType.qml" line="120"/>
         <source>The field can&apos;t be empty</source>
-        <translation>Поле не може бути пустим</translation>
+        <translation>Поле не може бути порожнім</translation>
     </message>
 </context>
 <context>
@@ -7532,53 +7573,10 @@ For more detailed information, you can
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>Невідомий</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>Відключено</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>Підготовка</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>Підключення...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>Підключено</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>Відключення...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>Перепідключення...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>Помилка</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього. Вам доведеться поділитися підключенням знову.</translation>
     </message>
     <message>
@@ -7588,7 +7586,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>Конфігурацію сервера буде оновлено. Усі користувачі, з якими ви поділилися підключенням, більше не зможуть підключитися до нього. Вам доведеться поділитися підключенням знову.</translation>
     </message>
     <message>
@@ -7602,22 +7600,22 @@ For more detailed information, you can
         <translation>Сервер зараз не буде змінено. Нові налаштування застосуються під час наступного підключення.</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>Порт має бути в діапазоні від 1 до 65535</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI: введіть коректну IP-адресу або доменне ім&apos;я</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
         <translation>Хост: введіть коректну IP-адресу або доменне ім&apos;я</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: вкажіть maxConcurrency або maxConnections, але не обидва</translation>
     </message>
@@ -7635,7 +7633,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/main2.qml" line="195"/>
         <source>Private key passphrase</source>
-        <translation>Пароль для особистого ключа</translation>
+        <translation>Пароль для приватного ключа</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="205"/>
@@ -7662,7 +7660,7 @@ Remove the server from the app to continue.</source>
     <message>
         <location filename="../ui/qml/main2.qml" line="282"/>
         <source>Cancel</source>
-        <translation>Відмінити</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="286"/>

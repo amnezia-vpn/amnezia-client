@@ -60,7 +60,7 @@ ListViewType {
 
         onClicked: {
             if (ConnectionController.isConnected) {
-                PageController.showNotificationMessage(qsTr("Unable change server while there is an active connection"))
+                PageController.showNotificationMessage(qsTr("Unable to change server while there is an active connection"))
                 return
             }
 

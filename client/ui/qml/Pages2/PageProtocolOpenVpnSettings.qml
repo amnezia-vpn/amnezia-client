@@ -165,16 +165,16 @@ PageType {
                             id: hashListView
 
                             model: ListModel {
-                                ListElement { name : qsTr("SHA512") }
-                                ListElement { name : qsTr("SHA384") }
-                                ListElement { name : qsTr("SHA256") }
-                                ListElement { name : qsTr("SHA3-512") }
-                                ListElement { name : qsTr("SHA3-384") }
-                                ListElement { name : qsTr("SHA3-256") }
-                                ListElement { name : qsTr("whirlpool") }
-                                ListElement { name : qsTr("BLAKE2b512") }
-                                ListElement { name : qsTr("BLAKE2s256") }
-                                ListElement { name : qsTr("SHA1") }
+                                ListElement { name : "SHA512" }
+                                ListElement { name : "SHA384" }
+                                ListElement { name : "SHA256" }
+                                ListElement { name : "SHA3-512" }
+                                ListElement { name : "SHA3-384" }
+                                ListElement { name : "SHA3-256" }
+                                ListElement { name : "whirlpool" }
+                                ListElement { name : "BLAKE2b512" }
+                                ListElement { name : "BLAKE2s256" }
+                                ListElement { name : "SHA1" }
                             }
 
                             function updateSelectedIndex() {
@@ -220,16 +220,16 @@ PageType {
                             id: cipherListView
 
                             model: ListModel {
-                                ListElement { name : qsTr("AES-256-GCM") }
-                                ListElement { name : qsTr("AES-192-GCM") }
-                                ListElement { name : qsTr("AES-128-GCM") }
-                                ListElement { name : qsTr("AES-256-CBC") }
-                                ListElement { name : qsTr("AES-192-CBC") }
-                                ListElement { name : qsTr("AES-128-CBC") }
-                                ListElement { name : qsTr("ChaCha20-Poly1305") }
-                                ListElement { name : qsTr("ARIA-256-CBC") }
-                                ListElement { name : qsTr("CAMELLIA-256-CBC") }
-                                ListElement { name : qsTr("none") }
+                                ListElement { name : "AES-256-GCM" }
+                                ListElement { name : "AES-192-GCM" }
+                                ListElement { name : "AES-128-GCM" }
+                                ListElement { name : "AES-256-CBC" }
+                                ListElement { name : "AES-192-CBC" }
+                                ListElement { name : "AES-128-CBC" }
+                                ListElement { name : "ChaCha20-Poly1305" }
+                                ListElement { name : "ARIA-256-CBC" }
+                                ListElement { name : "CAMELLIA-256-CBC" }
+                                ListElement { name : "none" }
                             }
 
                             function updateSelectedIndex() {
@@ -416,13 +416,13 @@ PageType {
 
         onClicked: function() {
             var headerText = qsTr("Save settings?")
-            var descriptionText = qsTr("All users with whom you shared a connection with will no longer be able to connect to it.")
+            var descriptionText = qsTr("All users with whom you shared a connection will no longer be able to connect to it.")
             var yesButtonText = qsTr("Continue")
             var noButtonText = qsTr("Cancel")
 
             var yesButtonFunction = function() {
                 if (ConnectionController.isConnected && ServersUiController.serverDefaultContainer(ServersUiController.defaultServerId) === ServersUiController.processedContainerIndex) {
-                    PageController.showNotificationMessage(qsTr("Unable change settings while there is an active connection"))
+                    PageController.showNotificationMessage(qsTr("Unable to change settings while there is an active connection"))
                     return
                 }
 

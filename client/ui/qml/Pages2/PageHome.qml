@@ -57,7 +57,7 @@ PageType {
 
     function openProtocolSelection() {
         if (ConnectionController.isConnectionInProgress) {
-            PageController.showNotificationMessage(qsTr("Unable change protocol while trying to make an active connection"))
+            PageController.showNotificationMessage(qsTr("Unable to change protocol while trying to make an active connection"))
             return
         }
         if (ConnectionController.isConnected) {

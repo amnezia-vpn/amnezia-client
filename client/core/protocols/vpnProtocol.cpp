@@ -147,14 +147,14 @@ QString VpnProtocol::routeGateway() const
 QString VpnProtocol::textConnectionState(Vpn::ConnectionState connectionState)
 {
     switch (connectionState) {
-    case Vpn::ConnectionState::Unknown: return tr("Unknown");
-    case Vpn::ConnectionState::Disconnected: return tr("Disconnected");
-    case Vpn::ConnectionState::Preparing: return tr("Preparing");
-    case Vpn::ConnectionState::Connecting: return tr("Connecting...");
-    case Vpn::ConnectionState::Connected: return tr("Connected");
-    case Vpn::ConnectionState::Disconnecting: return tr("Disconnecting...");
-    case Vpn::ConnectionState::Reconnecting: return tr("Reconnecting...");
-    case Vpn::ConnectionState::Error: return tr("Error");
+    case Vpn::ConnectionState::Unknown: return "Unknown";
+    case Vpn::ConnectionState::Disconnected: return "Disconnected";
+    case Vpn::ConnectionState::Preparing: return "Preparing";
+    case Vpn::ConnectionState::Connecting: return "Connecting...";
+    case Vpn::ConnectionState::Connected: return "Connected";
+    case Vpn::ConnectionState::Disconnecting: return "Disconnecting...";
+    case Vpn::ConnectionState::Reconnecting: return "Reconnecting...";
+    case Vpn::ConnectionState::Error: return "Error";
     default:;
     }
 
