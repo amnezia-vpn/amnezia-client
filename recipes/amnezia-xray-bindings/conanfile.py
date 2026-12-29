@@ -13,8 +13,9 @@ import shlex
 
 class AmneziaXrayBindings(ConanFile):
     name = "amnezia-xray-bindings"
-    version = "1.5.0"
+    version = "1.5.0-x261222"
     settings = "os", "arch", "compiler"
+    exports_sources = "src/*"
 
     _arch_map = {
         "x86_64": "amd64",
@@ -75,8 +76,7 @@ class AmneziaXrayBindings(ConanFile):
             )
 
     def source(self):
-        get(self, f"https://github.com/amnezia-vpn/amnezia-xray-bindings/archive/refs/tags/v{self.version}.zip",
-            sha256="60e4eeceb0ec0332f37cb5e4f653149dc9034c4eeb8bee9947f3126f098287ad", strip_root=True)
+        copy(self, "*", os.path.join(self.source_folder, "src"), self.source_folder)
 
     def generate(self):
         tc = AutotoolsToolchain(self)

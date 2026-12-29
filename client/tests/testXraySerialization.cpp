@@ -284,6 +284,86 @@ private slots:
 
         QCOMPARE(importResult.config, config);
     }
+
+    void flattenServerSettings_data()
+    {
+        QTest::addColumn<QJsonObject>("outbound");
+        QTest::addColumn<QJsonObject>("expectedSettings");
+
+        const QJsonObject vlessUser { { "id", "11111111-2222-4333-8444-555555555555" },
+                                      { "encryption", "none" },
+                                      { "flow", "xtls-rprx-vision" } };
+        QTest::newRow("vless vnext")
+                << QJsonObject { { "protocol", "vless" },
+                                 { "settings",
+                                   QJsonObject { { "vnext",
+                                                   QJsonArray { QJsonObject { { "address", "203.0.113.10" },
+                                                                              { "port", 443 },
+                                                                              { "users", QJsonArray { vlessUser } } } } } } } }
+                << QJsonObject { { "address", "203.0.113.10" },
+                                 { "port", 443 },
+                                 { "id", "11111111-2222-4333-8444-555555555555" },
+                                 { "encryption", "none" },
+                                 { "flow", "xtls-rprx-vision" } };
+        QTest::newRow("trojan servers")
+                << QJsonObject { { "protocol", "trojan" },
+                                 { "settings",
+                                   QJsonObject { { "servers",
+                                                   QJsonArray { QJsonObject { { "address", "203.0.113.10" },
+                                                                              { "port", 443 },
+                                                                              { "password", "secret" } } } } } } }
+                << QJsonObject { { "address", "203.0.113.10" }, { "port", 443 }, { "password", "secret" } };
+        QTest::newRow("socks servers with users")
+                << QJsonObject { { "protocol", "socks" },
+                                 { "settings",
+                                   QJsonObject { { "servers",
+                                                   QJsonArray { QJsonObject {
+                                                           { "address", "203.0.113.10" },
+                                                           { "port", 1080 },
+                                                           { "users", QJsonArray { QJsonObject { { "user", "u" },
+                                                                                                 { "pass", "p" } } } } } } } } } }
+                << QJsonObject { { "address", "203.0.113.10" }, { "port", 1080 }, { "user", "u" }, { "pass", "p" } };
+        QTest::newRow("already flat")
+                << QJsonObject { { "protocol", "vless" },
+                                 { "settings", QJsonObject { { "address", "203.0.113.10" }, { "port", 443 } } } }
+                << QJsonObject { { "address", "203.0.113.10" }, { "port", 443 } };
+        QTest::newRow("dns servers untouched")
+                << QJsonObject { { "protocol", "dns" },
+                                 { "settings", QJsonObject { { "servers", QJsonArray { "1.1.1.1" } } } } }
+                << QJsonObject { { "servers", QJsonArray { "1.1.1.1" } } };
+    }
+
+    void flattenServerSettings()
+    {
+        QFETCH(QJsonObject, outbound);
+        QFETCH(QJsonObject, expectedSettings);
+
+        QJsonObject config { { "outbounds", QJsonArray { outbound } } };
+        serialization::outbounds::FlattenServerSettings(config);
+
+        QCOMPARE(config.value("outbounds").toArray().at(0).toObject().value("settings").toObject(), expectedSettings);
+    }
+
+    void flattenServerSettingsText()
+    {
+        const QString config = QStringLiteral(
+                R"({"outbounds":[{"protocol":"vless","settings":{"vnext":[{"address":"203.0.113.10","port":443,"users":[{"id":"u"}]}]}}]})");
+        const QString flat = serialization::outbounds::FlattenServerSettings(config);
+
+        QCOMPARE(QJsonDocument::fromJson(flat.toUtf8()).object(),
+                 QJsonDocument::fromJson(
+                         R"({"outbounds":[{"protocol":"vless","settings":{"address":"203.0.113.10","port":443,"id":"u"}}]})")
+                         .object());
+        QCOMPARE(serialization::outbounds::FlattenServerSettings(QStringLiteral("not json")), QStringLiteral("not json"));
+    }
+
+    void flattenServerSettingsWithoutOutbounds()
+    {
+        QJsonObject config { { "log", QJsonObject { { "loglevel", "warning" } } } };
+        serialization::outbounds::FlattenServerSettings(config);
+
+        QVERIFY(!config.contains("outbounds"));
+    }
 };
 
 QTEST_MAIN(TestXraySerialization)

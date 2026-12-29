@@ -11,8 +11,12 @@ from pathlib import Path
 
 class AmneziaLibxray(ConanFile):
     name = "amnezia-libxray"
-    version = "1.0.3"
+    version = "1.0.3-x261222"
     settings = "os", "arch", "compiler"
+
+    @property
+    def _upstream_version(self):
+        return str(self.version).split("-")[0]
 
     def export_sources(self):
         export_conandata_patches(self)
@@ -32,7 +36,7 @@ class AmneziaLibxray(ConanFile):
             raise ConanInvalidConfiguration(f"{self.name} v{self.version} does not support {self.settings.os}")
 
     def source(self):
-        get(self, f"https://github.com/amnezia-vpn/amnezia-libxray/archive/refs/tags/v{self.version}.zip",
+        get(self, f"https://github.com/amnezia-vpn/amnezia-libxray/archive/refs/tags/v{self._upstream_version}.zip",
             sha256="3b1194c2a76e73913fdae49983c40a219c45a164ebdae72ef1297469348de730", strip_root=True
         )
 

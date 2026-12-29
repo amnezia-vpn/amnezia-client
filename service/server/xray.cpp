@@ -1,5 +1,6 @@
 #include "xray.h"
 #include "core/utils/networkUtilities.h"
+#include "core/utils/serialization/serialization.h"
 #ifdef Q_OS_MAC
 #include "router_mac.h"
 #endif
@@ -112,7 +113,7 @@ bool Xray::startXray(const QString &cfg)
 
     amnezia_xray_setloghandler(ctxLogHandler, this);
 
-    QByteArray bytes = cfg.toUtf8();
+    QByteArray bytes = amnezia::serialization::outbounds::FlattenServerSettings(cfg).toUtf8();
     if (auto err = amnezia_xray_configure(bytes.data()); err != nullptr) {
         qDebug() << "[xray] configuration failed: " << err;
         amnezia_xray_free(err);

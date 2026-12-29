@@ -47,6 +47,7 @@ PageType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
+                visible: XrayConfigModel.isThirdPartyConfig || checked
                 text: qsTr("None")
                 checked: XrayConfigModel.security === "none" || (XrayConfigModel.security === "reality" && !root.realityAllowed)
                 onClicked: XrayConfigModel.security = "none"
@@ -78,7 +79,8 @@ PageType {
                 Layout.topMargin: 12
                 visible: !root.realityAllowed
                 color: AmneziaStyle.color.textAccent
-                text: qsTr("REALITY is not supported with the mKCP transport. Use None or TLS.")
+                text: XrayConfigModel.isThirdPartyConfig ? qsTr("REALITY is not supported with the mKCP transport. Use None or TLS.")
+                                                         : qsTr("REALITY is not supported with the mKCP transport. Use TLS.")
             }
 
             ColumnLayout {

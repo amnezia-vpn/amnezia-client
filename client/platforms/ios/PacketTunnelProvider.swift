@@ -45,7 +45,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private let pathMonitor = NWPathMonitor()
     private var didReceiveInitialPathUpdate = false
     private var currentPath: Network.NWPath?
-    private var currentPathSignature: String?
+    private(set) var currentPathSignature: String?
     private var pendingOpenVPNReconnectWorkItem: DispatchWorkItem?
     private var pendingNetworkChangeWorkItem: DispatchWorkItem?
     private var isApplyingNetworkChange = false
@@ -101,6 +101,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 self.scheduleOpenVPNReconnect(reason: "NWPath changed")
                 return
             }
+
+            xrayLog(.info, message: "Network path changed: \(signature) interface=\(self.activeIfaceIdx)")
 
             if self.isApplyingNetworkChange || self.reasserting {
                 xrayLog(.debug, message: "Ignoring path change while xray restart is in progress")
@@ -281,6 +283,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
   
+    override func sleep(completionHandler: @escaping () -> Void) {
+        neLog(.info, message: "Device sleep")
+        completionHandler()
+    }
+
+    override func wake() {
+        neLog(.info, message: "Device wake")
+    }
+
     func handleStatusAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)? = nil) {
         guard let protoType else {
             completionHandler?(nil)

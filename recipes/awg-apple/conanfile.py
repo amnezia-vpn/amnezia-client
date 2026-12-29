@@ -1,7 +1,7 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.layout import basic_layout
-from conan.tools.files import get, copy, collect_libs
+from conan.tools.files import get, copy, collect_libs, apply_conandata_patches, export_conandata_patches
 from conan.tools.apple import is_apple_os
 from conan.tools.gnu import AutotoolsToolchain, Autotools
 
@@ -9,8 +9,15 @@ import os
 
 class AwgApple(ConanFile):
     name = "awg-apple"
-    version = "3.1.6"
+    version = "3.1.6-x261222"
     settings = "os", "arch", "compiler"
+
+    def export_sources(self):
+        export_conandata_patches(self)
+
+    @property
+    def _upstream_version(self):
+        return str(self.version).split("-")[0]
 
     @property
     def _goarch(self):
@@ -44,9 +51,10 @@ class AwgApple(ConanFile):
             )
 
     def source(self):
-        get(self, f"https://github.com/amnezia-vpn/amneziawg-apple/archive/refs/tags/v{self.version}.zip",
+        get(self, f"https://github.com/amnezia-vpn/amneziawg-apple/archive/refs/tags/v{self._upstream_version}.zip",
             sha256="5b9062f9aefa4bdab6f54e9f325edc9276db255d7c3144be1947ad4b9425d997", strip_root=True
         )
+        apply_conandata_patches(self)
 
     def generate(self):
         tc = AutotoolsToolchain(self)

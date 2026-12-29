@@ -70,8 +70,9 @@ namespace xraytest
                 for (const QString &flow : flows) {
                     const QString flowName = flow.isEmpty() ? QStringLiteral("noflow") : flow;
                     if (transport != QLatin1String("xhttp")) {
-                        cases.append({ QStringLiteral("%1/%2/%3").arg(transport, security, flowName),
-                                       baseConfig(transport, security, flow), true });
+                        const amnezia::XrayServerConfig srv = baseConfig(transport, security, flow);
+                        cases.append({ QStringLiteral("%1/%2/%3").arg(transport, security, flowName), srv,
+                                       amnezia::xrayEffective::security(srv) != QLatin1String("none") });
                         continue;
                     }
                     for (const QString &mode : modes) {
@@ -79,6 +80,7 @@ namespace xraytest
                             for (const bool obfs : { true, false }) {
                                 MatrixCase c;
                                 c.srv = baseConfig(transport, security, flow);
+                                c.allowedByUi = security != QLatin1String("none");
                                 c.srv.xhttp.mode = mode;
                                 c.srv.xhttp.uplinkDataPlacement = placement;
                                 c.srv.xhttp.xPadding.obfsMode = obfs;

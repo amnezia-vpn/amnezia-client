@@ -1,7 +1,7 @@
 from conan import ConanFile
 from conan.tools.layout import basic_layout
 from conan.tools.scm import Git
-from conan.tools.files import copy, collect_libs
+from conan.tools.files import copy, collect_libs, apply_conandata_patches, export_conandata_patches
 from conan.internal.model.pkg_type import PackageType
 from conan.tools.gnu import AutotoolsToolchain, Autotools
 from conan.tools.apple import is_apple_os
@@ -26,6 +26,9 @@ class HevSocks5Tunnel(ConanFile):
         "as_framework": False
     }
 
+    def export_sources(self):
+        export_conandata_patches(self)
+
     def config_options(self):
         if not is_apple_os(self):
             del self.options.as_framework
@@ -37,7 +40,7 @@ class HevSocks5Tunnel(ConanFile):
             self.options.shared = False
 
     def layout(self):
-        basic_layout(self, build_folder=".")
+        basic_layout(self, src_folder="src", build_folder="src")
 
     def source(self):
         git = Git(self)
@@ -52,6 +55,7 @@ class HevSocks5Tunnel(ConanFile):
         tc.generate()
 
     def build(self):
+        apply_conandata_patches(self)
         autotools = Autotools(self)
         autotools.make("shared" if self.options.shared else "static")
 

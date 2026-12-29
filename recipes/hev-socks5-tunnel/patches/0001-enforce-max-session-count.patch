@@ -1,0 +1,75 @@
+Subject: [PATCH] fix: keep the number of sessions within max-session-count
+
+When several sessions were opened at once, every new one terminated the same
+oldest session, which was still closing, and the limit was exceeded.
+
+Idle UDP sessions are terminated before TCP ones, so that a burst of DNS
+requests does not drop connections that are still loading.
+
+--- a/src/hev-socks5-tunnel.c
++++ b/src/hev-socks5-tunnel.c
+@@ -111,21 +111,60 @@
+ }
+ 
+ static void
++terminate_oldest_sessions (int count, int udp_only)
++{
++    HevListNode *node;
++
++    for (node = hev_list_first (&session_set); node && count > 0;
++         node = hev_list_node_next (node)) {
++        HevSocks5SessionData *sd;
++
++        sd = container_of (node, HevSocks5SessionData, node);
++        if (!hev_socks5_get_timeout (HEV_SOCKS5 (sd->self)))
++            continue;
++        if (udp_only && HEV_SOCKS5 (sd->self)->type == HEV_SOCKS5_TYPE_TCP)
++            continue;
++
++        hev_socks5_session_terminate (sd->self);
++        count--;
++    }
++}
++
++static void
+ hev_socks5_tunnel_insert_session (HevListNode *node)
+ {
+     HevSocks5SessionData *sd;
+     int max_session_count;
++    int udp_count = 0;
++    int udp_excess;
++    int excess;
+ 
+     hev_list_add_tail (&session_set, node);
+     session_count++;
+ 
+     max_session_count = hev_config_get_misc_max_session_count ();
+-    if (!max_session_count || session_count < max_session_count)
++    if (!max_session_count || session_count <= max_session_count)
+         return;
+ 
+-    node = hev_list_first (&session_set);
+-    sd = container_of (node, HevSocks5SessionData, node);
+-    hev_socks5_session_terminate (sd->self);
++    excess = session_count - max_session_count;
++    for (node = hev_list_first (&session_set); node;
++         node = hev_list_node_next (node)) {
++        sd = container_of (node, HevSocks5SessionData, node);
++        if (!hev_socks5_get_timeout (HEV_SOCKS5 (sd->self)))
++            excess--;
++        else if (HEV_SOCKS5 (sd->self)->type != HEV_SOCKS5_TYPE_TCP)
++            udp_count++;
++    }
++
++    udp_excess = udp_count - max_session_count / 3;
++    if (udp_excess > excess)
++        udp_excess = excess;
++    if (udp_excess > 0) {
++        terminate_oldest_sessions (udp_excess, 1);
++        excess -= udp_excess;
++    }
++
++    terminate_oldest_sessions (excess, 0);
+ }
+ 
+ static void
