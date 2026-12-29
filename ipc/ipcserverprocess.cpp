@@ -1,6 +1,7 @@
 #include "ipcserverprocess.h"
 #include "ipc.h"
 #include <QProcess>
+#include <QRegularExpression>
 
 #ifndef Q_OS_IOS
 
@@ -35,7 +36,9 @@ void IpcServerProcess::start()
 
     Utils::killProcessByName(m_process->program());
     m_process->start();
-    qDebug() << "IpcServerProcess started, " << m_process->program() << m_process->arguments();
+    QStringList loggedArguments = m_process->arguments();
+    loggedArguments.replaceInStrings(QRegularExpression("://[^/@\\s]+@"), "://***@");
+    qDebug() << "IpcServerProcess started, " << m_process->program() << loggedArguments;
 
     m_process->waitForStarted();
 }

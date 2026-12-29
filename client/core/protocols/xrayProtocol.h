@@ -24,6 +24,7 @@ public:
 private:
     ErrorCode setupRouting();
     ErrorCode startTun2Socks();
+    ErrorCode tun2socksExitError() const;
 
     QJsonObject m_xrayConfig;
     amnezia::RouteMode m_routeMode;
@@ -35,6 +36,7 @@ private:
     int m_socksPort = 10808;
 
     QSharedPointer<IpcProcessInterfaceReplica> m_tun2socksProcess;
+    QString m_tun2socksStartupOutput;
     int m_tun2socksRetryCount = 0;
     static constexpr int maxTun2SocksRetries = 5;
     static constexpr int tun2socksRetryDelayMs = 400;

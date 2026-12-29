@@ -76,6 +76,8 @@ namespace amnezia
         OpenVpnUnknownError = 701,
         OpenVpnTapAdapterError = 702,
         AddressPoolError = 703,
+        NetworkAdapterInstallBlocked = 704,
+        NetworkSetupServiceDisabled = 705,
 
         // 3rd party utils errors
         OpenSslFailed = 800,
