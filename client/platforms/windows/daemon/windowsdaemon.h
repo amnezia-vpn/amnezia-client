@@ -32,7 +32,8 @@ class WindowsDaemon final : public Daemon {
   DnsUtils* dnsutils() override { return m_dnsutils; }
 
  private:
-  void monitorBackendFailure();
+     bool ensureSplitTunnelManager();
+     void monitorBackendFailure();
 
  private:
   enum State {
