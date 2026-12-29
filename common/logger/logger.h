@@ -18,6 +18,7 @@ public:
 
     static bool init(bool isServiceLogger);
     static void deInit();
+    static void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
     static bool setServiceLogsEnabled(bool enabled);
 
@@ -101,8 +102,6 @@ private:
     static QTextStream m_textStream;
     static QString m_logFileName;
     static QString m_serviceLogFileName;
-
-    friend void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
     // compat with Mozilla logger
     QString m_className;

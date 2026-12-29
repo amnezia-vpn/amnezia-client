@@ -44,6 +44,9 @@ int runApplication(int argc, char** argv)
 
 int main(int argc, char **argv)
 {
+#ifdef Q_OS_LINUX
+    qInstallMessageHandler(Logger::messageHandler);
+#endif
     Utils::initializePath(Logger::systemLogDir());
 
     if (argc >= 2) {
