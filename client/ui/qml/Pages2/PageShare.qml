@@ -6,6 +6,7 @@ import QtQuick.Dialogs
 import SortFilterProxyModel 0.2
 
 import PageEnum 1.0
+import ErrorCode 1.0
 import ContainerProps 1.0
 import Style 1.0
 
@@ -84,7 +85,11 @@ PageType {
             }
 
             PageController.showBusyIndicator(false)
-            
+
+            if (ExportController.config === "") {
+                return
+            }
+
             var headerText = qsTr("Connection to ") + serverSelector.text
             var configContentHeaderText = qsTr("File with connection settings to ") + serverSelector.text
             PageController.goToShareConnectionPage(headerText, configContentHeaderText, configCaption, configExtension, configFileName)
@@ -92,6 +97,12 @@ PageType {
 
         function onExportErrorOccurred(error) {
             PageController.showBusyIndicator(false)
+
+            if (error === ErrorCode.ServerContainerMissingError) {
+                PageController.showErrorMessage(qsTr("%1 was not found on the server. Remove it and install it again in the server settings").arg(containerSelector.text))
+                return
+            }
+
             PageController.showErrorMessage(error)
         }
     }
