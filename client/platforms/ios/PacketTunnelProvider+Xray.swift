@@ -20,6 +20,15 @@ extension Constants {
             fatalError("Unable to retrieve caches directory.")
         }
     }()
+
+    static let xrayConnectTimeoutSeconds = 5
+    static let xrayUdpSessionsPerConnection = 128
+    static let hevUdpIdleTimeoutMilliseconds = 20000
+    #if os(iOS)
+    static let hevMaxSessionCount = 120
+    #else
+    static let hevMaxSessionCount = 0
+    #endif
 }
 
 extension PacketTunnelProvider {
@@ -149,6 +158,9 @@ extension PacketTunnelProvider {
             ? NEDNSSettings(servers: dnsArray)
             : NEDNSSettings(servers: ["1.1.1.1"])
             applyXraySplitTunnel(xrayConfig, settings: settings)
+            xrayLog(.info, message: "Tunnel settings: mtu=9000 dns=\(settings.dnsSettings?.servers ?? []) "
+                + "splitTunnelType=\(xrayConfig.splitTunnelType ?? 0) splitTunnelSites=\(xrayConfig.splitTunnelSites?.count ?? 0)")
+            xrayLog(.info, message: "Network path: \(currentPathSignature ?? "unknown") interface=\(activeIfaceIdx)")
 
             let xrayConfigData = xrayConfig.config.data(using: .utf8)
 
@@ -173,12 +185,28 @@ extension PacketTunnelProvider {
             // Extract existing SOCKS5 credentials or generate new ones per session.
             let socksCredentials = ensureInboundAuth(jsonDict: &jsonDict, port: port, address: address)
 
+            limitConnectTimeout(in: &jsonDict)
+            shareUdpConnections(in: &jsonDict)
+
+            let diagnosticsPort = try Log.isLoggingEnabled ? acquireFreeLocalPort() : nil
+            if let diagnosticsPort {
+                XrayDiagnostics.shared.logOutbounds(of: jsonDict)
+                XrayDiagnostics.shared.addTo(xrayConfig: &jsonDict, metricsPort: diagnosticsPort)
+            }
+
             let updatedData = try JSONSerialization.data(withJSONObject: jsonDict, options: [])
+            xrayLog(.info, message: "Applying tunnel settings: configBytes=\(updatedData.count) socksPort=\(port)")
 
             setTunnelNetworkSettings(settings) { [weak self] error in
                 if let error {
+                    xrayLog(.error, message: "Can't apply tunnel settings: \(error)")
                     completionHandler(error)
                     return
+                }
+
+                xrayLog(.info, message: "Tunnel settings applied")
+                if let diagnosticsPort {
+                    XrayDiagnostics.shared.start(socksPort: port, metricsPort: diagnosticsPort)
                 }
 
                 self?.updateActiveInterfaceIndexForCurrentPath()
@@ -200,22 +228,32 @@ extension PacketTunnelProvider {
                 }
             }
         } catch {
+            xrayLog(.error, message: "Can't prepare xray configuration: \(error)")
             completionHandler(error)
             return
         }
     }
 
     func stopXray(completionHandler: @escaping () -> Void) {
+        XrayDiagnostics.shared.stop()
         Socks5Tunnel.quit()
-        LibXrayStopXray()
+        let stopError = takeString(LibXrayStopXray())
+        xrayLog(.info, message: stopError.isEmpty ? "Xray stopped" : "Xray stopped with error: \(stopError)")
         hevSocksTunnelGroup.notify(queue: .main, execute: completionHandler)
     }
 
     func sockCallback(fd: uintptr_t) {
-        if activeIfaceIdx != 0 {
-            withUnsafePointer(to: activeIfaceIdx) { ptr in
-                setsockopt(Int32(fd), IPPROTO_IP, IP_BOUND_IF, ptr, socklen_t(MemoryLayout<UInt32>.size))
-                setsockopt(Int32(fd), IPPROTO_IPV6, IPV6_BOUND_IF, ptr, socklen_t(MemoryLayout<UInt32>.size))
+        guard activeIfaceIdx != 0 else {
+            xrayLog(.error, message: "Socket is not bound: no active interface")
+            return
+        }
+
+        withUnsafePointer(to: activeIfaceIdx) { ptr in
+            let length = socklen_t(MemoryLayout<UInt32>.size)
+            let ipv4Result = setsockopt(Int32(fd), IPPROTO_IP, IP_BOUND_IF, ptr, length)
+            let ipv6Result = setsockopt(Int32(fd), IPPROTO_IPV6, IPV6_BOUND_IF, ptr, length)
+            if ipv4Result != 0 && ipv6Result != 0 {
+                xrayLog(.error, message: "Can't bind socket to interface \(activeIfaceIdx): \(String(cString: strerror(errno)))")
             }
         }
     }
@@ -276,6 +314,50 @@ extension PacketTunnelProvider {
         return SocksCredentials(username: String(user), password: pass)
     }
 
+    private func limitConnectTimeout(in jsonDict: inout [String: Any]) {
+        guard let outbounds = jsonDict["outbounds"] as? [[String: Any]] else { return }
+
+        jsonDict["outbounds"] = outbounds.map { outbound -> [String: Any] in
+            guard var streamSettings = outbound["streamSettings"] as? [String: Any] else { return outbound }
+
+            var sockopt = streamSettings["sockopt"] as? [String: Any] ?? [:]
+            var customSockopt = sockopt["customSockopt"] as? [[String: Any]] ?? []
+            customSockopt.append([
+                "network": "tcp",
+                "level": String(IPPROTO_TCP),
+                "opt": String(TCP_CONNECTIONTIMEOUT),
+                "type": "int",
+                "value": String(Constants.xrayConnectTimeoutSeconds)
+            ])
+            sockopt["customSockopt"] = customSockopt
+            streamSettings["sockopt"] = sockopt
+
+            var limitedOutbound = outbound
+            limitedOutbound["streamSettings"] = streamSettings
+            return limitedOutbound
+        }
+    }
+
+    private func shareUdpConnections(in jsonDict: inout [String: Any]) {
+        guard let outbounds = jsonDict["outbounds"] as? [[String: Any]] else { return }
+
+        jsonDict["outbounds"] = outbounds.map { outbound -> [String: Any] in
+            guard outbound["protocol"] as? String == "vless",
+                  var settings = outbound["settings"] as? [String: Any],
+                  let flow = settings["flow"] as? String, flow.hasPrefix("xtls-rprx-vision"),
+                  settings["multiplex"] == nil else { return outbound }
+
+            settings["multiplex"] = [
+                "xudpMaxInnerConns": Constants.xrayUdpSessionsPerConnection,
+                "xudpProxyUDP443": "skip"
+            ] as [String: Any]
+
+            var sharedOutbound = outbound
+            sharedOutbound["settings"] = settings
+            return sharedOutbound
+        }
+    }
+
     private func setupAndStartXray(configData: Data,
                                    completionHandler: @escaping (Error?) -> Void) {
         let path = Constants.cachesDirectory.appendingPathComponent("config.json", isDirectory: false).path
@@ -297,13 +379,14 @@ extension PacketTunnelProvider {
         LibXraySetSockCallback(cb, ctx)
 
         xrayLog(.info, message: "Xray version: \(takeString(LibXrayXrayVersion()))")
+        let startTime = Date()
         let runError = takeString(LibXrayRunXray(nil,
                                                  path,
                                                  Int64.max))
 
         completionHandler(nil)
         if runError.isEmpty {
-            xrayLog(.info, message: "Xray started")
+            xrayLog(.info, message: "Xray started in \(Int(Date().timeIntervalSince(startTime) * 1000))ms")
         } else {
             let safeError = runError.replacingOccurrences(of: #"((?:invalid|too long) [^:>]+: ).*"#,
                                                           with: "$1<hidden>",
@@ -349,8 +432,10 @@ extension PacketTunnelProvider {
           udp-copy-buffer-nums: 2
           connect-timeout: 5000
           read-write-timeout: 60000
+          udp-read-write-timeout: \(Constants.hevUdpIdleTimeoutMilliseconds)
+          max-session-count: \(Constants.hevMaxSessionCount)
           log-file: '\(hevSocksLogFile())'
-          log-level: warn
+          log-level: \(Log.isLoggingEnabled ? "info" : "warn")
           limit-nofile: 65535
         """
 
@@ -366,7 +451,7 @@ extension PacketTunnelProvider {
             xrayLog(.info, message: "Hev socks started")
             completionHandler(nil)
             let result = Socks5Tunnel.run(withConfig: configurationFilePath)
-            xrayLog(.info, message: "Hev socks stopped: \(result)")
+            xrayLog(result == 0 ? .info : .error, message: "Hev socks stopped: \(result)")
             hevSocksTunnelGroup.leave()
         }
     }

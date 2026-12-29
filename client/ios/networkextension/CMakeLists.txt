@@ -101,6 +101,7 @@ target_sources(${CLIENT_IOS_NE_TARGET_NAME} PRIVATE
     ${CLIENT_ROOT_DIR}/platforms/ios/PacketTunnelProvider+Xray.swift
     ${CLIENT_ROOT_DIR}/platforms/ios/WGConfig.swift
     ${CLIENT_ROOT_DIR}/platforms/ios/XrayConfig.swift
+    ${CLIENT_ROOT_DIR}/platforms/ios/XrayDiagnostics.swift
     ${CLIENT_ROOT_DIR}/platforms/ios/iosglue.mm
 )
 
