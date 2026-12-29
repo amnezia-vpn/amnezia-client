@@ -23,7 +23,8 @@ namespace
     {
         const char *id;
         const char *name;
-        const char *description;
+        const char *hint;
+        const char *summary;
         const char *transport;
         const char *security;
         const char *flow;
@@ -32,21 +33,18 @@ namespace
     };
 
     constexpr BuiltinDefinition builtinDefinitions[] = {
-        { amnezia::xrayPresets::defaultPresetId, QT_TRANSLATE_NOOP("XrayPresets", "REALITY · RAW · Vision"),
-          QT_TRANSLATE_NOOP("XrayPresets", "Fastest. Looks like traffic to a regular website"), px::transportRaw,
+        { amnezia::xrayPresets::defaultPresetId, QT_TRANSLATE_NOOP("XrayPresets", "Standard"),
+          QT_TRANSLATE_NOOP("XrayPresets", "No domain of your own"), "REALITY · RAW · Vision", px::transportRaw,
           px::securityReality, px::defaultFlow, false, true },
-        { "reality-xhttp", QT_TRANSLATE_NOOP("XrayPresets", "REALITY · XHTTP"),
-          QT_TRANSLATE_NOOP("XrayPresets", "Looks like regular HTTP traffic, works behind a CDN"), px::transportXhttp,
+        { "tls-raw-vision", QT_TRANSLATE_NOOP("XrayPresets", "Own domain"),
+          QT_TRANSLATE_NOOP("XrayPresets", "You have your own domain"), "TLS · RAW · Vision", px::transportRaw,
+          px::securityTls, px::defaultFlow, false, false },
+        { "reality-xhttp", QT_TRANSLATE_NOOP("XrayPresets", "Backup"),
+          QT_TRANSLATE_NOOP("XrayPresets", "If Standard does not work"), "REALITY · XHTTP", px::transportXhttp,
           px::securityReality, "", false, false },
-        { "tls-raw-vision", QT_TRANSLATE_NOOP("XrayPresets", "TLS · RAW · Vision"),
-          QT_TRANSLATE_NOOP("XrayPresets", "Needs your own domain and certificate"), px::transportRaw, px::securityTls,
-          px::defaultFlow, false, false },
-        { "tls-xhttp-padding", QT_TRANSLATE_NOOP("XrayPresets", "TLS · XHTTP with padding"),
-          QT_TRANSLATE_NOOP("XrayPresets", "XHTTP with padding in cookies"), px::transportXhttp, px::securityTls, "",
-          true, false },
-        { "tls-mkcp", QT_TRANSLATE_NOOP("XrayPresets", "TLS · mKCP"),
-          QT_TRANSLATE_NOOP("XrayPresets", "UDP transport for networks with packet loss"), px::transportMkcp,
-          px::securityTls, "", false, false },
+        { "tls-xhttp-padding", QT_TRANSLATE_NOOP("XrayPresets", "Own domain, backup"),
+          QT_TRANSLATE_NOOP("XrayPresets", "If Own domain does not work"), "TLS · XHTTP", px::transportXhttp,
+          px::securityTls, "", true, false },
     };
 
     QString translate(const char *text)
@@ -54,15 +52,22 @@ namespace
         return QCoreApplication::translate("XrayPresets", text);
     }
 
-    QString builtinInbound(const BuiltinDefinition &definition, const QString &site, const QString &port)
+    bool usesTls(const BuiltinDefinition &definition)
     {
+        return QLatin1String(definition.security) == QLatin1String(px::securityTls);
+    }
+
+    QString builtinInbound(const BuiltinDefinition &definition, const QString &site, const QString &domain,
+                           const QString &port)
+    {
+        const QString serverName = usesTls(definition) ? domain : site;
         amnezia::XrayServerConfig srv;
         srv.port = port.isEmpty() ? QString::fromLatin1(px::defaultPort) : port;
         srv.transport = QString::fromLatin1(definition.transport);
         srv.security = QString::fromLatin1(definition.security);
         srv.flow = QString::fromLatin1(definition.flow);
-        srv.site = site;
-        srv.sni = site;
+        srv.site = serverName;
+        srv.sni = serverName;
         srv.alpn = QString::fromLatin1(px::defaultAlpn);
         srv.fingerprint = QString::fromLatin1(px::defaultFingerprint);
         srv.xhttp.xPadding.obfsMode = definition.padding;
@@ -74,27 +79,29 @@ namespace
 namespace amnezia::xrayPresets
 {
 
-    QList<XrayPreset> builtins(const QString &site, const QString &port)
+    QList<XrayPreset> builtins(const QString &site, const QString &domain, const QString &port)
     {
         QList<XrayPreset> result;
         for (const BuiltinDefinition &definition : builtinDefinitions) {
             XrayPreset preset;
             preset.id = QString::fromLatin1(definition.id);
             preset.name = translate(definition.name);
-            preset.description = translate(definition.description);
-            preset.inbound = builtinInbound(definition, site, port);
+            preset.summary = QString::fromUtf8(definition.summary);
+            preset.description = translate(definition.hint) + QStringLiteral(" · ") + preset.summary;
+            preset.inbound = builtinInbound(definition, site, domain, port);
             preset.builtin = true;
             preset.recommended = definition.recommended;
+            preset.usesOwnDomain = usesTls(definition);
             result.append(preset);
         }
         logger.info() << "builtins: generated" << QString::number(result.size()) << "for site" << site << "port" << port;
         return result;
     }
 
-    QString matchBuiltin(const QString &inbound, const QString &site, const QString &port)
+    QString matchBuiltin(const QString &inbound, const QString &site, const QString &domain, const QString &port)
     {
         const QString target = xrayInbound::normalized(inbound);
-        for (const XrayPreset &preset : builtins(site, port)) {
+        for (const XrayPreset &preset : builtins(site, domain, port)) {
             if (xrayInbound::normalized(preset.inbound) == target) {
                 logger.info() << "matchBuiltin: matched" << preset.id;
                 return preset.id;

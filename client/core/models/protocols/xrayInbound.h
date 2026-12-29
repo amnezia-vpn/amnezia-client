@@ -26,11 +26,16 @@ namespace amnezia
         QString normalized(const QString &templateText);
 
         QJsonObject toTemplate(const QJsonObject &inbound);
+        int vlessInboundIndex(const QJsonArray &inbounds);
         QJsonObject inboundFromServerJson(const QJsonObject &serverJson);
-        QJsonObject toServerJson(const QJsonObject &inboundTemplate, const Secrets &secrets);
+        QJsonObject withInbound(const QJsonObject &serverJson, const QJsonObject &inbound);
+        QJsonObject toServerJson(const QJsonObject &currentServerJson, const QJsonObject &inboundTemplate,
+                                 const Secrets &secrets);
 
         QString templateFlow(const QJsonObject &inboundTemplate);
         int templatePort(const QJsonObject &inboundTemplate);
+        QString templateServerName(const QJsonObject &inboundTemplate);
+        QString withServer(const QString &templateText, const QString &serverName, const QString &port);
 
         QString templateFromServerConfig(const XrayServerConfig &serverConfig);
         bool applyTemplate(const QString &templateText, XrayServerConfig &serverConfig);

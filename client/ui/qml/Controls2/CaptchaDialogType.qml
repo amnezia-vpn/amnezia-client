@@ -18,19 +18,7 @@ Popup {
     signal captchaSolved(string captchaId, string solution)
     signal refreshCaptchaRequested()
 
-    readonly property int keyboardHeight: {
-        if (PageController.imeHeight > 0) {
-            return PageController.imeHeight
-        }
-        if (Qt.platform.os === "ios" && Qt.inputMethod.visible) {
-            const r = Qt.inputMethod.keyboardRectangle
-            if (r.height <= 0) {
-                return 0
-            }
-            return Math.max(0, Math.round(parent.height - r.y))
-        }
-        return 0
-    }
+    readonly property int keyboardHeight: GC.keyboardHeight(parent ? parent.height : 0)
 
     parent: Overlay.overlay
 

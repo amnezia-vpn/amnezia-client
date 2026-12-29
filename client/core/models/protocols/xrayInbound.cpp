@@ -43,6 +43,26 @@ namespace
         return result;
     }
 
+    QJsonObject withRealitySite(QJsonObject reality, const QString &previousSite, const QString &site)
+    {
+        for (const char *key : { px::dest, px::target }) {
+            if (reality.contains(key)) {
+                const QString port = reality.value(key).toString().section(QLatin1Char(':'), 1);
+                reality[key] = site + QLatin1Char(':') + (port.isEmpty() ? QStringLiteral("443") : port);
+            }
+        }
+
+        QJsonArray serverNames;
+        bool replaced = false;
+        for (const QJsonValue &name : reality.value(px::serverNames).toArray()) {
+            const bool matches = name.toString() == previousSite;
+            serverNames.append(matches ? QJsonValue(site) : name);
+            replaced = replaced || matches;
+        }
+        reality[px::serverNames] = replaced ? serverNames : QJsonArray { site };
+        return reality;
+    }
+
     QJsonArray certificatesToTemplate(const QJsonArray &certificates)
     {
         QJsonArray result;
@@ -127,20 +147,46 @@ namespace amnezia::xrayInbound
         return result;
     }
 
+    int vlessInboundIndex(const QJsonArray &inbounds)
+    {
+        for (int i = 0; i < inbounds.size(); ++i) {
+            if (inbounds[i].toObject().value(px::protocol).toString() == QLatin1String(px::protocolVless)) {
+                return i;
+            }
+        }
+        logger.warning() << "vlessInboundIndex: no VLESS inbound among" << QString::number(inbounds.size());
+        return -1;
+    }
+
     QJsonObject inboundFromServerJson(const QJsonObject &serverJson)
     {
         const QJsonArray inbounds = serverJson.value(px::inbounds).toArray();
-        for (const QJsonValue &value : inbounds) {
-            const QJsonObject inbound = value.toObject();
-            if (inbound.value(px::protocol).toString() == QLatin1String(px::protocolVless)) {
-                return inbound;
-            }
-        }
-        logger.warning() << "inboundFromServerJson: no VLESS inbound among" << QString::number(inbounds.size());
-        return {};
+        const int index = vlessInboundIndex(inbounds);
+        return index < 0 ? QJsonObject() : inbounds[index].toObject();
     }
 
-    QJsonObject toServerJson(const QJsonObject &inboundTemplate, const Secrets &secrets)
+    QJsonObject withInbound(const QJsonObject &serverJson, const QJsonObject &inbound)
+    {
+        QJsonObject result = serverJson;
+
+        QJsonArray inbounds = serverJson.value(px::inbounds).toArray();
+        const int index = vlessInboundIndex(inbounds);
+        if (index < 0) {
+            inbounds.append(inbound);
+        } else {
+            inbounds[index] = inbound;
+        }
+        result[px::inbounds] = inbounds;
+
+        if (!result.contains(px::logBlock)) {
+            result[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
+        }
+        result[px::outbounds] = XrayServerConfig::withAmneziaDnsAllowed(serverJson.value(px::outbounds).toArray());
+        return result;
+    }
+
+    QJsonObject toServerJson(const QJsonObject &currentServerJson, const QJsonObject &inboundTemplate,
+                             const Secrets &secrets)
     {
         QJsonObject inbound = inboundTemplate;
 
@@ -156,26 +202,26 @@ namespace amnezia::xrayInbound
             if (isAuto(reality.value(px::privateKey))) {
                 reality[px::privateKey] = secrets.realityPrivateKey;
             }
-            reality[px::shortIds] = replaceAutoShortIds(reality.value(px::shortIds).toArray(), secrets.realityShortId);
+            if (reality.contains(px::shortIds)) {
+                reality[px::shortIds] =
+                        replaceAutoShortIds(reality.value(px::shortIds).toArray(), secrets.realityShortId);
+            }
             stream[px::realitySettings] = reality;
         }
         if (stream.contains(px::tlsSettings)) {
             QJsonObject tls = stream.value(px::tlsSettings).toObject();
-            tls[px::certificates] = replaceAutoCertificates(tls.value(px::certificates).toArray());
+            if (tls.contains(px::certificates)) {
+                tls[px::certificates] = replaceAutoCertificates(tls.value(px::certificates).toArray());
+            }
             stream[px::tlsSettings] = tls;
         }
         inbound[px::streamSettings] = stream;
-
-        QJsonObject serverJson;
-        serverJson[px::logBlock] = QJsonObject { { px::logLevel, px::logLevelError } };
-        serverJson[px::inbounds] = QJsonArray { inbound };
-        serverJson[px::outbounds] = QJsonArray { QJsonObject { { px::protocol, px::protocolFreedom } } };
 
         logger.info() << "toServerJson: clients" << QString::number(settings.value(px::clients).toArray().size())
                       << "flow" << flow << "network" << stream.value(px::network).toString() << "security"
                       << stream.value(px::security).toString() << "port"
                       << QString::number(templatePort(inboundTemplate));
-        return serverJson;
+        return withInbound(currentServerJson, inbound);
     }
 
     QString templateFlow(const QJsonObject &inboundTemplate)
@@ -187,6 +233,41 @@ namespace amnezia::xrayInbound
     int templatePort(const QJsonObject &inboundTemplate)
     {
         return inboundTemplate.value(px::port).toInt();
+    }
+
+    QString templateServerName(const QJsonObject &inboundTemplate)
+    {
+        const QJsonObject stream = inboundTemplate.value(px::streamSettings).toObject();
+        if (stream.value(px::security).toString() == QLatin1String(px::securityTls)) {
+            return stream.value(px::tlsSettings).toObject().value(px::serverName).toString();
+        }
+        const QJsonObject reality = stream.value(px::realitySettings).toObject();
+        const char *destKey = reality.contains(px::dest) ? px::dest : px::target;
+        return reality.value(destKey).toString().section(QLatin1Char(':'), 0, 0);
+    }
+
+    QString withServer(const QString &templateText, const QString &serverName, const QString &port)
+    {
+        QJsonObject inbound = parse(templateText);
+        if (inbound.isEmpty()) {
+            return templateText;
+        }
+        inbound[px::port] = port.toInt();
+
+        const QString previousName = templateServerName(inbound);
+        if (serverName != previousName) {
+            QJsonObject stream = inbound.value(px::streamSettings).toObject();
+            if (stream.value(px::security).toString() == QLatin1String(px::securityTls)) {
+                QJsonObject tls = stream.value(px::tlsSettings).toObject();
+                tls[px::serverName] = serverName;
+                stream[px::tlsSettings] = tls;
+            } else if (stream.value(px::security).toString() == QLatin1String(px::securityReality)) {
+                stream[px::realitySettings] =
+                        withRealitySite(stream.value(px::realitySettings).toObject(), previousName, serverName);
+            }
+            inbound[px::streamSettings] = stream;
+        }
+        return format(inbound);
     }
 
     QString templateFromServerConfig(const XrayServerConfig &serverConfig)
@@ -230,6 +311,7 @@ namespace amnezia::xrayInbound
         derived.settingsVersion = protocols::xray::settingsVersionCurrent;
         derived.fingerprint = serverConfig.fingerprint;
         derived.presetId = serverConfig.presetId;
+        derived.domain = serverConfig.domain;
 
         const XrayServerJsonStatus status = XrayServerConfig::fromServerInboundJson(
                 QJsonObject { { px::inbounds, QJsonArray { parseable } } }, derived);

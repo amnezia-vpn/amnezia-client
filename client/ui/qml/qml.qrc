@@ -2,6 +2,10 @@
     <qresource prefix="/ui/qml">
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/XrayCodeEditor.qml</file>
+        <file>Components/XrayDiscardDialog.qml</file>
+        <file>Components/XrayErrorPanel.qml</file>
+        <file>Components/XrayFingerprintSheet.qml</file>
+        <file>Components/XrayPresetNameField.qml</file>
         <file>Components/XraySavePresetSheet.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>
@@ -33,6 +37,7 @@
         <file>Components/BenefitsPanel.qml</file>
         <file>Components/SubscriptionExpiredDrawer.qml</file>
         <file>Components/TermsAndPrivacyText.qml</file>
+        <file>Components/EmailTextField.qml</file>
         <file>Components/TransportProtoSelector.qml</file>
         <file>Components/AddSitePanel.qml</file>
         <file>Config/GlobalConfig.qml</file>
@@ -122,6 +127,7 @@
         <file>Pages2/PageProtocolXrayConfigEditor.qml</file>
         <file>Pages2/PageProtocolXrayImportPreset.qml</file>
         <file>Pages2/PageProtocolXraySharePreset.qml</file>
+        <file>Pages2/PageProtocolXrayOwnDomain.qml</file>
         <file>Controls2/NavigationBarType.qml</file>
         <file>Controls2/PopupMenuType.qml</file>
         <file>Controls2/PopupMenuItemType.qml</file>
@@ -164,6 +170,8 @@
         <file>Pages2/PageSetupWizardApiFreeInfo.qml</file>
         <file>Pages2/PageSetupWizardApiPremiumInfo.qml</file>
         <file>Pages2/PageSetupWizardApiTrialEmail.qml</file>
+        <file>Pages2/PageSetupWizardApiFreeEmail.qml</file>
+        <file>Pages2/PageSetupWizardApiFreeCode.qml</file>
         <file>Pages2/PageSetupWizardApiServicesList.qml</file>
         <file>Pages2/PageSetupWizardConfigSource.qml</file>
         <file>Pages2/PageSetupWizardCredentials.qml</file>

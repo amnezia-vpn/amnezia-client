@@ -29,6 +29,17 @@ Item {
         return false
     }
 
+    function keyboardHeight(windowHeight) {
+        if (PageController.imeHeight > 0) {
+            return PageController.imeHeight
+        }
+        if (Qt.platform.os === "ios" && Qt.inputMethod.visible) {
+            const keyboard = Qt.inputMethod.keyboardRectangle
+            return keyboard.height > 0 ? Math.max(0, Math.round(windowHeight - keyboard.y)) : 0
+        }
+        return 0
+    }
+
     TextEdit{
         id: clipboard
         visible: false

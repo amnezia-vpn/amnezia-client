@@ -15,7 +15,7 @@ PageType {
 
     focusOnActivation: false
 
-    function leave() {
+    backAction: function() {
         console.log("[XrayUI][ConfigEditor] back clicked, modified", XraySettingsModel.draftModified)
         if (XraySettingsModel.draftModified) {
             discardDialog.open()
@@ -31,7 +31,7 @@ PageType {
         target: XraySettingsModel
 
         function onDraftChanged() {
-            console.log("[XrayUI][ConfigEditor] draft changed, valid", XraySettingsModel.draftValid, "errorLine", XraySettingsModel.draftErrorLine, "status", XraySettingsModel.draftStatus)
+            console.log("[XrayUI][ConfigEditor] draft changed, valid", XraySettingsModel.draftValid, "errorLines", XraySettingsModel.draftErrorLines, "status", XraySettingsModel.draftStatus)
             if (editor.text !== XraySettingsModel.draftText) {
                 console.log("[XrayUI][ConfigEditor] editor text replaced from model")
                 editor.text = XraySettingsModel.draftText
@@ -39,12 +39,8 @@ PageType {
         }
     }
 
-    AlertDialogType {
+    XrayDiscardDialog {
         id: discardDialog
-
-        headerText: qsTr("Discard changes?")
-        descriptionText: qsTr("Your edits to the config will be lost")
-        confirmButtonText: qsTr("Discard")
 
         onOpened: console.log("[XrayUI][ConfigEditor] discard dialog opened")
         onConfirmed: {
@@ -65,19 +61,18 @@ PageType {
         NavigationBarType {
             Layout.fillWidth: true
 
-            title: XraySettingsModel.presetName
-            backAction: function() { root.leave() }
+            title: qsTr("Edit config")
         }
 
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.bottomMargin: 16
+            Layout.bottomMargin: 24
 
             spacing: 8
 
-            SmallTextType {
+            CaptionTextType {
                 Layout.fillWidth: true
 
                 text: "server.json"
@@ -101,8 +96,8 @@ PageType {
             ButtonType {
                 variant: ButtonType.Surface
                 size: ButtonType.Small
+                horizontalPadding: 8
                 leftImageSource: "qrc:/images/controls/copy.svg"
-                text: qsTr("Copy")
 
                 onClicked: {
                     console.log("[XrayUI][ConfigEditor] copy clicked, length", editor.text.length)
@@ -117,27 +112,54 @@ PageType {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.maximumHeight: editor.implicitHeight
             Layout.leftMargin: 16
             Layout.rightMargin: 16
 
             logTag: "ConfigEditor"
             text: XraySettingsModel.draftText
-            errorLine: XraySettingsModel.draftErrorLine
+            errorLines: XraySettingsModel.draftErrorLines
+            currentLine: errorPanel.currentError?.line ?? 0
 
             onEdited: function(text) {
                 XraySettingsModel.setDraft(text)
             }
         }
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
             Layout.topMargin: 24
             Layout.leftMargin: 16
             Layout.rightMargin: 16
 
+            visible: XraySettingsModel.draftValid
             text: XraySettingsModel.draftStatus
-            color: XraySettingsModel.draftHasError ? AmneziaStyle.color.statusDestructive
-                                                   : AmneziaStyle.color.textTertiary
+        }
+
+        XrayErrorPanel {
+            id: errorPanel
+
+            Layout.fillWidth: true
+            Layout.topMargin: 24
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+
+            visible: !XraySettingsModel.draftValid
+            errors: XraySettingsModel.draftErrors
+
+            onLineRequested: function(line) {
+                console.log("[XrayUI][ConfigEditor] error selected, line", line)
+                editor.goToLine(line)
+            }
+
+            onFixRequested: function(error) {
+                console.log("[XrayUI][ConfigEditor] fix clicked, line", error.line, error.fixLabel)
+                editor.replaceText(error.fixOffset, error.fixLength, error.fixText)
+            }
+        }
+
+        Item {
+            Layout.fillHeight: true
         }
     }
 
@@ -149,7 +171,7 @@ PageType {
         anchors.bottom: parent.bottom
         anchors.leftMargin: 16
         anchors.rightMargin: 16
-        anchors.bottomMargin: 8 + PageController.safeAreaBottomMargin + PageController.imeHeight
+        anchors.bottomMargin: 8 + PageController.safeAreaBottomMargin + GC.keyboardHeight(root.height)
 
         enabled: XraySettingsModel.draftValid
         text: qsTr("Done")

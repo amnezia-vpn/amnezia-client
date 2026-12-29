@@ -10,6 +10,7 @@ RadioDelegate {
 
     property string subtitle
     property color subtitleColor: AmneziaStyle.color.textTertiary
+    property string badgeText
     property string flagCode
     property int maximumLineCount: 2
     property bool locked: false
@@ -93,6 +94,7 @@ RadioDelegate {
             title: root.text
             subtitle: root.subtitle
             subtitleColor: root.subtitleColor
+            badgeText: root.badgeText
             maximumLineCount: root.maximumLineCount
             textOpacity: root.locked ? 0.65 : 1.0
             titleColor: {

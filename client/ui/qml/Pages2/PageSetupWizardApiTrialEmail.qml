@@ -55,14 +55,12 @@ PageType {
 
                 spacing: 24
 
-                TextFieldType {
+                EmailTextField {
                     id: emailField
 
                     Layout.fillWidth: true
 
-                    headerText: qsTr("Email")
                     textField.placeholderText: qsTr("Email")
-                    textField.inputMethodHints: Qt.ImhEmailCharactersOnly
 
                     Connections {
                         target: emailField.textField
@@ -103,13 +101,11 @@ PageType {
                 root.trialEmailErrorMessage = ""
                 emailField.errorText = ""
 
-                var raw = emailField.textField.text.trim()
-                if (raw.length === 0 || raw.indexOf("@") < 0) {
-                    PageController.showNotificationMessage(qsTr("Enter a valid email address"))
+                if (!emailField.validate()) {
                     return
                 }
                 PageController.showBusyIndicator(true)
-                var ok = SubscriptionUiController.importTrialFromGateway(raw)
+                var ok = SubscriptionUiController.importTrialFromGateway(emailField.email)
                 PageController.showBusyIndicator(false)
                 if (ok) {
                     PageController.closePage()

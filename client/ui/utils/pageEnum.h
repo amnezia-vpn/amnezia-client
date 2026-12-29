@@ -79,6 +79,8 @@ namespace PageLoader
 
         PageSetupWizardApiPremiumInfo,
         PageSetupWizardApiTrialEmail,
+        PageSetupWizardApiFreeEmail,
+        PageSetupWizardApiFreeCode,
 
         PageDevMenu,
 
@@ -86,6 +88,7 @@ namespace PageLoader
         PageProtocolXrayConfigEditor,
         PageProtocolXrayImportPreset,
         PageProtocolXraySharePreset,
+        PageProtocolXrayOwnDomain,
 
         PageSettingsLanguage,
 

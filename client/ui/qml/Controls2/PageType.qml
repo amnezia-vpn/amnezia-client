@@ -13,6 +13,7 @@ Item {
     property bool focusOnActivation: true
     property Item initialFocusItem: root
     property bool isTabBarHidden: false
+    property var backAction: function() { PageController.closePage() }
 
     Rectangle {
         anchors.fill: parent

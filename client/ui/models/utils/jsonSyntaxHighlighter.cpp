@@ -4,6 +4,8 @@
 #include <QTextBlock>
 #include <QTextDocument>
 
+#include <utility>
+
 #include "logger.h"
 
 namespace
@@ -61,26 +63,25 @@ void JsonSyntaxHighlighter::setErrorColor(const QColor &color)
     rehighlight();
 }
 
-int JsonSyntaxHighlighter::errorLine() const
+QList<int> JsonSyntaxHighlighter::errorLines() const
 {
-    return m_errorLine;
+    return m_errorLines;
 }
 
-void JsonSyntaxHighlighter::setErrorLine(int line)
+void JsonSyntaxHighlighter::setErrorLines(const QList<int> &lines)
 {
-    if (m_errorLine == line) {
+    if (m_errorLines == lines) {
         return;
     }
-    logger.info() << "setErrorLine:" << QString::number(m_errorLine) << "->" << QString::number(line);
-    const int previous = m_errorLine;
-    m_errorLine = line;
+    logger.info() << "setErrorLines:" << QString::number(m_errorLines.size()) << "->" << QString::number(lines.size());
+    const QList<int> previous = std::exchange(m_errorLines, lines);
     emit styleChanged();
     if (!document()) {
         return;
     }
-    for (const int number : { previous, line }) {
+    for (const int number : previous + lines) {
         const QTextBlock block = document()->findBlockByNumber(number - 1);
-        if (block.isValid()) {
+        if (block.isValid() && previous.contains(number) != lines.contains(number)) {
             rehighlightBlock(block);
         }
     }
@@ -88,7 +89,7 @@ void JsonSyntaxHighlighter::setErrorLine(int line)
 
 void JsonSyntaxHighlighter::highlightBlock(const QString &text)
 {
-    if (m_errorLine > 0 && currentBlock().blockNumber() + 1 == m_errorLine) {
+    if (m_errorLines.contains(currentBlock().blockNumber() + 1)) {
         QTextCharFormat error;
         error.setForeground(m_errorColor);
         setFormat(0, text.size(), error);

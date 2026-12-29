@@ -2,6 +2,7 @@
 #define JSONSYNTAXHIGHLIGHTER_H
 
 #include <QColor>
+#include <QList>
 #include <QPointer>
 #include <QQuickTextDocument>
 #include <QSyntaxHighlighter>
@@ -12,7 +13,7 @@ class JsonSyntaxHighlighter : public QSyntaxHighlighter
     Q_PROPERTY(QQuickTextDocument *textDocument READ textDocument WRITE setTextDocument NOTIFY textDocumentChanged)
     Q_PROPERTY(QColor valueColor READ valueColor WRITE setValueColor NOTIFY styleChanged)
     Q_PROPERTY(QColor errorColor READ errorColor WRITE setErrorColor NOTIFY styleChanged)
-    Q_PROPERTY(int errorLine READ errorLine WRITE setErrorLine NOTIFY styleChanged)
+    Q_PROPERTY(QList<int> errorLines READ errorLines WRITE setErrorLines NOTIFY styleChanged)
 
 public:
     explicit JsonSyntaxHighlighter(QObject *parent = nullptr);
@@ -26,8 +27,8 @@ public:
     QColor errorColor() const;
     void setErrorColor(const QColor &color);
 
-    int errorLine() const;
-    void setErrorLine(int line);
+    QList<int> errorLines() const;
+    void setErrorLines(const QList<int> &lines);
 
 signals:
     void textDocumentChanged();
@@ -40,7 +41,7 @@ private:
     QPointer<QQuickTextDocument> m_textDocument;
     QColor m_valueColor;
     QColor m_errorColor;
-    int m_errorLine = 0;
+    QList<int> m_errorLines;
 };
 
 #endif // JSONSYNTAXHIGHLIGHTER_H

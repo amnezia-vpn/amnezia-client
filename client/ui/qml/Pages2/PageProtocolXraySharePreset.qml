@@ -66,25 +66,32 @@ PageType {
             color: AmneziaStyle.color.textTertiary
         }
 
-        SmallTextType {
+        CaptionTextType {
             Layout.fillWidth: true
-            Layout.topMargin: 16
+            Layout.topMargin: 12
             Layout.leftMargin: 16
             Layout.rightMargin: 16
-            Layout.bottomMargin: 24
+            Layout.bottomMargin: 12
 
             text: qsTr("Server keys, UUIDs and certificates are not shared. In the file they are saved as @auto, and the recipient's app fills in its own")
         }
 
         XrayCodeEditor {
+            id: preview
+
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.maximumHeight: preview.implicitHeight
             Layout.leftMargin: 16
             Layout.rightMargin: 16
 
             logTag: "SharePreset"
             readOnly: true
             text: root.presetJson
+        }
+
+        Item {
+            Layout.fillHeight: true
         }
     }
 

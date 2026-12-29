@@ -14,7 +14,9 @@ Rectangle {
     property alias text: textArea.text
     property alias textArea: textArea
     property bool readOnly: false
-    property int errorLine: 0
+    property list<int> errorLines: []
+    property int currentLine: 0
+    property bool replacing: false
     property string logTag: "XrayCodeEditor"
 
     signal edited(string text)
@@ -30,7 +32,28 @@ Rectangle {
         return starts
     }
 
-    implicitHeight: Math.min(textArea.implicitHeight + 2, 560)
+    function lineTop(line) {
+        textArea.contentHeight
+        textArea.width
+        const start = root.lineStarts[line - 1] ?? 0
+        return start <= textArea.length ? textArea.positionToRectangle(start).y : 0
+    }
+
+    function goToLine(line) {
+        textArea.forceActiveFocus()
+        textArea.cursorPosition = root.lineStarts[line - 1]
+    }
+
+    function replaceText(position, length, replacement) {
+        root.replacing = true
+        textArea.remove(position, position + length)
+        textArea.insert(position, replacement)
+        textArea.cursorPosition = position + replacement.length
+        root.replacing = false
+        root.edited(textArea.text)
+    }
+
+    implicitHeight: textArea.implicitHeight + 2
 
     radius: 16
     color: AmneziaStyle.color.bgSurface
@@ -38,7 +61,7 @@ Rectangle {
     border.color: AmneziaStyle.color.borderEmphasis
 
     Component.onCompleted: console.log("[XrayUI][" + root.logTag + "] created, readOnly", root.readOnly, "lines", root.lineStarts.length)
-    onErrorLineChanged: console.log("[XrayUI][" + root.logTag + "] errorLine", root.errorLine)
+    onErrorLinesChanged: console.log("[XrayUI][" + root.logTag + "] errorLines", root.errorLines)
 
     Flickable {
         id: flickable
@@ -55,8 +78,8 @@ Rectangle {
         TextArea.flickable: TextArea {
             id: textArea
 
-            leftPadding: gutter.width + 12
-            rightPadding: 12
+            leftPadding: gutter.width + 10
+            rightPadding: 16
             topPadding: 16
             bottomPadding: 16
 
@@ -72,12 +95,12 @@ Rectangle {
             selectedTextColor: AmneziaStyle.color.textPrimary
 
             font.family: GC.monospaceFontFamily
-            font.pixelSize: 13
+            font.pixelSize: 12
 
             background: null
 
             onTextChanged: {
-                if (textArea.activeFocus) {
+                if (textArea.activeFocus && !root.replacing) {
                     console.log("[XrayUI][" + root.logTag + "] edited, length", textArea.length, "lines", root.lineStarts.length)
                     root.edited(textArea.text)
                 }
@@ -85,12 +108,27 @@ Rectangle {
 
             onActiveFocusChanged: console.log("[XrayUI][" + root.logTag + "] focus", textArea.activeFocus)
 
+            Rectangle {
+                z: -1
+                x: 8
+                y: root.lineTop(root.currentLine)
+                width: textArea.width - 16
+                height: {
+                    const isLast = root.currentLine >= root.lineStarts.length
+                    return (isLast ? textArea.topPadding + textArea.contentHeight : root.lineTop(root.currentLine + 1)) - y
+                }
+
+                visible: root.currentLine > 0
+                radius: 4
+                color: AmneziaStyle.color.bgStateLayerPressed
+            }
+
             Item {
                 id: gutter
 
                 x: 0
                 y: 0
-                width: 12 + numberMetrics.advanceWidth * Math.max(2, String(root.lineStarts.length).length)
+                width: 20 + numberMetrics.advanceWidth * Math.max(2, String(root.lineStarts.length).length)
                 height: textArea.height
 
                 TextMetrics {
@@ -105,21 +143,16 @@ Rectangle {
 
                     Text {
                         required property int index
-                        required property int modelData
 
                         x: 0
-                        y: {
-                            textArea.contentHeight
-                            textArea.width
-                            return modelData <= textArea.length ? textArea.positionToRectangle(modelData).y : 0
-                        }
+                        y: root.lineTop(index + 1)
                         width: gutter.width - 4
 
                         horizontalAlignment: Text.AlignRight
                         text: index + 1
                         font: textArea.font
-                        color: index + 1 === root.errorLine ? AmneziaStyle.color.statusDestructive
-                                                            : AmneziaStyle.color.textQuaternary
+                        color: root.errorLines.includes(index + 1) ? AmneziaStyle.color.statusDestructive
+                                                                   : AmneziaStyle.color.textTertiary
                     }
                 }
             }
@@ -128,7 +161,7 @@ Rectangle {
                 textDocument: textArea.textDocument
                 valueColor: AmneziaStyle.color.accentDefault
                 errorColor: AmneziaStyle.color.statusDestructive
-                errorLine: root.errorLine
+                errorLines: root.errorLines
             }
         }
     }

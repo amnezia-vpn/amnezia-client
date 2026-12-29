@@ -265,12 +265,13 @@ PageType {
                                 return
                             }
 
-                            PageController.goToPage(PageEnum.PageSetupWizardInstalling)
-                            InstallController.updateServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex, ProtocolEnum.Socks5Proxy)
                             drawerContent.tempPort = portTextField.textField.text
                             drawerContent.tempUsername = usernameTextField.textField.text
                             drawerContent.tempPassword = passwordTextField.textField.text
                             changeSettingsDrawer.close()
+
+                            PageController.goToPage(PageEnum.PageSetupWizardInstalling)
+                            InstallController.updateServerConfig(ServersUiController.processedServerId, ServersUiController.processedContainerIndex, ProtocolEnum.Socks5Proxy)
                         }
                     }
                 }

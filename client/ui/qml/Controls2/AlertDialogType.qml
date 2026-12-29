@@ -18,6 +18,7 @@ Popup {
     property int role: AlertDialogType.Default
 
     signal confirmed()
+    signal rejected()
 
     parent: Overlay.overlay
 
@@ -92,7 +93,10 @@ Popup {
 
                 text: root.cancelButtonText
 
-                onClicked: root.close()
+                onClicked: {
+                    root.close()
+                    root.rejected()
+                }
             }
 
             DialogButtonType {
