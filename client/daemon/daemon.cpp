@@ -17,6 +17,13 @@
 
 constexpr const char* JSON_ALLOWEDIPADDRESSRANGES = "allowedIPAddressRanges";
 constexpr int HANDSHAKE_POLL_MSEC = 250;
+constexpr int DEAD_PEER_POLL_MSEC = 10 * 1000;
+constexpr int DEAD_PEER_POLL_COUNT = 3;
+
+// WireGuard rejects a session three minutes after it was established. A peer
+// with a persistent keepalive re-handshakes before that, so an older handshake
+// means the peer is unreachable rather than idle.
+constexpr qint64 WIREGUARD_SESSION_LIFETIME_MSEC = 180 * 1000;
 
 namespace {
 
@@ -36,6 +43,9 @@ Daemon::Daemon(QObject* parent) : QObject(parent) {
 
   m_handshakeTimer.setSingleShot(true);
   connect(&m_handshakeTimer, &QTimer::timeout, this, &Daemon::checkHandshake);
+
+  m_deadPeerTimer.setSingleShot(true);
+  connect(&m_deadPeerTimer, &QTimer::timeout, this, &Daemon::checkDeadPeer);
 }
 
 Daemon::~Daemon() {
@@ -647,5 +657,50 @@ void Daemon::checkHandshake() {
   // Check again if there were connections that haven't completed a handshake.
   if (pendingHandshakes > 0) {
     m_handshakeTimer.start(HANDSHAKE_POLL_MSEC);
+  } else {
+    m_deadPeerTimer.start(DEAD_PEER_POLL_MSEC);
+  }
+}
+
+void Daemon::checkDeadPeer() {
+  Q_ASSERT(wgutils() != nullptr);
+
+  const qint64 now = QDateTime::currentMSecsSinceEpoch();
+  const QList<WireguardUtils::PeerStatus> peers = wgutils()->getPeerStatus();
+
+  for (ConnectionState& connection : m_connections) {
+    const InterfaceConfig& config = connection.m_config;
+    if (config.m_persistentKeepalive.isEmpty()) {
+      continue;
+    }
+
+    qint64 lastHandshake = 0;
+    bool known = false;
+    for (const WireguardUtils::PeerStatus& status : peers) {
+      if (status.m_pubkey != config.m_serverPublicKey) {
+        continue;
+      }
+      lastHandshake = status.m_handshake;
+      known = true;
+      break;
+    }
+
+    if (!known || (now - lastHandshake <= WIREGUARD_SESSION_LIFETIME_MSEC)) {
+      connection.m_deadPeerPolls = 0;
+      continue;
+    }
+
+    if (++connection.m_deadPeerPolls < DEAD_PEER_POLL_COUNT) {
+      continue;
+    }
+
+    logger.warning() << "No handshake for" << (now - lastHandshake) / 1000
+                     << "seconds, deactivating the interface";
+    deactivate();
+    return;
+  }
+
+  if (!m_connections.isEmpty()) {
+    m_deadPeerTimer.start(DEAD_PEER_POLL_MSEC);
   }
 }

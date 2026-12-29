@@ -77,6 +77,7 @@ class Daemon : public QObject {
                               QStringList& list);
 
   void checkHandshake();
+  void checkDeadPeer();
 
   class ConnectionState {
    public:
@@ -84,10 +85,12 @@ class Daemon : public QObject {
     ConnectionState(const InterfaceConfig& config) { m_config = config; }
     QDateTime m_date;
     InterfaceConfig m_config;
+    int m_deadPeerPolls = 0;
   };
   QMap<InterfaceConfig::HopType, ConnectionState> m_connections;
   QHash<IPAddress, int> m_excludedAddrSet;
   QTimer m_handshakeTimer;
+  QTimer m_deadPeerTimer;
 };
 
 #endif  // DAEMON_H
