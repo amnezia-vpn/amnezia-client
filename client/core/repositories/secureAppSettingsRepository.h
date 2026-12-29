@@ -43,6 +43,9 @@ public:
     void removeVpnSite(RouteMode mode, const QString &site);
     void removeAllVpnSites(RouteMode mode);
     QVariantMap vpnSites(RouteMode mode) const;
+    QVariantMap manualVpnSites(RouteMode mode) const;
+    QVariantMap siteSubscription(RouteMode mode) const;
+    void setSiteSubscription(RouteMode mode, const QVariantMap &subscription);
 
     // Normalizes a stored vpn site value into a list of IPs.
     // Supports both the legacy format (a single IP string) and the current one (a list of IPs).

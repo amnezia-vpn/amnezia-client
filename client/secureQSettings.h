@@ -50,7 +50,7 @@ private:
     };
 
     QStringList m_fieldsExcludedFromBackup = {
-        "Conf/installationUuid", "Conf/proxyUrls/",
+        "Conf/installationUuid", "Conf/proxyUrls/", "Conf/siteSubscription/",
     };
 
     mutable QByteArray m_key;

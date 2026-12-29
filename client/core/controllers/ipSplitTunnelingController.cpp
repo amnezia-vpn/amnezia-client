@@ -17,7 +17,7 @@ IpSplitTunnelingController::IpSplitTunnelingController(SecureAppSettingsReposito
 
 bool IpSplitTunnelingController::addSiteInternal(const QString &hostname, const QStringList &ips)
 {
-    QVariantMap existing = m_appSettingsRepository->vpnSites(m_currentRouteMode);
+    QVariantMap existing = m_appSettingsRepository->manualVpnSites(m_currentRouteMode);
     if (existing.contains(hostname) && ips.isEmpty()) {
         return false;
     }
@@ -141,7 +141,7 @@ QVector<QPair<QString, QStringList>> IpSplitTunnelingController::getCurrentSites
 
 void IpSplitTunnelingController::fillSites()
 {
-    QVariantMap sitesMap = m_appSettingsRepository->vpnSites(m_currentRouteMode);
+    QVariantMap sitesMap = m_appSettingsRepository->manualVpnSites(m_currentRouteMode);
     m_sites.clear();
     for (auto it = sitesMap.begin(); it != sitesMap.end(); ++it) {
         m_sites.append(qMakePair(it.key(), SecureAppSettingsRepository::siteIpList(it.value())));

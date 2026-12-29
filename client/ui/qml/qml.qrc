@@ -22,6 +22,7 @@
         <file>Components/HomeServerSummary.qml</file>
         <file>Components/HomeInfoButton.qml</file>
         <file>Components/HomeSplitTunnelingDrawer.qml</file>
+        <file>Components/SiteListSubscription.qml</file>
         <file>Components/InstalledAppsDrawer.qml</file>
         <file>Components/QuestionDrawer.qml</file>
         <file>Components/SelectLanguageDrawer.qml</file>
