@@ -55,6 +55,9 @@ PageType {
 
     readonly property int routeModeIndex: IpSplitTunnelingController.routeMode === 2 ? 1 : 0
 
+    /// <summary>Содержит условие поиска с буквальным сопоставлением введённого текста.</summary>
+    readonly property string searchPattern: ".*" + addSitePanel.textField.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ".*"
+
     ListViewType {
         id: listView
 
@@ -70,12 +73,12 @@ PageType {
                 AnyOf {
                     RegExpFilter {
                         roleName: "url"
-                        pattern: ".*" + addSitePanel.textField.text + ".*"
+                        pattern: root.searchPattern
                         caseSensitivity: Qt.CaseInsensitive
                     }
                     RegExpFilter {
                         roleName: "ip"
-                        pattern: ".*" + addSitePanel.textField.text + ".*"
+                        pattern: root.searchPattern
                         caseSensitivity: Qt.CaseInsensitive
                     }
                 }
@@ -125,6 +128,59 @@ PageType {
                     checked: IpSplitTunnelingController.isSplitTunnelingEnabled
 
                     onToggled: IpSplitTunnelingController.toggleSplitTunneling(checked)
+                }
+            }
+
+            Item {
+                id: domainRoutingRow
+                objectName: "domainRoutingRow"
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: Qt.platform.os === "windows"
+                implicitHeight: domainRoutingItem.implicitHeight
+
+                ListItemType {
+                    id: domainRoutingItem
+                    anchors.fill: parent
+
+                    enabled: root.pageEnabled
+                    text: qsTr("Dynamic domains and wildcards")
+                    Accessible.description: domainRoutingTooltip.text
+
+                    onClicked: {
+                        domainRoutingSwitch.toggle()
+                        domainRoutingSwitch.toggled()
+                    }
+
+                    SwitchType {
+                        id: domainRoutingSwitch
+                        objectName: "domainRoutingSwitch"
+                        focusPolicy: Qt.NoFocus
+                        checked: IpSplitTunnelingController.dynamicDomainRoutingEnabled
+                        onToggled: IpSplitTunnelingController.dynamicDomainRoutingEnabled = checked
+                    }
+                }
+
+                HoverHandler {
+                    id: domainRoutingHover
+                }
+
+                ToolTip {
+                    id: domainRoutingTooltip
+                    objectName: "domainRoutingTooltip"
+
+                    width: Math.min(320, domainRoutingRow.width)
+                    x: (domainRoutingRow.width - width) / 2
+                    y: domainRoutingRow.height + 4
+                    delay: 500
+                    visible: domainRoutingRow.visible && (domainRoutingHover.hovered || domainRoutingItem.visualFocus)
+
+                    text: qsTr("WireGuard / AmneziaWG on Windows. Wildcard rules are ignored when disabled.")
+                          + "\n\n"
+                          + qsTr("Keeps domains current and matches subdomains with *.example.com. Uses a local TCP/UDP handler; IPv6 destinations and remote ping are not supported. App rules match executable paths, not child processes. Secure DNS settings are not changed; encrypted DNS with hidden hostnames can prevent domain matching.")
                 }
             }
 
@@ -182,7 +238,7 @@ PageType {
                 anchors.rightMargin: 16
 
                 text: url
-                subtitle: ip
+                subtitle: IpSplitTunnelingController.dynamicDomainRoutingEnabled ? "" : ip
                 trailingIconSource: "qrc:/images/controls/trash.svg"
 
                 onClicked: {
@@ -203,6 +259,7 @@ PageType {
 
     AddSitePanel {
         id: addSitePanel
+        objectName: "splitTunnelingAddSitePanel"
 
         anchors.left: parent.left
         anchors.right: parent.right
