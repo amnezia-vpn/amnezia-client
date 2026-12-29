@@ -19,6 +19,8 @@ ConnectionUiController::ConnectionUiController(ConnectionController* connectionC
       m_serversController(serversController)
 {
     connect(m_connectionController, &ConnectionController::connectionStateChanged, this, &ConnectionUiController::onConnectionStateChanged);
+    connect(m_connectionController, &ConnectionController::connectionPingMeasured, this,
+            &ConnectionUiController::setConnectionPing);
 
     connect(this, &ConnectionUiController::connectButtonClicked, this, &ConnectionUiController::toggleConnection, Qt::QueuedConnection);
 
@@ -103,6 +105,9 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
         break;
     }
     }
+    if (!m_isConnected) {
+        setConnectionPing(-1);
+    }
     emit connectionStateChanged();
 }
 
@@ -119,6 +124,20 @@ Vpn::ConnectionState ConnectionUiController::getCurrentConnectionState()
 QString ConnectionUiController::connectionStateText() const
 {
     return m_connectionStateText;
+}
+
+int ConnectionUiController::connectionPing() const
+{
+    return m_connectionPing;
+}
+
+void ConnectionUiController::setConnectionPing(int milliseconds)
+{
+    if (m_connectionPing == milliseconds || (!m_isConnected && milliseconds >= 0)) {
+        return;
+    }
+    m_connectionPing = milliseconds;
+    emit connectionPingChanged();
 }
 
 void ConnectionUiController::toggleConnection()

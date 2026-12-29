@@ -109,6 +109,37 @@ PageType {
 
             spacing: 0
 
+            RowLayout {
+                id: connectionPingLabel
+
+                readonly property int ping: ConnectionController.connectionPing
+
+                Layout.alignment: Qt.AlignRight
+                Layout.topMargin: 8
+                Layout.rightMargin: 16
+
+                visible: ConnectionController.isConnected && ping >= 0
+                spacing: 4
+
+                CaptionTextType {
+                    text: qsTr("ping")
+                    color: AmneziaStyle.color.textStaticWhite
+                }
+
+                CaptionTextType {
+                    text: String(connectionPingLabel.ping)
+                    color: {
+                        if (connectionPingLabel.ping < 100) {
+                            return AmneziaStyle.color.statusSuccess
+                        }
+                        if (connectionPingLabel.ping <= 200) {
+                            return AmneziaStyle.color.statusWarning
+                        }
+                        return AmneziaStyle.color.statusDestructive
+                    }
+                }
+            }
+
             HomeInfoButton {
                 id: loggingButton
 
