@@ -651,7 +651,7 @@ bool InstallUiController::checkSshConnection()
         emit installationErrorOccurred(errorCode);
         return false;
     } else {
-        if (output.contains(tr("Please login as the user"))) {
+        if (output.contains("Please login as the user")) {
             output.replace("\n", "");
             emit wrongInstallationUser(output);
             return false;

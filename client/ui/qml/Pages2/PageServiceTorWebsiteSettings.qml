@@ -122,7 +122,7 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.bottomMargin: 16 + PageController.safeAreaBottomMargin
 
-                text: qsTr("When configuring WordPress set the this onion address as domain.")
+                text: qsTr("When configuring WordPress set this onion address as domain.")
             }
         }
     }

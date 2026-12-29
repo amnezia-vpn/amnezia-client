@@ -131,6 +131,29 @@
     </message>
 </context>
 <context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>Connexion en cascade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>Le point de terminaison et le port de la cascade sont l&apos;adresse et le port du serveur d&apos;entrée qui redirige le trafic vers ce serveur. Les nouvelles configurations client s&apos;y connecteront au lieu d&apos;utiliser l&apos;adresse et le port de ce serveur. Les configurations existantes ne sont pas modifiées</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>Point de terminaison de la cascade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>Port de la cascade</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -521,7 +544,7 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
+        <source>Unable to change protocol while there is an active connection</source>
         <translation>Impossible de changer de protocole tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -631,7 +654,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="518"/>
         <source>Packages on server &apos;%1&apos; were updated</source>
-        <translation>Les paquets du serveur &apos;%1&apos; ont été mis à jour</translation>
+        <translation>Les paquets du serveur « %1 » ont été mis à jour</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="532"/>
@@ -653,11 +676,6 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
         <translation>Profil %1 mis en cache effacé</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>Veuillez vous connecter en tant qu&apos;utilisateur</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -790,7 +808,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>Retour</translation>
     </message>
@@ -842,22 +860,32 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="56"/>
         <source>Gateway endpoint</source>
-        <translation>Point de terminaison de la passerelle</translation>
+        <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>Paramètres enregistrés</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
-        <translation>Environnement de passerelle de développement</translation>
+        <translation>Dev gateway environment</translation>
     </message>
 </context>
 <context>
@@ -870,7 +898,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="137"/>
         <source>Dev gateway enabled</source>
-        <translation>Passerelle de développement activée</translation>
+        <translation>Dev gateway enabled</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
@@ -889,7 +917,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>Impossible de changer de protocole pendant l&apos;établissement d&apos;une connexion</translation>
     </message>
     <message>
@@ -931,27 +959,27 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="110"/>
         <source>I1 - First special junk packet</source>
-        <translation>I1 - Premier paquet parasite spécial</translation>
+        <translation>I1 - First special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="120"/>
         <source>I2 - Second special junk packet</source>
-        <translation>I2 - Deuxième paquet parasite spécial</translation>
+        <translation>I2 - Second special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="130"/>
         <source>I3 - Third special junk packet</source>
-        <translation>I3 - Troisième paquet parasite spécial</translation>
+        <translation>I3 - Third special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="140"/>
         <source>I4 - Fourth special junk packet</source>
-        <translation>I4 - Quatrième paquet parasite spécial</translation>
+        <translation>I4 - Fourth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="150"/>
         <source>I5 - Fifth special junk packet</source>
-        <translation>I5 - Cinquième paquet parasite spécial</translation>
+        <translation>I5 - Fifth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="166"/>
@@ -961,32 +989,32 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="176"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - Ajout de remplissage de contenu</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="188"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - Renouvellement de clé après délai</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="200"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - Délai d&apos;expiration du renouvellement de clé</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="212"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - Rejet après délai</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="224"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - Délai d&apos;expiration du keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="236"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - Nombre maximal de tentatives de handshake</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="252"/>
@@ -999,43 +1027,43 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>Paramètres du serveur</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>Enregistrer les paramètres ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Seuls les paramètres de cet appareil seront modifiés</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1059,82 +1087,82 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="164"/>
         <source>Jc - Junk packet count</source>
-        <translation>Jc - Nombre de paquets parasites</translation>
+        <translation>Jc - Junk packet count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="174"/>
         <source>Jmin - Junk packet minimum size</source>
-        <translation>Jmin - Taille minimale des paquets parasites</translation>
+        <translation>Jmin - Junk packet minimum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="184"/>
         <source>Jmax - Junk packet maximum size</source>
-        <translation>Jmax - Taille maximale des paquets parasites</translation>
+        <translation>Jmax - Junk packet maximum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="194"/>
         <source>S1 - Init packet junk size</source>
-        <translation>S1 - Taille du parasite du paquet d&apos;initialisation</translation>
+        <translation>S1 - Init packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="204"/>
         <source>S2 - Response packet junk size</source>
-        <translation>S2 - Taille du parasite du paquet de réponse</translation>
+        <translation>S2 - Response packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="216"/>
         <source>S3 - Cookie reply packet junk size</source>
-        <translation>S3 - Taille du parasite du paquet de réponse cookie</translation>
+        <translation>S3 - Cookie reply packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="228"/>
         <source>S4 - Transport packet junk size</source>
-        <translation>S4 - Taille du parasite du paquet de transport</translation>
+        <translation>S4 - Transport packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="240"/>
         <source>H1 - Init packet magic header</source>
-        <translation>H1 - En-tête magique du paquet d&apos;initialisation</translation>
+        <translation>H1 - Init packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="252"/>
         <source>H2 - Response packet magic header</source>
-        <translation>H2 - En-tête magique du paquet de réponse</translation>
+        <translation>H2 - Response packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="264"/>
         <source>H3 - Underload packet magic header</source>
-        <translation>H3 - En-tête magique du paquet de sous-charge</translation>
+        <translation>H3 - Underload packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="276"/>
         <source>H4 - Transport packet magic header</source>
-        <translation>H4 - En-tête magique du paquet de transport</translation>
+        <translation>H4 - Transport packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="286"/>
         <source>I1 - Special junk 1</source>
-        <translation>I1 - Parasite spécial 1</translation>
+        <translation>I1 - Special junk 1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="296"/>
         <source>I2 - Special junk 2</source>
-        <translation>I2 - Parasite spécial 2</translation>
+        <translation>I2 - Special junk 2</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="306"/>
         <source>I3 - Special junk 3</source>
-        <translation>I3 - Parasite spécial 3</translation>
+        <translation>I3 - Special junk 3</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="316"/>
         <source>I4 - Special junk 4</source>
-        <translation>I4 - Parasite spécial 4</translation>
+        <translation>I4 - Special junk 4</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="326"/>
         <source>I5 - Special junk 5</source>
-        <translation>I5 - Parasite spécial 5</translation>
+        <translation>I5 - Special junk 5</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="342"/>
@@ -1144,32 +1172,32 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="358"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - Ajout de remplissage de contenu</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="371"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - Renouvellement de clé après délai</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="384"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - Délai d&apos;expiration du renouvellement de clé</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="397"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - Rejet après délai</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="410"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - Délai d&apos;expiration du keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="423"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - Nombre maximal de tentatives de handshake</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="439"/>
@@ -1182,7 +1210,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
@@ -1203,7 +1231,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter.</translation>
     </message>
     <message>
@@ -1218,7 +1246,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1256,110 +1284,10 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>Hachage</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>whirlpool</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
         <translation>Chiffrement</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>none</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
@@ -1399,7 +1327,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter.</translation>
     </message>
     <message>
@@ -1414,7 +1342,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1423,7 +1351,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="28"/>
         <source> settings</source>
-        <translation> paramètres</translation>
+        <translation> : paramètres</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="45"/>
@@ -1447,7 +1375,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter.</translation>
     </message>
     <message>
@@ -1474,43 +1402,43 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>Paramètres du serveur</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>Enregistrer les paramètres ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Seuls les paramètres de cet appareil seront modifiés</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>Enregistrer les paramètres ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1606,7 +1534,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1615,12 +1543,12 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="43"/>
         <source>Security</source>
-        <translation>Sécurité</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>Aucune</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1635,7 +1563,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="81"/>
         <source>REALITY is not supported with the mKCP transport. Use None or TLS.</source>
-        <translation>REALITY n&apos;est pas pris en charge avec le transport mKCP. Utilisez Aucune ou TLS.</translation>
+        <translation>REALITY n&apos;est pas pris en charge avec le transport mKCP. Utilisez None ou TLS.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="98"/>
@@ -1646,46 +1574,46 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
-        <translation>Empreinte</translation>
+        <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>Nom du serveur (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>Saisissez une adresse IP ou un nom de domaine valide</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>Enregistrer les paramètres ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -1719,7 +1647,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="199"/>
         <source>Security</source>
-        <translation>Sécurité</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="212"/>
@@ -1751,7 +1679,7 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
     <message>
@@ -1931,7 +1859,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="107"/>
         <source>Transmission time interval (ms). Valid range: 10–100.</source>
-        <translation>Intervalle de transmission (ms). Plage valide : 10–100.</translation>
+        <translation>Transmission time interval (ms). Valid range: 10–100.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="121"/>
@@ -1941,7 +1869,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="122"/>
         <source>Uplink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>Capacité montante (Mo/s). Maximum : 2147483647.</translation>
+        <translation>Uplink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="136"/>
@@ -1951,7 +1879,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="137"/>
         <source>Downlink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>Capacité descendante (Mo/s). Maximum : 2147483647.</translation>
+        <translation>Downlink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="151"/>
@@ -2090,7 +2018,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="479"/>
         <source>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</source>
-        <translation>Taille des blocs montants en octets. Maximum : 2147483647. 0 = désactivé.</translation>
+        <translation>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="493"/>
@@ -2100,7 +2028,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="494"/>
         <source>Max buffered POSTs. Range: 0–2147483647.</source>
-        <translation>Nombre maximal de POST mis en tampon. Plage : 0–2147483647.</translation>
+        <translation>Max buffered POSTs. Range: 0–2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="508"/>
@@ -2164,7 +2092,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -2202,7 +2130,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -2272,7 +2200,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -2322,7 +2250,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="157"/>
         <source>HTTP keep-alive period. Integer, may be negative.</source>
-        <translation>Durée de maintien de la connexion HTTP. Entier, éventuellement négatif.</translation>
+        <translation>HTTP keep-alive period. Integer, may be negative.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="189"/>
@@ -2346,7 +2274,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Impossible de modifier les paramètres tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -2362,7 +2290,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="38"/>
         <source>The DNS address is the same as the address of your server. You can configure DNS in the settings, under the connections tab.</source>
-        <translation>L&apos;adresse DNS est identique à l&apos;adresse de votre serveur. Vous pouvez configurer le DNS dans les paramètres, sous l&apos;onglet des connexions.</translation>
+        <translation>L&apos;adresse DNS est identique à l&apos;adresse de votre serveur. Vous pouvez configurer le DNS dans les paramètres, sous l&apos;onglet « Connexion ».</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="48"/>
@@ -2527,7 +2455,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="825"/>
         <source>Base secret</source>
-        <translation>Secret de base</translation>
+        <translation>Base secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="834"/>
@@ -2537,7 +2465,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="847"/>
         <source>Generate new secret?</source>
-        <translation>Générer un nouveau secret ?</translation>
+        <translation>Generate new secret?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="848"/>
@@ -2627,12 +2555,12 @@ Créez-en une à partir des paramètres actuels.</translation>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1044"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1051"/>
         <source>Standard MTProto</source>
-        <translation>MTProto standard</translation>
+        <translation>Standard MTProto</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1077"/>
         <source>FakeTLS domain</source>
-        <translation>Domaine FakeTLS</translation>
+        <translation>FakeTLS domain</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1088"/>
@@ -2659,7 +2587,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1149"/>
         <source>Additional secrets</source>
-        <translation>Secrets supplémentaires</translation>
+        <translation>Additional secrets</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1155"/>
@@ -2669,12 +2597,12 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1334"/>
         <source>Add additional secret</source>
-        <translation>Ajouter un secret supplémentaire</translation>
+        <translation>Add additional secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1345"/>
         <source>Worker mode</source>
-        <translation>Mode des workers</translation>
+        <translation>Worker mode</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1354"/>
@@ -2694,7 +2622,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1376"/>
         <source>Workers count</source>
-        <translation>Nombre de workers</translation>
+        <translation>Workers count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1445"/>
@@ -2753,12 +2681,12 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1606"/>
         <source>Last config refresh</source>
-        <translation>Dernier rafraîchissement de la configuration</translation>
+        <translation>Dernière actualisation de la configuration</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1618"/>
         <source>Stats endpoint</source>
-        <translation>Point d&apos;accès des statistiques</translation>
+        <translation>Stats endpoint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1629"/>
@@ -2851,7 +2779,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="22"/>
         <source>Server is behind NAT / Docker bridge</source>
-        <translation>Le serveur est derrière un NAT / pont Docker</translation>
+        <translation>Server is behind NAT / Docker bridge</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="23"/>
@@ -3007,7 +2935,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
         <translation>Modifier les paramètres de connexion</translation>
     </message>
@@ -3338,7 +3266,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
+        <source>When configuring WordPress set this onion address as domain.</source>
         <translation>Lors de la configuration de WordPress, définissez cette adresse onion comme domaine.</translation>
     </message>
 </context>
@@ -3537,12 +3465,12 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>Impossible de changer d&apos;emplacement de serveur pendant l&apos;établissement d&apos;une connexion</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>Impossible de changer d&apos;emplacement de serveur tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -3742,7 +3670,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="288"/>
         <source> configuration file</source>
-        <translation> fichier de configuration</translation>
+        <translation> : fichier de configuration</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="296"/>
@@ -4051,7 +3979,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="39"/>
         <source>Our technical support specialists are available to assist you at any time</source>
-        <translation>Nos spécialistes du support technique sont à votre disposition à tout moment</translation>
+        <translation>Nos spécialistes de l&apos;assistance technique sont à votre disposition à tout moment</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="101"/>
@@ -4103,32 +4031,32 @@ Créez-en une à partir des paramètres actuels.</translation>
         <translation>Sous Windows, seul le mode « Les applications de la liste ne doivent pas passer par le VPN » est disponible</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>Supprimer </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>nom de l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>Ouvrir un fichier exécutable</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>Fichiers exécutables (*.*)</translation>
     </message>
@@ -4162,7 +4090,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
+        <source>Launch the application every time the device starts</source>
         <translation>Lancer l&apos;application à chaque démarrage de l&apos;appareil</translation>
     </message>
     <message>
@@ -4482,7 +4410,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="108"/>
         <source>Soft KillSwitch</source>
-        <translation>KillSwitch souple</translation>
+        <translation>Soft KillSwitch</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="109"/>
@@ -4492,7 +4420,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="125"/>
         <source>Strict KillSwitch</source>
-        <translation>KillSwitch strict</translation>
+        <translation>Strict KillSwitch</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="126"/>
@@ -4507,7 +4435,7 @@ Créez-en une à partir des paramètres actuels.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="130"/>
         <source>If the VPN disconnects or drops while Strict KillSwitch is enabled, internet access will be blocked. To restore access, reconnect VPN or disable/change the KillSwitch.</source>
-        <translation>Si le VPN se déconnecte ou tombe alors que le KillSwitch strict est activé, l&apos;accès à Internet sera bloqué. Pour le rétablir, reconnectez le VPN ou désactivez/modifiez le KillSwitch.</translation>
+        <translation>Si le VPN se déconnecte ou tombe alors que Strict KillSwitch est activé, l&apos;accès à Internet sera bloqué. Pour le rétablir, reconnectez le VPN ou désactivez/modifiez le KillSwitch.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="131"/>
@@ -5028,17 +4956,17 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>Protocoles</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>Services</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>Gestion</translation>
     </message>
@@ -5048,7 +4976,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="39"/>
         <source> settings</source>
-        <translation> paramètres</translation>
+        <translation> : paramètres</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="40"/>
@@ -5063,7 +4991,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="75"/>
         <source> connection settings</source>
-        <translation> paramètres de connexion</translation>
+        <translation> : paramètres de connexion</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="84"/>
@@ -5073,7 +5001,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="96"/>
         <source> server settings</source>
-        <translation> paramètres du serveur</translation>
+        <translation> : paramètres du serveur</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="121"/>
@@ -5249,14 +5177,110 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     </message>
 </context>
 <context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>Saisissez le code reçu par e-mail</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Trop de requêtes. Veuillez réessayer dans %1 s</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>Le code a expiré. Demandez-en un nouveau</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>Code incorrect. Vérifiez-le et réessayez</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>Trop de tentatives. Veuillez réessayer plus tard</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>Consultez votre boîte mail</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>Nous avons envoyé un code à %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>Code</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>Code reçu par e-mail</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>Renvoyer le code dans %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>Renvoyer le code</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Trop de requêtes. Veuillez réessayer dans %1 s</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>Connectez-vous ou inscrivez-vous</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>Saisissez votre adresse e-mail pour vous connecter ou créer un compte</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>Saisissez votre adresse e-mail</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>Vous ne parvenez pas à vous connecter ?</translation>
+    </message>
+</context>
+<context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>Fonctionnalités gratuites</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
@@ -5292,13 +5316,13 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <translation>Débité sur votre identifiant Apple à la confirmation. Renouvellement automatique sauf désactivation au moins 24 heures avant la fin de la période. Gérez cela dans les réglages de votre identifiant Apple.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>Démarrer l&apos;essai gratuit de %n jour</numerusform>
@@ -5306,47 +5330,47 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
         <translation>S&apos;abonner — %1 pour %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>Passer à une offre supérieure ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>L&apos;offre actuelle sera remplacée par l&apos;offre %1 / %2. Le changement prendra effet immédiatement après confirmation</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>Passer à une offre inférieure ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>L&apos;offre actuelle sera remplacée par l&apos;offre %1 / %2. La boutique appliquera le changement selon ses règles de facturation</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
         <translation>Confirmer le changement d&apos;abonnement ?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
         <translation>Un abonnement actif existe déjà. L&apos;offre actuelle sera remplacée par l&apos;offre %1 / %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>%n jour gratuit, puis %1/%2. Renouvellement automatique jusqu&apos;à annulation. Annulable à tout moment dans les paramètres.</numerusform>
@@ -5354,7 +5378,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2, renouvellement automatique. Annulable à tout moment dans les paramètres.</translation>
     </message>
@@ -5395,12 +5419,12 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <translation>E-mail</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
         <translation>Nous créerons un compte pour votre abonnement d&apos;essai et enverrons les informations importantes le concernant à cette adresse e-mail</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
@@ -5669,37 +5693,37 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
         <translation>Cela ne prend généralement pas plus de 5 minutes</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>Le serveur a déjà été ajouté à l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
         <source>Amnezia has detected that your server is currently </source>
         <translation>Amnezia a détecté que votre serveur est actuellement </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
         <source>busy installing other software. Amnezia installation </source>
         <translation>occupé à installer d&apos;autres logiciels. L&apos;installation d&apos;Amnezia </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
         <source>will pause until the server finishes installing other software</source>
         <translation>sera suspendue jusqu&apos;à ce que le serveur ait fini d&apos;installer les autres logiciels</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>Installation</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
         <translation>Annuler l&apos;installation</translation>
     </message>
@@ -6174,26 +6198,26 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>La journalisation est activée. Notez qu&apos;elle sera automatiquement désactivée au bout de 14 jours et que tous les fichiers journaux seront supprimés.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>Partager</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>Ajouter</translation>
     </message>
@@ -6413,7 +6437,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <location filename="../core/utils/errorStrings.cpp" line="78"/>
         <source>Server error: The default container runtime available for installation on this server is not supported.
  Install Docker Engine on the server manually and try again.</source>
-        <translation>Erreur serveur : le moteur de conteneurs disponible par défaut sur ce serveur n&apos;est pas pris en charge.
+        <translation>Erreur serveur : le moteur de conteneurs proposé par défaut à l&apos;installation sur ce serveur n&apos;est pas pris en charge.
  Installez Docker Engine manuellement sur le serveur, puis réessayez.</translation>
     </message>
     <message>
@@ -6528,7 +6552,7 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
  If you haven&apos;t received an email, please contact our support.</source>
         <translation>Votre abonnement Amnezia Premium a expiré.
  Veuillez consulter votre boîte mail pour les instructions de renouvellement.
- Si vous n&apos;avez reçu aucun e-mail, contactez notre support.</translation>
+ Si vous n&apos;avez reçu aucun e-mail, contactez notre assistance.</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="133"/>
@@ -6571,7 +6595,17 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <translation>Trop de requêtes. Veuillez réessayer plus tard</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>Impossible de se connecter au compte. Veuillez réessayer</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>Connectez-vous avec votre adresse e-mail pour utiliser le service gratuit</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
         <translation>Code d&apos;erreur : %1. </translation>
     </message>
@@ -6661,102 +6695,102 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <translation>La limite de configurations autorisées par abonnement a été dépassée</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
+        <location filename="../core/utils/errorStrings.cpp" line="145"/>
         <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
         <translation>Votre paiement est en attente de confirmation dans Google Play. Une fois le paiement terminé, l&apos;abonnement sera ajouté automatiquement au prochain lancement de l&apos;application.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="145"/>
+        <location filename="../core/utils/errorStrings.cpp" line="147"/>
         <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
         <translation>Votre paiement est en attente de confirmation. Une fois approuvé, l&apos;abonnement sera ajouté automatiquement.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="147"/>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
         <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
         <translation>Votre paiement est en attente de confirmation. Veuillez finaliser le paiement, puis restaurer votre abonnement.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
+        <location filename="../core/utils/errorStrings.cpp" line="154"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
         <translation>Aucun achat à restaurer. Si vous avez un abonnement actif, vérifiez que vous êtes connecté avec le compte Google utilisé pour l&apos;achat.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="154"/>
+        <location filename="../core/utils/errorStrings.cpp" line="156"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
         <translation>Aucun achat à restaurer. Si vous avez un abonnement actif, vérifiez que vous êtes connecté avec l&apos;identifiant Apple utilisé pour l&apos;achat.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="156"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
         <translation>Aucun achat à restaurer. Si vous avez un abonnement actif, vérifiez que vous êtes connecté avec le compte utilisé pour l&apos;achat.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>Erreur QFile : impossible d&apos;ouvrir le fichier</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
         <translation>Erreur QFile : une erreur s&apos;est produite lors de la lecture du fichier</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>Erreur QFile : impossible d&apos;accéder au fichier</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
+        <location filename="../core/utils/errorStrings.cpp" line="166"/>
         <source>QFile error: An unspecified error occurred</source>
         <translation>Erreur QFile : une erreur non spécifiée s&apos;est produite</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
         <source>QFile error: A fatal error occurred</source>
         <translation>Erreur QFile : une erreur fatale s&apos;est produite</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="166"/>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
         <source>QFile error: The operation was aborted</source>
         <translation>Erreur QFile : l&apos;opération a été interrompue</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>La transaction a été annulée par l&apos;utilisateur</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>Erreur de facturation</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>Erreur interne de Google Play, veuillez réessayer plus tard</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>La facturation est indisponible, veuillez réessayer plus tard</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
+        <location filename="../core/utils/errorStrings.cpp" line="175"/>
         <source>You already own this subscription</source>
         <translation>Vous possédez déjà cet abonnement</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
         <source>The requested subscription is not available for purchase</source>
         <translation>L&apos;abonnement demandé n&apos;est pas disponible à l&apos;achat</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>Une erreur réseau s&apos;est produite pendant l&apos;opération, veuillez vérifier votre connexion Internet</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
         <translation>Erreur interne</translation>
     </message>
@@ -6766,19 +6800,19 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <translation>IPsec</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -7016,12 +7050,12 @@ Pour plus de détails, consultez
         <translation>Erreur inconnue</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>Service SFTP</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
@@ -7159,17 +7193,17 @@ Pour plus de détails, consultez
         <translation>Impossible de trouver le séparateur « : » entre le nom d&apos;hôte et le port</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (version 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (version 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (version 1.5)</translation>
     </message>
@@ -7247,11 +7281,11 @@ Pour plus de détails, consultez
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="51"/>
         <source>Subscription expiring soon</source>
-        <translation>Abonnement bientôt expiré</translation>
+        <translation>L&apos;abonnement expire bientôt</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
+        <source>Unable to change server while there is an active connection</source>
         <translation>Impossible de changer de serveur tant qu&apos;une connexion est active</translation>
     </message>
 </context>
@@ -7348,72 +7382,79 @@ Pour plus de détails, consultez
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
         <translation>Votre abonnement a été mis à niveau</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
         <translation>Cet abonnement a déjà été ajouté</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>%1 a été ajouté à l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
         <translation>Abonnement restauré avec succès</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
         <translation>Achat confirmé. L&apos;abonnement a été ajouté à l&apos;application</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
         <translation>%1 installé avec succès.</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>Saisissez les chiffres de l&apos;image pour continuer</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
         <translation>Cette adresse e-mail a déjà été utilisée pour activer un essai. Le service vous plaît ? Passez à Premium</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>Connexion à %1 réussie.</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
         <source>API config reloaded</source>
         <translation>Configuration API rechargée</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>Le pays de connexion a bien été changé pour %1</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
         <translation>Configuration API supprimée</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>Le serveur « %1 » a été supprimé</translation>
     </message>
@@ -7454,7 +7495,7 @@ Pour plus de détails, consultez
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>En continuant, vous acceptez les &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;conditions d&apos;utilisation&lt;/a&gt; et la &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;politique de confidentialité&lt;/a&gt;</translation>
     </message>
@@ -7529,53 +7570,10 @@ Pour plus de détails, consultez
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>Inconnu</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>Déconnecté</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>Préparation</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>Connexion...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>Connecté</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>Déconnexion...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>Reconnexion...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>Erreur</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter. Vous devrez partager la connexion à nouveau.</translation>
     </message>
     <message>
@@ -7585,7 +7583,7 @@ Pour plus de détails, consultez
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>La configuration du serveur sera mise à jour. Tous les utilisateurs avec qui vous avez partagé une connexion ne pourront plus s&apos;y connecter. Vous devrez partager la connexion à nouveau.</translation>
     </message>
     <message>
@@ -7599,22 +7597,22 @@ Pour plus de détails, consultez
         <translation>Le serveur ne sera pas modifié maintenant. Les nouveaux paramètres s&apos;appliqueront lors de votre prochaine connexion.</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>Le port doit être compris entre 1 et 65535</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI : saisissez une adresse IP ou un nom de domaine valide</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
-        <translation>Hôte : saisissez une adresse IP ou un nom de domaine valide</translation>
+        <translation>Host : saisissez une adresse IP ou un nom de domaine valide</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux : définissez maxConcurrency ou maxConnections, pas les deux</translation>
     </message>
@@ -7649,7 +7647,7 @@ Pour plus de détails, consultez
         <source>This legacy Amnezia subscription type can no longer be used to connect in this application version.
 Remove the server from the app to continue.</source>
         <translation>Cet ancien type d&apos;abonnement Amnezia ne peut plus être utilisé pour se connecter dans cette version de l&apos;application.
-Supprimez le serveur de l&apos;application pour continuer.</translation>
+Retirez le serveur de l&apos;application pour continuer.</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="281"/>

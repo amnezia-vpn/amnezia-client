@@ -44,17 +44,17 @@
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="67"/>
         <source>The JSON data is not an array in file: %1</source>
-        <translation>فائل میں JSON ڈیٹا ایک ایرے نہیں ہے: %1</translation>
+        <translation>فائل میں JSON ڈیٹا ایک ارے نہیں ہے: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="86"/>
         <source>Import completed</source>
-        <translation>واردات مکمل ہوگئی ہے</translation>
+        <translation>درآمد مکمل ہو گئی</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="107"/>
         <source>Export completed</source>
-        <translation>ایکسپورٹ مکمل ہوگیا</translation>
+        <translation>برآمد مکمل ہو گئی</translation>
     </message>
 </context>
 <context>
@@ -89,12 +89,12 @@
     <message>
         <location filename="../ui/controllers/appSplitTunnelingUiController.cpp" line="28"/>
         <source>Application added: %1</source>
-        <translation>ایپلیکیشن شامل ہوگیا: %1</translation>
+        <translation>ایپلیکیشن شامل ہو گئی: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/appSplitTunnelingUiController.cpp" line="30"/>
         <source>The application has already been added</source>
-        <translation>یہ ایپلیکیشن پہلے سے شامل کیا گیا ہے</translation>
+        <translation>یہ ایپلیکیشن پہلے سے شامل کی جا چکی ہے</translation>
     </message>
     <message>
         <location filename="../ui/controllers/appSplitTunnelingUiController.cpp" line="40"/>
@@ -131,11 +131,34 @@
     </message>
 </context>
 <context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>کیسکیڈ کنکشن</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>کیسکیڈ اینڈ پوائنٹ اور پورٹ اس داخلی سرور کا پتہ اور پورٹ ہیں جو ٹریفک کو اس سرور تک پہنچاتا ہے۔ نئی کلائنٹ کنفیگریشنز اس سرور کے پتے اور پورٹ کے بجائے ان سے منسلک ہوں گی۔ موجودہ کنفیگریشنز تبدیل نہیں ہوتیں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>کیسکیڈ اینڈ پوائنٹ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>کیسکیڈ پورٹ</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
         <source>Unable to disconnect during configuration preparation</source>
-        <translation>تشکیل کی تیاری کے دوران منقطع ہونا ممکن نہیں ہے</translation>
+        <translation>کنفیگریشن کی تیاری کے دوران منقطع ہونا ممکن نہیں ہے</translation>
     </message>
 </context>
 <context>
@@ -171,7 +194,7 @@
     <message>
         <location filename="../ui/controllers/connectionUiController.cpp" line="90"/>
         <source>Preparing...</source>
-        <translation>تیاری کیا جا رہا ہے...</translation>
+        <translation>تیاری ہو رہی ہے...</translation>
     </message>
 </context>
 <context>
@@ -179,7 +202,7 @@
     <message>
         <location filename="../ui/qml/Controls2/ContextMenuType.qml" line="46"/>
         <source>C&amp;ut</source>
-        <translation>ک&amp;اٹنا</translation>
+        <translation>&amp;کاٹیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Controls2/ContextMenuType.qml" line="51"/>
@@ -189,7 +212,7 @@
     <message>
         <location filename="../ui/qml/Controls2/ContextMenuType.qml" line="56"/>
         <source>&amp;Paste</source>
-        <translation>چ&amp;سپاںکریں</translation>
+        <translation>&amp;چسپاں کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Controls2/ContextMenuType.qml" line="63"/>
@@ -521,8 +544,8 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
-        <translation>موجودہ کنکشن ہونے کے دوران پروٹوکول کو تبدیل کرنے سے قاصر ہے</translation>
+        <source>Unable to change protocol while there is an active connection</source>
+        <translation>فعال کنکشن کے دوران پروٹوکول تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
 <context>
@@ -530,7 +553,7 @@
     <message>
         <location filename="../ui/qml/Components/HomeServerSummary.qml" line="91"/>
         <source>AmneziaWG 2.0 is outdated and no longer supported. Continued use requires a fresh installation of the AmneziaWG 3.1 container.</source>
-        <translation>AmneziaWG 2.0 پرانا ہے اور اب سپورٹ نہیں کیا جاتا۔ استعمال جاری رکھنے کے لیے AmneziaWG 3.1 کنٹینر کی نئی تنصیب درکار ہے۔</translation>
+        <translation>AmneziaWG 2.0 پرانا ہے اور اب سپورٹ نہیں کیا جاتا۔ استعمال جاری رکھنے کے لیے AmneziaWG 3.1 کنٹینر کی نئی انسٹالیشن درکار ہے۔</translation>
     </message>
 </context>
 <context>
@@ -560,7 +583,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="61"/>
         <source>Site-based split tunneling</source>
-        <translation>سائٹ پر مبنی ٹونلنگ</translation>
+        <translation>سائٹ پر مبنی سپلٹ ٹنلنگ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="62"/>
@@ -572,12 +595,12 @@ Can&apos;t be disabled for current server</source>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="62"/>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="80"/>
         <source>Disabled</source>
-        <translation>فعال نہیں</translation>
+        <translation>غیر فعال</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="79"/>
         <source>App-based split tunneling</source>
-        <translation>ایپ پر مبنی سپلٹ ٹونلنگ</translation>
+        <translation>ایپ پر مبنی سپلٹ ٹنلنگ</translation>
     </message>
 </context>
 <context>
@@ -585,7 +608,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/controllers/importUiController.cpp" line="185"/>
         <source>Scanned %1 of %2.</source>
-        <translation>سکین%1 کی%2.</translation>
+        <translation>%2 میں سے %1 اسکین ہو گئے۔</translation>
     </message>
 </context>
 <context>
@@ -594,27 +617,27 @@ Can&apos;t be disabled for current server</source>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="133"/>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="175"/>
         <source>%1 installed successfully. </source>
-        <translation>%1 کامیابی سےنصب. </translation>
+        <translation>%1 کامیابی سے انسٹال ہو گیا۔ </translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="135"/>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="177"/>
         <source>%1 is already installed on the server. </source>
-        <translation>%1 پہلے ہی سرور پر انسٹال ہے. </translation>
+        <translation>%1 پہلے ہی سرور پر انسٹال ہے۔ </translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="139"/>
         <source>
 Added containers that were already installed on the server</source>
         <translation>
-وہ کنٹینرز شامل کیے گئے جو پہلے سے سرور پر نصب تھے</translation>
+وہ کنٹینرز شامل کیے گئے جو پہلے سے سرور پر انسٹال تھے</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="181"/>
         <source>
 Already installed containers were found on the server. All installed containers have been added to the application</source>
         <translation>
-سرور پر پہلے سے نصب کنٹینرز پائے گئے۔ تمام نصب کنٹینرز کو ایپلی کیشن میں شامل کر دیا گیا ہے</translation>
+سرور پر پہلے سے انسٹال شدہ کنٹینرز پائے گئے۔ تمام انسٹال شدہ کنٹینرز کو ایپلیکیشن میں شامل کر دیا گیا ہے</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="300"/>
@@ -653,11 +676,6 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
         <translation>%1 کیش کردہ پروفائل ختم کر دی گئی</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>براہ کرم صارف کے طور پر لاگ ان کریں</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -701,7 +719,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="22"/>
         <source>New site added: %1</source>
-        <translation>نیا سائٹ شامل ہوگئی ہے: %1</translation>
+        <translation>نئی سائٹ شامل ہو گئی: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="31"/>
@@ -721,12 +739,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="51"/>
         <source>Import completed</source>
-        <translation>واردات مکمل ہوگئی ہے</translation>
+        <translation>درآمد مکمل ہو گئی</translation>
     </message>
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="64"/>
         <source>Export completed</source>
-        <translation>ایکسپورٹ مکمل ہوگیا</translation>
+        <translation>برآمد مکمل ہو گئی</translation>
     </message>
 </context>
 <context>
@@ -790,7 +808,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>واپس</translation>
     </message>
@@ -834,7 +852,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageDeinstalling.qml" line="22"/>
         <source>Usually it takes no more than 5 minutes</source>
-        <translation>عام طور پر اس میں 5 منٹ سے زیادہ نہیں لگتا ہے</translation>
+        <translation>عام طور پر اس میں 5 منٹ سے زیادہ نہیں لگتے</translation>
     </message>
 </context>
 <context>
@@ -845,17 +863,27 @@ Already installed containers were found on the server. All installed containers 
         <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>ترتیبات محفوظ ہوگئیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
         <translation>Dev gateway environment</translation>
     </message>
@@ -889,7 +917,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>کنکشن بنانے کی کوشش کے دوران پروٹوکول تبدیل نہیں کیا جا سکتا</translation>
     </message>
     <message>
@@ -999,43 +1027,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>سرور کی ترتیبات</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>پورٹ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>صرف اس ڈیوائس کی ترتیبات تبدیل ہوں گی</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1182,29 +1210,29 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="50"/>
         <source>The values of the H1-H4 fields must be unique</source>
-        <translation>H1 تا H4 فیلڈز کی قیمتیں مخصوص ہونی چاہیے</translation>
+        <translation>H1 تا H4 فیلڈز کی قدریں منفرد ہونی چاہئیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="58"/>
         <source>The value of the field S1 + message initiation size (148) must not equal S2 + message response size (92) + S3 + cookie reply size (64) + S4 + transport packet size (32)</source>
-        <translation>فیلڈ S1 + پیغام کے آغاز کا سائز (148) کی قدر، S2 + پیغام کے جواب کا سائز (92) + S3 + کوکی جواب کا سائز (64) + S4 + ٹرانسپورٹ پیکٹ کا سائز (32) کے برابر نہیں ہونی چاہیے</translation>
+        <translation>فیلڈ S1 کی قدر + پیغام کے آغاز کا سائز (148)، S2 + پیغام کے جواب کا سائز (92) + S3 + کوکی جواب کا سائز (64) + S4 + ٹرانسپورٹ پیکٹ کا سائز (32) کے برابر نہیں ہونی چاہیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="63"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>آپ جن لوگوں کے ساتھ آپ نے اس کنکشن کا اشتراک کیا تھا، وہ اس سے مزید جڑ نہیں سکیں گے۔</translation>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="65"/>
@@ -1218,7 +1246,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1247,7 +1275,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="146"/>
         <source>Auto-negotiate encryption</source>
-        <translation>خود کار مذاکرتی رمزنگاری</translation>
+        <translation>خودکار انکرپشن نیگوشی ایشن</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="161"/>
@@ -1256,110 +1284,10 @@ Already installed containers were found on the server. All installed containers 
         <translation>Hash</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>بھنور</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
-        <translation>رمز</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>کوئی نہیں</translation>
+        <translation>Cipher</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
@@ -1374,7 +1302,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="346"/>
         <source>Additional client configuration commands</source>
-        <translation>مزید کلائنٹ ترتیباتی احکامات</translation>
+        <translation>اضافی کلائنٹ کنفیگریشن احکامات</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="364"/>
@@ -1395,12 +1323,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="418"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>آپ جن لوگوں کے ساتھ آپ نے اس کنکشن کا اشتراک کیا تھا، وہ اس سے مزید جڑ نہیں سکیں گے۔</translation>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="420"/>
@@ -1410,11 +1338,11 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="421"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1447,8 +1375,8 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>آپ جن لوگوں کے ساتھ آپ نے ایک کنکشن شیئر کیا تھا، وہ اب اس سے مزید جڑ نہیں سکیں گے.</translation>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="161"/>
@@ -1474,43 +1402,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>سرور کی ترتیبات</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>پورٹ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>صرف اس ڈیوائس کی ترتیبات تبدیل ہوں گی</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Already installed containers were found on the server. All installed containers 
         <translation>پورٹ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>آپ جن لوگوں کے ساتھ آپ نے اس کنکشن کا اشتراک کیا تھا، وہ اس سے مزید جڑ نہیں سکیں گے۔</translation>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1592,7 +1520,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="113"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="115"/>
@@ -1602,11 +1530,11 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="116"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1620,7 +1548,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>کوئی نہیں</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1646,46 +1574,46 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
         <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>سرور کا نام (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>ایک درست IP پتہ یا ڈومین نام درج کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>محفوظ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -1729,12 +1657,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="259"/>
         <source>Save</source>
-        <translation>محفوظ</translation>
+        <translation>محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="31"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="33"/>
@@ -1747,17 +1675,17 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="77"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="235"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="74"/>
         <source>Recreate XRay with new keys?</source>
-        <translation>نئی کیز کے ساتھ XRay دوبارہ بنائیں؟</translation>
+        <translation>نئی کلیدوں کے ساتھ XRay دوبارہ بنائیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="225"/>
@@ -1782,7 +1710,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="235"/>
         <source>Reset</source>
-        <translation>ری سیٹ</translation>
+        <translation>ری سیٹ کریں</translation>
     </message>
 </context>
 <context>
@@ -1888,7 +1816,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySnapshots.qml" line="257"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
 </context>
 <context>
@@ -1997,7 +1925,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="251"/>
         <source>Host</source>
-        <translation>میزبان</translation>
+        <translation>ہوسٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="259"/>
@@ -2150,7 +2078,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="608"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="610"/>
@@ -2160,11 +2088,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="611"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -2188,7 +2116,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="94"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="96"/>
@@ -2198,11 +2126,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="97"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -2258,7 +2186,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="193"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="195"/>
@@ -2268,11 +2196,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="196"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -2332,7 +2260,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="197"/>
         <source>Save settings?</source>
-        <translation>ترتیبات محفوظ کریں?</translation>
+        <translation>ترتیبات محفوظ کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="199"/>
@@ -2342,11 +2270,11 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="200"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>جب ایک فعال کنکشن موجود ہو تو ترتیبات کو تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -2356,13 +2284,13 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="37"/>
         <source>A DNS service is installed on your server, and it is only accessible via VPN.
 </source>
-        <translation>ایک DNS سروس آپ کے سرور پر انسٹال کی گئی ہے، اور صرف VPN کے ذریعے یہ قابل رسائی ہے.
+        <translation>آپ کے سرور پر ایک DNS سروس انسٹال ہے، اور یہ صرف VPN کے ذریعے قابل رسائی ہے۔
 </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="38"/>
         <source>The DNS address is the same as the address of your server. You can configure DNS in the settings, under the connections tab.</source>
-        <translation>ایڈریس وہی ہے جو آپ کے سرور کا پتہ ہے۔ آپ کنکشنز ٹیب کے نیچے سیٹنگز میں DNS کنفیگر کر سکتے ہیں.</translation>
+        <translation>DNS ایڈریس وہی ہے جو آپ کے سرور کا پتہ ہے۔ آپ کنکشن ٹیب کے تحت ترتیبات میں DNS کنفیگر کر سکتے ہیں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="48"/>
@@ -2372,12 +2300,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="53"/>
         <source>Remove %1 from server?</source>
-        <translation>سرور سے %1 کو ہٹا دیں?</translation>
+        <translation>سرور سے %1 کو ہٹائیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="54"/>
         <source>Continue</source>
-        <translation>جاری رہے</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="55"/>
@@ -2387,7 +2315,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="60"/>
         <source>Cannot remove AmneziaDNS from running server</source>
-        <translation>آمنیزیا DNS کو چل رہے سرور سے ہٹا نہیں سکتے</translation>
+        <translation>چلتے ہوئے سرور سے AmneziaDNS نہیں ہٹایا جا سکتا</translation>
     </message>
 </context>
 <context>
@@ -2401,7 +2329,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="710"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1623"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="234"/>
@@ -2423,7 +2351,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="295"/>
         <source>Not deployed</source>
-        <translation>تعین نہیں کیا گیا</translation>
+        <translation>تعینات نہیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="298"/>
@@ -2481,7 +2409,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="695"/>
         <source>Host</source>
-        <translation>میزبان</translation>
+        <translation>ہوسٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="703"/>
@@ -2517,7 +2445,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="748"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="850"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="814"/>
@@ -2821,7 +2749,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="16"/>
         <source>Deploy MTProxy first</source>
-        <translation>پہلے MTProxy تعین کریں</translation>
+        <translation>پہلے MTProxy تعینات کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="17"/>
@@ -2884,7 +2812,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="57"/>
         <source>Host</source>
-        <translation>میزبان</translation>
+        <translation>ہوسٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="65"/>
@@ -2892,7 +2820,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="105"/>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="128"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="77"/>
@@ -2922,24 +2850,24 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="150"/>
         <source>Mount folder on device</source>
-        <translation>آلے پر فولڈر ماؤنٹ کریں</translation>
+        <translation>ڈیوائس پر فولڈر ماؤنٹ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="176"/>
         <source>In order to mount remote SFTP folder as local drive, perform following steps: &lt;br&gt;</source>
-        <translation>ریموٹ SFTP فولڈر کو لوکل ڈرائیو کے طور پر ماؤنٹ کرنے کے لیے، درج ذیل اقدامات کریں</translation>
+        <translation>ریموٹ SFTP فولڈر کو لوکل ڈرائیو کے طور پر ماؤنٹ کرنے کے لیے، درج ذیل اقدامات کریں: &lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="178"/>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="181"/>
         <source>&lt;br&gt;1. Install the latest version of </source>
-        <translation>&lt;br&gt;1کا تازہ ترین ورژن انسٹال کریں </translation>
+        <translation>&lt;br&gt;1. تازہ ترین ورژن انسٹال کریں: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="179"/>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="182"/>
         <source>&lt;br&gt;2. Install the latest version of </source>
-        <translation>.&lt;br&gt;2کا تازہ ترین ورژن انسٹال کریں ۔ </translation>
+        <translation>&lt;br&gt;2. تازہ ترین ورژن انسٹال کریں: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="210"/>
@@ -2963,7 +2891,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="61"/>
         <source>Host</source>
-        <translation>میزبان</translation>
+        <translation>ہوسٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="69"/>
@@ -2971,7 +2899,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="105"/>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="128"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="79"/>
@@ -3007,7 +2935,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
         <translation>کنکشن کی ترتیبات بدلیں</translation>
     </message>
@@ -3087,7 +3015,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="477"/>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="485"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="437"/>
@@ -3113,7 +3041,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="478"/>
         <source>Host</source>
-        <translation>میزبان</translation>
+        <translation>ہوسٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="486"/>
@@ -3255,7 +3183,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTelemtSettings.qml" line="17"/>
         <source>Deploy Telemt first</source>
-        <translation>پہلے Telemt تعین کریں</translation>
+        <translation>پہلے Telemt تعینات کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTelemtSettings.qml" line="18"/>
@@ -3313,7 +3241,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="45"/>
         <source>Tor website settings</source>
-        <translation>ویب سائٹ کی ترتیبات</translation>
+        <translation>Tor ویب سائٹ کی ترتیبات</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="58"/>
@@ -3324,7 +3252,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="86"/>
         <source>Copied</source>
-        <translation>نقل کر لیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="100"/>
@@ -3334,12 +3262,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="116"/>
         <source>After creating your onion site, it takes a few minutes for the Tor network to make it available for use.</source>
-        <translation>اپنی اونین ویب سائٹ بنانے کے بعد، ٹور نیٹ ورک کو اسے دستیاب کرنے میں کچھ منٹ لگ سکتے ہیں۔</translation>
+        <translation>اپنی onion سائٹ بنانے کے بعد، Tor نیٹ ورک کو اسے دستیاب کرنے میں کچھ منٹ لگتے ہیں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
-        <translation>وورڈپریس کو ترتیب دیتے وقت، اس انیون ایڈریس کو ڈومین کے طور پر مقرر کریں.</translation>
+        <source>When configuring WordPress set this onion address as domain.</source>
+        <translation>WordPress کو کنفیگر کرتے وقت، اس onion ایڈریس کو ڈومین کے طور پر مقرر کریں۔</translation>
     </message>
 </context>
 <context>
@@ -3352,7 +3280,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="154"/>
         <source>Close application</source>
-        <translation>براہ کرم ایپلیکیشن بند کریں</translation>
+        <translation>ایپلیکیشن بند کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="59"/>
@@ -3410,7 +3338,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
         <source>Amnezia is a free and open-source application. You can support the developers if you like it.</source>
-        <translation>Amnezia ایک مفت اور آزاد سورس ایپلیکیشن ہے۔ آپ اگر اسے پسند کریں تو ڈویلپرز کی حمایت کرسکتے ہیں.</translation>
+        <translation>Amnezia ایک مفت اور اوپن سورس ایپلیکیشن ہے۔ اگر آپ کو یہ پسند آئے تو آپ ڈویلپرز کی حمایت کر سکتے ہیں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="101"/>
@@ -3425,7 +3353,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="195"/>
         <source>Copied</source>
-        <translation>نقل کر لیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="211"/>
@@ -3450,7 +3378,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="113"/>
         <source>To discuss features</source>
-        <translation>&quot;فیچرز&quot; پر گفتگو کرنے کے لئے</translation>
+        <translation>فیچرز پر گفتگو کرنے کے لیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="116"/>
@@ -3475,7 +3403,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="133"/>
         <source>For reviews and bug reports</source>
-        <translation>جائزہ اور بگ رپورٹس کے لئے</translation>
+        <translation>جائزہ اور بگ رپورٹس کے لیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="136"/>
@@ -3537,12 +3465,12 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>کنکشن بنانے کی کوشش کے دوران سرور کا مقام تبدیل نہیں کیا جا سکتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>فعال کنکشن کے دوران سرور کا مقام تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
@@ -3606,7 +3534,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="89"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
 </context>
 <context>
@@ -3697,7 +3625,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="21"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN ترتیب کو محفوظ کریں</translation>
+        <translation>AmneziaVPN کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="186"/>
@@ -3752,7 +3680,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="297"/>
         <source>The previously created one will stop working</source>
-        <translation>پہلے بنایا گیا کام کرنا بند کر دے گا</translation>
+        <translation>پہلے بنائی گئی فائل کام کرنا بند کر دے گی</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="309"/>
@@ -3787,7 +3715,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="362"/>
         <source>Download</source>
-        <translation>ڈاؤن لوڈ</translation>
+        <translation>ڈاؤن لوڈ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="362"/>
@@ -3797,7 +3725,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="363"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
 </context>
 <context>
@@ -3861,12 +3789,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="302"/>
         <source>Subscription Key</source>
-        <translation>سبسکرپشن کی</translation>
+        <translation>سبسکرپشن کی کلید</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="303"/>
         <source>For connecting on other devices</source>
-        <translation>دوسرے آلات پر کنکشن کے لیے</translation>
+        <translation>دوسری ڈیوائسز پر کنکشن کے لیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="321"/>
@@ -3920,7 +3848,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="425"/>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="463"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="394"/>
@@ -3965,7 +3893,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="467"/>
         <source>Cannot remove server during active connection</source>
-        <translation>چالو کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
+        <translation>فعال کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="470"/>
@@ -3983,22 +3911,22 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="87"/>
         <source>Copy key</source>
-        <translation>کی کاپی کریں</translation>
+        <translation>کلید کاپی کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="92"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="104"/>
         <source>Save key as a file</source>
-        <translation>کی کو فائل کے طور پر محفوظ کریں</translation>
+        <translation>کلید کو فائل کے طور پر محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="111"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN ترتیب کو محفوظ کریں</translation>
+        <translation>AmneziaVPN کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="112"/>
@@ -4013,7 +3941,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="137"/>
         <source>Show key text</source>
-        <translation>کی کا متن دکھائیں</translation>
+        <translation>کلید کا متن دکھائیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="171"/>
@@ -4061,7 +3989,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="108"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
 </context>
 <context>
@@ -4095,7 +4023,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="80"/>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="90"/>
         <source>App split tunneling</source>
-        <translation>ایپ اسپلٹ ٹنلنگ</translation>
+        <translation>ایپ سپلٹ ٹنلنگ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
@@ -4103,34 +4031,34 @@ Create one from the current settings.</source>
         <translation>Windows پر صرف &quot;فہرست کی ایپس کو VPN کے ذریعے رسائی نہیں ہونی چاہیے&quot; موڈ دستیاب ہے</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>ہٹائیں </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>ایپ کا نام</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
-        <translation>قابل اجراء فائل کو کھولیں</translation>
+        <translation>قابل اجرا فائل کھولیں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
-        <translation>قابل اجراء فائل (*.*)</translation>
+        <translation>قابل اجرا فائلیں (*.*)</translation>
     </message>
 </context>
 <context>
@@ -4143,7 +4071,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="53"/>
         <source>Allow application screenshots</source>
-        <translation>ایپلیکیشن میں تصویریں لینے کی اجازت دیں</translation>
+        <translation>ایپلیکیشن کے اسکرین شاٹس کی اجازت دیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="81"/>
@@ -4162,13 +4090,13 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
-        <translation>جب بھی آلہ چلائے، ایپلیکیشن کو لانچ کریں</translation>
+        <source>Launch the application every time the device starts</source>
+        <translation>جب بھی ڈیوائس شروع ہو، ایپلیکیشن لانچ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="126"/>
         <source>Auto connect</source>
-        <translation>خودکار منسلک</translation>
+        <translation>خودکار کنکشن</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="127"/>
@@ -4178,7 +4106,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="156"/>
         <source>Start minimized</source>
-        <translation>کمینائز شروع کریں</translation>
+        <translation>منیمائز حالت میں شروع کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="157"/>
@@ -4228,17 +4156,17 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="267"/>
         <source>Reset settings and remove all data from the application</source>
-        <translation>ترتیبات کو دوبارہ ترتیب کریں اور ایپلیکیشن سے تمام ڈیٹا کو ختم کریں</translation>
+        <translation>ترتیبات ری سیٹ کریں اور ایپلیکیشن سے تمام ڈیٹا ہٹا دیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="273"/>
         <source>Reset settings and remove all data from the application?</source>
-        <translation>ترتیبات کو دوبارہ ترتیب دیں اور ایپلیکیشن سے تمام ڈیٹا کو ہٹا دیں؟</translation>
+        <translation>ترتیبات ری سیٹ کریں اور ایپلیکیشن سے تمام ڈیٹا ہٹا دیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="274"/>
         <source>All settings will be reset to default. All installed AmneziaVPN services will still remain on the server.</source>
-        <translation>تمام ترتیبات کو معمولی حالت پر لوٹایا جائے گا۔ سب انسٹال کیے گئے AmneziaVPN سروسزسرورپرموجودرہیںگی.</translation>
+        <translation>تمام ترتیبات ڈیفالٹ پر ری سیٹ ہو جائیں گی۔ انسٹال شدہ تمام AmneziaVPN سروسز سرور پر موجود رہیں گی۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="275"/>
@@ -4248,12 +4176,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="276"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="280"/>
         <source>Cannot reset settings during active connection</source>
-        <translation>چالو کنکشن کے دوران ترتیبات کو دوبارہ ترتیب نہیں دی جا سکتی</translation>
+        <translation>فعال کنکشن کے دوران ترتیبات ری سیٹ نہیں کی جا سکتیں</translation>
     </message>
 </context>
 <context>
@@ -4271,12 +4199,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="55"/>
         <source>You can save your settings to a backup file to restore them the next time you install the application.</source>
-        <translation>آپ اپنی ترتیبات کو بیک اپ فائل میں محفوظ کرکے اگلی دفعہ جب آپ ایپلیکیشن کو انسٹال کریں تو انہیں بحال کرنے کے لئے استعمال کرسکتے ہیں۔</translation>
+        <translation>آپ اپنی ترتیبات بیک اپ فائل میں محفوظ کر سکتے ہیں تاکہ اگلی بار ایپلیکیشن انسٹال کرنے پر انہیں بحال کیا جا سکے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
         <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>بیک اپ میں آپ کے تمام سرورز جنہیں AmneziaVPN میں شامل کیا گیا ہے، ان کے پاسورڈ اور نجی کلید شامل ہوں گے۔ اس معلومات کو ایک محفوظ جگہ میں محفوظ رکھیں.</translation>
+        <translation>بیک اپ میں AmneziaVPN میں شامل کیے گئے تمام سرورز کے پاس ورڈ اور نجی کلیدیں شامل ہوں گی۔ ان معلومات کو محفوظ جگہ پر رکھیں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
@@ -4317,7 +4245,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="138"/>
         <source>All current settings will be reset</source>
-        <translation>تمام موجودہ ترتیبات کو دوبارہ ترتیب دیں</translation>
+        <translation>تمام موجودہ ترتیبات ری سیٹ ہو جائیں گی</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="139"/>
@@ -4327,12 +4255,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="140"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
-        <translation>چالو کنکشن کے دوران بیک اپ ترتیبات کو دوبارہ قائم نہیں کیا جا سکتا</translation>
+        <translation>فعال کنکشن کے دوران بیک اپ سے ترتیبات بحال نہیں کی جا سکتیں</translation>
     </message>
 </context>
 <context>
@@ -4360,27 +4288,27 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="80"/>
         <source>When AmneziaDNS is not used or installed</source>
-        <translation>Amnezia DNS کو استعمال نہیں کیا گیا ہو یا اسے انسٹال نہیں کیا گیاہے</translation>
+        <translation>جب AmneziaDNS استعمال نہ ہو یا انسٹال نہ ہو</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="93"/>
         <source>Site-based split tunneling</source>
-        <translation>سائٹ کے بنیادی سپلٹ ٹنلنگ</translation>
+        <translation>سائٹ پر مبنی سپلٹ ٹنلنگ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="94"/>
         <source>Allows you to select which sites you want to access through the VPN</source>
-        <translation>آپ کو یہ امکان فراہم کرتا ہے کہ آپ VPN کے ذریعہ کس سائٹ کو دسترس دینا چاہتے ہیں وہ منتخب کریں</translation>
+        <translation>آپ کو یہ منتخب کرنے کی اجازت دیتا ہے کہ آپ VPN کے ذریعے کن سائٹس تک رسائی چاہتے ہیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="109"/>
         <source>App-based split tunneling</source>
-        <translation>ایپ کے بنیاد پر سپلٹ ٹنلنگ</translation>
+        <translation>ایپ پر مبنی سپلٹ ٹنلنگ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="110"/>
         <source>Allows you to use the VPN only for certain Apps</source>
-        <translation>آپ کو صرف مخصوص ایپلیکیشنز کے لئے VPN استعمال کرنے کی اجازت دیتا ہے</translation>
+        <translation>آپ کو صرف مخصوص ایپلیکیشنز کے لیے VPN استعمال کرنے کی اجازت دیتا ہے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="125"/>
@@ -4398,7 +4326,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="20"/>
         <source>Default server does not support custom DNS</source>
-        <translation>افتراضی سرور کا مخصوص DNS کو سپورٹ نہیں کرتا ہے</translation>
+        <translation>ڈیفالٹ سرور کسٹم DNS کو سپورٹ نہیں کرتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="44"/>
@@ -4413,42 +4341,42 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="63"/>
         <source>Primary DNS</source>
-        <translation>اولین DNS</translation>
+        <translation>پرائمری DNS</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="76"/>
         <source>Secondary DNS</source>
-        <translation>ثانوی DNS</translation>
+        <translation>سیکنڈری DNS</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="107"/>
         <source>Restore default</source>
-        <translation>اصل حالت کو بحال کریں</translation>
+        <translation>ڈیفالٹ بحال کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="110"/>
         <source>Restore default DNS settings?</source>
-        <translation>اصل DNS ترتیبات کو بحال کریں؟</translation>
+        <translation>ڈیفالٹ DNS ترتیبات بحال کریں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="111"/>
         <source>Continue</source>
-        <translation>براہ کرم جاری رکھیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="112"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="119"/>
         <source>Settings have been reset</source>
-        <translation>ترتیبات کو دوبارہ ترتیب دیا گیا ہے</translation>
+        <translation>ترتیبات ری سیٹ کر دی گئی ہیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="133"/>
         <source>Save</source>
-        <translation>محفوظ</translation>
+        <translation>محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="137"/>
@@ -4507,7 +4435,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="130"/>
         <source>If the VPN disconnects or drops while Strict KillSwitch is enabled, internet access will be blocked. To restore access, reconnect VPN or disable/change the KillSwitch.</source>
-        <translation>اگر سخت KillSwitch فعال ہونے کے دوران VPN منقطع ہو جائے تو انٹرنیٹ رسائی روک دی جائے گی۔ رسائی بحال کرنے کے لیے VPN دوبارہ جوڑیں یا KillSwitch بند/تبدیل کریں۔</translation>
+        <translation>اگر Strict KillSwitch فعال ہونے کے دوران VPN منقطع ہو جائے تو انٹرنیٹ رسائی روک دی جائے گی۔ رسائی بحال کرنے کے لیے VPN دوبارہ جوڑیں یا KillSwitch بند/تبدیل کریں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="131"/>
@@ -4517,7 +4445,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="132"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="151"/>
@@ -4555,7 +4483,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="82"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitchExceptions.qml" line="104"/>
@@ -4672,7 +4600,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLocalProxy.qml" line="266"/>
         <source>Copied: 127.0.0.1:%1</source>
-        <translation>نقل کر لیا گیا: 127.0.0.1:%1</translation>
+        <translation>کاپی ہو گیا: 127.0.0.1:%1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLocalProxy.qml" line="314"/>
@@ -4735,12 +4663,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogViewer.qml" line="161"/>
         <source>Copy</source>
-        <translation>کاپی</translation>
+        <translation>کاپی کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogViewer.qml" line="167"/>
         <source>Copied</source>
-        <translation>نقل کر لیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogViewer.qml" line="240"/>
@@ -4818,12 +4746,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="52"/>
         <source>Logs have been cleaned up</source>
-        <translation>لاگوں کو صاف کر دیا گیا ہے</translation>
+        <translation>لاگز صاف کر دیے گئے ہیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="35"/>
         <source>Save</source>
-        <translation>محفوظ</translation>
+        <translation>محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="36"/>
@@ -4884,7 +4812,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="102"/>
         <source>Add them to the application if they were not displayed</source>
-        <translation>اگر وہ دکھایا نہیں گیا تو انہیں ایپلیکیشن میں شامل کریں</translation>
+        <translation>اگر وہ دکھائی نہ دی ہوں تو انہیں ایپلیکیشن میں شامل کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="150"/>
@@ -4899,7 +4827,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="155"/>
         <source>The reboot process may take approximately 30 seconds. Are you sure you wish to proceed?</source>
-        <translation>ریبوٹ کا عمل تقریباً 30 سیکنڈ لے سکتا ہے۔ کیا آپ براہ کرم جاری رکھنا چاہتے ہیں؟</translation>
+        <translation>ریبوٹ کا عمل تقریباً 30 سیکنڈ لے سکتا ہے۔ کیا آپ واقعی جاری رکھنا چاہتے ہیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="125"/>
@@ -4908,7 +4836,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="211"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="243"/>
         <source>Continue</source>
-        <translation>براہ کرم جاری رکھیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="126"/>
@@ -4917,12 +4845,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="212"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="244"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="22"/>
         <source>Cannot reboot server during active connection</source>
-        <translation>چالو کنکشن کے دوران سرور کو دوبارہ چالو نہیں کیا جا سکتا</translation>
+        <translation>فعال کنکشن کے دوران سرور کو دوبارہ چالو نہیں کیا جا سکتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="51"/>
@@ -4982,63 +4910,63 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="177"/>
         <source>All installed AmneziaVPN services will still remain on the server.</source>
-        <translation>سرور پر تمام انسٹال شدہ AmneziaVPN سروسز محفوظ رہیں گے.</translation>
+        <translation>انسٹال شدہ تمام AmneziaVPN سروسز سرور پر موجود رہیں گی۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="183"/>
         <source>Cannot remove server during active connection</source>
-        <translation>چالو کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
+        <translation>فعال کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="205"/>
         <source>Clear server from Amnezia software</source>
-        <translation>Amnezia سافٹ ویئر کو سرور سے صاف کریں</translation>
+        <translation>سرور سے Amnezia سافٹ ویئر ہٹائیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="209"/>
         <source>Do you want to clear server from Amnezia software?</source>
-        <translation>کیا آپ سرور کو Amnezia سافٹ ویئر سے صاف کرنا چاہتے ہیں؟</translation>
+        <translation>کیا آپ سرور سے Amnezia سافٹ ویئر ہٹانا چاہتے ہیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="210"/>
         <source>All users whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>آپ نے اپنی کنکشن کا اشتراک دینے والے تمام صارفین کو اس سے جڑنے کی اجازت نہیں ہوگی.</translation>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="216"/>
         <source>Cannot clear server from Amnezia software during active connection</source>
-        <translation>چالو کنکشن کے دوران سرور کو Amnezia سافٹ ویئر سے صاف کرنا ممکن نہیں</translation>
+        <translation>فعال کنکشن کے دوران سرور سے Amnezia سافٹ ویئر ہٹانا ممکن نہیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
         <source>Reset API config</source>
-        <translation>API کونفیگ کو دوبارہ ترتیب دیں</translation>
+        <translation>API کنفیگ ری سیٹ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="241"/>
         <source>Do you want to reset API config?</source>
-        <translation>کیا آپ API کونفیگ کو دوبارہ ترتیب دینا چاہتے ہیں؟</translation>
+        <translation>کیا آپ API کنفیگ ری سیٹ کرنا چاہتے ہیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="248"/>
         <source>Cannot reset API config during active connection</source>
-        <translation>چالو کنکشن کے دوران API ترتیبات کو دوبارہ ترتیب نہیں دی جا سکتی</translation>
+        <translation>فعال کنکشن کے دوران API کنفیگ ری سیٹ نہیں کی جا سکتی</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
-        <translation>پروٹوکولات</translation>
+        <translation>پروٹوکولز</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
-        <translation>خدمات</translation>
+        <translation>سروسز</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>مینجمنٹ</translation>
     </message>
@@ -5058,7 +4986,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="52"/>
         <source>AmneziaWG 2.0 is outdated and does not include the latest security improvements, but it will continue to work. Moving to AmneziaWG 3.1 by deploying a new container on the server is recommended for stronger protocol security</source>
-        <translation>AmneziaWG 2.0 پرانا ہے اور اس میں تازہ ترین سیکیورٹی بہتریاں شامل نہیں، تاہم یہ کام کرتا رہے گا۔ مضبوط پروٹوکول سیکیورٹی کے لیے سرور پر نیا کنٹینر تعین کر کے AmneziaWG 3.1 پر منتقل ہونے کی سفارش کی جاتی ہے</translation>
+        <translation>AmneziaWG 2.0 پرانا ہے اور اس میں تازہ ترین سیکیورٹی بہتریاں شامل نہیں، تاہم یہ کام کرتا رہے گا۔ مضبوط پروٹوکول سیکیورٹی کے لیے سرور پر نیا کنٹینر تعینات کر کے AmneziaWG 3.1 پر منتقل ہونے کی سفارش کی جاتی ہے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="75"/>
@@ -5094,13 +5022,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="126"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="163"/>
         <source>Continue</source>
-        <translation>براہ کرم جاری رکھیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="127"/>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="164"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="131"/>
@@ -5115,12 +5043,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="161"/>
         <source>Remove %1 from server?</source>
-        <translation>کیا آپ سرور سے %1 کو ہٹانا چاہتے ہیں؟</translation>
+        <translation>سرور سے %1 کو ہٹائیں؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="162"/>
         <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
-        <translation>آپ نے جن کے ساتھ کنکشن شئیر کیا تھا، ان تمام صارفین کو اس سے جڑنے کی اجازت نہیں ہوگی.</translation>
+        <translation>جن صارفین کے ساتھ آپ نے کنکشن شیئر کیا تھا وہ اب اس سے منسلک نہیں ہو سکیں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="169"/>
@@ -5146,12 +5074,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="32"/>
         <source>Default server does not support split tunneling function</source>
-        <translation>افتراضی سرور سپلٹ ٹنلنگ فعال نہیں کرتا</translation>
+        <translation>ڈیفالٹ سرور سپلٹ ٹنلنگ کو سپورٹ نہیں کرتا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="52"/>
         <source>Only the sites listed here will be accessed through the VPN</source>
-        <translation>صرف یہاں درج کردہ سائٹس VPN کے ذریعے دسترس حاصل کریں گی</translation>
+        <translation>صرف یہاں درج سائٹس تک VPN کے ذریعے رسائی ہوگی</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="52"/>
@@ -5161,7 +5089,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="53"/>
         <source>Addresses from the list should not be accessed via VPN</source>
-        <translation>اس فہرست سے پتوں کا VPN کے ذریعے دسترس حاصل نہیں کیا جانا چاہئے</translation>
+        <translation>فہرست کے پتوں تک VPN کے ذریعے رسائی نہیں ہونی چاہیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="53"/>
@@ -5172,7 +5100,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="103"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="113"/>
         <source>Split tunneling</source>
-        <translation>اسپلٹ ٹنلنگ</translation>
+        <translation>سپلٹ ٹنلنگ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="189"/>
@@ -5183,13 +5111,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="190"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="289"/>
         <source>Continue</source>
-        <translation>براہ کرم جاری رکھیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="191"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="290"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="213"/>
@@ -5245,18 +5173,114 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="233"/>
         <source>Add imported sites to existing ones</source>
-        <translation>آمدہ سائٹس کو موجودہ میں شامل کریں</translation>
+        <translation>درآمد شدہ سائٹس کو موجودہ سائٹس میں شامل کریں</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>ای میل میں موصول کوڈ درج کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>بہت زیادہ درخواستیں۔ %1 سیکنڈ بعد دوبارہ کوشش کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>کوڈ کی میعاد ختم ہو گئی ہے۔ نیا کوڈ طلب کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>غلط کوڈ۔ اسے چیک کریں اور دوبارہ کوشش کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>بہت زیادہ کوششیں۔ بعد میں دوبارہ کوشش کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>اپنا ای میل چیک کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>ہم نے %1 پر ایک کوڈ بھیجا ہے</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>کوڈ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>ای میل میں موصول کوڈ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>جاری رکھیں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>%1 میں کوڈ دوبارہ بھیجیں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>کوڈ دوبارہ بھیجیں</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>بہت زیادہ درخواستیں۔ %1 سیکنڈ بعد دوبارہ کوشش کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>سائن ان یا سائن اپ کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>سائن ان کرنے یا اکاؤنٹ بنانے کے لیے اپنا ای میل درج کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>اپنا ای میل درج کریں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>جاری رکھیں</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>سائن ان نہیں ہو رہا؟</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>مفت خصوصیات</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
@@ -5292,13 +5316,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>تصدیق پر آپ کے Apple ID سے رقم لی جائے گی۔ مدت ختم ہونے سے کم از کم 24 گھنٹے قبل خودکار تجدید بند نہ کرنے پر یہ خودکار تجدید ہوتا رہے گا۔ Apple ID ترتیبات میں منظم کریں۔</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>%n دن کا مفت ٹرائل شروع کریں</numerusform>
@@ -5306,47 +5330,47 @@ Only one can be active at a time: VPN or local proxy</source>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
         <translation>سبسکرائب کریں — %2 کے لیے %1</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>پلان اپ گریڈ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>موجودہ پلان کو %1 / %2 پلان سے تبدیل کر دیا جائے گا۔ تصدیق کے فوراً بعد تبدیلی نافذ ہو جائے گی</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>پلان ڈاؤن گریڈ کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>موجودہ پلان کو %1 / %2 پلان سے تبدیل کر دیا جائے گا۔ اسٹور اپنے بلنگ قواعد کے مطابق تبدیلی لاگو کرے گا</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
         <translation>سبسکرپشن کی تبدیلی کی تصدیق کریں؟</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
         <translation>ایک فعال سبسکرپشن پہلے سے موجود ہے۔ موجودہ پلان کو %1 / %2 پلان سے تبدیل کر دیا جائے گا</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
         <translation>منسوخ کریں</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>%n دن مفت، پھر %1/%2۔ منسوخی تک خودکار تجدید۔ کسی بھی وقت ترتیبات میں منسوخ کریں۔</numerusform>
@@ -5354,7 +5378,7 @@ Only one can be active at a time: VPN or local proxy</source>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2، خودکار تجدید۔ آپ کسی بھی وقت ترتیبات میں منسوخ کر سکتے ہیں۔</translation>
     </message>
@@ -5395,12 +5419,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>ای میل</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
         <translation>ہم آپ کے ٹرائل سبسکرپشن کے لیے اکاؤنٹ بنائیں گے اور سبسکرپشن سے متعلق اہم اپ ڈیٹس اس ای میل پتے پر بھیجیں گے</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>جاری رکھیں</translation>
     </message>
@@ -5451,22 +5475,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="433"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="53"/>
         <source>Insert the key, add a configuration file or scan the QR-code</source>
-        <translation>کی درج کریں، کنفیگریشن فائل شامل کریں یا QR کوڈ اسکین کریں</translation>
+        <translation>کلید درج کریں، کنفیگریشن فائل شامل کریں یا QR کوڈ اسکین کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="78"/>
         <source>Insert key</source>
-        <translation>کی درج کریں</translation>
+        <translation>کلید درج کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="79"/>
         <source>Insert</source>
-        <translation>داخل کریں</translation>
+        <translation>درج کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="100"/>
@@ -5501,7 +5525,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="150"/>
         <source>Self-hosted VPN</source>
-        <translation>خود میزبان VPN</translation>
+        <translation>سیلف ہوسٹڈ VPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="151"/>
@@ -5564,17 +5588,17 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="115"/>
         <source>SSH key requirements: supported key types are ED25519 and RSA in PEM format. Paste the private key, including the BEGIN/END lines. If your key doesn’t work, generate a compatible one</source>
-        <translation>SSH کی کی ضروریات: سپورٹ شدہ اقسام PEM فارمیٹ میں ED25519 اور RSA ہیں۔ BEGIN/END لائنوں سمیت نجی کی پیسٹ کریں۔ اگر آپ کی کی کام نہ کرے تو ایک ہم آہنگ کی بنائیں</translation>
+        <translation>SSH کلید کی ضروریات: کلید کی سپورٹ شدہ اقسام PEM فارمیٹ میں ED25519 اور RSA ہیں۔ BEGIN/END لائنوں سمیت نجی کلید پیسٹ کریں۔ اگر آپ کی کلید کام نہ کرے تو ایک ہم آہنگ کلید بنائیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="174"/>
         <source>Continue</source>
-        <translation>براہ کرم جاری رکھیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="204"/>
         <source>All data you enter will remain strictly confidential and will not be shared or disclosed to the Amnezia or any third parties</source>
-        <translation>آپ جو ڈیٹا داخل کریں گے وہ بالکل خفیہ رہے گا اور نہ تو Amnezia یا کسی تیسری شخصیت کے ساتھ اشتراک کیا جائے گا</translation>
+        <translation>آپ جو ڈیٹا داخل کریں گے وہ بالکل خفیہ رہے گا اور Amnezia یا کسی تیسرے فریق کے ساتھ شیئر یا ظاہر نہیں کیا جائے گا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="131"/>
@@ -5604,7 +5628,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="27"/>
         <source>Enter the address in the format 255.255.255.255:88</source>
-        <translation>ایڈریس درج کریں فارمیٹ 255.255.255.255:88</translation>
+        <translation>ایڈریس اس فارمیٹ میں درج کریں: 255.255.255.255:88</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="31"/>
@@ -5642,7 +5666,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="70"/>
         <source>Choose Installation Type</source>
-        <translation>تنصیب کی قسم منتخب کریں</translation>
+        <translation>انسٹالیشن کی قسم منتخب کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="111"/>
@@ -5662,46 +5686,46 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardEasy.qml" line="168"/>
         <source>Skip setup</source>
-        <translation>ترتیب چھوڑیں</translation>
+        <translation>سیٹ اپ چھوڑیں</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
-        <translation>عموماً یہ 5 منٹ سے زیادہ نہیں لیتا</translation>
+        <translation>عام طور پر اس میں 5 منٹ سے زیادہ نہیں لگتے</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>سرور پہلے ہی ایپلیکیشن میں شامل کر دیا گیا ہے</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
-        <source>Amnezia has detected that your server is currently </source>
-        <translation>Amnezia نے دریافت کیا ہے کہ آپ کا سرور موجودہ </translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
-        <source>busy installing other software. Amnezia installation </source>
-        <translation>مصروف ہے اور دوسرے سافٹ ویئر کی انسٹالیشن کر رہا ہے </translation>
+        <source>Amnezia has detected that your server is currently </source>
+        <translation>Amnezia نے دریافت کیا ہے کہ آپ کا سرور اس وقت </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
-        <source>will pause until the server finishes installing other software</source>
-        <translation>دوسرے سافٹ ویئر کی انسٹالیشن ختم ہونے تک انتظار کرے گا</translation>
+        <source>busy installing other software. Amnezia installation </source>
+        <translation>دوسرا سافٹ ویئر انسٹال کرنے میں مصروف ہے۔ Amnezia کی انسٹالیشن </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
+        <source>will pause until the server finishes installing other software</source>
+        <translation>سرور کے دوسرا سافٹ ویئر انسٹال کر لینے تک رکی رہے گی</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>انسٹال ہو رہی ہے</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
-        <translation>انسٹالیشن منسوخ</translation>
+        <translation>انسٹالیشن منسوخ کریں</translation>
     </message>
 </context>
 <context>
@@ -5714,7 +5738,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="129"/>
         <source>More detailed</source>
-        <translation>مزید تفصیلات والا</translation>
+        <translation>مزید تفصیلات</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="257"/>
@@ -5724,7 +5748,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="310"/>
         <source>Close</source>
-        <translation>بند</translation>
+        <translation>بند کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="141"/>
@@ -5770,12 +5794,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="226"/>
         <source>Needs a DNS A record and free, internet-reachable ports 443 (HTTPS) and 80 (ACME). If either port is busy or blocked, the proxy will not work. Classic Telegram MTProxy links will not work.</source>
-        <translation>DNS A ریکارڈ اور انٹرنیٹ سے قابل رسائی خالی پورٹس 443 (HTTPS) اور 80 (ACME) درکار ہیں۔ اگر ان میں سے کوئی پورٹ مصروف یا بلاک ہو تو پراکسی کام نہیں کرے گی۔ کلاسک Telegram MTProxy لنکس کام نہیں کریں گے۔</translation>
+        <translation>DNS A ریکارڈ اور انٹرنیٹ سے قابل رسائی خالی پورٹس 443 (HTTPS) اور 80 (ACME) درکار ہیں۔ اگر ان میں سے کوئی پورٹ مصروف یا بلاک ہو تو پراکسی کام نہیں کرے گا۔ کلاسک Telegram MTProxy لنکس کام نہیں کریں گے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="355"/>
         <source>Install</source>
-        <translation>انسٹال</translation>
+        <translation>انسٹال کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="76"/>
@@ -5798,7 +5822,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocols.qml" line="53"/>
         <source>Choose the one with the highest priority for you. Later, you can install other protocols and additional services, such as DNS proxy and SFTP.</source>
-        <translation>آپ کے لئے سب سے زیادہ اہم پروٹوکول کا انتخاب کریں۔ بعد میں، آپ دوسرے پروٹوکول اور اضافی خدمات، جیسے DNS پراکسی اور SFTP، انسٹال کر سکتے ہیں۔</translation>
+        <translation>وہ منتخب کریں جو آپ کے لیے سب سے زیادہ اہم ہو۔ بعد میں، آپ دوسرے پروٹوکولز اور اضافی سروسز، جیسے DNS پراکسی اور SFTP، انسٹال کر سکتے ہیں۔</translation>
     </message>
 </context>
 <context>
@@ -5806,7 +5830,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardQrReader.qml" line="38"/>
         <source>Point the camera at the QR code and hold for a couple of seconds. </source>
-        <translation>کیمرے کو QR کوڈ پر موجود کریں اور کچھ سیکنڈ کے لئے رکھیں. </translation>
+        <translation>کیمرہ QR کوڈ کی طرف کریں اور چند سیکنڈ تک اسی طرح رکھیں۔ </translation>
     </message>
 </context>
 <context>
@@ -5837,12 +5861,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="49"/>
         <source>Insert</source>
-        <translation>داخل کریں</translation>
+        <translation>درج کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="71"/>
         <source>Continue</source>
-        <translation>جاری رہنے دیں</translation>
+        <translation>جاری رکھیں</translation>
     </message>
 </context>
 <context>
@@ -5855,7 +5879,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="115"/>
         <source>Collapse content</source>
-        <translation>مواد کو غیر فعال کریں</translation>
+        <translation>مواد سمیٹیں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="115"/>
@@ -5865,12 +5889,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="129"/>
         <source>Enable WireGuard obfuscation. It may be useful if WireGuard is blocked on your provider.</source>
-        <translation>WireGuard کی غلط شناخت کو بروئے کار لانے کے لئے WireGuard غلط شناخت کو فعال کریں۔ آپ کے پرووائیڈر پر WireGuard بند ہونے کی صورت میں یہ کار آمد ہو سکتی ہے۔</translation>
+        <translation>WireGuard اوبفسکیشن فعال کریں۔ اگر آپ کا پرووائیڈر WireGuard کو بلاک کرتا ہے تو یہ مفید ہو سکتی ہے۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="145"/>
         <source>Use connection codes only from sources you trust. Codes from public sources may have been created to intercept your data.</source>
-        <translation>صرف ان ماخذ سے کنکشن کوڈ استعمال کریں جن پر آپ کو اعتماد ہو۔ عوامی ماخذوں سے کوڈز آپ کے ڈیٹا کو منسلک کرنے کے لیے بنائے گئے ہو سکتے ہیں.</translation>
+        <translation>صرف ان ذرائع سے کنکشن کوڈ استعمال کریں جن پر آپ کو اعتماد ہو۔ ہو سکتا ہے کہ عوامی ذرائع کے کوڈز آپ کا ڈیٹا انٹرسیپٹ کرنے کے لیے بنائے گئے ہوں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="188"/>
@@ -5883,47 +5907,47 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="35"/>
         <source>Config revoked</source>
-        <translation>کنفیگ منسوخ</translation>
+        <translation>کنفیگ منسوخ کر دی گئی</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="51"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN ترتیب کو محفوظ کریں</translation>
+        <translation>AmneziaVPN کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="58"/>
         <source>Save OpenVPN config</source>
-        <translation>OpenVPN کی ترتیبات کو محفوظ کریں</translation>
+        <translation>OpenVPN کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="65"/>
         <source>Save WireGuard config</source>
-        <translation>WireGuard کی ترتیبات کو محفوظ کریں</translation>
+        <translation>WireGuard کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="72"/>
         <source>Save AmneziaWG config</source>
-        <translation>AmneziaWG کی ترتیبات کو محفوظ کریں</translation>
+        <translation>AmneziaWG کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="79"/>
         <source>Save XRay config</source>
-        <translation>&quot;XRay کنفیگ کو محفوظ کریں</translation>
+        <translation>XRay کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="88"/>
         <source>Connection to </source>
-        <translation>کنکشن کو </translation>
+        <translation>کنکشن: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="89"/>
         <source>File with connection settings to </source>
-        <translation>کنکشن کی ترتیبات کی فائل </translation>
+        <translation>کنکشن کی ترتیبات کی فائل: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="102"/>
         <source>For the AmneziaVPN app</source>
-        <translation>AmneziaVPN ایپ کے لئے</translation>
+        <translation>AmneziaVPN ایپ کے لیے</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="103"/>
@@ -5943,28 +5967,28 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="106"/>
         <source>XRay native format</source>
-        <translation>XRay کا نیٹویٹ فارمیٹ</translation>
+        <translation>XRay کا اصل فارمیٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="236"/>
         <source>Share VPN Access</source>
-        <translation>VPN دسترسی شیئر</translation>
+        <translation>VPN رسائی شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="192"/>
         <source>Share full access to the server and VPN</source>
-        <translation>سرور اور VPN کے لئے مکمل دسترسی کو شیئر کریں</translation>
+        <translation>سرور اور VPN کی مکمل رسائی شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="193"/>
         <source>Use for your own devices, or share with those you trust to manage the server.</source>
-        <translation>اپنی خود کی ڈیوائسز کے لئے استعمال کریں، یا ان لوگوں کے ساتھ شیئر کریں جن پر آپ کا بھروسہ ہو کہ وہ سرور کو منظم کر سکیں.</translation>
+        <translation>اپنی ڈیوائسز کے لیے استعمال کریں، یا ان لوگوں کے ساتھ شیئر کریں جن پر آپ سرور منظم کرنے کے لیے بھروسہ کرتے ہیں۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="203"/>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="512"/>
         <source>Share</source>
-        <translation>شیئر</translation>
+        <translation>شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="252"/>
@@ -5980,7 +6004,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="272"/>
         <source>Share VPN access without the ability to manage the server</source>
-        <translation>سرور کو منظم کرنے کی صلاحیت کے بغیر VPN کی دسترسی شیئر</translation>
+        <translation>سرور کو منظم کرنے کی صلاحیت کے بغیر VPN رسائی شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="286"/>
@@ -6033,7 +6057,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="112"/>
         <source>Rename</source>
-        <translation>نام تبدیل</translation>
+        <translation>نام تبدیل کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="155"/>
@@ -6043,22 +6067,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="166"/>
         <source>Save</source>
-        <translation>محفوظ</translation>
+        <translation>محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="127"/>
         <source>Revoke</source>
-        <translation>واپس لین</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="143"/>
         <source>Revoke the config for a user - %1?</source>
-        <translation>کیا آپ مستعمل کے لئے کنفیگ کو واپس لینا چاہتے ہیں - %1؟</translation>
+        <translation>کیا آپ صارف کی کنفیگ منسوخ کرنا چاہتے ہیں - %1؟</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="144"/>
         <source>The user will no longer be able to connect to your server.</source>
-        <translation>صارف آپ کے سرور سے متصل ہونے کا اختیار نہیں رہے گا.</translation>
+        <translation>صارف اب آپ کے سرور سے منسلک نہیں ہو سکے گا۔</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="145"/>
@@ -6068,7 +6092,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="146"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
 </context>
 <context>
@@ -6076,22 +6100,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="25"/>
         <source>Share</source>
-        <translation>شیئر</translation>
+        <translation>شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="26"/>
         <source>Copy</source>
-        <translation>کاپی</translation>
+        <translation>کاپی کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="30"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN ترتیب کو محفوظ کریں</translation>
+        <translation>AmneziaVPN کنفیگ محفوظ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="125"/>
         <source>Copy config string</source>
-        <translation>تشکیل سٹرنگ کو کاپی کریں</translation>
+        <translation>کنفیگ سٹرنگ کاپی کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="142"/>
@@ -6101,7 +6125,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="40"/>
         <source>Copied</source>
-        <translation>نقل کر دیا گیا</translation>
+        <translation>کاپی ہو گیا</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="198"/>
@@ -6125,13 +6149,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="44"/>
         <source>We recommend that you use full access to the server only for your own additional devices.
 </source>
-        <translation>ہم آپ کو سرور کا مکمل رسائی صرف اپنی اضافی ڈیوائسز کے لئے استعمال کرنے کی تجویز دیتے ہیں.
+        <translation>ہم تجویز کرتے ہیں کہ سرور کی مکمل رسائی صرف اپنی اضافی ڈیوائسز کے لیے استعمال کریں۔
 </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="45"/>
         <source>If you share full access with other people, they can remove and add protocols and services to the server, which will cause the VPN to work incorrectly for all users. </source>
-        <translation>&quot;اگر آپ دوسروں کے ساتھ مکمل رسائی شیئر کریں تو وہ سرور پروٹوکول اور خدمات کو ہٹا سکتے ہیں اور شامل کر سکتے ہیں، جس سے VPN تمام صارفین کے لئے غلط کام کرے گا. </translation>
+        <translation>اگر آپ دوسروں کے ساتھ مکمل رسائی شیئر کریں تو وہ سرور پر پروٹوکولز اور سروسز ہٹا اور شامل کر سکتے ہیں، جس سے VPN تمام صارفین کے لیے غلط کام کرے گا۔ </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="60"/>
@@ -6142,22 +6166,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="95"/>
         <source>Accessing </source>
-        <translation>رسائی </translation>
+        <translation>رسائی: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="96"/>
         <source>File with accessing settings to </source>
-        <translation>ترتیبات کے ساتھ دسترسی کی فائل </translation>
+        <translation>رسائی کی ترتیبات کی فائل: </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="113"/>
         <source>Share</source>
-        <translation>شیئر</translation>
+        <translation>شیئر کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="121"/>
         <source>Access error!</source>
-        <translation>رساءی ناممکن!</translation>
+        <translation>رسائی کی خرابی!</translation>
     </message>
 </context>
 <context>
@@ -6174,26 +6198,26 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>لاگنگ فعال ہے۔ نوٹ کریں کہ یہ 14 دن بعد خودکار طور پر بند ہو جائے گی اور تمام لاگ فائلیں مٹا دی جائیں گی۔</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>ہوم</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
-        <translation>شیئر</translation>
+        <translation>شیئر کریں</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>ترتیبات</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>شامل کریں</translation>
     </message>
@@ -6260,19 +6284,19 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>SFTP سروس</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
         <translation>SOCKS5 پراکسی سرور</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -6280,12 +6304,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="11"/>
         <source>No error</source>
-        <translation>کوئی غلطی نہیں</translation>
+        <translation>کوئی خرابی نہیں</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="12"/>
         <source>Unknown error</source>
-        <translation>نامعلوم خامی</translation>
+        <translation>نامعلوم خرابی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="13"/>
@@ -6300,7 +6324,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="19"/>
         <source>Server port already used. Check for another software</source>
-        <translation>سرور پورٹ پہلے ہی استعمال ہو چکا ہے۔ دوسرا سافٹ ویئر چیک کریں</translation>
+        <translation>سرور پورٹ پہلے سے استعمال میں ہے۔ چیک کریں کہ کوئی دوسرا سافٹ ویئر اسے استعمال تو نہیں کر رہا</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="20"/>
@@ -6335,7 +6359,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="31"/>
         <source>Docker error: The pull rate limit has been reached</source>
-        <translation>Docker کی خرابی: پل ریٹ کی حد تک پہنچ گئی ہے</translation>
+        <translation>Docker کی خرابی: pull کی شرح کی حد پوری ہو گئی ہے</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="32"/>
@@ -6345,7 +6369,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="34"/>
         <source>Server error: invalid or unreadable XRay server configuration</source>
-        <translation>سرور کی خرابی: XRay سرور کی کنفیگریشن غلط یا ناقابل پڑھنے کے قابل ہے</translation>
+        <translation>سرور کی خرابی: XRay سرور کی کنفیگریشن غلط ہے یا پڑھی نہیں جا سکتی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="37"/>
@@ -6355,7 +6379,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="40"/>
         <source>Server error: failed to read XRay Reality keys from the server</source>
-        <translation>سرور کی خرابی: سرور سے XRay Reality کیز پڑھنے میں ناکامی</translation>
+        <translation>سرور کی خرابی: سرور سے XRay Reality کلیدیں پڑھنے میں ناکامی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="78"/>
@@ -6379,7 +6403,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="83"/>
         <source>SSH request was interrupted</source>
-        <translation>SSH درخواست میں خلل پڑ</translation>
+        <translation>SSH درخواست میں خلل پڑ گیا</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="84"/>
@@ -6389,12 +6413,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="85"/>
         <source>Invalid private key or invalid passphrase entered</source>
-        <translation>غلط نجی کلید یا غلط پاسفریز درج کیا گیا</translation>
+        <translation>غلط نجی کلید یا غلط پاس فریز درج کیا گیا</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="86"/>
         <source>The selected private key format is not supported, use openssh ED25519 key types or PEM key types</source>
-        <translation>منتخب کردہ پرائیویٹ کلیدی فارمیٹ تعاون یافتہ نہیں ہے، openssh ED25519 کلیدی اقسام یا PEM کلیدی اقسام استعمال کریں</translation>
+        <translation>منتخب کردہ نجی کلید کا فارمیٹ سپورٹ نہیں کیا جاتا، openssh ED25519 یا PEM قسم کی کلیدیں استعمال کریں</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="87"/>
@@ -6430,12 +6454,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/errorStrings.cpp" line="121"/>
         <location filename="../core/utils/errorStrings.cpp" line="130"/>
         <source>Error when retrieving configuration from API</source>
-        <translation>آپی سے کنفیگریشن بازیافت کرتے وقت خرابی</translation>
+        <translation>API سے کنفیگریشن حاصل کرتے وقت خرابی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="122"/>
         <source>This config has already been added to the application</source>
-        <translation>یہ تشکیل پہلے ہی ایپلی کیشن میں شامل کی جا چکی ہے</translation>
+        <translation>یہ کنفیگریشن پہلے ہی ایپلیکیشن میں شامل کی جا چکی ہے</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="131"/>
@@ -6492,14 +6516,14 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>بہت زیادہ درخواستیں۔ براہ کرم بعد میں دوبارہ کوشش کریں</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
         <translation>ایرر کوڈ: %1. </translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="93"/>
         <source>OpenVPN config missing</source>
-        <translation>OpenVPN تشکیل غائب ہے</translation>
+        <translation>OpenVPN کنفیگریشن غائب ہے</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="14"/>
@@ -6514,7 +6538,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="24"/>
         <source>Server error: Package manager error</source>
-        <translation>سرور خطا: پیکیج منیجر خطا</translation>
+        <translation>سرور کی خرابی: پیکیج مینیجر کی خرابی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="25"/>
@@ -6559,27 +6583,27 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="60"/>
         <source>Server error: the previous data volume could not be removed. Installing on top of it would reuse the old keys, so the configurations you expected to revoke would keep working. Check the server and try again.</source>
-        <translation>سرور کی خرابی: پچھلا ڈیٹا والیوم ہٹایا نہیں جا سکا۔ اس کے اوپر انسٹال کرنے سے پرانی کیز دوبارہ استعمال ہوں گی، اس لیے جن کنفیگریشنز کو آپ منسوخ کرنا چاہتے تھے وہ کام کرتی رہیں گی۔ سرور چیک کریں اور دوبارہ کوشش کریں۔</translation>
+        <translation>سرور کی خرابی: پچھلا ڈیٹا والیوم ہٹایا نہیں جا سکا۔ اس کے اوپر انسٹال کرنے سے پرانی کلیدیں دوبارہ استعمال ہوں گی، اس لیے جن کنفیگریشنز کو آپ منسوخ کرنا چاہتے تھے وہ کام کرتی رہیں گی۔ سرور چیک کریں اور دوبارہ کوشش کریں۔</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="65"/>
         <source>Server error: XRay could not generate its keys on the server. Check the server and try again.</source>
-        <translation>سرور کی خرابی: XRay سرور پر اپنی کیز نہیں بنا سکا۔ سرور چیک کریں اور دوبارہ کوشش کریں۔</translation>
+        <translation>سرور کی خرابی: XRay سرور پر اپنی کلیدیں نہیں بنا سکا۔ سرور چیک کریں اور دوبارہ کوشش کریں۔</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="69"/>
         <source>Server error: could not preserve the XRay keys stored on the server. The settings were not changed, so the existing configurations keep working. Check that the server is reachable and try again.</source>
-        <translation>سرور کی خرابی: سرور پر محفوظ XRay کیز برقرار نہیں رکھی جا سکیں۔ ترتیبات تبدیل نہیں کی گئیں، اس لیے موجودہ کنفیگریشنز کام کرتی رہیں گی۔ یقینی بنائیں کہ سرور قابل رسائی ہے اور دوبارہ کوشش کریں۔</translation>
+        <translation>سرور کی خرابی: سرور پر محفوظ XRay کلیدیں برقرار نہیں رکھی جا سکیں۔ ترتیبات تبدیل نہیں کی گئیں، اس لیے موجودہ کنفیگریشنز کام کرتی رہیں گی۔ یقینی بنائیں کہ سرور قابل رسائی ہے اور دوبارہ کوشش کریں۔</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="74"/>
         <source>The old XRay container will not start, so its keys cannot be preserved. Applying these settings will recreate it with new keys, and all existing configurations will stop working.</source>
-        <translation>پرانا XRay کنٹینر شروع نہیں ہو رہا، اس لیے اس کی کیز برقرار نہیں رکھی جا سکتیں۔ یہ ترتیبات لاگو کرنے سے اسے نئی کیز کے ساتھ دوبارہ بنایا جائے گا، اور تمام موجودہ کنفیگریشنز کام کرنا بند کر دیں گی۔</translation>
+        <translation>پرانا XRay کنٹینر شروع نہیں ہو رہا، اس لیے اس کی کلیدیں برقرار نہیں رکھی جا سکتیں۔ یہ ترتیبات لاگو کرنے سے اسے نئی کلیدوں کے ساتھ دوبارہ بنایا جائے گا، اور تمام موجودہ کنفیگریشنز کام کرنا بند کر دیں گی۔</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="90"/>
         <source>SCP error: Generic failure</source>
-        <translation>ایس سی پی کی خرابی: عام ناکامی</translation>
+        <translation>SCP کی خرابی: عام ناکامی</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="94"/>
@@ -6589,7 +6613,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="97"/>
         <source>OpenVPN executable missing</source>
-        <translation>OpenVPN قابل عمل غائب ہے</translation>
+        <translation>OpenVPN کی قابل اجرا فائل غائب ہے</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="98"/>
@@ -6619,7 +6643,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="106"/>
         <source>The config does not contain any containers and credentials for connecting to the server</source>
-        <translation>ترتیب میں سرور سے منسلک ہونے کے لیے کوئی کنٹینرز اور اسناد نہیں ہیں</translation>
+        <translation>کنفیگریشن میں سرور سے منسلک ہونے کے لیے کوئی کنٹینرز اور اسناد نہیں ہیں</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="108"/>
@@ -6666,7 +6690,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="126"/>
         <source>Missing AGW public key</source>
-        <translation>AGW پبلک کی غائب ہے</translation>
+        <translation>AGW پبلک کلید غائب ہے</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="127"/>
@@ -6684,104 +6708,114 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>فی سبسکرپشن اجازت شدہ کنفیگریشنز کی حد سے تجاوز ہو گیا ہے</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>اکاؤنٹ میں سائن ان نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>مفت سروس استعمال کرنے کے لیے اپنے ای میل سے سائن ان کریں</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="145"/>
         <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
         <translation>آپ کی ادائیگی Google Play میں تصدیق کی منتظر ہے۔ ادائیگی مکمل ہونے پر، اگلی بار ایپ کھولنے پر سبسکرپشن خودکار طور پر شامل ہو جائے گا۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="145"/>
+        <location filename="../core/utils/errorStrings.cpp" line="147"/>
         <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
         <translation>آپ کی ادائیگی تصدیق کی منتظر ہے۔ منظوری ملتے ہی سبسکرپشن خودکار طور پر شامل ہو جائے گا۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="147"/>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
         <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
         <translation>آپ کی ادائیگی تصدیق کی منتظر ہے۔ براہ کرم ادائیگی مکمل کریں اور پھر اپنا سبسکرپشن بحال کریں۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
+        <location filename="../core/utils/errorStrings.cpp" line="154"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
         <translation>بحال کرنے کے لیے کوئی خریداری نہیں۔ اگر آپ کا سبسکرپشن فعال ہے تو یقینی بنائیں کہ آپ اسی Google اکاؤنٹ سے سائن ان ہیں جس سے خریداری کی گئی تھی۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="154"/>
+        <location filename="../core/utils/errorStrings.cpp" line="156"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
         <translation>بحال کرنے کے لیے کوئی خریداری نہیں۔ اگر آپ کا سبسکرپشن فعال ہے تو یقینی بنائیں کہ آپ اسی Apple ID سے سائن ان ہیں جس سے خریداری کی گئی تھی۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="156"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
         <translation>بحال کرنے کے لیے کوئی خریداری نہیں۔ اگر آپ کا سبسکرپشن فعال ہے تو یقینی بنائیں کہ آپ اسی اکاؤنٹ سے سائن ان ہیں جس سے خریداری کی گئی تھی۔</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>QFile کی خرابی: فائل کو نہیں کھولا جا سکا</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
-        <translation>کیو فائل کی خرابی: فائل سے پڑھتے وقت ایک خرابی پیش آگئی</translation>
+        <translation>QFile کی خرابی: فائل سے پڑھتے وقت ایک خرابی پیش آگئی</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>QFile کی خرابی: فائل تک رسائی نہیں ہو سکی</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
-        <source>QFile error: An unspecified error occurred</source>
-        <translation>کیو فائل میں خرابی: ایک غیر متعینہ خرابی پیش آگئی</translation>
-    </message>
-    <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
-        <source>QFile error: A fatal error occurred</source>
-        <translation>کیو فائل میں خرابی: ایک مہلک خرابی پیش آگئی</translation>
-    </message>
-    <message>
         <location filename="../core/utils/errorStrings.cpp" line="166"/>
-        <source>QFile error: The operation was aborted</source>
-        <translation>کیو فائل کی خرابی: آپریشن روک دیا گیا تھا</translation>
+        <source>QFile error: An unspecified error occurred</source>
+        <translation>QFile کی خرابی: ایک غیر متعینہ خرابی پیش آگئی</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
+        <source>QFile error: A fatal error occurred</source>
+        <translation>QFile کی خرابی: ایک مہلک خرابی پیش آگئی</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
+        <source>QFile error: The operation was aborted</source>
+        <translation>QFile کی خرابی: آپریشن روک دیا گیا تھا</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>صارف نے لین دین منسوخ کر دیا</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>بلنگ کی خرابی</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>Google Play کی اندرونی خرابی، براہ کرم بعد میں دوبارہ کوشش کریں</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>بلنگ دستیاب نہیں ہے، براہ کرم بعد میں دوبارہ کوشش کریں</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
+        <location filename="../core/utils/errorStrings.cpp" line="175"/>
         <source>You already own this subscription</source>
         <translation>یہ سبسکرپشن پہلے ہی آپ کے پاس ہے</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
         <source>The requested subscription is not available for purchase</source>
         <translation>درخواست کردہ سبسکرپشن خریداری کے لیے دستیاب نہیں ہے</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>کارروائی کے دوران نیٹ ورک کی خرابی پیش آئی، براہ کرم انٹرنیٹ کنکشن چیک کریں</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
-        <translation>داخلی خامی</translation>
+        <translation>اندرونی خرابی</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="73"/>
@@ -6792,12 +6826,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/containers/containerUtils.cpp" line="76"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="186"/>
         <source>Website in Tor network</source>
-        <translation>ٹور نیٹ ورک میں ویب سائٹ</translation>
+        <translation>Tor نیٹ ورک میں ویب سائٹ</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="77"/>
         <source>AmneziaDNS</source>
-        <translation>Amnezia DNS</translation>
+        <translation>AmneziaDNS</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="78"/>
@@ -6805,13 +6839,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>SFTP فائل شیئرنگ سروس</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
@@ -6991,7 +7025,7 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="115"/>
         <source>Create a file vault on your server to securely store and transfer files.</source>
-        <translation>فائلوں کو محفوظ طریقے سے اسٹور اور ٹرانسفر کرنے کے لیے اپنے سرور پر ایک فائل والٹ بنائیں.</translation>
+        <translation>فائلوں کو محفوظ طریقے سے اسٹور اور ٹرانسفر کرنے کے لیے اپنے سرور پر ایک فائل والٹ بنائیں۔</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="189"/>
@@ -7006,8 +7040,8 @@ For more detailed information, you can
         <translation>انسٹالیشن کے بعد، Amnezia آپ کے سرور پر
 
  ایک فائل اسٹوریج بنائے گا۔ آپ اس تک رسائی حاصل کر سکیں گے
- FileZilla یا دیگر SFTP کلائنٹس کے ذریعے، اور ڈسک کو اپنے آلہ پر ماؤنٹ کر کے
- براہ راست اپنے آلہ سے بھی رسائی لے سکیں گے۔
+ FileZilla یا دیگر SFTP کلائنٹس کے ذریعے، اور ڈسک کو اپنی ڈیوائس پر ماؤنٹ کر کے
+ براہ راست اپنی ڈیوائس سے بھی رسائی لے سکیں گے۔
 
 مزید تفصیلی معلومات کے لیے، آپ
  سپورٹ سیکشن میں &quot;SFTP فائل اسٹوریج بنانا&quot; کے تحت دیکھ سکتے ہیں۔ </translation>
@@ -7015,12 +7049,12 @@ For more detailed information, you can
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="111"/>
         <source>Deploy a WordPress site on the Tor network in two clicks.</source>
-        <translation>ٹور نیٹ ورک پر ایک ورڈپریس سائٹ کو دو کلکس میں تعینات کریں.</translation>
+        <translation>Tor نیٹ ورک پر ایک WordPress سائٹ دو کلکس میں تعینات کریں۔</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="113"/>
         <source>Replace the current DNS server with your own. This will increase your privacy level.</source>
-        <translation>موجودہ DNS سرور کو اپنے سے تبدیل کریں۔ اس سے آپ کی رازداری کی سطح میں اضافہ ہوگا.</translation>
+        <translation>موجودہ DNS سرور کو اپنے DNS سرور سے تبدیل کریں۔ اس سے آپ کی رازداری کی سطح میں اضافہ ہوگا۔</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="187"/>
@@ -7159,17 +7193,17 @@ For more detailed information, you can
         <translation>ہوسٹ نام اور پورٹ کے درمیان کولن علامت نہیں مل سکی</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (ورژن 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (ورژن 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (ورژن 1.5)</translation>
     </message>
@@ -7251,8 +7285,8 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
-        <translation>فعال کنکشن موجود ہونے کی وجہ سے سرور تبدیل کرنے میں ناکام ہیں</translation>
+        <source>Unable to change server while there is an active connection</source>
+        <translation>فعال کنکشن کے دوران سرور تبدیل نہیں کیا جا سکتا</translation>
     </message>
 </context>
 <context>
@@ -7260,12 +7294,12 @@ For more detailed information, you can
     <message>
         <location filename="../ui/controllers/serversUiController.cpp" line="99"/>
         <source>Legacy API v1 configs are no longer supported. Remove this server to continue.</source>
-        <translation>پرانے API v1 کنفیگز اب سپورٹ نہیں کیے جاتے۔ جاری رکھنے کے لیے اس سرور کو ہٹا دیں۔</translation>
+        <translation>پرانی API v1 کنفیگز اب سپورٹ نہیں کی جاتیں۔ جاری رکھنے کے لیے اس سرور کو ہٹا دیں۔</translation>
     </message>
     <message>
         <location filename="../ui/controllers/serversUiController.cpp" line="100"/>
         <source>Use the remove action to delete this legacy config.</source>
-        <translation>اس پرانے کنفیگ کو مٹانے کے لیے ہٹانے کی کارروائی استعمال کریں۔</translation>
+        <translation>اس پرانی کنفیگ کو مٹانے کے لیے ہٹانے کی کارروائی استعمال کریں۔</translation>
     </message>
 </context>
 <context>
@@ -7288,7 +7322,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/controllers/settingsUiController.cpp" line="159"/>
         <source>All settings have been reset to default values</source>
-        <translation>تمام ترتیبات کو ڈیفالٹ اقدار پر دوبارہ ترتیب دیا گیا ہے</translation>
+        <translation>تمام ترتیبات ڈیفالٹ اقدار پر ری سیٹ کر دی گئی ہیں</translation>
     </message>
 </context>
 <context>
@@ -7296,7 +7330,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Controls2/SnackbarType.qml" line="204"/>
         <source>Close</source>
-        <translation>بند</translation>
+        <translation>بند کریں</translation>
     </message>
 </context>
 <context>
@@ -7348,72 +7382,79 @@ For more detailed information, you can
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
         <translation>آپ کا سبسکرپشن اپ گریڈ ہو گیا</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
         <translation>یہ سبسکرپشن پہلے ہی شامل کیا جا چکا ہے</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>%1 کو ایپ میں شامل کر دیا گیا ہے</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
         <translation>سبسکرپشن کامیابی سے بحال ہو گیا</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
         <translation>خریداری کی تصدیق ہو گئی۔ سبسکرپشن ایپ میں شامل کر دیا گیا</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
-        <translation>%1 کامیابی سے نصب ہو گیا۔</translation>
+        <translation>%1 کامیابی سے انسٹال ہو گیا۔</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>جاری رکھنے کے لیے تصویر میں دیے گئے ہندسے درج کریں</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
         <translation>یہ ای میل ایڈریس پہلے ہی ٹرائل فعال کرنے کے لیے استعمال ہو چکا ہے۔ سروس پسند آئی؟ Premium میں اپ گریڈ کریں</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
-        <source>API config reloaded</source>
-        <translation>API کنفیگ دوبارہ لوڈ ہو گیا</translation>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>%1 میں کامیابی سے سائن ان ہو گیا۔</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
+        <source>API config reloaded</source>
+        <translation>API کنفیگ دوبارہ لوڈ ہو گئی</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>کنکشن کا ملک کامیابی سے %1 میں تبدیل کر دیا گیا</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
-        <translation>API کنفیگ ہٹا دیا گیا</translation>
+        <translation>API کنفیگ ہٹا دی گئی</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>سرور %1 ہٹا دیا گیا تھا</translation>
     </message>
@@ -7454,7 +7495,7 @@ For more detailed information, you can
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>جاری رکھنے سے، آپ &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;استعمال کی شرائط&lt;/a&gt; اور &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;رازداری کی پالیسی&lt;/a&gt; سے اتفاق کرتے ہیں</translation>
     </message>
@@ -7529,53 +7570,10 @@ For more detailed information, you can
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>نامعلوم</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>منقطع</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>تیاری مکمل</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>منسلک ہو رہا ہے...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>منسلک</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>منقطع ہو رہا ہے...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>دوبارہ منسلک ہو رہا ہے...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>خرابی</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>وہ تمام صارفین جن کے ساتھ آپ نے کنکشن شیئر کیا تھا، اب اس سے جڑ نہیں سکیں گے۔ آپ کو کنکشن دوبارہ شیئر کرنا ہوگا۔</translation>
     </message>
     <message>
@@ -7585,7 +7583,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>سرور کی کنفیگریشن اپ ڈیٹ کی جائے گی۔ وہ تمام صارفین جن کے ساتھ آپ نے کنکشن شیئر کیا تھا، اب اس سے جڑ نہیں سکیں گے۔ آپ کو کنکشن دوبارہ شیئر کرنا ہوگا۔</translation>
     </message>
     <message>
@@ -7599,22 +7597,22 @@ For more detailed information, you can
         <translation>سرور میں ابھی کوئی تبدیلی نہیں کی جائے گی۔ نئی ترتیبات اگلی بار کنکشن کرنے پر لاگو ہوں گی۔</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>پورٹ 1 سے 65535 کی حد میں ہونا چاہیے</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI: ایک درست IP پتہ یا ڈومین نام درج کریں</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
         <translation>ہوسٹ: ایک درست IP پتہ یا ڈومین نام درج کریں</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: maxConcurrency یا maxConnections میں سے صرف ایک سیٹ کریں، دونوں نہیں</translation>
     </message>
@@ -7632,7 +7630,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/main2.qml" line="195"/>
         <source>Private key passphrase</source>
-        <translation>نجی کلید پاس فریز</translation>
+        <translation>نجی کلید کا پاس فریز</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="205"/>
@@ -7659,12 +7657,12 @@ Remove the server from the app to continue.</source>
     <message>
         <location filename="../ui/qml/main2.qml" line="282"/>
         <source>Cancel</source>
-        <translation>منسوخ</translation>
+        <translation>منسوخ کریں</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
-        <translation>چالو کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
+        <translation>فعال کنکشن کے دوران سرور کو ہٹایا نہیں جا سکتا</translation>
     </message>
 </context>
 </TS>

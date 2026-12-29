@@ -95,7 +95,7 @@ PageType {
                     visible: !GC.isMobile()
 
                     text: qsTr("Auto start")
-                    subtitle: qsTr("Launch the application every time the device is starts")
+                    subtitle: qsTr("Launch the application every time the device starts")
 
                     onClicked: {
                         switcherAutoStart.toggle()

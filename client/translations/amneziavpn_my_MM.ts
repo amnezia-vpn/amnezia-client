@@ -14,7 +14,7 @@
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="33"/>
         <source>The address does not look like a valid IP address</source>
-        <translation>ဤလိပ်စာသည် တိကျသော IP လိပ်စာ ဟန်မတူပါ</translation>
+        <translation>ဤလိပ်စာသည် မှန်ကန်သော IP လိပ်စာ မဟုတ်ဟန်တူပါသည်</translation>
     </message>
     <message>
         <location filename="../ui/controllers/allowedDnsUiController.cpp" line="38"/>
@@ -94,7 +94,7 @@
     <message>
         <location filename="../ui/controllers/appSplitTunnelingUiController.cpp" line="30"/>
         <source>The application has already been added</source>
-        <translation>အပလီကေးရှင်းကို ထည့်သွင်းသားဖြစ်သည်</translation>
+        <translation>အပလီကေးရှင်းကို ထည့်သွင်းပြီးသားဖြစ်သည်</translation>
     </message>
     <message>
         <location filename="../ui/controllers/appSplitTunnelingUiController.cpp" line="40"/>
@@ -131,11 +131,34 @@
     </message>
 </context>
 <context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>Cascade ချိတ်ဆက်မှု</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>Cascade endpoint နှင့် port သည် ဤဆာဗာသို့ ဒေတာစီးဆင်းမှုကို ထပ်ဆင့်ပို့ပေးသော အဝင်ဆာဗာ၏ လိပ်စာနှင့် port ဖြစ်ပါသည်။ Client စီစဉ်သတ်မှတ်မှုအသစ်များသည် ဤဆာဗာ၏ လိပ်စာနှင့် port အစား ၎င်းတို့သို့ ချိတ်ဆက်ပါမည်။ လက်ရှိစီစဉ်သတ်မှတ်မှုများကို ပြောင်းလဲမည် မဟုတ်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>Cascade endpoint</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>Cascade port</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
         <source>Unable to disconnect during configuration preparation</source>
-        <translation>Configuration ပြင်ဆင်ခြင်းလုပ်ဆောင်နေချိန်အတွင်း ချိတ်ဆက်မှုဖြတ်တောက်၍မရပါ</translation>
+        <translation>စီစဉ်သတ်မှတ်မှု ပြင်ဆင်နေချိန်အတွင်း ချိတ်ဆက်မှုဖြတ်တောက်၍မရပါ</translation>
     </message>
 </context>
 <context>
@@ -496,7 +519,7 @@
     <message>
         <location filename="../ui/qml/Components/EmailTextField.qml" line="12"/>
         <source>Enter a valid email address</source>
-        <translation>တိကျသော အီးမေးလ်လိပ်စာကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော အီးမေးလ်လိပ်စာကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/EmailTextField.qml" line="18"/>
@@ -521,7 +544,7 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
+        <source>Unable to change protocol while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ပရိုတိုကောကို ပြောင်းလဲ၍မရပါ။</translation>
     </message>
 </context>
@@ -538,12 +561,12 @@
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="33"/>
         <source>Split tunneling</source>
-        <translation>ခွဲထွက် tunneling</translation>
+        <translation>Split tunneling</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="34"/>
         <source>Allows you to connect to some sites or applications through a VPN connection and bypass others</source>
-        <translation>VPN ချိတ်ဆက်မှုကြားခံ၍ အချို့သောဆိုက်များ သို့မဟုတ် အပလီကေးရှင်းများသို့ ချိတ်ဆက်ဖို့ရန်နှင့် အခြားအရာများကို ကျော်ဖြတ်ရန် လုပ်ဆောင်ပေးသည်။</translation>
+        <translation>အချို့သော ဝဘ်ဆိုက်များ သို့မဟုတ် အပလီကေးရှင်းများကို VPN မှတစ်ဆင့် ချိတ်ဆက်ပြီး ကျန်အရာများကို VPN မသုံးဘဲ ချိတ်ဆက်နိုင်စေသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="45"/>
@@ -560,7 +583,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="61"/>
         <source>Site-based split tunneling</source>
-        <translation>ဝက်ဆိုဒ်အခြေပြု split tunneling</translation>
+        <translation>ဝဘ်ဆိုက်အခြေပြု split tunneling</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="62"/>
@@ -577,7 +600,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="79"/>
         <source>App-based split tunneling</source>
-        <translation>App အခြေပြု split tunneling</translation>
+        <translation>အက်ပ်အခြေပြု split tunneling</translation>
     </message>
 </context>
 <context>
@@ -585,7 +608,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/controllers/importUiController.cpp" line="185"/>
         <source>Scanned %1 of %2.</source>
-        <translation>%2 ၏ %1 ကို စကင်န်ဖတ်ထားသည်.</translation>
+        <translation>%2 ၏ %1 ကို စကင်န်ဖတ်ထားသည်။</translation>
     </message>
 </context>
 <context>
@@ -594,13 +617,13 @@ Can&apos;t be disabled for current server</source>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="133"/>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="175"/>
         <source>%1 installed successfully. </source>
-        <translation>%1 ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ. </translation>
+        <translation>%1 ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။ </translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="135"/>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="177"/>
         <source>%1 is already installed on the server. </source>
-        <translation>%1 ကို ဆာဗာတွင် ထည့်သွင်းပြီးဖြစ်သည်. </translation>
+        <translation>%1 ကို ဆာဗာတွင် ထည့်သွင်းပြီးဖြစ်သည်။ </translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="139"/>
@@ -652,12 +675,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
-        <translation>ကက်ရှ်လုပ်ထားတဲ့ ပရိုဖိုင် %1 ခုကို ရှင်းပြီးပါပြီ</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>အသုံးပြုသူအဖြစ် log in ဝင်ရောက်ပါ</translation>
+        <translation>%1 ၏ ကက်ရှ်လုပ်ထားသော ပရိုဖိုင်ကို ရှင်းလင်းပြီးပါပြီ</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -701,12 +719,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="22"/>
         <source>New site added: %1</source>
-        <translation>ဆိုဒ်အသစ်ထပ်ထည့်ပြီးပါပြီ: %1</translation>
+        <translation>ဝဘ်ဆိုက်အသစ် ထည့်သွင်းပြီးပါပြီ: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="31"/>
         <source>Site removed: %1</source>
-        <translation>ဆိုက်ကို ဖယ်ရှားလိုက်သည်: %1</translation>
+        <translation>ဝဘ်ဆိုက်ကို ဖယ်ရှားလိုက်သည်: %1</translation>
     </message>
     <message>
         <location filename="../ui/controllers/ipSplitTunnelingUiController.cpp" line="38"/>
@@ -790,7 +808,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>နောက်သို့</translation>
     </message>
@@ -816,7 +834,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
         <source>AmneziaVPN notification</source>
-        <translation>AmneziaVPN နိုတီ</translation>
+        <translation>AmneziaVPN အကြောင်းကြားချက်</translation>
     </message>
     <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
@@ -845,17 +863,27 @@ Already installed containers were found on the server. All installed containers 
         <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>ဆက်တင်များကို သိမ်းဆည်းပြီးပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
         <translation>Dev gateway environment</translation>
     </message>
@@ -875,12 +903,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
         <source>Split tunneling enabled</source>
-        <translation>split tunnelling ဖွင့်ထားပါသည်</translation>
+        <translation>Split tunneling ဖွင့်ထားပါသည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
         <source>Split tunneling disabled</source>
-        <translation>split tunnelling ပိတ်ထားပါသည်</translation>
+        <translation>Split tunneling ပိတ်ထားပါသည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="398"/>
@@ -889,7 +917,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>ချိတ်ဆက်မှု ပြုလုပ်နေစဉ် ပရိုတိုကောကို ပြောင်း၍မရပါ</translation>
     </message>
     <message>
@@ -999,43 +1027,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>ဆာဗာ ဆက်တင်များ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>ဆက်တင်များကို သိမ်းဆည်းမည်လား?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>ဤစက်၏ ဆက်တင်များကိုသာ ပြောင်းလဲမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1182,7 +1210,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
@@ -1203,8 +1231,8 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>သင်နှင့်အတူချိတ်ဆက်မှုတစ်ခုကို မျှဝေထားသည့် အသုံးပြုသူအားလုံး ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="65"/>
@@ -1218,7 +1246,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1237,7 +1265,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="90"/>
         <source>Network protocol</source>
-        <translation>ကွန်ယက် ပရိုတိုကော</translation>
+        <translation>ကွန်ရက်ပရိုတိုကော</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="124"/>
@@ -1256,110 +1284,10 @@ Already installed containers were found on the server. All installed containers 
         <translation>Hash</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>whirlpool</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
         <translation>စာဝှက်</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>none</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
@@ -1374,7 +1302,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="346"/>
         <source>Additional client configuration commands</source>
-        <translation>ထပ်တိုး client ဖွဲ့စည်းမှုဆိုင်ရာ ညွှန်ကြားချက်များ</translation>
+        <translation>ထပ်တိုး client စီစဉ်သတ်မှတ်မှုဆိုင်ရာ ညွှန်ကြားချက်များ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="364"/>
@@ -1385,7 +1313,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="376"/>
         <source>Additional server configuration commands</source>
-        <translation>ထပ်တိုး ဆာဗာ ဖွဲ့စည်းမှုဆိုင်ရာ ညွှန်ကြားချက်များ</translation>
+        <translation>ထပ်တိုး ဆာဗာ စီစဉ်သတ်မှတ်မှုဆိုင်ရာ ညွှန်ကြားချက်များ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="415"/>
@@ -1399,7 +1327,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
@@ -1414,7 +1342,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1447,8 +1375,8 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>သင်နှင့်အတူချိတ်ဆက်မှုတစ်ခုကို မျှဝေထားသည့် အသုံးပြုသူအားလုံး ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="161"/>
@@ -1474,43 +1402,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>ဆာဗာ ဆက်တင်များ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>ဆက်တင်များကို သိမ်းဆည်းမည်လား?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>ဤစက်၏ ဆက်တင်များကိုသာ ပြောင်းလဲမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Already installed containers were found on the server. All installed containers 
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>ဆက်တင်များကို သိမ်းဆည်းမည်လား?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>သင်နှင့်အတူချိတ်ဆက်မှုတစ်ခုကို မျှဝေထားသည့် အသုံးပြုသူအားလုံး ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
+        <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1606,7 +1534,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1620,7 +1548,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>မရှိ</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1646,46 +1574,46 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
         <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>ဆာဗာအမည် (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
-        <translation>တိကျသော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>သိမ်းဆည်းမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>ဆက်တင်များကို သိမ်းဆည်းမည်လား?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -1751,7 +1679,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
     <message>
@@ -2002,7 +1930,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="259"/>
         <source>Enter a valid IP address or domain name</source>
-        <translation>တိကျသော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="266"/>
@@ -2164,7 +2092,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -2202,7 +2130,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -2272,7 +2200,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -2346,7 +2274,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆက်တင်များကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -2356,13 +2284,13 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="37"/>
         <source>A DNS service is installed on your server, and it is only accessible via VPN.
 </source>
-        <translation>DNS ဝန်ဆောင်မှုကို သင့်ဆာဗာတွင် ထည့်သွင်းထားပြီးဖြစ်ပြီး ၎င်းကို VPN မှတစ်ဆင့်သာ အသုံးပြုနိုင်သည်.
+        <translation>DNS ဝန်ဆောင်မှုကို သင့်ဆာဗာတွင် ထည့်သွင်းထားပြီးဖြစ်ပြီး ၎င်းကို VPN မှတစ်ဆင့်သာ အသုံးပြုနိုင်သည်။
 </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="38"/>
         <source>The DNS address is the same as the address of your server. You can configure DNS in the settings, under the connections tab.</source>
-        <translation>DNS လိပ်စာသည် သင့်ဆာဗာလိပ်စာနှင့် အတူတူပင်ဖြစ်ပါသည်။ ချိတ်ဆက်မှုတက်ဘ်အောက်ရှိ ဆက်တင်များတွင် DNS ကို ပြင်ဆင်ချိန်ညှိနိုင်ပါသည်.</translation>
+        <translation>DNS လိပ်စာသည် သင့်ဆာဗာလိပ်စာနှင့် အတူတူပင်ဖြစ်ပါသည်။ ဆက်တင်များရှိ ချိတ်ဆက်မှုတက်ဘ်တွင် DNS ကို ပြင်ဆင်ချိန်ညှိနိုင်ပါသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceDnsSettings.qml" line="48"/>
@@ -2559,7 +2487,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="895"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1666"/>
         <source>Enter a valid IP address or domain name</source>
-        <translation>တိကျသော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="910"/>
@@ -2639,12 +2567,12 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1095"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1681"/>
         <source>Enter a valid domain name</source>
-        <translation>တိကျသော ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1114"/>
         <source>The domain is encoded into the FakeTLS client secret (ee + base_secret + hex(domain)). It must support HTTPS / TLS 1.3.</source>
-        <translation>ဒိုမိန်းကို FakeTLS client လှျို့ဝှက်ကုဒ်အတွင်း ကုဒ်ဖြင့်ထည့်သွင်းပါသည် (ee + base_secret + hex(domain))။ HTTPS / TLS 1.3 ကို ပံ့ပိုးရမည်။</translation>
+        <translation>ဒိုမိန်းကို FakeTLS client လျှို့ဝှက်ကုဒ်အတွင်း ကုဒ်ဖြင့်ထည့်သွင်းပါသည် (ee + base_secret + hex(domain))။ HTTPS / TLS 1.3 ကို ပံ့ပိုးရမည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1118"/>
@@ -2664,7 +2592,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1155"/>
         <source>Add extra secrets to allow gradual migration without disconnecting existing users.</source>
-        <translation>လက်ရှိအသုံးပြုသူများကို အဆက်အသွယ်မဖြတ်ဘဲ တစ်ဆင့်ချင်း ပြောင်းရွှေ့နိုင်ရန် ထပ်ဆောင်း လှျို့ဝှက်ကုဒ်များ ထည့်ပါ။</translation>
+        <translation>လက်ရှိအသုံးပြုသူများကို အဆက်အသွယ်မဖြတ်ဘဲ တစ်ဆင့်ချင်း ပြောင်းရွှေ့နိုင်ရန် ထပ်ဆောင်း လျှို့ဝှက်ကုဒ်များ ထည့်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1334"/>
@@ -2708,12 +2636,12 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1493"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1685"/>
         <source>Enter a valid IPv4 address</source>
-        <translation>တိကျသော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
+        <translation>မှန်ကန်သော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1518"/>
         <source>Diagnostics</source>
-        <translation>ရောဂါရှာဖွေမှု</translation>
+        <translation>စစ်ဆေးမှု အချက်အလက်များ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1546"/>
@@ -2768,7 +2696,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1629"/>
         <source>Tap ↻ to refresh diagnostics</source>
-        <translation>ရောဂါရှာဖွေမှုကို ပြန်လည်ရယူရန် ↻ ကို နှိပ်ပါ</translation>
+        <translation>စစ်ဆေးမှု အချက်အလက်များကို ပြန်လည်ရယူရန် ↻ ကို နှိပ်ပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1641"/>
@@ -2788,7 +2716,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1688"/>
         <source>NAT internal IP: enter a valid IPv4 address</source>
-        <translation>NAT အတွင်းပိုင်း IP: တိကျသော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
+        <translation>NAT အတွင်းပိုင်း IP: မှန်ကန်သော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1744"/>
@@ -2846,7 +2774,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="21"/>
         <source>New secret saved. It will be applied when MTProxy is started.</source>
-        <translation>လှျို့ဝှက်ကုဒ်အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။ MTProxy စတင်သောအခါ အသုံးပြုပါမည်။</translation>
+        <translation>လျှို့ဝှက်ကုဒ်အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။ MTProxy စတင်သောအခါ အသုံးပြုပါမည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="22"/>
@@ -2866,7 +2794,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="25"/>
         <source>NAT external IP: enter a valid IPv4 address</source>
-        <translation>NAT ပြင်ပ IP: တိကျသော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
+        <translation>NAT ပြင်ပ IP: မှန်ကန်သော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
     </message>
 </context>
 <context>
@@ -3007,9 +2935,9 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
-        <translation>ချက်ဆက်မှုဆက်တင်များကို ပြောင်းလဲမည်</translation>
+        <translation>ချိတ်ဆက်မှုဆက်တင်များကို ပြောင်းလဲမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="257"/>
@@ -3206,7 +3134,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="679"/>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="793"/>
         <source>Enter a valid email for the TLS certificate</source>
-        <translation>TLS လက်မှတ်အတွက် တိကျသော အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
+        <translation>TLS လက်မှတ်အတွက် မှန်ကန်သော အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="691"/>
@@ -3280,7 +3208,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTelemtSettings.qml" line="22"/>
         <source>New secret saved. It will be applied when Telemt is started.</source>
-        <translation>လှျို့ဝှက်ကုဒ်အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။ Telemt စတင်သောအခါ အသုံးပြုပါမည်။</translation>
+        <translation>လျှို့ဝှက်ကုဒ်အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။ Telemt စတင်သောအခါ အသုံးပြုပါမည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTelemtSettings.qml" line="23"/>
@@ -3300,7 +3228,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTelemtSettings.qml" line="26"/>
         <source>Public IP: enter a valid IPv4 address</source>
-        <translation>အများပိုင် IP: တိကျသော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
+        <translation>အများပိုင် IP: မှန်ကန်သော IPv4 လိပ်စာကို ထည့်သွင်းပါ</translation>
     </message>
 </context>
 <context>
@@ -3319,7 +3247,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="58"/>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="82"/>
         <source>Website address</source>
-        <translation>ဝဘ်ဆိုဒ်လိပ်စာ</translation>
+        <translation>ဝဘ်ဆိုက်လိပ်စာ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="86"/>
@@ -3329,17 +3257,17 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="100"/>
         <source>Use &lt;a href=&quot;https://www.torproject.org/download/&quot; style=&quot;color: #FBB26A;&quot;&gt;Tor Browser&lt;/a&gt; to open this URL.</source>
-        <translation>ဤ URL ကိုဖွင့်ရန် &lt;a href=&quot;https://www.torproject.org/download/&quot; style=&quot;color: #FBB26A;&quot;&gt;Tor Browser&lt;/a&gt; ကို အသုံးပြုပါ.</translation>
+        <translation>ဤ URL ကိုဖွင့်ရန် &lt;a href=&quot;https://www.torproject.org/download/&quot; style=&quot;color: #FBB26A;&quot;&gt;Tor Browser&lt;/a&gt; ကို အသုံးပြုပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="116"/>
         <source>After creating your onion site, it takes a few minutes for the Tor network to make it available for use.</source>
-        <translation>သင်၏ onion ဆိုက်ကို ဖန်တီးပြီးနောက်၊ Tor ကွန်ရက်က ၄င်းကိုအသုံးပြုနိုင်အောင်ပြုလုပ်‌ပေးရန် မိနစ်အနည်းငယ်အချိန်ယူသည်.</translation>
+        <translation>သင်၏ onion ဆိုက်ကို ဖန်တီးပြီးနောက်၊ Tor ကွန်ရက်က ၎င်းကိုအသုံးပြုနိုင်အောင်ပြုလုပ်ပေးရန် မိနစ်အနည်းငယ်အချိန်ယူသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
-        <translation>WordPress ကို ချိန်ညှိသည့်အခါ ဤ onion လိပ်စာကို domain အဖြစ် သတ်မှတ်ပါ.</translation>
+        <source>When configuring WordPress set this onion address as domain.</source>
+        <translation>WordPress ကို ချိန်ညှိသည့်အခါ ဤ onion လိပ်စာကို domain အဖြစ် သတ်မှတ်ပါ။</translation>
     </message>
 </context>
 <context>
@@ -3377,7 +3305,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="114"/>
         <source>Backup</source>
-        <translation>backup ယူမည်</translation>
+        <translation>အရန်သိမ်းခြင်း</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
@@ -3410,7 +3338,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
         <source>Amnezia is a free and open-source application. You can support the developers if you like it.</source>
-        <translation>Amnezia သည် အခမဲ့ open-source application တစ်ခုဖြစ်သည်။ သင်နှစ်သက်ပါက developer များကို ပံ့ပိုးနိုင်ပါသည်.</translation>
+        <translation>Amnezia သည် အခမဲ့ open-source application တစ်ခုဖြစ်သည်။ သင်နှစ်သက်ပါက developer များကို ပံ့ပိုးနိုင်ပါသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="101"/>
@@ -3445,7 +3373,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="112"/>
         <source>Telegram group</source>
-        <translation>Telegram ဂရု</translation>
+        <translation>Telegram ဂရုပ်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="113"/>
@@ -3537,12 +3465,12 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>ချိတ်ဆက်မှု ပြုလုပ်နေစဉ် ဆာဗာတည်နေရာကို ပြောင်း၍မရပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>ချိတ်ဆက်မှု အသုံးပြုနေစဉ် ဆာဗာတည်နေရာကို ပြောင်း၍မရပါ</translation>
     </message>
 </context>
@@ -3596,7 +3524,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="87"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>ဤလုပ်ဆောင်ချက်သည် စက်ကို သင့်အသင်းဝင်မှုမှ ချိတ်ဆက်မှုဖြုတ်ပါမည်။ စက်ပေါ်ရှိ အသင်းဝင်မှု ဆက်တင်များတွင် &apos;API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်ဖွင့်မည်&apos; ကို နှိပ်ခြင်းဖြင့် အချိန်မရွေး ပြန်ချိတ်ဆက်နိုင်ပါသည်။</translation>
+        <translation>ဤလုပ်ဆောင်ချက်သည် စက်ကို သင့်အသင်းဝင်မှုမှ ချိတ်ဆက်မှုဖြုတ်ပါမည်။ စက်ပေါ်ရှိ အသင်းဝင်မှု ဆက်တင်များတွင် &apos;API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်မည်&apos; ကို နှိပ်ခြင်းဖြင့် အချိန်မရွေး ပြန်ချိတ်ဆက်နိုင်ပါသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="88"/>
@@ -3697,7 +3625,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="21"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>AmneziaVPN စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="186"/>
@@ -3901,12 +3829,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="385"/>
         <source>Reload API config</source>
-        <translation>API config ကို ပြန်လည်စတင်မည်</translation>
+        <translation>API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="388"/>
         <source>Reload API config?</source>
-        <translation>API config ကို ပြန်လည်စတင်မည်လား?</translation>
+        <translation>API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်မည်လား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="389"/>
@@ -3925,7 +3853,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="394"/>
         <source>Cannot reload API config during active connection</source>
-        <translation>ချိတ်ဆက်မှုရှိနေချိန်အတွင်း API config ကို ပြန်လည်စတင်၍မရပါ</translation>
+        <translation>ချိတ်ဆက်မှုရှိနေချိန်အတွင်း API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်၍မရပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="419"/>
@@ -3940,7 +3868,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="423"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>ဤလုပ်ဆောင်ချက်သည် စက်ကို သင့်အသင်းဝင်မှုမှ ချိတ်ဆက်မှုဖြုတ်ပါမည်။ စက်ပေါ်ရှိ အသင်းဝင်မှု ဆက်တင်များတွင် &apos;API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်ဖွင့်မည်&apos; ကို နှိပ်ခြင်းဖြင့် အချိန်မရွေး ပြန်ချိတ်ဆက်နိုင်ပါသည်။</translation>
+        <translation>ဤလုပ်ဆောင်ချက်သည် စက်ကို သင့်အသင်းဝင်မှုမှ ချိတ်ဆက်မှုဖြုတ်ပါမည်။ စက်ပေါ်ရှိ အသင်းဝင်မှု ဆက်တင်များတွင် &apos;API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်မည်&apos; ကို နှိပ်ခြင်းဖြင့် အချိန်မရွေး ပြန်ချိတ်ဆက်နိုင်ပါသည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="429"/>
@@ -3978,7 +3906,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="79"/>
         <source>%1 connection key</source>
-        <translation>%1 ချိတ်ဆက်မှု key</translation>
+        <translation>%1 ချိတ်ဆက်မှုသော့</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="87"/>
@@ -3998,7 +3926,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="111"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>AmneziaVPN စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="112"/>
@@ -4056,7 +3984,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="101"/>
         <source>Support tag</source>
-        <translation>ကူညီပံ့ပိုးမှု tag</translation>
+        <translation>ကူညီရေး tag</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="108"/>
@@ -4100,35 +4028,35 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
         <source>Only &quot;Apps from the list should not have access via VPN&quot; mode is available on Windows</source>
-        <translation>Windows တွင် &apos;စာရင်းရှိ အပလီကေးရှင်းများသည် VPN မှတဆင့် ဝင်ရောက်ခွင့် မရှိရပါ&apos; စနစ်သာ ရရှိနိုင်ပါသည်</translation>
+        <translation>Windows တွင် &apos;စာရင်းတွင်းပါဝင်သောအက်ပ်များကို VPN မှတစ်ဆင့် ဝင်ရောက်ခွင့်ရရှိလိမ့်မည်မဟုတ်ပေ&apos; စနစ်သာ ရရှိနိုင်ပါသည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>ဖယ်ရှားမည် </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>အပလီကေးရှင်းအမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>စီမံလုပ်ဆောင်နိုင်မှုဖိုင်ကိုဖွင့်မည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>စီမံလုပ်ဆောင်နိုင်မှုဖိုင်များ (*.*)</translation>
     </message>
@@ -4148,27 +4076,27 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="81"/>
         <source>Enable notifications</source>
-        <translation>နိုတီများဖွင့်မည်</translation>
+        <translation>အကြောင်းကြားချက်များ ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="82"/>
         <source>Enable notifications to show the VPN state in the status bar</source>
-        <translation>စတေးတပ်ဘားတွင် VPN အခြေအနေကိုပြသရန် နိုတီများကို ဖွင့်မည်</translation>
+        <translation>စတေးတပ်ဘားတွင် VPN အခြေအနေကိုပြသရန် အကြောင်းကြားချက်များကို ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="97"/>
         <source>Auto start</source>
-        <translation>အလိုအ‌လျှောက်စတင်မည်</translation>
+        <translation>အလိုအလျောက်စတင်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
+        <source>Launch the application every time the device starts</source>
         <translation>စက်စတင်ချိန်တိုင်း အပလီကေးရှင်းကို စတင်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="126"/>
         <source>Auto connect</source>
-        <translation>အလိုအ‌လျှောက်ချိတ်ဆက်မည်</translation>
+        <translation>အလိုအလျောက်ချိတ်ဆက်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="127"/>
@@ -4238,7 +4166,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="274"/>
         <source>All settings will be reset to default. All installed AmneziaVPN services will still remain on the server.</source>
-        <translation>ဆက်တင်အားလုံးကို မူရင်းအတိုင်း ပြန်လည်သတ်မှတ်ပါမည်။ ထည့်သွင်းထားသော AmneziaVPN ဝန်ဆောင်မှုများအားလုံးသည် ဆာဗာပေါ်တွင် ဆက်လက်ရှိနေမည်ဖြစ်သည်။.</translation>
+        <translation>ဆက်တင်အားလုံးကို မူရင်းအတိုင်း ပြန်လည်သတ်မှတ်ပါမည်။ ထည့်သွင်းထားသော AmneziaVPN ဝန်ဆောင်မှုများအားလုံးသည် ဆာဗာပေါ်တွင် ဆက်လက်ရှိနေမည်ဖြစ်သည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="275"/>
@@ -4266,53 +4194,53 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="54"/>
         <source>Back up your configuration</source>
-        <translation>သင်၏ဖွဲ့စည်းပုံကို အရန်သိမ်းပါ။</translation>
+        <translation>သင့်စီစဉ်သတ်မှတ်မှုကို အရန်သိမ်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="55"/>
         <source>You can save your settings to a backup file to restore them the next time you install the application.</source>
-        <translation>သင်၏ဆက်တင်များကို အရန်ဖိုင်တွင် သိမ်းဆည်းထားခြင်းဖြင့် အပလီကေးရှင်းကို နောက်တစ်ကြိမ်ထည့်သွင်းသည့်အခါ ၎င်းဆက်တင်များကို ပြန်လည်ရယူနိုင်သည်.</translation>
+        <translation>သင်၏ဆက်တင်များကို အရန်ဖိုင်တွင် သိမ်းဆည်းထားခြင်းဖြင့် အပလီကေးရှင်းကို နောက်တစ်ကြိမ်ထည့်သွင်းသည့်အခါ ၎င်းဆက်တင်များကို ပြန်လည်ရယူနိုင်သည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
         <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>အရံဖိုင်တွင် AmneziaVPN သို့ ထည့်ထားသော ဆာဗာအားလုံးအတွက် သင့်စကားဝှက်များနှင့် လျှို့ဝှက်သော့များ ပါဝင်ပါမည်။ ဤအချက်အလက်ကို လုံခြုံသောနေရာတွင် ထားပါ။.</translation>
+        <translation>အရန်ဖိုင်တွင် AmneziaVPN သို့ ထည့်ထားသော ဆာဗာအားလုံးအတွက် သင့်စကားဝှက်များနှင့် ကိုယ်ပိုင်သော့များ ပါဝင်ပါမည်။ ဤအချက်အလက်ကို လုံခြုံသောနေရာတွင် ထားပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
-        <translation>အရံဖိုင်တစ်ခု ပြုလုပ်မည်</translation>
+        <translation>အရန်ဖိုင်တစ်ခု ပြုလုပ်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="94"/>
         <source>Save backup file</source>
-        <translation>အရံဖိုင်ကို သိမ်းဆည်းမည်</translation>
+        <translation>အရန်ဖိုင်ကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="95"/>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="124"/>
         <source>Backup files (*.backup)</source>
-        <translation>အရံဖိုင်များ (*.backup)</translation>
+        <translation>အရန်ဖိုင်များ (*.backup)</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="104"/>
         <source>Backup file saved</source>
-        <translation>အရံဖိုင်ကိုသိမ်းဆည်းပြီးပါပြီ</translation>
+        <translation>အရန်ဖိုင်ကိုသိမ်းဆည်းပြီးပါပြီ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="117"/>
         <source>Restore from backup</source>
-        <translation>အရံဖိုင်မှ ပြန်လည်ရယူမည်</translation>
+        <translation>အရန်ဖိုင်မှ ပြန်လည်ရယူမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="123"/>
         <source>Open backup file</source>
-        <translation>အရံဖိုင်ကို ဖွင့်မည်</translation>
+        <translation>အရန်ဖိုင်ကို ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="137"/>
         <source>Import settings from a backup file?</source>
-        <translation>ဆက်တင်များကို အရံဖိုင်တစ်ခုမှ ပြန်လည်တင်သွင်းမည်လား?</translation>
+        <translation>ဆက်တင်များကို အရန်ဖိုင်တစ်ခုမှ ပြန်လည်တင်သွင်းမည်လား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="138"/>
@@ -4332,7 +4260,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
-        <translation>ချိတ်ဆက်မှုရှိနေချိန်အတွင်း အရံဆက်တင်များကို ပြန်လည်ရယူ၍မရပါ</translation>
+        <translation>ချိတ်ဆက်မှုရှိနေချိန်အတွင်း အရန်ဆက်တင်များကို ပြန်လည်ရယူ၍မရပါ</translation>
     </message>
 </context>
 <context>
@@ -4365,17 +4293,17 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="93"/>
         <source>Site-based split tunneling</source>
-        <translation>ဝက်ဆိုဒ်အခြေပြု split tunneling</translation>
+        <translation>ဝဘ်ဆိုက်အခြေပြု split tunneling</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="94"/>
         <source>Allows you to select which sites you want to access through the VPN</source>
-        <translation>VPN မှတဆင့် သင်ဝင်ရောက်လိုသည့်ဆိုဒ်များကို ရွေးချယ်စေနိုင်သည်</translation>
+        <translation>VPN မှတစ်ဆင့် သင်ဝင်ရောက်လိုသည့် ဝဘ်ဆိုက်များကို ရွေးချယ်နိုင်စေသည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="109"/>
         <source>App-based split tunneling</source>
-        <translation>App အခြေပြု split tunneling</translation>
+        <translation>အက်ပ်အခြေပြု split tunneling</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="110"/>
@@ -4398,7 +4326,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="20"/>
         <source>Default server does not support custom DNS</source>
-        <translation>မူရင်းဆာဗာသည် စိတ်ကြိုက်ထားနိုင်သည့် DNS ကို အထောက်အပံ့မပေးပါ</translation>
+        <translation>ပုံသေဆာဗာသည် စိတ်ကြိုက်ထားနိုင်သည့် DNS ကို အထောက်အပံ့မပေးပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsDns.qml" line="44"/>
@@ -4472,7 +4400,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="81"/>
         <source>Enable to ensure network traffic goes through a secure VPN tunnel, preventing accidental exposure of your IP and DNS queries if the connection drops</source>
-        <translation>ကွန်ရက် ဒေတာစီးဆင်းမှုသည် လုံခြုံသော VPN tunnel မှတဆင့် သွားကြောင်း စေရန် ဖွင့်ပါ။ ချိတ်ဆက်မှု ပြတ်သွားပါက သင့် IP နှင့် DNS တောင်းဆိုမှုများ မတော်တဆ ပေါ်လွင်ခြင်းမှ ကာကွယ်ပါသည်</translation>
+        <translation>ကွန်ရက် ဒေတာစီးဆင်းမှုသည် လုံခြုံသော VPN tunnel မှတစ်ဆင့် သွားကြောင်း သေချာစေရန် ဖွင့်ပါ။ ချိတ်ဆက်မှု ပြတ်သွားပါက သင့် IP နှင့် DNS တောင်းဆိုမှုများ မတော်တဆ ပေါ်လွင်ခြင်းမှ ကာကွယ်ပါသည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="71"/>
@@ -4629,7 +4557,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLocalProxy.qml" line="93"/>
         <source>Unable to determine the current server</source>
-        <translation>လက်ရှိဆာဗာကို သတ်မှတ်၍မရပါ</translation>
+        <translation>လက်ရှိဆာဗာကို ဖော်ထုတ်၍မရပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLocalProxy.qml" line="100"/>
@@ -4899,7 +4827,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="155"/>
         <source>The reboot process may take approximately 30 seconds. Are you sure you wish to proceed?</source>
-        <translation>ပြန်လည်စတင်သည့် လုပ်ငန်းစဉ်သည် စက္ကန့် 30 ခန့် ကြာနိုင်သည်. ဆက်လက်လုပ်ဆောင်လိုပါသလား?</translation>
+        <translation>ပြန်လည်စတင်သည့် လုပ်ငန်းစဉ်သည် စက္ကန့် 30 ခန့် ကြာနိုင်သည်။ ဆက်လက်လုပ်ဆောင်လိုပါသလား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="125"/>
@@ -4982,7 +4910,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="177"/>
         <source>All installed AmneziaVPN services will still remain on the server.</source>
-        <translation>ထည့်သွင်းထားသော AmneziaVPN ဝန်ဆောင်မှုများအားလုံးသည် ဆာဗာပေါ်တွင် ဆက်လက်ရှိနေမည်ဖြစ်သည်.</translation>
+        <translation>ထည့်သွင်းထားသော AmneziaVPN ဝန်ဆောင်မှုများအားလုံးသည် ဆာဗာပေါ်တွင် ဆက်လက်ရှိနေမည်ဖြစ်သည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="183"/>
@@ -4992,53 +4920,53 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="205"/>
         <source>Clear server from Amnezia software</source>
-        <translation>ဆာဗာကို Amnezia ဆော့ဖ်ဝဲလ်မှ ရှင်းလင်းမည်</translation>
+        <translation>ဆာဗာပေါ်မှ Amnezia ဆော့ဖ်ဝဲကို ဖယ်ရှားမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="209"/>
         <source>Do you want to clear server from Amnezia software?</source>
-        <translation>ဆာဗာကို Amnezia ဆော့ဖ်ဝဲလ်မှ ရှင်းလင်းလိုပါသလား?</translation>
+        <translation>ဆာဗာပေါ်မှ Amnezia ဆော့ဖ်ဝဲကို ဖယ်ရှားလိုပါသလား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="210"/>
         <source>All users whom you shared a connection with will no longer be able to connect to it.</source>
-        <translation>သင်၏ချိတ်ဆက်မှကို မျှဝေထားသည့် အသုံးပြုသူအားလုံး ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="216"/>
         <source>Cannot clear server from Amnezia software during active connection</source>
-        <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆာဗာကို Amnezia ဆော့ဖ်ဝဲလ်မှ ရှင်းလင်း၍မရပါ</translation>
+        <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆာဗာပေါ်မှ Amnezia ဆော့ဖ်ဝဲကို ဖယ်ရှား၍မရပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
         <source>Reset API config</source>
-        <translation>API config ကို ပြန်လည်သတ်မှတ်မည်</translation>
+        <translation>API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်သတ်မှတ်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="241"/>
         <source>Do you want to reset API config?</source>
-        <translation>API config ကို ပြန်လည်သတ်မှတ်ချင်ပါသလား?</translation>
+        <translation>API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်သတ်မှတ်ချင်ပါသလား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="248"/>
         <source>Cannot reset API config during active connection</source>
-        <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် API config ကို ပြန်လည်သတ်မှတ်၍မရပါ</translation>
+        <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်သတ်မှတ်၍မရပါ</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>ပရိုတိုကောများ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>ဝန်ဆောင်မှုများ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>စီမံခန့်ခွဲမှု</translation>
     </message>
@@ -5120,12 +5048,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="162"/>
         <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
-        <translation>သင်နှင့်အတူချိတ်ဆက်မှုတစ်ခုကို မျှဝေထားသည့် အသုံးပြုသူအားလုံး ဤချိတ်ဆက်မှုကိုချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="169"/>
         <source>Cannot remove active container</source>
-        <translation>Active container ကိုဖယ်ရှား၍မရပါ</translation>
+        <translation>အသုံးပြုနေသော ကွန်တိန်နာကို ဖယ်ရှား၍မရပါ</translation>
     </message>
 </context>
 <context>
@@ -5146,12 +5074,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="32"/>
         <source>Default server does not support split tunneling function</source>
-        <translation>မူရင်းဆာဗာသည် split tunneling လုပ်ဆောင်ချက်ကို အထောက်အပံ့မပေးပါ</translation>
+        <translation>ပုံသေဆာဗာသည် split tunneling လုပ်ဆောင်ချက်ကို အထောက်အပံ့မပေးပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="52"/>
         <source>Only the sites listed here will be accessed through the VPN</source>
-        <translation>ဤနေရာတွင်ဖော်ပြထားသောဆိုက်များကိုသာ VPN မှတဆင့်ဝင်ရောက်ပါမည်</translation>
+        <translation>ဤနေရာတွင်ဖော်ပြထားသောဝဘ်ဆိုက်များကိုသာ VPN မှတစ်ဆင့်ဝင်ရောက်ပါမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="52"/>
@@ -5172,7 +5100,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="103"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="113"/>
         <source>Split tunneling</source>
-        <translation>ခွဲထွက် tunneling</translation>
+        <translation>Split tunneling</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="189"/>
@@ -5204,18 +5132,18 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="255"/>
         <source>Save site list</source>
-        <translation>ဆိုက်စာရင်းကို သိမ်းဆည်းမည်</translation>
+        <translation>ဝဘ်ဆိုက်စာရင်းကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="263"/>
         <source>Save sites</source>
-        <translation>ဆိုက်များသိမ်းဆည်းမည်</translation>
+        <translation>ဝဘ်ဆိုက်များ သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="264"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="307"/>
         <source>Sites files (*.json)</source>
-        <translation>ဆိုက်ဖိုင်များ (*.json)</translation>
+        <translation>ဝဘ်ဆိုက်ဖိုင်များ (*.json)</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="282"/>
@@ -5235,28 +5163,124 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="244"/>
         <source>Replace site list</source>
-        <translation>ဆိုက်စာရင်းကို အစားထိုးမည်</translation>
+        <translation>ဝဘ်ဆိုက်စာရင်းကို အစားထိုးမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="306"/>
         <source>Open sites file</source>
-        <translation>ဆိုက်ဖိုင်များ ဖွင့်မည်</translation>
+        <translation>ဝဘ်ဆိုက်ဖိုင်ကို ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="233"/>
         <source>Add imported sites to existing ones</source>
-        <translation>တင်သွင်းထားသော ဆိုက်များကို ရှိပြီးသားဆိုက်များထဲသို့ ထည့်မည်</translation>
+        <translation>တင်သွင်းထားသော ဝဘ်ဆိုက်များကို ရှိပြီးသားဝဘ်ဆိုက်များထဲသို့ ထည့်မည်</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>အီးမေးလ်တွင်ပါသော ကုဒ်ကို ထည့်သွင်းပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>တောင်းဆိုမှု အလွန်များနေပါသည်။ %1 စက္ကန့်အကြာတွင် ထပ်စမ်းကြည့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>ကုဒ် သက်တမ်းကုန်သွားပါပြီ။ ကုဒ်အသစ် တောင်းဆိုပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>ကုဒ် မမှန်ကန်ပါ။ စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>ကြိုးစားမှု အလွန်များနေပါသည်။ နောက်မှ ထပ်စမ်းကြည့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>သင့်အီးမေးလ်ကို စစ်ဆေးပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>%1 သို့ ကုဒ်တစ်ခု ပေးပို့ထားပါသည်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>ကုဒ်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>အီးမေးလ်တွင်ပါသော ကုဒ်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>%1 အကြာတွင် ကုဒ်ကို ပြန်ပို့နိုင်ပါမည်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>ကုဒ်ကို ပြန်ပို့မည်</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>တောင်းဆိုမှု အလွန်များနေပါသည်။ %1 စက္ကန့်အကြာတွင် ထပ်စမ်းကြည့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>အကောင့်ဝင်ပါ သို့မဟုတ် အကောင့်ဖွင့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>အကောင့်ဝင်ရန် သို့မဟုတ် အကောင့်ဖန်တီးရန် သင့်အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>သင့်အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>အကောင့်ဝင်၍ မရဘူးလား?</translation>
     </message>
 </context>
 <context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>အခမဲ့ လုပ်ဆောင်ချက်များ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
@@ -5291,67 +5315,67 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>အတည်ပြုသည့်အခါ သင့် Apple ID မှ ကောက်ခံပါမည်။ ကာလကုန်ဆုံးမည့် အနည်းဆုံး ၂၄ နာရီအလိုတွင် အလိုအလျောက် သက်တမ်းတိုးမှုကို ပိတ်ခြင်းမရှိပါက အလိုအလျောက် သက်တမ်းတိုးပါမည်။ Apple ID ဆက်တင်များတွင် စီမံပါ။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>%n ရက် အခမဲ့ စမ်းသုံးမှု စတင်မည်</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
         <translation>အသင်းဝင်မည် — %2 အတွက် %1</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>အစီအစဉ်ကို အဆင့်မြှင့်မလား။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>လက်ရှိအစီအစဉ်ကို %1 / %2 အစီအစဉ်ဖြင့် အစားထိုးပါမည်။ အတည်ပြုပြီးသည်နှင့် ချက်ချင်း အကျိုးသက်ရောက်ပါမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>အစီအစဉ်ကို အဆင့်လျှော့မလား။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>လက်ရှိအစီအစဉ်ကို %1 / %2 အစီအစဉ်ဖြင့် အစားထိုးပါမည်။ စတိုးသည် ၎င်း၏ ငွေတောင်းခံစည်းမျဉ်းအရ ပြောင်းလဲမှုကို အသုံးပြုပါမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
         <translation>အသင်းဝင်မှု ပြောင်းလဲမှုကို အတည်ပြုမလား။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
         <translation>အသုံးပြုနေသော အသင်းဝင်မှု ရှိပြီးဖြစ်ပါသည်။ လက်ရှိအစီအစဉ်ကို %1 / %2 အစီအစဉ်ဖြင့် အစားထိုးပါမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
         <translation>ပယ်ဖျက်မည်</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>%n ရက် အခမဲ့၊ ထို့နောက် %1/%2။ ပယ်ဖျက်သည်အထိ အလိုအလျောက် သက်တမ်းတိုးပါမည်။ ဆက်တင်များတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2၊ အလိုအလျောက် သက်တမ်းတိုးမှု။ ဆက်တင်များတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။</translation>
     </message>
@@ -5366,7 +5390,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiServicesList.qml" line="35"/>
         <source>Choose a VPN service that suits your needs.</source>
-        <translation>သင့်လိုအပ်ချက်များနှင့် ကိုက်ညီသော VPN ဝန်ဆောင်မှုကို ရွေးချယ်ပါ.</translation>
+        <translation>သင့်လိုအပ်ချက်များနှင့် ကိုက်ညီသော VPN ဝန်ဆောင်မှုကို ရွေးချယ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiServicesList.qml" line="72"/>
@@ -5392,12 +5416,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>အီးမေးလ်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
         <translation>သင့်အစမ်းသုံး အသင်းဝင်မှုအတွက် အကောင့်ဖန်တီးပြီး အသင်းဝင်မှုနှင့်ဆိုင်သော အရေးကြီးအပ်ဒိတ်များကို ဤအီးမေးလ်လိပ်စာသို့ ပေးပို့ပါမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်မည်</translation>
     </message>
@@ -5443,7 +5467,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="407"/>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="429"/>
         <source>Support tag</source>
-        <translation>ကူညီပံ့ပိုးမှု tag</translation>
+        <translation>ကူညီရေး tag</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="433"/>
@@ -5453,17 +5477,17 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="53"/>
         <source>Insert the key, add a configuration file or scan the QR-code</source>
-        <translation>Key ကိုထည့်မည်၊ ဖွဲ့စည်းမှုဖိုင်တစ်ခုကိုထည့်မည် သို့မဟုတ် QR-ကုဒ်ကို စကင်န်ဖတ်မည်</translation>
+        <translation>သော့ကို ထည့်သွင်းပါ၊ စီစဉ်သတ်မှတ်မှုဖိုင်ကို ထည့်ပါ သို့မဟုတ် QR ကုဒ်ကို စကင်န်ဖတ်ပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="78"/>
         <source>Insert key</source>
-        <translation>Key ကိုထည့်သွင်းမည်</translation>
+        <translation>သော့ကို ထည့်သွင်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="79"/>
         <source>Insert</source>
-        <translation>ထည့်သွင်းမည်</translation>
+        <translation>ထည့်သွင်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="100"/>
@@ -5503,22 +5527,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="151"/>
         <source>Configure Amnezia VPN on your own server</source>
-        <translation>Amnezia VPN ကို သင်၏ကိုယ်ပိုင်ဆာဗာပေါ်တွင် စီစဥ်ချိန်ညှိမည်</translation>
+        <translation>Amnezia VPN ကို သင်၏ကိုယ်ပိုင်ဆာဗာပေါ်တွင် စီစဉ်ချိန်ညှိမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="168"/>
         <source>Restore from backup</source>
-        <translation>အရံဖိုင်မှ ပြန်လည်ရယူမည်</translation>
+        <translation>အရန်ဖိုင်မှ ပြန်လည်ရယူမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="178"/>
         <source>Open backup file</source>
-        <translation>အရံဖိုင်ကို ဖွင့်မည်</translation>
+        <translation>အရန်ဖိုင်ကို ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="179"/>
         <source>Backup files (*.backup)</source>
-        <translation>အရံဖိုင်များ (*.backup)</translation>
+        <translation>အရန်ဖိုင်များ (*.backup)</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="198"/>
@@ -5528,12 +5552,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="206"/>
         <source>Open config file</source>
-        <translation>config ဖိုင်ကိုဖွင့်မည်</translation>
+        <translation>စီစဉ်သတ်မှတ်မှုဖိုင်ကို ဖွင့်မည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="223"/>
         <source>QR code</source>
-        <translation>QR-ကုဒ်</translation>
+        <translation>QR ကုဒ်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="245"/>
@@ -5556,12 +5580,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="106"/>
         <source>Password or SSH private key</source>
-        <translation>စကားဝှက် သိုမဟုတ် SSH private key</translation>
+        <translation>စကားဝှက် သို့မဟုတ် SSH ကိုယ်ပိုင်သော့</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="115"/>
         <source>SSH key requirements: supported key types are ED25519 and RSA in PEM format. Paste the private key, including the BEGIN/END lines. If your key doesn’t work, generate a compatible one</source>
-        <translation>SSH သော့ လိုအပ်ချက်များ: ပံ့ပိုးထားသော သော့အမျိုးအစားများသည် PEM ပုံစံဖြင့် ED25519 နှင့် RSA ဖြစ်ပါသည်။ BEGIN/END လိုင်းများအပါအဝင် သီးသန့်သော့ကို ကူးထည့်ပါ။ သင့်သော့ အလုပ်မလုပ်ပါက ကိုက်ညီသော သော့အသစ် ဖန်တီးပါ</translation>
+        <translation>SSH သော့ လိုအပ်ချက်များ: ပံ့ပိုးထားသော သော့အမျိုးအစားများသည် PEM ပုံစံဖြင့် ED25519 နှင့် RSA ဖြစ်ပါသည်။ BEGIN/END လိုင်းများအပါအဝင် ကိုယ်ပိုင်သော့ကို ကူးထည့်ပါ။ သင့်သော့ အလုပ်မလုပ်ပါက ကိုက်ညီသော သော့အသစ် ဖန်တီးပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="174"/>
@@ -5586,7 +5610,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="146"/>
         <source>How to run your VPN server</source>
-        <translation>သင်၏ဆာဗာကို လည်ပတ်ပုံလည်ပတ်နည်း</translation>
+        <translation>သင်၏ VPN ဆာဗာကို လည်ပတ်ပုံလည်ပတ်နည်း</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="147"/>
@@ -5601,7 +5625,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="27"/>
         <source>Enter the address in the format 255.255.255.255:88</source>
-        <translation>လိပ်စာကို  255.255.255.255:88 ဖော်မတ်ဖြင့် ထည့်ပါ</translation>
+        <translation>လိပ်စာကို 255.255.255.255:88 ဖော်မတ်ဖြင့် ထည့်ပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="31"/>
@@ -5611,7 +5635,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="36"/>
         <source>Password/private key cannot be empty</source>
-        <translation>စကားဝှက်/private key သည် ဗလာမဖြစ်ရပါ</translation>
+        <translation>စကားဝှက်/ကိုယ်ပိုင်သော့သည် ဗလာမဖြစ်ရပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="64"/>
@@ -5666,37 +5690,37 @@ Only one can be active at a time: VPN or local proxy</source>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
         <translation>များသောအားဖြင့် 5 မိနစ်ထက်ပိုမကြာပါ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>ဆာဗာကို အပလီကေးရှင်းတွင် ထည့်သွင်းပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
         <source>Amnezia has detected that your server is currently </source>
         <translation>Amnezia သည် သင့်ဆာဗာက </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
         <source>busy installing other software. Amnezia installation </source>
-        <translation>အခြားဆော့ဖ်ဝဲကို ထည့်သွင်းနေသောကြောင့် အလုပ်ရှုပ်နေကြောင်းထောက်လှန်းမိပါသည်. Amnezia ထည့်သွင်းခြင်းလုပ်ငန်းစဥ် </translation>
+        <translation>အခြားဆော့ဖ်ဝဲကို ထည့်သွင်းနေသောကြောင့် အလုပ်ရှုပ်နေကြောင်းထောက်လှန်းမိပါသည်။ Amnezia ထည့်သွင်းခြင်းလုပ်ငန်းစဉ် </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
         <source>will pause until the server finishes installing other software</source>
         <translation>ဆာဗာကို အခြားဆော့ဖ်ဝဲကို ထည့်သွင်းခြင်း မပြီးမချင်း ခေတ္တရပ်ထားပါမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>ထည့်သွင်းနေသည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
         <translation>ထည့်သွင်းမှုကို ပယ်ဖျက်မည်</translation>
     </message>
@@ -5762,7 +5786,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="80"/>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="214"/>
         <source>Enter a valid email for the TLS certificate</source>
-        <translation>TLS လက်မှတ်အတွက် တိကျသော အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
+        <translation>TLS လက်မှတ်အတွက် မှန်ကန်သော အီးမေးလ်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="226"/>
@@ -5772,7 +5796,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="355"/>
         <source>Install</source>
-        <translation>ထည်သွင်းမည်</translation>
+        <translation>ထည့်သွင်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocolSettings.qml" line="76"/>
@@ -5795,7 +5819,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardProtocols.qml" line="53"/>
         <source>Choose the one with the highest priority for you. Later, you can install other protocols and additional services, such as DNS proxy and SFTP.</source>
-        <translation>သင့်အတွက် ဦးစားပေးအဖြစ်ဆုံးကို ရွေးချယ်ပါ။ နောက်ပိုင်းတွင် DNS proxy နှင့် SFTP ကဲ့သို့သော အခြားပရိုတိုကောများနှင့် ထပ်ဆောင်းဝန်ဆောင်မှုများကို ထည့်သွင်းနိုင်သည်။.</translation>
+        <translation>သင့်အတွက် ဦးစားပေးအဖြစ်ဆုံးကို ရွေးချယ်ပါ။ နောက်ပိုင်းတွင် DNS proxy နှင့် SFTP ကဲ့သို့သော အခြားပရိုတိုကောများနှင့် ထပ်ဆောင်းဝန်ဆောင်မှုများကို ထည့်သွင်းနိုင်သည်။</translation>
     </message>
 </context>
 <context>
@@ -5803,7 +5827,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardQrReader.qml" line="38"/>
         <source>Point the camera at the QR code and hold for a couple of seconds. </source>
-        <translation>ကင်မရာနှင့် QR ကုဒ်ကို ချိန်ပြီး စက္ကန့်အနည်းငယ်လောက် ငြိမ်ထားပေးပါ. </translation>
+        <translation>ကင်မရာနှင့် QR ကုဒ်ကို ချိန်ပြီး စက္ကန့်အနည်းငယ်လောက် ငြိမ်ထားပေးပါ။ </translation>
     </message>
 </context>
 <context>
@@ -5819,7 +5843,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="36"/>
         <source>Connection key</source>
-        <translation>ချိန်ဆက်မှု key</translation>
+        <translation>ချိတ်ဆက်မှုသော့</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="37"/>
@@ -5834,7 +5858,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="49"/>
         <source>Insert</source>
-        <translation>ထည်သွင်းမည်</translation>
+        <translation>ထည့်သွင်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardTextKey.qml" line="71"/>
@@ -5852,7 +5876,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="115"/>
         <source>Collapse content</source>
-        <translation>အကြောင်းအရာများကိုဖြန့်ချမည်</translation>
+        <translation>အကြောင်းအရာများကို ခေါက်သိမ်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="115"/>
@@ -5862,12 +5886,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="129"/>
         <source>Enable WireGuard obfuscation. It may be useful if WireGuard is blocked on your provider.</source>
-        <translation>WireGuard obfuscation ကိုဖွင့်ထားပါ။ အကယ်၍ သင်၏အင်တာနက်ဝန်ဆောင်မှုပေးသောကုမ္ပဏီက WireGuard ပိတ်ဆို့ထားသော် ၎င်းကိုဖွင့်ထားခြင်းအားဖြင့်အသုံးဝင်နိုင်သည်။.</translation>
+        <translation>WireGuard obfuscation ကိုဖွင့်ထားပါ။ အကယ်၍ သင်၏အင်တာနက်ဝန်ဆောင်မှုပေးသောကုမ္ပဏီက WireGuard ပိတ်ဆို့ထားသော် ၎င်းကိုဖွင့်ထားခြင်းအားဖြင့်အသုံးဝင်နိုင်သည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="145"/>
         <source>Use connection codes only from sources you trust. Codes from public sources may have been created to intercept your data.</source>
-        <translation>သင်ယုံကြည်ရသော ရင်းမြစ်များမှရရှိသော ချိတ်ဆက်ကုဒ်များကိုသာ အသုံးပြုပါ။ လူတိုင်းဝင်ရောက်ရယူနေနိုင်သော ရင်းမြစ်များမှကုဒ်များသည် သင့်ဒေတာကို ကြားဖြတ်ရယူရန် ဖန်တီးထားသောကုဒ်များဖြစ်နေနိုင်သည်။.</translation>
+        <translation>သင်ယုံကြည်ရသော ရင်းမြစ်များမှရရှိသော ချိတ်ဆက်ကုဒ်များကိုသာ အသုံးပြုပါ။ လူတိုင်းဝင်ရောက်ရယူနေနိုင်သော ရင်းမြစ်များမှကုဒ်များသည် သင့်ဒေတာကို ကြားဖြတ်ရယူရန် ဖန်တီးထားသောကုဒ်များဖြစ်နေနိုင်သည်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardViewConfig.qml" line="188"/>
@@ -5880,32 +5904,32 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="35"/>
         <source>Config revoked</source>
-        <translation>Config ကိုပြန်ရုပ်သိမ်းလိုက်ပါပြီ</translation>
+        <translation>စီစဉ်သတ်မှတ်မှုကို ပြန်လည်ရုပ်သိမ်းလိုက်ပါပြီ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="51"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>AmneziaVPN စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="58"/>
         <source>Save OpenVPN config</source>
-        <translation>OpenVPN config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>OpenVPN စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="65"/>
         <source>Save WireGuard config</source>
-        <translation>WireGuard config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>WireGuard စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="72"/>
         <source>Save AmneziaWG config</source>
-        <translation>AmneziaWG config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>AmneziaWG စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="79"/>
         <source>Save XRay config</source>
-        <translation>XRay config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>XRay စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="88"/>
@@ -5925,7 +5949,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="103"/>
         <source>OpenVPN native format</source>
-        <translation>OpenVPN မူရင်းဖောမတ်</translation>
+        <translation>OpenVPN မူရင်းဖော်မတ်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="104"/>
@@ -5955,7 +5979,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="193"/>
         <source>Use for your own devices, or share with those you trust to manage the server.</source>
-        <translation>သင့်ကိုယ်ပိုင်စက်ပစ္စည်းများအတွက် အသုံးပြုရန် သို့မဟုတ် ဆာဗာကို စီမံခန့်ခွဲရန် သင်ယုံကြည်ရသူများနှင့် မျှဝေရန်.</translation>
+        <translation>သင့်ကိုယ်ပိုင်စက်ပစ္စည်းများအတွက် အသုံးပြုရန် သို့မဟုတ် ဆာဗာကို စီမံခန့်ခွဲရန် သင်ယုံကြည်ရသူများနှင့် မျှဝေရန်။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="203"/>
@@ -6000,7 +6024,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="484"/>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="485"/>
         <source>Connection format</source>
-        <translation>ချိတ်ဆက်မှုဖောမတ်</translation>
+        <translation>ချိတ်ဆက်မှုဖော်မတ်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="56"/>
@@ -6035,7 +6059,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="155"/>
         <source>Client name</source>
-        <translation>ကလိုင်းရင့်အမည်</translation>
+        <translation>Client အမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ShareClientInfoSheet.qml" line="166"/>
@@ -6050,12 +6074,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="143"/>
         <source>Revoke the config for a user - %1?</source>
-        <translation>အသုံးပြုသူ %1 အတွက် config ကို ပြန်လည်ရုပ်သိမ်းမည်လား?</translation>
+        <translation>အသုံးပြုသူ %1 အတွက် စီစဉ်သတ်မှတ်မှုကို ပြန်လည်ရုပ်သိမ်းမည်လား?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="144"/>
         <source>The user will no longer be able to connect to your server.</source>
-        <translation>ဤအသုံးပြုသူသည် သင့်ဆာဗာသို့ ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ.</translation>
+        <translation>ဤအသုံးပြုသူသည် သင့်ဆာဗာသို့ ချိတ်ဆက်နိုင်တော့မည်မဟုတ်ပါ။</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="145"/>
@@ -6083,12 +6107,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="30"/>
         <source>Save AmneziaVPN config</source>
-        <translation>AmneziaVPN config ကိုသိမ်းဆည်းမည်</translation>
+        <translation>AmneziaVPN စီစဉ်သတ်မှတ်မှုကို သိမ်းဆည်းမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="125"/>
         <source>Copy config string</source>
-        <translation>config string ကိုကူးယူမည်</translation>
+        <translation>စီစဉ်သတ်မှတ်မှု စာကြောင်းကို ကူးယူမည်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="142"/>
@@ -6122,13 +6146,13 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="44"/>
         <source>We recommend that you use full access to the server only for your own additional devices.
 </source>
-        <translation>သင့်ကိုယ်ပိုင်အပိုပစ္စည်းများအတွက်သာ ဆာဗာသို့ အပြည့်အဝဝင်ရောက်ခွင့်ကို အသုံးပြုရန် ကျွန်ုပ်တို့ အကြံပြုပါသည်.
+        <translation>သင့်ကိုယ်ပိုင်အပိုပစ္စည်းများအတွက်သာ ဆာဗာသို့ အပြည့်အဝဝင်ရောက်ခွင့်ကို အသုံးပြုရန် ကျွန်ုပ်တို့ အကြံပြုပါသည်။
 </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="45"/>
         <source>If you share full access with other people, they can remove and add protocols and services to the server, which will cause the VPN to work incorrectly for all users. </source>
-        <translation>သင်သည် အခြားသူများနှင့် အပြည့်အဝဝင်ရောက်ခွင့်ကို မျှဝေပါက၊ ၎င်းတို့သည် ပရိုတိုကောများနှင့် ဝန်ဆောင်မှုများကို ဆာဗာသို့ထည့်သွင်းခြင်း ဆာဗာမှဖယ်ရှားခြင်းများ ပြုလုပ်နိုင်သောကြောင့် အသုံးပြုသူများအားလုံးအတွက် VPN မှားယွင်းစွာ လုပ်ဆောင်ခြင်းများဖြစ်စေနိုင်ပါသည်. </translation>
+        <translation>သင်သည် အခြားသူများနှင့် အပြည့်အဝဝင်ရောက်ခွင့်ကို မျှဝေပါက၊ ၎င်းတို့သည် ပရိုတိုကောများနှင့် ဝန်ဆောင်မှုများကို ဆာဗာသို့ထည့်သွင်းခြင်း ဆာဗာမှဖယ်ရှားခြင်းများ ပြုလုပ်နိုင်သောကြောင့် အသုံးပြုသူများအားလုံးအတွက် VPN မှားယွင်းစွာ လုပ်ဆောင်ခြင်းများဖြစ်စေနိုင်ပါသည်။ </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="60"/>
@@ -6167,30 +6191,30 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="203"/>
         <source>Settings restored from backup file</source>
-        <translation>ဆက်တင်များကို အရံဖိုင်မှ ပြန်လည်ရယူပြီးပါပြီ</translation>
+        <translation>ဆက်တင်များကို အရန်ဖိုင်မှ ပြန်လည်ရယူပြီးပါပြီ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>မှတ်တမ်းတင်မှု ဖွင့်ထားပါသည်။ ၁၄ ရက်အကြာတွင် အလိုအလျောက် ပိတ်သွားမည်ဖြစ်ပြီး မှတ်တမ်းဖိုင်အားလုံး ဖျက်မည်ကို သတိပြုပါ။</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>ပင်မ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>မျှဝေမည်</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>ဆက်တင်များ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>ထည့်မည်</translation>
     </message>
@@ -6269,7 +6293,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="13"/>
         <source>Function not implemented</source>
-        <translation>လုပ်ဆောင်ချက်ကို မတတ်ဆင်ရသေးပါ</translation>
+        <translation>လုပ်ဆောင်ချက်ကို မတပ်ဆင်ရသေးပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="18"/>
@@ -6279,7 +6303,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="19"/>
         <source>Server port already used. Check for another software</source>
-        <translation>ဆာဗာ Port ကို အသုံးပြုပြီးဖြစ်သည်. အခြားဆော့ဖ်ဝဲရှိမရှိ စစ်ဆေးပါ</translation>
+        <translation>ဆာဗာ Port ကို အသုံးပြုပြီးဖြစ်သည်။ အခြားဆော့ဖ်ဝဲရှိမရှိ စစ်ဆေးပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="20"/>
@@ -6347,8 +6371,8 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/errorStrings.cpp" line="79"/>
         <source>Container runtime error: The container runtime service is not running.
  Check the container runtime service on the server, or wait about a minute and try again.</source>
-        <translation>Container runtime မှားယွင်းမှု: container runtime ဆားဗစ် အလုပ်မလုပ်နေပါ။
- ဆာဗာပေါ်ရှိ container runtime ဆားဗစ်ကို စစ်ဆေးပါ၊ သို့မဟုတ် တစ်မိနစ်ခန့် စောင့်ပြီး ထပ်မံစမ်းကြည့်ပါ။</translation>
+        <translation>Container runtime မှားယွင်းမှု: container runtime ဝန်ဆောင်မှု အလုပ်မလုပ်နေပါ။
+ ဆာဗာပေါ်ရှိ container runtime ဝန်ဆောင်မှုကို စစ်ဆေးပါ၊ သို့မဟုတ် တစ်မိနစ်ခန့် စောင့်ပြီး ထပ်မံစမ်းကြည့်ပါ။</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="82"/>
@@ -6358,22 +6382,22 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="83"/>
         <source>SSH request was interrupted</source>
-        <translation>SSH တောင်းဆိုမှု အနှောက်အယက်ခံလိုက်ရပါသည်</translation>
+        <translation>SSH တောင်းဆိုမှု အနှောင့်အယှက်ခံလိုက်ရပါသည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="84"/>
         <source>SSH internal error</source>
-        <translation>စက်တွင်းဖြစ်သော SSH မှားယွင်းမှု</translation>
+        <translation>SSH အတွင်းပိုင်း မှားယွင်းမှု</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="85"/>
         <source>Invalid private key or invalid passphrase entered</source>
-        <translation>မမှန်ကန်သော ကိုယ်ပိုင် key သို့မဟုတ် မမှန်ကန်သော စကားဝှက်ကို ထည့်သွင်းထားသည်</translation>
+        <translation>မမှန်ကန်သော ကိုယ်ပိုင်သော့ သို့မဟုတ် မမှန်ကန်သော စကားစုဝှက်ကို ထည့်သွင်းထားသည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="86"/>
         <source>The selected private key format is not supported, use openssh ED25519 key types or PEM key types</source>
-        <translation>ရွေးချယ်ထားသော ကိုယ်ပိုင် key ဖော်မတ်ကို ထောက်ပံ့မှုမပေးပါ၊ openssh ED25519 key အမျိုးအစားများ သို့မဟုတ် PEM သော့အမျိုးအစားများကို အသုံးပြုပါ</translation>
+        <translation>ရွေးချယ်ထားသော ကိုယ်ပိုင်သော့ ဖော်မတ်ကို ပံ့ပိုးမထားပါ၊ openssh ED25519 သော့အမျိုးအစားများ သို့မဟုတ် PEM သော့အမျိုးအစားများကို အသုံးပြုပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="87"/>
@@ -6383,17 +6407,17 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="106"/>
         <source>The config does not contain any containers and credentials for connecting to the server</source>
-        <translation>Config တွင် ဆာဗာသို့ချိတ်ဆက်ရန်အတွက် ကွန်တိန်နာများနှင့် အထောက်အထားများ မပါဝင်ပါ</translation>
+        <translation>စီစဉ်သတ်မှတ်မှုတွင် ဆာဗာသို့ချိတ်ဆက်ရန်အတွက် ကွန်တိန်နာများနှင့် အထောက်အထားများ မပါဝင်ပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="107"/>
         <source>Backup files cannot be imported here. Use &apos;Restore from backup&apos; instead.</source>
-        <translation>အရန်သိမ်းဖိုင်များကို ဤနေရာတွင် တင်သွင်း၍မရပါ။ အစားအလှယ်အနေဖြင့် &apos;အရန်မှ ပြန်လည်ရယူမည်&apos; ကို အသုံးပြုပါ။</translation>
+        <translation>အရန်ဖိုင်များကို ဤနေရာတွင် တင်သွင်း၍မရပါ။ အစားအလှယ်အနေဖြင့် &apos;အရန်ဖိုင်မှ ပြန်လည်ရယူမည်&apos; ကို အသုံးပြုပါ။</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="109"/>
         <source>Backup file is corrupted or has invalid format</source>
-        <translation>အရန်သိမ်းဖိုင် ပျက်စီးနေပါသည် သို့မဟုတ် ပုံစံ မမှန်ကန်ပါ</translation>
+        <translation>အရန်ဖိုင် ပျက်စီးနေပါသည် သို့မဟုတ် ပုံစံ မမှန်ကန်ပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="110"/>
@@ -6414,7 +6438,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="122"/>
         <source>This config has already been added to the application</source>
-        <translation>ဤ config ကို အပလီကေးရှင်းထဲသို့ ထည့်သွင်းပြီးဖြစ်သည်</translation>
+        <translation>ဤစီစဉ်သတ်မှတ်မှုကို အပလီကေးရှင်းထဲသို့ ထည့်သွင်းပြီးဖြစ်သည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="131"/>
@@ -6471,14 +6495,14 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>တောင်းဆိုမှု အလွန်များနေပါသည်။ ကျေးဇူးပြု၍ နောက်မှ ထပ်မံစမ်းကြည့်ပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
-        <translation>မှားယွင်းမှုကုတ်: %1. </translation>
+        <translation>မှားယွင်းမှုကုဒ်: %1. </translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="93"/>
         <source>OpenVPN config missing</source>
-        <translation>OpenVPN config ပျောက်ဆုံးနေပါသည်</translation>
+        <translation>OpenVPN စီစဉ်သတ်မှတ်မှု ပျောက်ဆုံးနေပါသည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="14"/>
@@ -6488,7 +6512,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="15"/>
         <source>The selected protocol is not supported on the current platform</source>
-        <translation>ရွေးချယ်ထားသော ပရိုတိုကောကို လက်ရှိပလက်ဖောင်းပေါ်တွင် အ‌ထောက်အပံ့မပေးထားပါ</translation>
+        <translation>ရွေးချယ်ထားသော ပရိုတိုကောကို လက်ရှိပလက်ဖောင်းပေါ်တွင် အထောက်အပံ့မပေးထားပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="24"/>
@@ -6558,7 +6582,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="90"/>
         <source>SCP error: Generic failure</source>
-        <translation>SCP မှားယွင်းမှု: ယေဘုယ မအောင်မြင်ခြင်း</translation>
+        <translation>SCP မှားယွင်းမှု: ယေဘုယျ မအောင်မြင်ခြင်း</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="94"/>
@@ -6598,17 +6622,17 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="108"/>
         <source>This is an XRay settings file, not a connection config. Import it on the XRay Configurations page using &apos;Import settings&apos;.</source>
-        <translation>ဤဖိုင်သည် XRay ဆက်တင်ဖိုင်ဖြစ်ပြီး ချိတ်ဆက်မှု config မဟုတ်ပါ။ XRay စီစဉ်သတ်မှတ်မှုများ စာမျက်နှာတွင် &apos;ဆက်တင်များ တင်သွင်းမည်&apos; ကို အသုံးပြု၍ တင်သွင်းပါ။</translation>
+        <translation>ဤဖိုင်သည် XRay ဆက်တင်ဖိုင်ဖြစ်ပြီး ချိတ်ဆက်မှု စီစဉ်သတ်မှတ်မှုမဟုတ်ပါ။ XRay စီစဉ်သတ်မှတ်မှုများ စာမျက်နှာတွင် &apos;ဆက်တင်များ တင်သွင်းမည်&apos; ကို အသုံးပြု၍ တင်သွင်းပါ။</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="111"/>
         <source>This configuration was created in a newer version of the application and is not fully supported. Please update the application</source>
-        <translation>ဤ configuration ကို အပလီကေးရှင်း၏ ဗားရှင်းအသစ်တစ်ခုဖြင့် ဖန်တီးထားသဖြင့် အပြည့်အဝ ပံ့ပိုးမထားပါ။ အပလီကေးရှင်းကို အပ်ဒိတ်လုပ်ပါ</translation>
+        <translation>ဤစီစဉ်သတ်မှတ်မှုကို အပလီကေးရှင်း၏ ဗားရှင်းအသစ်တစ်ခုဖြင့် ဖန်တီးထားသဖြင့် အပြည့်အဝ ပံ့ပိုးမထားပါ။ အပလီကေးရှင်းကို အပ်ဒိတ်လုပ်ပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="112"/>
         <source>Some configurations from the backup were not restored because they require a newer version of the application</source>
-        <translation>အရန်ဖိုင်မှ အချို့ configuration များကို ပြန်လည်ရယူခြင်း မပြုနိုင်ပါ၊ အဘယ်ကြောင့်ဆိုသော် ၎င်းတို့သည် အပလီကေးရှင်း၏ ဗားရှင်းအသစ်ကို လိုအပ်သောကြောင့် ဖြစ်သည်</translation>
+        <translation>အရန်ဖိုင်မှ အချို့ စီစဉ်သတ်မှတ်မှုများကို ပြန်လည်ရယူခြင်း မပြုနိုင်ပါ၊ အဘယ်ကြောင့်ဆိုသော် ၎င်းတို့သည် အပလီကေးရှင်း၏ ဗားရှင်းအသစ်ကို လိုအပ်သောကြောင့် ဖြစ်သည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="114"/>
@@ -6630,7 +6654,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="123"/>
         <source>In the response from the server, an empty config was received</source>
-        <translation>ဆာဗာမှ တုံ့ပြန်မှုတွင်၊ config အလွတ်တစ်ခုကို လက်ခံရရှိခဲ့သည်</translation>
+        <translation>ဆာဗာမှ တုံ့ပြန်မှုတွင် စီစဉ်သတ်မှတ်မှု အလွတ်တစ်ခုကို လက်ခံရရှိခဲ့သည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="124"/>
@@ -6645,7 +6669,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="126"/>
         <source>Missing AGW public key</source>
-        <translation>AGW public key ပျောက်ဆုံးနေသည်</translation>
+        <translation>AGW အများပိုင်သော့ ပျောက်ဆုံးနေသည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="127"/>
@@ -6655,7 +6679,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="128"/>
         <source>Missing list of available services</source>
-        <translation>ရရှိနိုင်သော ဆားဗစ်များ စာရင်း ပျောက်နေပါသည်</translation>
+        <translation>ရရှိနိုင်သော ဝန်ဆောင်မှုများ စာရင်း ပျောက်နေပါသည်</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="129"/>
@@ -6663,104 +6687,114 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>အသင်းဝင်မှုတစ်ခုအတွက် ခွင့်ပြုသည့် စီစဉ်သတ်မှတ်မှု ကန့်သတ်ချက် ကျော်လွန်သွားပါသည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>အကောင့်သို့ ဝင်၍မရပါ။ ကျေးဇူးပြု၍ ထပ်မံစမ်းကြည့်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>အခမဲ့ဝန်ဆောင်မှုကို အသုံးပြုရန် သင့်အီးမေးလ်ဖြင့် အကောင့်ဝင်ပါ</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="145"/>
         <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
         <translation>သင့်ငွေပေးချေမှုသည် Google Play တွင် အတည်ပြုရန် စောင့်ဆိုင်းနေပါသည်။ ငွေပေးချေမှု ပြီးဆုံးသည်နှင့် နောက်တစ်ကြိမ် အပလီကေးရှင်းဖွင့်ချိန်တွင် အသင်းဝင်မှုကို အလိုအလျောက် ထည့်သွင်းပါမည်။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="145"/>
+        <location filename="../core/utils/errorStrings.cpp" line="147"/>
         <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
         <translation>သင့်ငွေပေးချေမှုသည် အတည်ပြုရန် စောင့်ဆိုင်းနေပါသည်။ ခွင့်ပြုပြီးသည်နှင့် အသင်းဝင်မှုကို အလိုအလျောက် ထည့်သွင်းပါမည်။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="147"/>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
         <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
         <translation>သင့်ငွေပေးချေမှုသည် အတည်ပြုရန် စောင့်ဆိုင်းနေပါသည်။ ငွေပေးချေမှုကို ပြီးမြောက်စေပြီး အသင်းဝင်မှုကို ပြန်လည်ရယူပါ။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
+        <location filename="../core/utils/errorStrings.cpp" line="154"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
         <translation>ပြန်လည်ရယူရန် ဝယ်ယူမှု မရှိပါ။ အသုံးပြုနေသော အသင်းဝင်မှုရှိပါက ဝယ်ယူရာတွင် အသုံးပြုခဲ့သည့် Google အကောင့်ဖြင့် ဝင်ရောက်ထားကြောင်း စစ်ဆေးပါ။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="154"/>
+        <location filename="../core/utils/errorStrings.cpp" line="156"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
         <translation>ပြန်လည်ရယူရန် ဝယ်ယူမှု မရှိပါ။ အသုံးပြုနေသော အသင်းဝင်မှုရှိပါက ဝယ်ယူရာတွင် အသုံးပြုခဲ့သည့် Apple ID ဖြင့် ဝင်ရောက်ထားကြောင်း စစ်ဆေးပါ။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="156"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
         <translation>ပြန်လည်ရယူရန် ဝယ်ယူမှု မရှိပါ။ အသုံးပြုနေသော အသင်းဝင်မှုရှိပါက ဝယ်ယူရာတွင် အသုံးပြုခဲ့သည့် အကောင့်ဖြင့် ဝင်ရောက်ထားကြောင်း စစ်ဆေးပါ။</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>QFile မှားယွင်းမှု: ဖိုင်ကို ဖွင့်၍မရပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
-        <translation>QFile မှားယွင်းမှု: ဖိုင်ကိုဖတ်နေစဥ်အတွင်း မှားယွင်းမှုဖြစ်သွားသည်</translation>
+        <translation>QFile မှားယွင်းမှု: ဖိုင်ကိုဖတ်နေစဉ်အတွင်း မှားယွင်းမှုဖြစ်သွားသည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>QFile မှားယွင်းမှု: ဖိုင်ကို ဝင်၍မရပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
+        <location filename="../core/utils/errorStrings.cpp" line="166"/>
         <source>QFile error: An unspecified error occurred</source>
         <translation>QFile မှားယွင်းမှု: သတ်မှတ်မထားသော မှားယွင်းမှုတစ်ခု ဖြစ်ပွားခဲ့သည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
         <source>QFile error: A fatal error occurred</source>
         <translation>QFile မှားယွင်းမှု: ကြီးမားသော မှားယွင်းမှုတစ်ခု ဖြစ်ပွားခဲ့သည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="166"/>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
         <source>QFile error: The operation was aborted</source>
-        <translation>QFile မှားယွင်းမှု: လုပ်ငန်းစဥ်ကို ဖျက်သိမ်းလိုက်ရသည်</translation>
+        <translation>QFile မှားယွင်းမှု: လုပ်ငန်းစဉ်ကို ဖျက်သိမ်းလိုက်ရသည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>အရောင်းအဝယ်ကို အသုံးပြုသူက ပယ်ဖျက်လိုက်ပါသည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>ငွေတောင်းခံမှု မှားယွင်းမှု</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>Google Play အတွင်းပိုင်း မှားယွင်းမှု၊ နောက်မှ ထပ်စမ်းကြည့်ပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>ငွေတောင်းခံမှု ဝန်ဆောင်မှု မရရှိနိုင်ပါ၊ နောက်မှ ထပ်စမ်းကြည့်ပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
+        <location filename="../core/utils/errorStrings.cpp" line="175"/>
         <source>You already own this subscription</source>
         <translation>ဤအသင်းဝင်မှုကို သင် ပိုင်ဆိုင်ပြီးဖြစ်ပါသည်</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
         <source>The requested subscription is not available for purchase</source>
         <translation>တောင်းဆိုထားသော အသင်းဝင်မှုကို ဝယ်ယူ၍မရပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>လုပ်ဆောင်နေစဉ် ကွန်ရက် မှားယွင်းမှု ဖြစ်ပွားခဲ့သည်၊ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပါ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
-        <translation>စက်တွင်းဖြစ်သော မှားယွင်းမှု</translation>
+        <translation>အတွင်းပိုင်း မှားယွင်းမှု</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="73"/>
@@ -6770,12 +6804,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="108"/>
         <source>IKEv2/IPsec -  Modern stable protocol, a bit faster than others, restores connection after signal loss. It has native support on the latest versions of Android and iOS.</source>
-        <translation>IKEv2/IPsec -  ခေတ်မီပြီးတည်ငြိမ်သော ပရိုတိုကော၊ အခြားပရိုတိုကောများထက် အနည်းငယ်ပိုမြန်သည်၊ Signal ဆုံးရှုံးပြီးနောက် ချိတ်ဆက်မှုကို ပြန်လည်ရယူနိုင်သည်။ Android နှင့် iOS ၏ နောက်ဆုံးဗားရှင်းများတွင် native ပံ့ပိုးမှုရရှိသည်။.</translation>
+        <translation>IKEv2/IPsec -  ခေတ်မီပြီးတည်ငြိမ်သော ပရိုတိုကော၊ အခြားပရိုတိုကောများထက် အနည်းငယ်ပိုမြန်သည်၊ Signal ဆုံးရှုံးပြီးနောက် ချိတ်ဆက်မှုကို ပြန်လည်ရယူနိုင်သည်။ Android နှင့် iOS ၏ နောက်ဆုံးဗားရှင်းများတွင် native ပံ့ပိုးမှုရရှိသည်။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="115"/>
         <source>Create a file vault on your server to securely store and transfer files.</source>
-        <translation>ဖိုင်များကို လုံခြုံစွာသိမ်းဆည်းရန်နှင့် လွှဲပြောင်းရန်အတွက် သင့်ဆာဗာပေါ်တွင် fire vault တစ်ခု ဖန်တီးပါ.</translation>
+        <translation>ဖိုင်များကို လုံခြုံစွာသိမ်းဆည်းရန်နှင့် လွှဲပြောင်းရန်အတွက် သင့်ဆာဗာပေါ်တွင် ဖိုင်သိုလှောင်ခန်းတစ်ခု ဖန်တီးပါ။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="187"/>
@@ -6785,13 +6819,13 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="78"/>
         <source>SFTP file sharing service</source>
-        <translation>SFTP ဖိုင်မျှဝေခြင်းဆားဗစ်</translation>
+        <translation>SFTP ဖိုင်မျှဝေခြင်းဝန်ဆောင်မှု</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="76"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="186"/>
         <source>Website in Tor network</source>
-        <translation>Tor ကွန်ရက်ထဲရှိ ဝဘ်ဆိုဒ်</translation>
+        <translation>Tor ကွန်ရက်ထဲရှိ ဝဘ်ဆိုက်</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="77"/>
@@ -6799,19 +6833,19 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>AmneziaDNS</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -6819,7 +6853,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="89"/>
         <source>OpenVPN is the most popular VPN protocol, with flexible configuration options. It uses its own security protocol with SSL/TLS for key exchange.</source>
-        <translation>OpenVPN သည် ပြောင်းလွယ်ပြင်လွယ် ဖွဲ့စည်းမှုရွေးချယ်စရာများပါရှိသော လူကြိုက်အများဆုံး VPN ပရိုတိုကောဖြစ်သည်. ၎င်းသည် key လဲလှယ်မှုအတွက် SSL/TLS ဖြင့် ၎င်း၏ကိုယ်ပိုင်လုံခြုံရေးပရိုတိုကောကို အသုံးပြုသည်.</translation>
+        <translation>OpenVPN သည် ပြောင်းလွယ်ပြင်လွယ် စီစဉ်သတ်မှတ်မှု ရွေးချယ်စရာများပါရှိသော လူကြိုက်အများဆုံး VPN ပရိုတိုကောဖြစ်သည်။ ၎င်းသည် သော့လဲလှယ်မှုအတွက် SSL/TLS ဖြင့် ၎င်း၏ကိုယ်ပိုင်လုံခြုံရေးပရိုတိုကောကို အသုံးပြုသည်။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="92"/>
@@ -6944,7 +6978,7 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="195"/>
         <source>Telegram MTProto proxy server. Allows Telegram clients to connect through your server using the MTProto protocol. Supports FakeTLS mode for bypassing DPI-based blocking.</source>
-        <translation>Telegram MTProto ပရောက်စီ ဆာဗာ။ Telegram client များကို MTProto ပရိုတိုကောဖြင့် သင့်ဆာဗာမှတဆင့် ချိတ်ဆက်နိုင်ခွင့် ပေးပါသည်။ DPI အခြေခံ ပိတ်ဆို့မှုများကို ရှောင်ရှားရန် FakeTLS စနစ်ကို ပံ့ပိုးပါသည်။</translation>
+        <translation>Telegram MTProto ပရောက်စီ ဆာဗာ။ Telegram client များကို MTProto ပရိုတိုကောဖြင့် သင့်ဆာဗာမှတစ်ဆင့် ချိတ်ဆက်နိုင်ခွင့် ပေးပါသည်။ DPI အခြေခံ ပိတ်ဆို့မှုများကို ရှောင်ရှားရန် FakeTLS စနစ်ကို ပံ့ပိုးပါသည်။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="200"/>
@@ -6986,12 +7020,12 @@ Features:
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="111"/>
         <source>Deploy a WordPress site on the Tor network in two clicks.</source>
-        <translation>ကလစ်နှစ်ချက်နှိပ်ရုံဖြင့် Tor ကွန်ရက်ပေါ်တွင် WordPress ဆိုက်တစ်ခုကို ဖြန့်ကျက်လိုက်ပါ.</translation>
+        <translation>ကလစ်နှစ်ချက်နှိပ်ရုံဖြင့် Tor ကွန်ရက်ပေါ်တွင် WordPress ဆိုက်တစ်ခုကို ဖြန့်ကျက်လိုက်ပါ။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="113"/>
         <source>Replace the current DNS server with your own. This will increase your privacy level.</source>
-        <translation>လက်ရှိ DNS ဆာဗာကို သင့်ကိုယ်ပိုင် DNS ဆာဗာဖြင့် အစားထိုးပါ. ဤသို့ပြုလုပ်ခြင်းသည် သင်၏ကိုယ်ရေးကိုယ်တာလုံခြုံမှုအဆင့်ကို တိုးမြှင့်ပေးလိမ့်မည်.</translation>
+        <translation>လက်ရှိ DNS ဆာဗာကို သင့်ကိုယ်ပိုင် DNS ဆာဗာဖြင့် အစားထိုးပါ။ ဤသို့ပြုလုပ်ခြင်းသည် သင်၏ကိုယ်ရေးကိုယ်တာလုံခြုံမှုအဆင့်ကို တိုးမြှင့်ပေးလိမ့်မည်။</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="189"/>
@@ -7003,22 +7037,17 @@ Features:
 
 For more detailed information, you can
  find it in the support section under &quot;Create SFTP file storage.&quot; </source>
-        <translation>တပ်ဆင်ပြီးနောက်၊ Amnezia သည် ဖန်တီးပေးလိမ့်မည်။
+        <translation>ထည့်သွင်းပြီးနောက် Amnezia သည် သင့်ဆာဗာပေါ်တွင် ဖိုင်သိုလှောင်မှုတစ်ခု ဖန်တီးပေးပါမည်။ ၎င်းကို FileZilla သို့မဟုတ် အခြား SFTP client များဖြင့် ဝင်ရောက်နိုင်ပြီး၊ သင့်စက်မှ တိုက်ရိုက်အသုံးပြုရန် disk အဖြစ်လည်း တပ်ဆင်နိုင်ပါသည်။
 
- သင့်ဆာဗာတွင် ဖိုင်သိုလှောင်မှု။ ၎င်းကို အသုံးပြု၍ သင်ဝင်ရောက်နိုင်မည်ဖြစ်သည်။
- FileZilla သို့မဟုတ် အခြား SFTP ဖောက်သည်များအပြင် ဝင်ရောက်ကြည့်ရှုရန် သင့်စက်ပေါ်တွင် ဒစ်ကို တပ်ဆင်ပါ။
- သင့်စက်မှ တိုက်ရိုက်.
-
-ပိုမိုအသေးစိတ်အချက်အလက်အတွက်, သင်နိုင်ပါတယ်။
- &quot;create SFTP file storage.&quot; အောက်ရှိ ပံ့ပိုးမှုကဏ္ဍတွင် ၎င်းကိုရှာပါ။ </translation>
+အသေးစိတ်အချက်အလက်များကို ကူညီရေးကဏ္ဍရှိ &quot;Create SFTP file storage&quot; တွင် ကြည့်ရှုနိုင်ပါသည်။ </translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>SFTP ဝန်ဆောင်မှု</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
@@ -7037,12 +7066,12 @@ For more detailed information, you can
     <message>
         <location filename="../core/utils/serialization/vmess_new.cpp" line="148"/>
         <source>Unknown transport method: </source>
-        <translation>အမည်မသိ သယ်ယူပို့ဆောင်ရေးနည်းလမ်း: </translation>
+        <translation>အမည်မသိ transport နည်းလမ်း: </translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/vmess.cpp" line="130"/>
         <source>VMess string should start with &apos;vmess://&apos;</source>
-        <translation>VMess စာကြောင်းသည် &apos;vmess://&apos; ဖြင့် စတင်သည်</translation>
+        <translation>VMess စာကြောင်းသည် &apos;vmess://&apos; ဖြင့် စတင်ရမည်</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/vmess.cpp" line="137"/>
@@ -7057,7 +7086,7 @@ For more detailed information, you can
     <message>
         <location filename="../core/utils/serialization/vless.cpp" line="45"/>
         <source>VLESS link should start with vless://</source>
-        <translation>VLESS စာကြောင်းသည် &apos;vless://&apos; ဖြင့် စတင်သည်</translation>
+        <translation>VLESS လင့်ခ်သည် vless:// ဖြင့် စတင်ရမည်</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/vless.cpp" line="53"/>
@@ -7092,7 +7121,7 @@ For more detailed information, you can
     <message>
         <location filename="../core/utils/serialization/ssd.cpp" line="68"/>
         <source>Invalid ssd link: json: field %1 must be of type &apos;string&apos;</source>
-        <translation>မမှန်ကန်သော ssd လင့်ခ်: json: အကွက် %1 သည် &apos;စာကြောင်း&apos; အမျိုးအစား ဖြစ်ရမည်</translation>
+        <translation>မမှန်ကန်သော ssd လင့်ခ်: json: အကွက် %1 သည် &apos;string&apos; အမျိုးအစား ဖြစ်ရမည်</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/ssd.cpp" line="75"/>
@@ -7112,7 +7141,7 @@ For more detailed information, you can
     <message>
         <location filename="../core/utils/serialization/ssd.cpp" line="95"/>
         <source>Skipping invalid ssd server: field %1 should be of type &apos;string&apos;</source>
-        <translation>မမှန်ကန်သော ssd ဆာဗာကို ကျော်သွားသည်: အကွက် %1 သည် &apos;စာကြောင်း&apos; အမျိုးအစား ဖြစ်ရမည်</translation>
+        <translation>မမှန်ကန်သော ssd ဆာဗာကို ကျော်သွားသည်: အကွက် %1 သည် &apos;string&apos; အမျိုးအစား ဖြစ်ရမည်</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/ssd.cpp" line="104"/>
@@ -7143,12 +7172,12 @@ For more detailed information, you can
         <location filename="../core/utils/serialization/ss.cpp" line="74"/>
         <location filename="../core/utils/serialization/ss.cpp" line="109"/>
         <source>Can&apos;t find the colon separator between method and password</source>
-        <translation>Method နှင့် စကားဝှက်ကြားရှိ colon seperator ကို ရှာမတွေ့ပါ</translation>
+        <translation>Method နှင့် စကားဝှက်ကြားရှိ colon separator ကို ရှာမတွေ့ပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/ss.cpp" line="83"/>
         <source>Can&apos;t find the at separator between password and hostname</source>
-        <translation>စကားဝှက်နှင့် hostname ကြား at seperator ကို ရှာမတွေ့ပါ</translation>
+        <translation>စကားဝှက်နှင့် hostname ကြားရှိ at separator ကို ရှာမတွေ့ပါ</translation>
     </message>
     <message>
         <location filename="../core/utils/serialization/ss.cpp" line="92"/>
@@ -7156,17 +7185,17 @@ For more detailed information, you can
         <translation>Hostname နှင့် port ကြားရှိ colon separator ကို ရှာမတွေ့ပါ</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (ဗားရှင်း 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (ဗားရှင်း 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (ဗားရှင်း 1.5)</translation>
     </message>
@@ -7248,7 +7277,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
+        <source>Unable to change server while there is an active connection</source>
         <translation>လက်ရှိချိတ်ဆက်မှုတစ်ခုရှိနေချိန်တွင် ဆာဗာကို ပြောင်းလဲ၍မရပါ</translation>
     </message>
 </context>
@@ -7345,72 +7374,79 @@ For more detailed information, you can
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
         <translation>သင့်အသင်းဝင်မှုကို အဆင့်မြှင့်ပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
         <translation>ဤအသင်းဝင်မှုကို ထည့်သွင်းထားပြီးဖြစ်ပါသည်</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>%1 ကို အပလီကေးရှင်းသို့ ထည့်သွင်းပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
         <translation>အသင်းဝင်မှုကို ပြန်လည်ရရှိပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
         <translation>ဝယ်ယူမှုကို အတည်ပြုပြီးပါပြီ။ အသင်းဝင်မှုကို အပလီကေးရှင်းသို့ ထည့်သွင်းပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
-        <translation>%1 ခုကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ.</translation>
+        <translation>%1 ကို အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ။</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>ဆက်လက်လုပ်ဆောင်ရန် ပုံတွင်ပါသော ဂဏန်းများကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
-        <translation>ဤအီးမေးလ်လိပ်စာကို အစမ်းသုံးမှု အသုံးပြုရန်အတွက် ယခင်တွင် အသုံးပြုထားပြီးဖြစ်ပါသည်။ ဆားဗစ်ကို သဘောကျပါသလား။ Premium သို့ အဆင့်မြှင့်ပါ</translation>
+        <translation>ဤအီးမေးလ်လိပ်စာကို အစမ်းသုံးမှု အသုံးပြုရန်အတွက် ယခင်တွင် အသုံးပြုထားပြီးဖြစ်ပါသည်။ ဝန်ဆောင်မှုကို သဘောကျပါသလား။ Premium သို့ အဆင့်မြှင့်ပါ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>%1 သို့ အောင်မြင်စွာ ဝင်ရောက်ပြီးပါပြီ။</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
         <source>API config reloaded</source>
-        <translation>API config ကို ပြန်လည်စတင်လိုက်ပါပြီ</translation>
+        <translation>API စီစဉ်သတ်မှတ်မှုကို ပြန်လည်စတင်လိုက်ပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>ချိတ်ဆက်မှုနိုင်ငံကို %1 သို့ အောင်မြင်စွာ ပြောင်းလဲလိုက်ပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
         <translation>API စီစဉ်သတ်မှတ်မှုကို ဖယ်ရှားပြီးပါပြီ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>ဆာဗာ &apos;%1&apos; ကို ဖယ်ရှားခဲ့သည်။</translation>
     </message>
@@ -7433,7 +7469,7 @@ For more detailed information, you can
         <location filename="../ui/utils/systemTrayNotificationHandler.cpp" line="31"/>
         <location filename="../ui/utils/systemTrayNotificationHandler.cpp" line="77"/>
         <source>Disconnect</source>
-        <translation>ဖြုတ်ချမည်</translation>
+        <translation>ချိတ်ဆက်မှု ဖြတ်မည်</translation>
     </message>
     <message>
         <location filename="../ui/utils/systemTrayNotificationHandler.cpp" line="35"/>
@@ -7451,7 +7487,7 @@ For more detailed information, you can
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>ဆက်လက်လုပ်ဆောင်ခြင်းဖြင့် &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;အသုံးပြုမှု စည်းကမ်းများ&lt;/a&gt; နှင့် &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;ကိုယ်ရေးအချက်အလက် မူဝါဒ&lt;/a&gt; ကို သင်သဘောတူပါသည်</translation>
     </message>
@@ -7526,53 +7562,10 @@ For more detailed information, you can
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>အမည်မသိ</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>ဖြုတ်လိုက်ပါပြီ</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>ပြင်ဆင်နေပါသည်</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>ချိတ်ဆက်နေပါပြီ...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>ချိတ်ဆက်ပြီးသွားပါပြီ</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>အဆက်အသွယ်ဖြတ်နေပါသည်...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>ပြန်လည်ချိတ်ဆက်နေပါသည်...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>မှားယွင်းမှု</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။ ချိတ်ဆက်မှုကို ထပ်မံမျှဝေရန် လိုအပ်ပါမည်။</translation>
     </message>
     <message>
@@ -7582,7 +7575,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>ဆာဗာ စီစဉ်သတ်မှတ်မှုကို အပ်ဒိတ်လုပ်ပါမည်။ သင် ချိတ်ဆက်မှုကို မျှဝေထားသော အသုံးပြုသူအားလုံး ၎င်းသို့ ချိတ်ဆက်နိုင်တော့မည် မဟုတ်ပါ။ ချိတ်ဆက်မှုကို ထပ်မံမျှဝေရန် လိုအပ်ပါမည်။</translation>
     </message>
     <message>
@@ -7596,22 +7589,22 @@ For more detailed information, you can
         <translation>ဆာဗာကို ယခု ပြောင်းလဲမည် မဟုတ်ပါ။ ဆက်တင်အသစ်များသည် နောက်တစ်ကြိမ် ချိတ်ဆက်သည့်အခါ သက်ရောက်ပါမည်။</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>Port သည် 1 မှ 65535 အတွင်း ဖြစ်ရမည်</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
-        <translation>SNI: တိကျသော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>SNI: မှန်ကန်သော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
-        <translation>Host: တိကျသော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
+        <translation>Host: မှန်ကန်သော IP လိပ်စာ သို့မဟုတ် ဒိုမိန်းအမည်ကို ထည့်သွင်းပါ</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: maxConcurrency သို့မဟုတ် maxConnections တစ်ခုတည်းကိုသာ သတ်မှတ်ပါ၊ နှစ်ခုလုံး မသတ်မှတ်ပါနှင့်</translation>
     </message>
@@ -7629,7 +7622,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/main2.qml" line="195"/>
         <source>Private key passphrase</source>
-        <translation>ကိုယ်ပိုင် key စကားဝှက်</translation>
+        <translation>ကိုယ်ပိုင်သော့ စကားစုဝှက်</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="205"/>

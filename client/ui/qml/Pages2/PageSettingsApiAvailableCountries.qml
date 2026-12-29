@@ -62,11 +62,11 @@ PageType {
 
     function activateCountry(countryCode, countryName) {
         if (ConnectionController.isConnectionInProgress) {
-            PageController.showNotificationMessage(qsTr("Unable change server location while trying to make an active connection"))
+            PageController.showNotificationMessage(qsTr("Unable to change server location while trying to make an active connection"))
             return
         }
         if (ConnectionController.isConnected) {
-            PageController.showNotificationMessage(qsTr("Unable change server location while there is an active connection"))
+            PageController.showNotificationMessage(qsTr("Unable to change server location while there is an active connection"))
             return
         }
         root.selectConnectionCountry(countryCode, countryName)

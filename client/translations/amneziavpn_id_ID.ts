@@ -131,6 +131,29 @@
     </message>
 </context>
 <context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>Koneksi kaskade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>Endpoint dan port kaskade adalah alamat dan port server masuk yang meneruskan lalu lintas ke server ini. Konfigurasi klien baru akan tersambung ke sana, bukan ke alamat dan port server ini. Konfigurasi yang sudah ada tidak diubah</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>Endpoint kaskade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>Port kaskade</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -521,7 +544,7 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
+        <source>Unable to change protocol while there is an active connection</source>
         <translation>Tidak dapat mengubah protokol selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -530,7 +553,7 @@
     <message>
         <location filename="../ui/qml/Components/HomeServerSummary.qml" line="91"/>
         <source>AmneziaWG 2.0 is outdated and no longer supported. Continued use requires a fresh installation of the AmneziaWG 3.1 container.</source>
-        <translation>AmneziaWG 2.0 sudah tidak terbaru dan tidak lagi didukung. Untuk melanjutkan penggunaan, diperlukan pemasangan ulang container AmneziaWG 3.1.</translation>
+        <translation>AmneziaWG 2.0 sudah usang dan tidak lagi didukung. Untuk melanjutkan penggunaan, diperlukan pemasangan ulang container AmneziaWG 3.1.</translation>
     </message>
 </context>
 <context>
@@ -653,11 +676,6 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
         <translation>Profil cache %1 dibersihkan</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>Silakan masuk sebagai pengguna</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -790,7 +808,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>Kembali</translation>
     </message>
@@ -842,22 +860,32 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="56"/>
         <source>Gateway endpoint</source>
-        <translation>Endpoint gateway</translation>
+        <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>Pengaturan disimpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
-        <translation>Lingkungan gateway pengembang</translation>
+        <translation>Dev gateway environment</translation>
     </message>
 </context>
 <context>
@@ -870,7 +898,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="137"/>
         <source>Dev gateway enabled</source>
-        <translation>Gateway pengembang diaktifkan</translation>
+        <translation>Dev gateway enabled</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
@@ -889,7 +917,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>Tidak dapat mengubah protokol saat sedang mencoba membuat koneksi aktif</translation>
     </message>
     <message>
@@ -931,27 +959,27 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="110"/>
         <source>I1 - First special junk packet</source>
-        <translation>I1 - Paket sampah khusus pertama</translation>
+        <translation>I1 - First special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="120"/>
         <source>I2 - Second special junk packet</source>
-        <translation>I2 - Paket sampah khusus kedua</translation>
+        <translation>I2 - Second special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="130"/>
         <source>I3 - Third special junk packet</source>
-        <translation>I3 - Paket sampah khusus ketiga</translation>
+        <translation>I3 - Third special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="140"/>
         <source>I4 - Fourth special junk packet</source>
-        <translation>I4 - Paket sampah khusus keempat</translation>
+        <translation>I4 - Fourth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="150"/>
         <source>I5 - Fifth special junk packet</source>
-        <translation>I5 - Paket sampah khusus kelima</translation>
+        <translation>I5 - Fifth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="166"/>
@@ -961,32 +989,32 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="176"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - Tambahan padding konten</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="188"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - Rekey setelah waktu</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="200"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - Batas waktu rekey</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="212"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - Tolak setelah waktu</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="224"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - Batas waktu keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="236"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - Maksimum percobaan handshake</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="252"/>
@@ -999,43 +1027,43 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>Pengaturan server</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>Simpan pengaturan?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Hanya pengaturan untuk perangkat ini yang akan diubah</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1059,82 +1087,82 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="164"/>
         <source>Jc - Junk packet count</source>
-        <translation>Jc - Jumlah paket sampah</translation>
+        <translation>Jc - Junk packet count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="174"/>
         <source>Jmin - Junk packet minimum size</source>
-        <translation>Jmin - Ukuran minimum paket sampah</translation>
+        <translation>Jmin - Junk packet minimum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="184"/>
         <source>Jmax - Junk packet maximum size</source>
-        <translation>Jmax - Ukuran maksimum paket sampah</translation>
+        <translation>Jmax - Junk packet maximum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="194"/>
         <source>S1 - Init packet junk size</source>
-        <translation>S1 - Ukuran sampah paket init</translation>
+        <translation>S1 - Init packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="204"/>
         <source>S2 - Response packet junk size</source>
-        <translation>S2 - Ukuran sampah paket respons</translation>
+        <translation>S2 - Response packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="216"/>
         <source>S3 - Cookie reply packet junk size</source>
-        <translation>S3 - Ukuran sampah paket balasan cookie</translation>
+        <translation>S3 - Cookie reply packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="228"/>
         <source>S4 - Transport packet junk size</source>
-        <translation>S4 - Ukuran sampah paket transport</translation>
+        <translation>S4 - Transport packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="240"/>
         <source>H1 - Init packet magic header</source>
-        <translation>H1 - Header magic paket init</translation>
+        <translation>H1 - Init packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="252"/>
         <source>H2 - Response packet magic header</source>
-        <translation>H2 - Header magic paket respons</translation>
+        <translation>H2 - Response packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="264"/>
         <source>H3 - Underload packet magic header</source>
-        <translation>H3 - Header magic paket underload</translation>
+        <translation>H3 - Underload packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="276"/>
         <source>H4 - Transport packet magic header</source>
-        <translation>H4 - Header magic paket transport</translation>
+        <translation>H4 - Transport packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="286"/>
         <source>I1 - Special junk 1</source>
-        <translation>I1 - Sampah khusus 1</translation>
+        <translation>I1 - Special junk 1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="296"/>
         <source>I2 - Special junk 2</source>
-        <translation>I2 - Sampah khusus 2</translation>
+        <translation>I2 - Special junk 2</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="306"/>
         <source>I3 - Special junk 3</source>
-        <translation>I3 - Sampah khusus 3</translation>
+        <translation>I3 - Special junk 3</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="316"/>
         <source>I4 - Special junk 4</source>
-        <translation>I4 - Sampah khusus 4</translation>
+        <translation>I4 - Special junk 4</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="326"/>
         <source>I5 - Special junk 5</source>
-        <translation>I5 - Sampah khusus 5</translation>
+        <translation>I5 - Special junk 5</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="342"/>
@@ -1144,32 +1172,32 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="358"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - Tambahan padding konten</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="371"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - Rekey setelah waktu</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="384"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - Batas waktu rekey</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="397"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - Tolak setelah waktu</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="410"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - Batas waktu keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="423"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - Maksimum percobaan handshake</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="439"/>
@@ -1182,7 +1210,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
@@ -1203,7 +1231,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana.</translation>
     </message>
     <message>
@@ -1218,7 +1246,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1256,110 +1284,10 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <translation>Hash</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>whirlpool</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
         <translation>Cipher</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>tidak ada</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
@@ -1399,7 +1327,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana.</translation>
     </message>
     <message>
@@ -1414,7 +1342,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1447,7 +1375,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana.</translation>
     </message>
     <message>
@@ -1474,43 +1402,43 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>Pengaturan server</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>Simpan pengaturan?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>Hanya pengaturan untuk perangkat ini yang akan diubah</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>Simpan pengaturan?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1606,7 +1534,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1615,12 +1543,12 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="43"/>
         <source>Security</source>
-        <translation>Keamanan</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>Tidak ada</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1646,46 +1574,46 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
-        <translation>Sidik jari</translation>
+        <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>Nama Server (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>Masukkan alamat IP atau nama domain yang valid</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>Simpan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>Simpan pengaturan?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -1719,7 +1647,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="199"/>
         <source>Security</source>
-        <translation>Keamanan</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="212"/>
@@ -1751,7 +1679,7 @@ Ditemukan container yang sudah terpasang di server. Semua container yang terpasa
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
     <message>
@@ -1931,7 +1859,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="107"/>
         <source>Transmission time interval (ms). Valid range: 10–100.</source>
-        <translation>Interval waktu transmisi (ms). Rentang valid: 10–100.</translation>
+        <translation>Transmission time interval (ms). Valid range: 10–100.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="121"/>
@@ -1941,7 +1869,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="122"/>
         <source>Uplink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>Kapasitas uplink (MB/dtk). Maksimum: 2147483647.</translation>
+        <translation>Uplink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="136"/>
@@ -1951,7 +1879,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="137"/>
         <source>Downlink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>Kapasitas downlink (MB/dtk). Maksimum: 2147483647.</translation>
+        <translation>Downlink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="151"/>
@@ -2090,7 +2018,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="479"/>
         <source>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</source>
-        <translation>Ukuran chunk uplink dalam bait. Maksimum: 2147483647. 0 = nonaktif.</translation>
+        <translation>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="493"/>
@@ -2100,7 +2028,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="494"/>
         <source>Max buffered POSTs. Range: 0–2147483647.</source>
-        <translation>Maksimum POST yang di-buffer. Rentang: 0–2147483647.</translation>
+        <translation>Max buffered POSTs. Range: 0–2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="508"/>
@@ -2164,7 +2092,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -2202,7 +2130,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -2272,7 +2200,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -2322,7 +2250,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="157"/>
         <source>HTTP keep-alive period. Integer, may be negative.</source>
-        <translation>Periode keep-alive HTTP. Bilangan bulat, boleh negatif.</translation>
+        <translation>HTTP keep-alive period. Integer, may be negative.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="189"/>
@@ -2346,7 +2274,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>Tidak dapat mengubah pengaturan selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -2527,7 +2455,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="825"/>
         <source>Base secret</source>
-        <translation>Secret dasar</translation>
+        <translation>Base secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="834"/>
@@ -2537,7 +2465,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="847"/>
         <source>Generate new secret?</source>
-        <translation>Buat secret baru?</translation>
+        <translation>Generate new secret?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="848"/>
@@ -2627,12 +2555,12 @@ Buat satu dari pengaturan saat ini.</translation>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1044"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1051"/>
         <source>Standard MTProto</source>
-        <translation>MTProto standar</translation>
+        <translation>Standard MTProto</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1077"/>
         <source>FakeTLS domain</source>
-        <translation>Domain FakeTLS</translation>
+        <translation>FakeTLS domain</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1088"/>
@@ -2659,7 +2587,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1149"/>
         <source>Additional secrets</source>
-        <translation>Secret tambahan</translation>
+        <translation>Additional secrets</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1155"/>
@@ -2669,12 +2597,12 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1334"/>
         <source>Add additional secret</source>
-        <translation>Tambahkan secret tambahan</translation>
+        <translation>Add additional secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1345"/>
         <source>Worker mode</source>
-        <translation>Mode worker</translation>
+        <translation>Worker mode</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1354"/>
@@ -2694,7 +2622,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1376"/>
         <source>Workers count</source>
-        <translation>Jumlah worker</translation>
+        <translation>Workers count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1445"/>
@@ -2758,17 +2686,17 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1618"/>
         <source>Stats endpoint</source>
-        <translation>Endpoint statistik</translation>
+        <translation>Stats endpoint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1629"/>
         <source>Refreshing…</source>
-        <translation>Memperbarui…</translation>
+        <translation>Memuat ulang…</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1629"/>
         <source>Tap ↻ to refresh diagnostics</source>
-        <translation>Ketuk ↻ untuk menyegarkan diagnostik</translation>
+        <translation>Ketuk ↻ untuk memuat ulang diagnostik</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1641"/>
@@ -2851,7 +2779,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="22"/>
         <source>Server is behind NAT / Docker bridge</source>
-        <translation>Server berada di belakang NAT / Docker bridge</translation>
+        <translation>Server is behind NAT / Docker bridge</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="23"/>
@@ -2922,12 +2850,12 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="150"/>
         <source>Mount folder on device</source>
-        <translation>Tautkan folder di perangkat</translation>
+        <translation>Mount folder di perangkat</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="176"/>
         <source>In order to mount remote SFTP folder as local drive, perform following steps: &lt;br&gt;</source>
-        <translation>Untuk menautkan folder SFTP jarak jauh sebagai drive lokal, lakukan langkah berikut: &lt;br&gt;</translation>
+        <translation>Untuk me-mount folder SFTP jarak jauh sebagai drive lokal, lakukan langkah berikut: &lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSftpSettings.qml" line="178"/>
@@ -3007,7 +2935,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
         <translation>Ubah pengaturan koneksi</translation>
     </message>
@@ -3217,7 +3145,7 @@ Buat satu dari pengaturan saat ini.</translation>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="702"/>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="703"/>
         <source>Carrier mode</source>
-        <translation>Mode operator</translation>
+        <translation>Mode carrier</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="730"/>
@@ -3338,7 +3266,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
+        <source>When configuring WordPress set this onion address as domain.</source>
         <translation>Saat mengonfigurasi WordPress, atur alamat onion ini sebagai domain.</translation>
     </message>
 </context>
@@ -3537,12 +3465,12 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>Tidak dapat mengubah lokasi server saat sedang mencoba membuat koneksi aktif</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>Tidak dapat mengubah lokasi server selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -3596,7 +3524,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="87"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>Ini akan melepas perangkat dari langganan Anda. Anda dapat menyambungkannya kembali kapan saja dengan menekan&#xa0;&quot;Muat ulang config API&quot; di pengaturan langganan di perangkat.</translation>
+        <translation>Ini akan melepas perangkat dari langganan Anda. Anda dapat menyambungkannya kembali kapan saja dengan menekan &quot;Muat ulang konfigurasi API&quot; di pengaturan langganan di perangkat.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="88"/>
@@ -3697,7 +3625,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="21"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Simpan config AmneziaVPN</translation>
+        <translation>Simpan konfigurasi AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="186"/>
@@ -3762,12 +3690,12 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="335"/>
         <source>Config file saved</source>
-        <translation>Berkas config disimpan</translation>
+        <translation>Berkas konfigurasi disimpan</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="349"/>
         <source>The config has been revoked</source>
-        <translation>Config telah dicabut</translation>
+        <translation>Konfigurasi telah dicabut</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiNativeConfigs.qml" line="356"/>
@@ -3901,12 +3829,12 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="385"/>
         <source>Reload API config</source>
-        <translation>Muat ulang config API</translation>
+        <translation>Muat ulang konfigurasi API</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="388"/>
         <source>Reload API config?</source>
-        <translation>Muat ulang config API?</translation>
+        <translation>Muat ulang konfigurasi API?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="389"/>
@@ -3925,7 +3853,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="394"/>
         <source>Cannot reload API config during active connection</source>
-        <translation>Tidak dapat memuat ulang config API selama koneksi aktif</translation>
+        <translation>Tidak dapat memuat ulang konfigurasi API selama koneksi aktif</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="419"/>
@@ -3940,7 +3868,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="423"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>Ini akan melepas perangkat dari langganan Anda. Anda dapat menyambungkannya kembali kapan saja dengan menekan&#xa0;&quot;Muat ulang config API&quot; di pengaturan langganan di perangkat.</translation>
+        <translation>Ini akan melepas perangkat dari langganan Anda. Anda dapat menyambungkannya kembali kapan saja dengan menekan &quot;Muat ulang konfigurasi API&quot; di pengaturan langganan di perangkat.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="429"/>
@@ -3998,17 +3926,17 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="111"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Simpan config AmneziaVPN</translation>
+        <translation>Simpan konfigurasi AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="112"/>
         <source>Config files (*.vpn)</source>
-        <translation>Berkas config (*.vpn)</translation>
+        <translation>Berkas konfigurasi (*.vpn)</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="123"/>
         <source>Config file saved</source>
-        <translation>Berkas config disimpan</translation>
+        <translation>Berkas konfigurasi disimpan</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="137"/>
@@ -4103,32 +4031,32 @@ Buat satu dari pengaturan saat ini.</translation>
         <translation>Hanya mode &quot;Aplikasi dalam daftar tidak boleh memiliki akses melalui VPN&quot; yang tersedia di Windows</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>Hapus </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>nama aplikasi</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>Buka berkas eksekusi</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>Berkas eksekusi (*.*)</translation>
     </message>
@@ -4162,7 +4090,7 @@ Buat satu dari pengaturan saat ini.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
+        <source>Launch the application every time the device starts</source>
         <translation>Jalankan aplikasi setiap kali perangkat dinyalakan</translation>
     </message>
     <message>
@@ -4472,7 +4400,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="81"/>
         <source>Enable to ensure network traffic goes through a secure VPN tunnel, preventing accidental exposure of your IP and DNS queries if the connection drops</source>
-        <translation>Aktifkan untuk memastikan lalu lintas jaringan melewati terowongan VPN yang aman, mencegah paparan tidak disengaja atas IP dan kueri DNS Anda jika koneksi terputus</translation>
+        <translation>Aktifkan untuk memastikan lalu lintas jaringan melewati tunnel VPN yang aman, mencegah paparan tidak disengaja atas IP dan kueri DNS Anda jika koneksi terputus</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="71"/>
@@ -4482,7 +4410,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="108"/>
         <source>Soft KillSwitch</source>
-        <translation>KillSwitch lunak</translation>
+        <translation>Soft KillSwitch</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="109"/>
@@ -4492,7 +4420,7 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="125"/>
         <source>Strict KillSwitch</source>
-        <translation>KillSwitch ketat</translation>
+        <translation>Strict KillSwitch</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="126"/>
@@ -4502,12 +4430,12 @@ Buat satu dari pengaturan saat ini.</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="129"/>
         <source>Just a little heads-up</source>
-        <translation>Sedikit pemberitahuan</translation>
+        <translation>Perlu diketahui</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="130"/>
         <source>If the VPN disconnects or drops while Strict KillSwitch is enabled, internet access will be blocked. To restore access, reconnect VPN or disable/change the KillSwitch.</source>
-        <translation>Jika VPN terputus atau terputuskan saat KillSwitch ketat diaktifkan, akses internet akan diblokir. Untuk memulihkan akses, sambungkan ulang VPN atau nonaktifkan/ubah KillSwitch.</translation>
+        <translation>Jika VPN terputus saat Strict KillSwitch diaktifkan, akses internet akan diblokir. Untuk memulihkan akses, sambungkan ulang VPN atau nonaktifkan/ubah KillSwitch.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="131"/>
@@ -5012,33 +4940,33 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
         <source>Reset API config</source>
-        <translation>Atur ulang config API</translation>
+        <translation>Atur ulang konfigurasi API</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="241"/>
         <source>Do you want to reset API config?</source>
-        <translation>Apakah Anda ingin mengatur ulang config API?</translation>
+        <translation>Apakah Anda ingin mengatur ulang konfigurasi API?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="248"/>
         <source>Cannot reset API config during active connection</source>
-        <translation>Tidak dapat mengatur ulang config API selama koneksi aktif</translation>
+        <translation>Tidak dapat mengatur ulang konfigurasi API selama koneksi aktif</translation>
     </message>
 </context>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>Protokol</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>Layanan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>Manajemen</translation>
     </message>
@@ -5058,7 +4986,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="52"/>
         <source>AmneziaWG 2.0 is outdated and does not include the latest security improvements, but it will continue to work. Moving to AmneziaWG 3.1 by deploying a new container on the server is recommended for stronger protocol security</source>
-        <translation>AmneziaWG 2.0 sudah tidak terbaru dan tidak menyertakan peningkatan keamanan terkini, tetapi akan tetap berfungsi. Disarankan untuk beralih ke AmneziaWG 3.1 dengan men-deploy container baru di server demi keamanan protokol yang lebih kuat</translation>
+        <translation>AmneziaWG 2.0 sudah usang dan tidak menyertakan peningkatan keamanan terkini, tetapi akan tetap berfungsi. Disarankan untuk beralih ke AmneziaWG 3.1 dengan men-deploy container baru di server demi keamanan protokol yang lebih kuat</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerProtocol.qml" line="75"/>
@@ -5249,14 +5177,110 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     </message>
 </context>
 <context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>Masukkan kode dari email</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Terlalu banyak permintaan. Coba lagi dalam %1 dtk</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>Kode telah kedaluwarsa. Minta kode baru</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>Kode salah. Periksa kode lalu coba lagi</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>Terlalu banyak percobaan. Coba lagi nanti</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>Periksa email Anda</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>Kami telah mengirim kode ke %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>Kode</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>Kode dari email</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>Lanjutkan</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>Kirim ulang kode dalam %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>Kirim ulang kode</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>Terlalu banyak permintaan. Coba lagi dalam %1 dtk</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>Masuk atau daftar</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>Masukkan email Anda untuk masuk atau membuat akun</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>Masukkan email Anda</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>Lanjutkan</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>Tidak bisa masuk?</translation>
+    </message>
+</context>
+<context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>Fitur gratis</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
@@ -5291,67 +5315,67 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
         <translation>Dibebankan ke Apple ID Anda saat konfirmasi. Diperpanjang otomatis kecuali perpanjangan otomatis dimatikan setidaknya 24 jam sebelum periode berakhir. Kelola di pengaturan Apple ID.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>Mulai uji coba gratis %n hari</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
-        <translation>Berlangganan — %1 untuk %2</translation>
+        <translation>Berlangganan — %1 seharga %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>Tingkatkan paket?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>Paket saat ini akan diganti dengan paket %1 / %2. Perubahan akan berlaku segera setelah konfirmasi</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>Turunkan paket?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>Paket saat ini akan diganti dengan paket %1 / %2. Toko akan menerapkan perubahan berdasarkan aturan penagihannya</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
         <translation>Konfirmasi perubahan langganan?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
         <translation>Langganan aktif sudah ada. Paket saat ini akan diganti dengan paket %1 / %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>%n hari gratis, lalu %1/%2. Diperpanjang otomatis hingga dibatalkan. Batalkan kapan saja di Pengaturan.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2, perpanjangan otomatis. Batalkan kapan saja di Pengaturan.</translation>
     </message>
@@ -5392,12 +5416,12 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
         <translation>Email</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
         <translation>Kami akan membuat akun untuk langganan uji coba Anda dan mengirim pembaruan penting langganan ke alamat email ini</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>Lanjutkan</translation>
     </message>
@@ -5498,7 +5522,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="150"/>
         <source>Self-hosted VPN</source>
-        <translation>VPN mandiri</translation>
+        <translation>VPN di server sendiri</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="151"/>
@@ -5528,7 +5552,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="206"/>
         <source>Open config file</source>
-        <translation>Buka berkas config</translation>
+        <translation>Buka berkas konfigurasi</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="223"/>
@@ -5606,7 +5630,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="31"/>
         <source>Login cannot be empty</source>
-        <translation>Login tidak boleh kosong</translation>
+        <translation>Nama pengguna tidak boleh kosong</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="36"/>
@@ -5666,37 +5690,37 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
         <translation>Biasanya tidak memakan waktu lebih dari 5 menit</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>Server sudah ditambahkan ke aplikasi</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
         <source>Amnezia has detected that your server is currently </source>
         <translation>Amnezia mendeteksi bahwa server Anda saat ini </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
         <source>busy installing other software. Amnezia installation </source>
         <translation>sedang sibuk memasang perangkat lunak lain. Pemasangan Amnezia </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
         <source>will pause until the server finishes installing other software</source>
         <translation>akan dijeda sampai server selesai memasang perangkat lunak lain</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>Memasang</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
         <translation>Batalkan pemasangan</translation>
     </message>
@@ -5880,32 +5904,32 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="35"/>
         <source>Config revoked</source>
-        <translation>Config dicabut</translation>
+        <translation>Konfigurasi dicabut</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="51"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Simpan config AmneziaVPN</translation>
+        <translation>Simpan konfigurasi AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="58"/>
         <source>Save OpenVPN config</source>
-        <translation>Simpan config OpenVPN</translation>
+        <translation>Simpan konfigurasi OpenVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="65"/>
         <source>Save WireGuard config</source>
-        <translation>Simpan config WireGuard</translation>
+        <translation>Simpan konfigurasi WireGuard</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="72"/>
         <source>Save AmneziaWG config</source>
-        <translation>Simpan config AmneziaWG</translation>
+        <translation>Simpan konfigurasi AmneziaWG</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="79"/>
         <source>Save XRay config</source>
-        <translation>Simpan config XRay</translation>
+        <translation>Simpan konfigurasi XRay</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="88"/>
@@ -6050,7 +6074,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="143"/>
         <source>Revoke the config for a user - %1?</source>
-        <translation>Cabut config untuk pengguna - %1?</translation>
+        <translation>Cabut konfigurasi untuk pengguna - %1?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShare.qml" line="144"/>
@@ -6083,12 +6107,12 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="30"/>
         <source>Save AmneziaVPN config</source>
-        <translation>Simpan config AmneziaVPN</translation>
+        <translation>Simpan konfigurasi AmneziaVPN</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="125"/>
         <source>Copy config string</source>
-        <translation>Salin string config</translation>
+        <translation>Salin string konfigurasi</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="142"/>
@@ -6108,7 +6132,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="213"/>
         <source>This config is too large for a QR code. Share the file or copy the connection settings instead.</source>
-        <translation>Config ini terlalu besar untuk kode QR. Bagikan berkasnya atau salin pengaturan koneksi.</translation>
+        <translation>Konfigurasi ini terlalu besar untuk kode QR. Bagikan berkasnya atau salin pengaturan koneksi.</translation>
     </message>
 </context>
 <context>
@@ -6171,26 +6195,26 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>Pencatatan log diaktifkan. Perhatikan bahwa log akan otomatis dinonaktifkan setelah 14 hari, dan semua berkas log akan dihapus.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>Beranda</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>Bagikan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>Pengaturan</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>Tambah</translation>
     </message>
@@ -6458,7 +6482,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="106"/>
         <source>The config does not contain any containers and credentials for connecting to the server</source>
-        <translation>Config tidak memuat container maupun kredensial apa pun untuk tersambung ke server</translation>
+        <translation>Konfigurasi tidak memuat container maupun kredensial apa pun untuk tersambung ke server</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="107"/>
@@ -6468,7 +6492,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="108"/>
         <source>This is an XRay settings file, not a connection config. Import it on the XRay Configurations page using &apos;Import settings&apos;.</source>
-        <translation>Ini adalah berkas pengaturan XRay, bukan config koneksi. Impor berkas ini di halaman Konfigurasi XRay menggunakan &apos;Impor pengaturan&apos;.</translation>
+        <translation>Ini adalah berkas pengaturan XRay, bukan konfigurasi koneksi. Impor berkas ini di halaman Konfigurasi XRay menggunakan &apos;Impor pengaturan&apos;.</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="109"/>
@@ -6511,7 +6535,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="122"/>
         <source>This config has already been added to the application</source>
-        <translation>Config ini sudah ditambahkan ke aplikasi</translation>
+        <translation>Konfigurasi ini sudah ditambahkan ke aplikasi</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="131"/>
@@ -6560,7 +6584,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="139"/>
         <source>CAPTCHA refreshed. Please try again</source>
-        <translation>CAPTCHA diperbarui. Silakan coba lagi</translation>
+        <translation>CAPTCHA dimuat ulang. Silakan coba lagi</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="140"/>
@@ -6568,14 +6592,24 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
         <translation>Terlalu banyak permintaan. Silakan coba lagi nanti</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>Tidak dapat masuk ke akun. Silakan coba lagi</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>Masuk dengan email Anda untuk menggunakan layanan gratis</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
         <translation>Kode kesalahan: %1. </translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="93"/>
         <source>OpenVPN config missing</source>
-        <translation>Config OpenVPN hilang</translation>
+        <translation>Konfigurasi OpenVPN hilang</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="94"/>
@@ -6615,7 +6649,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="114"/>
         <source>Unable to open config file</source>
-        <translation>Tidak dapat membuka berkas config</translation>
+        <translation>Tidak dapat membuka berkas konfigurasi</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="118"/>
@@ -6625,7 +6659,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="123"/>
         <source>In the response from the server, an empty config was received</source>
-        <translation>Dalam respons dari server, diterima config yang kosong</translation>
+        <translation>Dalam respons dari server, diterima konfigurasi yang kosong</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="124"/>
@@ -6658,102 +6692,102 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
         <translation>Batas konfigurasi yang diizinkan per langganan telah terlampaui</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
+        <location filename="../core/utils/errorStrings.cpp" line="145"/>
         <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
         <translation>Pembayaran Anda menunggu konfirmasi di Google Play. Setelah pembayaran selesai, langganan akan ditambahkan secara otomatis saat aplikasi dijalankan berikutnya.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="145"/>
+        <location filename="../core/utils/errorStrings.cpp" line="147"/>
         <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
         <translation>Pembayaran Anda menunggu konfirmasi. Setelah disetujui, langganan akan ditambahkan secara otomatis.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="147"/>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
         <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
         <translation>Pembayaran Anda menunggu konfirmasi. Silakan selesaikan pembayaran lalu pulihkan langganan Anda.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
+        <location filename="../core/utils/errorStrings.cpp" line="154"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
         <translation>Tidak ada pembelian untuk dipulihkan. Jika Anda memiliki langganan aktif, pastikan Anda masuk dengan akun Google yang sama yang digunakan untuk pembelian.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="154"/>
+        <location filename="../core/utils/errorStrings.cpp" line="156"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
         <translation>Tidak ada pembelian untuk dipulihkan. Jika Anda memiliki langganan aktif, pastikan Anda masuk dengan Apple ID yang sama yang digunakan untuk pembelian.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="156"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
         <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
         <translation>Tidak ada pembelian untuk dipulihkan. Jika Anda memiliki langganan aktif, pastikan Anda masuk dengan akun yang sama yang digunakan untuk pembelian.</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>Kesalahan QFile: Berkas tidak dapat dibuka</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
         <translation>Kesalahan QFile: Terjadi kesalahan saat membaca dari berkas</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>Kesalahan QFile: Berkas tidak dapat diakses</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
+        <location filename="../core/utils/errorStrings.cpp" line="166"/>
         <source>QFile error: An unspecified error occurred</source>
         <translation>Kesalahan QFile: Terjadi kesalahan yang tidak ditentukan</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
         <source>QFile error: A fatal error occurred</source>
         <translation>Kesalahan QFile: Terjadi kesalahan fatal</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="166"/>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
         <source>QFile error: The operation was aborted</source>
         <translation>Kesalahan QFile: Operasi dibatalkan</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>Transaksi dibatalkan oleh pengguna</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>Kesalahan penagihan</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>Kesalahan internal Google Play, silakan coba lagi nanti</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>Penagihan tidak tersedia, silakan coba lagi nanti</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
+        <location filename="../core/utils/errorStrings.cpp" line="175"/>
         <source>You already own this subscription</source>
         <translation>Anda sudah memiliki langganan ini</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
         <source>The requested subscription is not available for purchase</source>
         <translation>Langganan yang diminta tidak tersedia untuk dibeli</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>Kesalahan jaringan terjadi selama operasi, silakan periksa koneksi Internet</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
         <translation>Kesalahan internal</translation>
     </message>
@@ -6763,19 +6797,19 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
         <translation>IPsec</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -6789,7 +6823,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="108"/>
         <source>IKEv2/IPsec -  Modern stable protocol, a bit faster than others, restores connection after signal loss. It has native support on the latest versions of Android and iOS.</source>
-        <translation>IKEv2/IPsec - Protokol modern yang stabil, sedikit lebih cepat daripada lainnya, memulihkan koneksi setelah sinyal hilang. Mendukung secara bawaan pada versi Android dan iOS terbaru.</translation>
+        <translation>IKEv2/IPsec - Protokol modern yang stabil, sedikit lebih cepat daripada lainnya, memulihkan koneksi setelah sinyal hilang. Didukung secara bawaan pada versi Android dan iOS terbaru.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="115"/>
@@ -6819,7 +6853,7 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="200"/>
         <source>Telegram MTProto proxy powered by Telemt (Rust). Supports secure and TLS fronting modes with optional traffic masking.</source>
-        <translation>Proxy MTProto Telegram bertenaga Telemt (Rust). Mendukung mode fronting yang aman dan TLS dengan masking lalu lintas opsional.</translation>
+        <translation>Proxy MTProto Telegram bertenaga Telemt (Rust). Mendukung mode secure dan TLS fronting dengan masking lalu lintas opsional.</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="203"/>
@@ -6911,7 +6945,7 @@ Features:
 Fitur:
 * Tersedia di semua platform AmneziaVPN
 * Konsumsi daya rendah di perangkat seluler
-* Konfigurasi minimal yang diperlukan
+* Hanya memerlukan konfigurasi minimal
 * Mudah dideteksi oleh sistem DPI (rentan diblokir)
 * Beroperasi melalui protokol UDP</translation>
     </message>
@@ -6934,7 +6968,7 @@ AmneziaWG adalah pilihan tepat bagi mereka yang mencari koneksi VPN yang cepat d
 Fitur:
 * Tersedia di semua platform AmneziaVPN
 * Konsumsi baterai rendah di perangkat seluler
-* Pengaturan minimal yang diperlukan
+* Hanya memerlukan pengaturan minimal
 * Tidak terdeteksi oleh sistem analisis lalu lintas (DPI)
 * Beroperasi melalui protokol UDP</translation>
     </message>
@@ -6950,12 +6984,12 @@ Features:
 * Minimal battery consumption on devices
 * Operates over TCP protocol</source>
         <translation>REALITY adalah protokol inovatif yang dikembangkan oleh para pembuat XRay, dirancang khusus untuk melawan tingkat penyensoran internet yang tinggi. REALITY mengidentifikasi sistem sensor selama handshake TLS, mengalihkan lalu lintas yang mencurigakan secara mulus ke situs web sah seperti google.com sambil menyediakan sertifikat TLS asli. Hal ini memungkinkan lalu lintas VPN menyatu secara tidak terbedakan dengan lalu lintas web biasa tanpa konfigurasi khusus.
-Berbeda dengan protokol lama seperti VMess, VLESS, dan XTLS-Vision, REALITY menggabungkan mekanisme deteksi &quot;tetangga atau musuh&quot; bawaan yang canggih, yang secara efektif melindungi dari DPI dan metode analisis lalu lintas lainnya.
+Berbeda dengan protokol lama seperti VMess, VLESS, dan XTLS-Vision, REALITY menggabungkan mekanisme deteksi &quot;kawan atau lawan&quot; bawaan yang canggih, yang secara efektif melindungi dari DPI dan metode analisis lalu lintas lainnya.
 
 Fitur:
 * Tahan terhadap probing aktif dan deteksi DPI
 * Tidak memerlukan konfigurasi khusus untuk menyamarkan lalu lintas
-* Sangat efektif di wilayah dengan sensoran berat
+* Sangat efektif di wilayah dengan penyensoran ketat
 * Konsumsi baterai minimal di perangkat
 * Beroperasi melalui protokol TCP</translation>
     </message>
@@ -6974,7 +7008,7 @@ Features:
 Fitur:
 * Tersedia di AmneziaVPN hanya di Windows
 * Konsumsi baterai rendah di perangkat seluler
-* Konfigurasi minimal yang diperlukan
+* Hanya memerlukan konfigurasi minimal
 * Dapat dideteksi oleh sistem analisis DPI (mudah diblokir)
 * Beroperasi melalui protokol UDP (port 500 dan 4500)</translation>
     </message>
@@ -6991,7 +7025,7 @@ For more detailed information, you can
         <translation>Setelah pemasangan, Amnezia akan membuat
 
  penyimpanan berkas di server Anda. Anda akan dapat mengaksesnya menggunakan
- FileZilla atau klien SFTP lain, serta menautkan disk di perangkat Anda untuk mengaksesnya
+ FileZilla atau klien SFTP lain, serta me-mount disk di perangkat Anda untuk mengaksesnya
  langsung dari perangkat Anda.
 
 Untuk informasi lebih terperinci, Anda dapat
@@ -7013,12 +7047,12 @@ Untuk informasi lebih terperinci, Anda dapat
         <translation>Kesalahan tidak diketahui</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>Layanan SFTP</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
@@ -7156,17 +7190,17 @@ Untuk informasi lebih terperinci, Anda dapat
         <translation>Tidak dapat menemukan pemisah titik dua antara nama host dan port</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (versi 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (versi 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (versi 1.5)</translation>
     </message>
@@ -7248,7 +7282,7 @@ Untuk informasi lebih terperinci, Anda dapat
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
+        <source>Unable to change server while there is an active connection</source>
         <translation>Tidak dapat mengubah server selama ada koneksi aktif</translation>
     </message>
 </context>
@@ -7257,12 +7291,12 @@ Untuk informasi lebih terperinci, Anda dapat
     <message>
         <location filename="../ui/controllers/serversUiController.cpp" line="99"/>
         <source>Legacy API v1 configs are no longer supported. Remove this server to continue.</source>
-        <translation>Config API v1 lama tidak lagi didukung. Hapus server ini untuk melanjutkan.</translation>
+        <translation>Konfigurasi API v1 lama tidak lagi didukung. Hapus server ini untuk melanjutkan.</translation>
     </message>
     <message>
         <location filename="../ui/controllers/serversUiController.cpp" line="100"/>
         <source>Use the remove action to delete this legacy config.</source>
-        <translation>Gunakan tindakan hapus untuk menghapus config lama ini.</translation>
+        <translation>Gunakan tindakan hapus untuk menghapus konfigurasi lama ini.</translation>
     </message>
 </context>
 <context>
@@ -7345,72 +7379,79 @@ Untuk informasi lebih terperinci, Anda dapat
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
         <translation>Langganan Anda telah ditingkatkan</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
         <translation>Langganan ini sudah ditambahkan</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>%1 telah ditambahkan ke aplikasi</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
         <translation>Langganan berhasil dipulihkan</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
         <translation>Pembelian dikonfirmasi. Langganan telah ditambahkan ke aplikasi</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
         <translation>%1 berhasil dipasang.</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>Masukkan angka dari gambar untuk melanjutkan</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
         <translation>Alamat email ini sudah pernah digunakan untuk mengaktifkan uji coba. Menyukai layanannya? Tingkatkan ke Premium</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
-        <source>API config reloaded</source>
-        <translation>Config API dimuat ulang</translation>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>Berhasil masuk ke %1.</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
+        <source>API config reloaded</source>
+        <translation>Konfigurasi API dimuat ulang</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>Berhasil mengubah negara koneksi menjadi %1</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
-        <translation>Config API dihapus</translation>
+        <translation>Konfigurasi API dihapus</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>Server &apos;%1&apos; telah dihapus</translation>
     </message>
@@ -7451,7 +7492,7 @@ Untuk informasi lebih terperinci, Anda dapat
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>Dengan melanjutkan, Anda menyetujui &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Ketentuan Penggunaan&lt;/a&gt; dan &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Kebijakan Privasi&lt;/a&gt;</translation>
     </message>
@@ -7526,53 +7567,10 @@ Untuk informasi lebih terperinci, Anda dapat
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>Tidak diketahui</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>Terputus</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>Menyiapkan</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>Menyambungkan...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>Tersambung</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>Memutus koneksi...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>Menyambung ulang...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>Kesalahan</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana. Anda perlu membagikan koneksi lagi.</translation>
     </message>
     <message>
@@ -7582,7 +7580,7 @@ Untuk informasi lebih terperinci, Anda dapat
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>Konfigurasi server akan diperbarui. Semua pengguna yang diberi akses koneksi oleh Anda tidak akan lagi dapat tersambung ke sana. Anda perlu membagikan koneksi lagi.</translation>
     </message>
     <message>
@@ -7596,22 +7594,22 @@ Untuk informasi lebih terperinci, Anda dapat
         <translation>Server tidak akan diubah sekarang. Pengaturan baru berlaku saat Anda tersambung berikutnya.</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>Port harus dalam rentang 1 sampai 65535</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI: masukkan alamat IP atau nama domain yang valid</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
         <translation>Host: masukkan alamat IP atau nama domain yang valid</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: atur maxConcurrency atau maxConnections, jangan keduanya</translation>
     </message>

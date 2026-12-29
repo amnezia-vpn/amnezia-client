@@ -81,7 +81,7 @@
     <message>
         <location filename="../ui/models/api/apiServicesModel.cpp" line="77"/>
         <source>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;Not available in your region. If you have VPN enabled, disable it, return to the previous screen, and try again.&lt;/a&gt;</source>
-        <translation>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;ไม่พร้อมใช้งานในภูมิภาคของคุณ หากคุณเปิดใช้งาน VPN อยู่ โปรดปิด VPN กลับไปที่หน้าจอก่อนหน้า แล้วลองอีกครั้ง&lt;/a&gt;</translation>
+        <translation>&lt;p&gt;&lt;a style=&quot;color: #EB5757;&quot;&gt;ไม่พร้อมใช้งานในภูมิภาคของคุณ หากคุณเปิดใช้งาน VPN อยู่ กรุณาปิด VPN กลับไปที่หน้าจอก่อนหน้า แล้วลองอีกครั้ง&lt;/a&gt;</translation>
     </message>
 </context>
 <context>
@@ -128,6 +128,29 @@
         <location filename="../ui/qml/Controls2/CaptchaDialogType.qml" line="211"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
+    </message>
+</context>
+<context>
+    <name>CascadeSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="30"/>
+        <source>Cascade connection</source>
+        <translation>การเชื่อมต่อแบบ Cascade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="41"/>
+        <source>Cascade endpoint and port are the address and port of the entry server that forwards traffic to this server. New client configs will connect to them instead of this server&apos;s address and port. Existing configs are not changed</source>
+        <translation>จุดปลายทาง Cascade และพอร์ต Cascade คือที่อยู่และพอร์ตของเซิร์ฟเวอร์ทางเข้าที่ส่งต่อทราฟฟิกมายังเซิร์ฟเวอร์นี้ การกำหนดค่าไคลเอนต์ใหม่จะเชื่อมต่อไปยังที่อยู่และพอร์ตดังกล่าวแทนที่อยู่และพอร์ตของเซิร์ฟเวอร์นี้ การกำหนดค่าที่มีอยู่จะไม่เปลี่ยนแปลง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="51"/>
+        <source>Cascade endpoint</source>
+        <translation>จุดปลายทาง Cascade</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CascadeSettings.qml" line="73"/>
+        <source>Cascade port</source>
+        <translation>พอร์ต Cascade</translation>
     </message>
 </context>
 <context>
@@ -521,7 +544,7 @@
     <name>HomeContainersListView</name>
     <message>
         <location filename="../ui/qml/Components/HomeContainersListView.qml" line="31"/>
-        <source>Unable change protocol while there is an active connection</source>
+        <source>Unable to change protocol while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนโปรโตคอลได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -538,7 +561,7 @@
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="33"/>
         <source>Split tunneling</source>
-        <translation>การแบ่งทาเนล</translation>
+        <translation>การแบ่งทันเนล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="34"/>
@@ -548,7 +571,7 @@
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="45"/>
         <source>Split tunneling on the server</source>
-        <translation>การแบ่งทาเนลบนเซิร์ฟเวอร์</translation>
+        <translation>การแบ่งทันเนลบนเซิร์ฟเวอร์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="46"/>
@@ -560,7 +583,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="61"/>
         <source>Site-based split tunneling</source>
-        <translation>การแบ่งทาเนลตามเว็บไซต์</translation>
+        <translation>การแบ่งทันเนลตามเว็บไซต์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="62"/>
@@ -577,7 +600,7 @@ Can&apos;t be disabled for current server</source>
     <message>
         <location filename="../ui/qml/Components/HomeSplitTunnelingDrawer.qml" line="79"/>
         <source>App-based split tunneling</source>
-        <translation>การแบ่งทาเนลตามแอปพลิเคชัน</translation>
+        <translation>การแบ่งทันเนลตามแอปพลิเคชัน</translation>
     </message>
 </context>
 <context>
@@ -653,11 +676,6 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="600"/>
         <source>%1 cached profile cleared</source>
         <translation>ล้างโปรไฟล์แคชของ %1 แล้ว</translation>
-    </message>
-    <message>
-        <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="654"/>
-        <source>Please login as the user</source>
-        <translation>กรุณาเข้าสู่ระบบในฐานะผู้ใช้</translation>
     </message>
     <message>
         <location filename="../ui/controllers/selfhosted/installUiController.cpp" line="678"/>
@@ -790,7 +808,7 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NavigationBarType</name>
     <message>
-        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="131"/>
+        <location filename="../ui/qml/Controls2/NavigationBarType.qml" line="132"/>
         <source>Back</source>
         <translation>ย้อนกลับ</translation>
     </message>
@@ -842,22 +860,32 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="56"/>
         <source>Gateway endpoint</source>
-        <translation>จุดปลายทางเกตเวย์</translation>
+        <translation>Gateway endpoint</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="72"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="65"/>
+        <source>Gateway proxy storages</source>
+        <translation>Gateway proxy storages</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="74"/>
+        <source>Gateway public key</source>
+        <translation>Gateway public key</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="83"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="92"/>
         <source>Settings saved</source>
         <translation>บันทึกการตั้งค่าแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="90"/>
+        <location filename="../ui/qml/Pages2/PageDevMenu.qml" line="102"/>
         <source>Dev gateway environment</source>
-        <translation>สภาพแวดล้อมเกตเวย์สำหรับนักพัฒนา</translation>
+        <translation>Dev gateway environment</translation>
     </message>
 </context>
 <context>
@@ -865,22 +893,22 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="121"/>
         <source>Logging enabled</source>
-        <translation>เปิดใช้งานการบันทึกแล้ว</translation>
+        <translation>เปิดใช้งานการบันทึกข้อมูลแล้ว</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="137"/>
         <source>Dev gateway enabled</source>
-        <translation>เปิดใช้งานเกตเวย์สำหรับนักพัฒนาแล้ว</translation>
+        <translation>Dev gateway enabled</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
         <source>Split tunneling enabled</source>
-        <translation>เปิดใช้งานการแบ่งทาเนลแล้ว</translation>
+        <translation>เปิดใช้งานการแบ่งทันเนลแล้ว</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="171"/>
         <source>Split tunneling disabled</source>
-        <translation>ปิดใช้งานการแบ่งทาเนลแล้ว</translation>
+        <translation>ปิดใช้งานการแบ่งทันเนลแล้ว</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="398"/>
@@ -889,7 +917,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageHome.qml" line="60"/>
-        <source>Unable change protocol while trying to make an active connection</source>
+        <source>Unable to change protocol while trying to make an active connection</source>
         <translation>ไม่สามารถเปลี่ยนโปรโตคอลได้ขณะพยายามเชื่อมต่อ</translation>
     </message>
     <message>
@@ -931,27 +959,27 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="110"/>
         <source>I1 - First special junk packet</source>
-        <translation>I1 - แพ็กเก็ตขยะพิเศษที่หนึ่ง</translation>
+        <translation>I1 - First special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="120"/>
         <source>I2 - Second special junk packet</source>
-        <translation>I2 - แพ็กเก็ตขยะพิเศษที่สอง</translation>
+        <translation>I2 - Second special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="130"/>
         <source>I3 - Third special junk packet</source>
-        <translation>I3 - แพ็กเก็ตขยะพิเศษที่สาม</translation>
+        <translation>I3 - Third special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="140"/>
         <source>I4 - Fourth special junk packet</source>
-        <translation>I4 - แพ็กเก็ตขยะพิเศษที่สี่</translation>
+        <translation>I4 - Fourth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="150"/>
         <source>I5 - Fifth special junk packet</source>
-        <translation>I5 - แพ็กเก็ตขยะพิเศษที่ห้า</translation>
+        <translation>I5 - Fifth special junk packet</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="166"/>
@@ -961,32 +989,32 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="176"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - การเติมข้อมูลส่วนเนื้อหา</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="188"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - เวลาก่อนเปลี่ยนกุญแจใหม่</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="200"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - ระยะเวลาหมดเวลาก่อนเปลี่ยนกุญแจใหม่</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="212"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - เวลาก่อนปฏิเสธการเชื่อมต่อ</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="224"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - ระยะเวลาหมดเวลาของ Keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="236"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - จำนวนครั้งสูงสุดที่พยายามจับมือ</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="252"/>
@@ -999,43 +1027,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="281"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="295"/>
         <source>Server settings</source>
         <translation>การตั้งค่าเซิร์ฟเวอร์</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="289"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="303"/>
         <source>Port</source>
         <translation>พอร์ต</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="381"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="395"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="384"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="398"/>
         <source>Save settings?</source>
         <translation>บันทึกการตั้งค่าหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="385"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="399"/>
         <source>Only the settings for this device will be changed</source>
         <translation>เฉพาะการตั้งค่าของอุปกรณ์นี้จะถูกเปลี่ยนแปลง</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="386"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="400"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="387"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="401"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="391"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgClientSettings.qml" line="405"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1059,82 +1087,82 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="164"/>
         <source>Jc - Junk packet count</source>
-        <translation>Jc - จำนวนแพ็กเก็ตขยะ</translation>
+        <translation>Jc - Junk packet count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="174"/>
         <source>Jmin - Junk packet minimum size</source>
-        <translation>Jmin - ขนาดขั้นต่ำของแพ็กเก็ตขยะ</translation>
+        <translation>Jmin - Junk packet minimum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="184"/>
         <source>Jmax - Junk packet maximum size</source>
-        <translation>Jmax - ขนาดสูงสุดของแพ็กเก็ตขยะ</translation>
+        <translation>Jmax - Junk packet maximum size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="194"/>
         <source>S1 - Init packet junk size</source>
-        <translation>S1 - ขนาดขยะของแพ็กเก็ตเริ่มต้น</translation>
+        <translation>S1 - Init packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="204"/>
         <source>S2 - Response packet junk size</source>
-        <translation>S2 - ขนาดขยะของแพ็กเก็ตตอบสนอง</translation>
+        <translation>S2 - Response packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="216"/>
         <source>S3 - Cookie reply packet junk size</source>
-        <translation>S3 - ขนาดขยะของแพ็กเก็ตตอบคุกกี้</translation>
+        <translation>S3 - Cookie reply packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="228"/>
         <source>S4 - Transport packet junk size</source>
-        <translation>S4 - ขนาดขยะของแพ็กเก็ตรับส่งข้อมูล</translation>
+        <translation>S4 - Transport packet junk size</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="240"/>
         <source>H1 - Init packet magic header</source>
-        <translation>H1 - ส่วนหัววิเศษของแพ็กเก็ตเริ่มต้น</translation>
+        <translation>H1 - Init packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="252"/>
         <source>H2 - Response packet magic header</source>
-        <translation>H2 - ส่วนหัววิเศษของแพ็กเก็ตตอบสนอง</translation>
+        <translation>H2 - Response packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="264"/>
         <source>H3 - Underload packet magic header</source>
-        <translation>H3 - ส่วนหัววิเศษของแพ็กเก็ตขาลง</translation>
+        <translation>H3 - Underload packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="276"/>
         <source>H4 - Transport packet magic header</source>
-        <translation>H4 - ส่วนหัววิเศษของแพ็กเก็ตรับส่งข้อมูล</translation>
+        <translation>H4 - Transport packet magic header</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="286"/>
         <source>I1 - Special junk 1</source>
-        <translation>I1 - ขยะพิเศษ 1</translation>
+        <translation>I1 - Special junk 1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="296"/>
         <source>I2 - Special junk 2</source>
-        <translation>I2 - ขยะพิเศษ 2</translation>
+        <translation>I2 - Special junk 2</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="306"/>
         <source>I3 - Special junk 3</source>
-        <translation>I3 - ขยะพิเศษ 3</translation>
+        <translation>I3 - Special junk 3</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="316"/>
         <source>I4 - Special junk 4</source>
-        <translation>I4 - ขยะพิเศษ 4</translation>
+        <translation>I4 - Special junk 4</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="326"/>
         <source>I5 - Special junk 5</source>
-        <translation>I5 - ขยะพิเศษ 5</translation>
+        <translation>I5 - Special junk 5</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="342"/>
@@ -1144,32 +1172,32 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="358"/>
         <source>ContentPaddingAddition - Content padding addition</source>
-        <translation>ContentPaddingAddition - การเติมข้อมูลส่วนเนื้อหา</translation>
+        <translation>ContentPaddingAddition - Content padding addition</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="371"/>
         <source>RekeyAfterTime - Rekey after time</source>
-        <translation>RekeyAfterTime - เวลาก่อนเปลี่ยนกุญแจใหม่</translation>
+        <translation>RekeyAfterTime - Rekey after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="384"/>
         <source>RekeyTimeout - Rekey timeout</source>
-        <translation>RekeyTimeout - ระยะเวลาหมดเวลาก่อนเปลี่ยนกุญแจใหม่</translation>
+        <translation>RekeyTimeout - Rekey timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="397"/>
         <source>RejectAfterTime - Reject after time</source>
-        <translation>RejectAfterTime - เวลาก่อนปฏิเสธการเชื่อมต่อ</translation>
+        <translation>RejectAfterTime - Reject after time</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="410"/>
         <source>KeepaliveTimeout - Keepalive timeout</source>
-        <translation>KeepaliveTimeout - ระยะเวลาหมดเวลาของ Keepalive</translation>
+        <translation>KeepaliveTimeout - Keepalive timeout</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="423"/>
         <source>MaxHandshakeAttempts - Max handshake attempts</source>
-        <translation>MaxHandshakeAttempts - จำนวนครั้งสูงสุดที่พยายามจับมือ</translation>
+        <translation>MaxHandshakeAttempts - Max handshake attempts</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="439"/>
@@ -1182,7 +1210,7 @@ Already installed containers were found on the server. All installed containers 
         <translation>DisableCookies</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="482"/>
+        <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="499"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
@@ -1203,7 +1231,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="64"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป</translation>
     </message>
     <message>
@@ -1218,7 +1246,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolAwgSettings.qml" line="70"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1256,110 +1284,10 @@ Already installed containers were found on the server. All installed containers 
         <translation>แฮช</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="168"/>
-        <source>SHA512</source>
-        <translation>SHA512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="169"/>
-        <source>SHA384</source>
-        <translation>SHA384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="170"/>
-        <source>SHA256</source>
-        <translation>SHA256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="171"/>
-        <source>SHA3-512</source>
-        <translation>SHA3-512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="172"/>
-        <source>SHA3-384</source>
-        <translation>SHA3-384</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="173"/>
-        <source>SHA3-256</source>
-        <translation>SHA3-256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="174"/>
-        <source>whirlpool</source>
-        <translation>whirlpool</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="175"/>
-        <source>BLAKE2b512</source>
-        <translation>BLAKE2b512</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="176"/>
-        <source>BLAKE2s256</source>
-        <translation>BLAKE2s256</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="177"/>
-        <source>SHA1</source>
-        <translation>SHA1</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="216"/>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="217"/>
         <source>Cipher</source>
         <translation>อัลกอริทึมเข้ารหัส</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="223"/>
-        <source>AES-256-GCM</source>
-        <translation>AES-256-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="224"/>
-        <source>AES-192-GCM</source>
-        <translation>AES-192-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="225"/>
-        <source>AES-128-GCM</source>
-        <translation>AES-128-GCM</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="226"/>
-        <source>AES-256-CBC</source>
-        <translation>AES-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="227"/>
-        <source>AES-192-CBC</source>
-        <translation>AES-192-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="228"/>
-        <source>AES-128-CBC</source>
-        <translation>AES-128-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="229"/>
-        <source>ChaCha20-Poly1305</source>
-        <translation>ChaCha20-Poly1305</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="230"/>
-        <source>ARIA-256-CBC</source>
-        <translation>ARIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="231"/>
-        <source>CAMELLIA-256-CBC</source>
-        <translation>CAMELLIA-256-CBC</translation>
-    </message>
-    <message>
-        <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="232"/>
-        <source>none</source>
-        <translation>ไม่มี</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="296"/>
@@ -1399,7 +1327,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="419"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป</translation>
     </message>
     <message>
@@ -1414,7 +1342,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolOpenVpnSettings.qml" line="425"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1447,7 +1375,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolRaw.qml" line="160"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป</translation>
     </message>
     <message>
@@ -1474,43 +1402,43 @@ Already installed containers were found on the server. All installed containers 
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="81"/>
         <source>Server settings</source>
         <translation>การตั้งค่าเซิร์ฟเวอร์</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="80"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="92"/>
         <source>Port</source>
         <translation>พอร์ต</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="110"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="113"/>
         <source>Save settings?</source>
         <translation>บันทึกการตั้งค่าหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="102"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="114"/>
         <source>Only the settings for this device will be changed</source>
         <translation>เฉพาะการตั้งค่าของอุปกรณ์นี้จะถูกเปลี่ยนแปลง</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="115"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="104"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="116"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="108"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardClientSettings.qml" line="120"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1532,33 +1460,33 @@ Already installed containers were found on the server. All installed containers 
         <translation>พอร์ต</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="95"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="109"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="98"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="112"/>
         <source>Save settings?</source>
         <translation>บันทึกการตั้งค่าหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="99"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it.</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="113"/>
+        <source>All users with whom you shared a connection will no longer be able to connect to it.</source>
         <translation>ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="114"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="101"/>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="115"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="105"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolWireGuardSettings.qml" line="119"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1567,7 +1495,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="44"/>
         <source>Flow</source>
-        <translation>การไหลของข้อมูล</translation>
+        <translation>Flow</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="51"/>
@@ -1606,7 +1534,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayFlowSettings.qml" line="119"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1615,12 +1543,12 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="43"/>
         <source>Security</source>
-        <translation>ความปลอดภัย</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="50"/>
         <source>None</source>
-        <translation>ไม่มี</translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="59"/>
@@ -1635,7 +1563,7 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="81"/>
         <source>REALITY is not supported with the mKCP transport. Use None or TLS.</source>
-        <translation>REALITY ไม่รองรับการรับส่งข้อมูลแบบ mKCP โปรดใช้ None หรือ TLS</translation>
+        <translation>REALITY ไม่รองรับการรับส่งข้อมูลแบบ mKCP กรุณาใช้ None หรือ TLS</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="98"/>
@@ -1646,46 +1574,46 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="131"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="187"/>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="188"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="189"/>
         <source>Fingerprint</source>
-        <translation>ลายนิ้วมือดิจิทัล</translation>
+        <translation>Fingerprint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="161"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="218"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="217"/>
         <source>Server Name (SNI)</source>
         <translation>ชื่อเซิร์ฟเวอร์ (SNI)</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="169"/>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="168"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="224"/>
         <source>Enter a valid IP address or domain name</source>
         <translation>กรอกที่อยู่ IP หรือชื่อโดเมนที่ถูกต้อง</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="249"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="247"/>
         <source>Save</source>
         <translation>บันทึก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="255"/>
         <source>Save settings?</source>
         <translation>บันทึกการตั้งค่าหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="259"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="257"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="260"/>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="258"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="263"/>
-        <source>Unable change settings while there is an active connection</source>
+        <location filename="../ui/qml/Pages2/PageProtocolXraySecuritySettings.qml" line="261"/>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -1714,17 +1642,17 @@ Already installed containers were found on the server. All installed containers 
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="186"/>
         <source>Transport</source>
-        <translation>การรับส่งข้อมูล</translation>
+        <translation>Transport</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="199"/>
         <source>Security</source>
-        <translation>ความปลอดภัย</translation>
+        <translation>Security</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="212"/>
         <source>Flow</source>
-        <translation>การไหลของข้อมูล</translation>
+        <translation>Flow</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="259"/>
@@ -1751,7 +1679,7 @@ Already installed containers were found on the server. All installed containers 
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXraySettings.qml" line="37"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
     <message>
@@ -1896,7 +1824,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="59"/>
         <source>Transport</source>
-        <translation>การรับส่งข้อมูล</translation>
+        <translation>Transport</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="66"/>
@@ -1931,7 +1859,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="107"/>
         <source>Transmission time interval (ms). Valid range: 10–100.</source>
-        <translation>ระยะเวลาการส่ง (มิลลิวินาที) ช่วงที่ถูกต้อง: 10–100</translation>
+        <translation>Transmission time interval (ms). Valid range: 10–100.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="121"/>
@@ -1941,7 +1869,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="122"/>
         <source>Uplink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>ความจุอัปลิงก์ (MB/s) สูงสุด: 2147483647</translation>
+        <translation>Uplink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="136"/>
@@ -1951,7 +1879,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="137"/>
         <source>Downlink capacity (MB/s). Maximum: 2147483647.</source>
-        <translation>ความจุดาวน์ลิงก์ (MB/s) สูงสุด: 2147483647</translation>
+        <translation>Downlink capacity (MB/s). Maximum: 2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="151"/>
@@ -2007,7 +1935,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="266"/>
         <source>Path</source>
-        <translation>พาธ</translation>
+        <translation>Path</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="283"/>
@@ -2090,7 +2018,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="479"/>
         <source>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</source>
-        <translation>ขนาดชิ้นข้อมูลอัปลิงก์เป็นไบต์ สูงสุด: 2147483647 0 = ปิด</translation>
+        <translation>Uplink chunk size in bytes. Maximum: 2147483647. 0 = off.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="493"/>
@@ -2100,7 +2028,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="494"/>
         <source>Max buffered POSTs. Range: 0–2147483647.</source>
-        <translation>จำนวน POST สูงสุดที่บัฟเฟอร์ไว้ ช่วง: 0–2147483647</translation>
+        <translation>Max buffered POSTs. Range: 0–2147483647.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="508"/>
@@ -2164,7 +2092,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayTransportSettings.qml" line="614"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -2202,7 +2130,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingBytesSettings.qml" line="100"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -2272,7 +2200,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXPaddingSettings.qml" line="199"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -2322,7 +2250,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="157"/>
         <source>HTTP keep-alive period. Integer, may be negative.</source>
-        <translation>ระยะเวลา keep-alive ของ HTTP เป็นจำนวนเต็ม อาจเป็นค่าลบได้</translation>
+        <translation>HTTP keep-alive period. Integer, may be negative.</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="189"/>
@@ -2346,7 +2274,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageProtocolXrayXmuxSettings.qml" line="203"/>
-        <source>Unable change settings while there is an active connection</source>
+        <source>Unable to change settings while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนการตั้งค่าได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -2527,7 +2455,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="825"/>
         <source>Base secret</source>
-        <translation>Secret ฐาน</translation>
+        <translation>Base secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="834"/>
@@ -2537,7 +2465,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="847"/>
         <source>Generate new secret?</source>
-        <translation>สร้าง Secret ใหม่หรือไม่?</translation>
+        <translation>Generate new secret?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="848"/>
@@ -2627,12 +2555,12 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1044"/>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1051"/>
         <source>Standard MTProto</source>
-        <translation>MTProto มาตรฐาน</translation>
+        <translation>Standard MTProto</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1077"/>
         <source>FakeTLS domain</source>
-        <translation>โดเมน FakeTLS</translation>
+        <translation>FakeTLS domain</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1088"/>
@@ -2659,7 +2587,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1149"/>
         <source>Additional secrets</source>
-        <translation>Secret เพิ่มเติม</translation>
+        <translation>Additional secrets</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1155"/>
@@ -2669,12 +2597,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1334"/>
         <source>Add additional secret</source>
-        <translation>เพิ่ม Secret เพิ่มเติม</translation>
+        <translation>Add additional secret</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1345"/>
         <source>Worker mode</source>
-        <translation>โหมด Worker</translation>
+        <translation>Worker mode</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1354"/>
@@ -2694,7 +2622,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1376"/>
         <source>Workers count</source>
-        <translation>จำนวน Worker</translation>
+        <translation>Workers count</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1445"/>
@@ -2753,12 +2681,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1606"/>
         <source>Last config refresh</source>
-        <translation>รีเฟรชการกำหนดค่าล่าสุด</translation>
+        <translation>การรีเฟรชการกำหนดค่าครั้งล่าสุด</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1618"/>
         <source>Stats endpoint</source>
-        <translation>จุดปลายทางสถิติ</translation>
+        <translation>Stats endpoint</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProtoSettingsBase.qml" line="1629"/>
@@ -2851,7 +2779,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="22"/>
         <source>Server is behind NAT / Docker bridge</source>
-        <translation>เซิร์ฟเวอร์อยู่หลัง NAT / Docker bridge</translation>
+        <translation>Server is behind NAT / Docker bridge</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceMtProxySettings.qml" line="23"/>
@@ -3007,7 +2935,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="249"/>
-        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="291"/>
+        <location filename="../ui/qml/Pages2/PageServiceSocksProxySettings.qml" line="292"/>
         <source>Change connection settings</source>
         <translation>เปลี่ยนการตั้งค่าการเชื่อมต่อ</translation>
     </message>
@@ -3123,7 +3051,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="512"/>
         <source>Needs a WEB-capable Telegram client (Desktop proof of concept). Classic MTProxy links will not work.</source>
-        <translation>ต้องใช้ไคลเอนต์ Telegram ที่รองรับเว็บ (หลักฐานการทำงานบนเดสก์ท็อป) ลิงก์ MTProxy แบบดั้งเดิมจะไม่ทำงาน</translation>
+        <translation>ต้องใช้ไคลเอนต์ Telegram ที่รองรับเว็บ (เวอร์ชันทดสอบแนวคิดบนเดสก์ท็อป) ลิงก์ MTProxy แบบดั้งเดิมจะไม่ทำงาน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTProxySettings.qml" line="526"/>
@@ -3338,7 +3266,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageServiceTorWebsiteSettings.qml" line="125"/>
-        <source>When configuring WordPress set the this onion address as domain.</source>
+        <source>When configuring WordPress set this onion address as domain.</source>
         <translation>เมื่อตั้งค่า WordPress ให้ตั้งค่าโดเมนเป็นที่อยู่ onion นี้</translation>
     </message>
 </context>
@@ -3490,7 +3418,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="143"/>
         <source>Discover the source code</source>
-        <translation>ค้นหาซอร์สโค้ด</translation>
+        <translation>ดูซอร์สโค้ด</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="146"/>
@@ -3523,26 +3451,26 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="253"/>
         <source>Subscription expired</source>
-        <translation>การสมาชิกหมดอายุ</translation>
+        <translation>การสมัครสมาชิกหมดอายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="253"/>
         <source>Subscription expiring soon</source>
-        <translation>การสมาชิกใกล้หมดอายุ</translation>
+        <translation>การสมัครสมาชิกใกล้หมดอายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="265"/>
         <source>Renew subscription</source>
-        <translation>ต่ออายุการสมาชิก</translation>
+        <translation>ต่ออายุการสมัครสมาชิก</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="65"/>
-        <source>Unable change server location while trying to make an active connection</source>
+        <source>Unable to change server location while trying to make an active connection</source>
         <translation>ไม่สามารถเปลี่ยนสถานที่เซิร์ฟเวอร์ได้ขณะพยายามเชื่อมต่อ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiAvailableCountries.qml" line="69"/>
-        <source>Unable change server location while there is an active connection</source>
+        <source>Unable to change server location while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนสถานที่เซิร์ฟเวอร์ได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -3596,7 +3524,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="87"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>การดำเนินการนี้จะยกเลิกการเชื่อมโยงอุปกรณ์ออกจากการสมาชิกของคุณ คุณสามารถเชื่อมต่ออุปกรณ์นั้นอีกครั้งได้ทุกเมื่อ โดยกด&#xa0;&quot;โหลดการกำหนดค่า API ใหม่&quot; ในการตั้งค่าการสมาชิกบนอุปกรณ์</translation>
+        <translation>การดำเนินการนี้จะยกเลิกการเชื่อมโยงอุปกรณ์ออกจากการสมัครสมาชิกของคุณ คุณสามารถเชื่อมต่ออุปกรณ์นั้นอีกครั้งได้ทุกเมื่อ โดยกด &quot;โหลดการกำหนดค่า API ใหม่&quot; ในการตั้งค่าการสมัครสมาชิกบนอุปกรณ์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiDevices.qml" line="88"/>
@@ -3805,7 +3733,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="170"/>
         <source>Subscription Status</source>
-        <translation>สถานะการสมาชิก</translation>
+        <translation>สถานะการสมัครสมาชิก</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="194"/>
@@ -3820,18 +3748,18 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="131"/>
         <source>Subscription expired</source>
-        <translation>การสมาชิกหมดอายุ</translation>
+        <translation>การสมัครสมาชิกหมดอายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="132"/>
         <source>Subscription expiring soon</source>
-        <translation>การสมาชิกใกล้หมดอายุ</translation>
+        <translation>การสมัครสมาชิกใกล้หมดอายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="145"/>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="242"/>
         <source>Renew subscription</source>
-        <translation>ต่ออายุการสมาชิก</translation>
+        <translation>ต่ออายุการสมัครสมาชิก</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="258"/>
@@ -3861,7 +3789,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="302"/>
         <source>Subscription Key</source>
-        <translation>คีย์การสมาชิก</translation>
+        <translation>คีย์การสมัครสมาชิก</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="303"/>
@@ -3940,7 +3868,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="423"/>
         <source>This will unlink the device from your subscription. You can reconnect it anytime by pressing&#xa0;&quot;Reload API config&quot; in subscription settings on device.</source>
-        <translation>การดำเนินการนี้จะยกเลิกการเชื่อมโยงอุปกรณ์ออกจากการสมาชิกของคุณ คุณสามารถเชื่อมต่ออุปกรณ์นั้นอีกครั้งได้ทุกเมื่อ โดยกด&#xa0;&quot;โหลดการกำหนดค่า API ใหม่&quot; ในการตั้งค่าการสมาชิกบนอุปกรณ์</translation>
+        <translation>การดำเนินการนี้จะยกเลิกการเชื่อมโยงอุปกรณ์ออกจากการสมัครสมาชิกของคุณ คุณสามารถเชื่อมต่ออุปกรณ์นั้นอีกครั้งได้ทุกเมื่อ โดยกด &quot;โหลดการกำหนดค่า API ใหม่&quot; ในการตั้งค่าการสมัครสมาชิกบนอุปกรณ์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiServerInfo.qml" line="429"/>
@@ -4018,7 +3946,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSubscriptionKey.qml" line="171"/>
         <source>To read the QR code in the Amnezia app, tap + in the main menu → &apos;QR code&apos;</source>
-        <translation>หากต้องการอ่านคิวอาร์โค้ดในแอป Amnezia ให้แตะ + ในเมนูหลัก → &apos;QR code&apos;</translation>
+        <translation>หากต้องการอ่านคิวอาร์โค้ดในแอป Amnezia ให้แตะ + ในเมนูหลัก → &apos;คิวอาร์โค้ด&apos;</translation>
     </message>
 </context>
 <context>
@@ -4036,7 +3964,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="71"/>
         <source>Email Billing &amp; Orders</source>
-        <translation>การเรียกเก็บเงินและคำสั่งซื้อผ่านอีเมล</translation>
+        <translation>อีเมลสำหรับการเรียกเก็บเงินและคำสั่งซื้อ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApiSupport.qml" line="85"/>
@@ -4069,7 +3997,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="27"/>
         <source>Cannot change split tunneling settings during active connection</source>
-        <translation>ไม่สามารถเปลี่ยนการตั้งค่าการแบ่งทาเนลระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
+        <translation>ไม่สามารถเปลี่ยนการตั้งค่าการแบ่งทันเนลระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="35"/>
@@ -4095,7 +4023,7 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="80"/>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="90"/>
         <source>App split tunneling</source>
-        <translation>การแบ่งทาเนลตามแอปพลิเคชัน</translation>
+        <translation>การแบ่งทันเนลตามแอปพลิเคชัน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="153"/>
@@ -4103,32 +4031,32 @@ Create one from the current settings.</source>
         <translation>บน Windows ใช้ได้เฉพาะโหมด &quot;แอปในรายการไม่ควรเข้าถึงผ่าน VPN&quot; เท่านั้น</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="174"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
         <source>Remove </source>
         <translation>ลบ </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="175"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="177"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="176"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="178"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="214"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="216"/>
         <source>application name</source>
         <translation>ชื่อแอปพลิเคชัน</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="225"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="227"/>
         <source>Open executable file</source>
         <translation>เปิดไฟล์ปฏิบัติการ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="226"/>
+        <location filename="../ui/qml/Pages2/PageSettingsAppSplitTunneling.qml" line="228"/>
         <source>Executable files (*.*)</source>
         <translation>ไฟล์ปฏิบัติการ (*.*)</translation>
     </message>
@@ -4143,7 +4071,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="53"/>
         <source>Allow application screenshots</source>
-        <translation>อนุญาตให้แอปพลิเคชันถ่ายภาพหน้าจอ</translation>
+        <translation>อนุญาตให้ถ่ายภาพหน้าจอของแอปพลิเคชัน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="81"/>
@@ -4162,7 +4090,7 @@ Create one from the current settings.</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="98"/>
-        <source>Launch the application every time the device is starts</source>
+        <source>Launch the application every time the device starts</source>
         <translation>เปิดแอปพลิเคชันทุกครั้งที่อุปกรณ์เริ่มทำงาน</translation>
     </message>
     <message>
@@ -4183,7 +4111,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="157"/>
         <source>Launch application minimized (works with autostart option turned on)</source>
-        <translation>เปิดแอปพลิเคชันแบบย่อ (ใช้ได้เมื่อเปิดตัวเลือกเริ่มอัตโนมัติ)</translation>
+        <translation>เปิดแอปพลิเคชันแบบย่อ (ใช้ได้เมื่อเปิดตัวเลือก &quot;เริ่มทำงานอัตโนมัติ&quot;)</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="185"/>
@@ -4213,7 +4141,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="253"/>
         <source>Logging</source>
-        <translation>การบันทึก</translation>
+        <translation>การบันทึกข้อมูล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsApplication.qml" line="254"/>
@@ -4365,7 +4293,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="93"/>
         <source>Site-based split tunneling</source>
-        <translation>การแบ่งทาเนลตามเว็บไซต์</translation>
+        <translation>การแบ่งทันเนลตามเว็บไซต์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="94"/>
@@ -4375,7 +4303,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="109"/>
         <source>App-based split tunneling</source>
-        <translation>การแบ่งทาเนลตามแอปพลิเคชัน</translation>
+        <translation>การแบ่งทันเนลตามแอปพลิเคชัน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsConnection.qml" line="110"/>
@@ -4472,7 +4400,7 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="81"/>
         <source>Enable to ensure network traffic goes through a secure VPN tunnel, preventing accidental exposure of your IP and DNS queries if the connection drops</source>
-        <translation>เปิดใช้งานเพื่อให้แน่ใจว่าทราฟฟิกเครือข่ายผ่านอุโมงค์ VPN ที่ปลอดภัย ป้องกันไม่ให้ IP และคำขอ DNS ของคุณรั่วไหลโดยไม่ตั้งใจหากการเชื่อมต่อหลุด</translation>
+        <translation>เปิดใช้งานเพื่อให้แน่ใจว่าทราฟฟิกเครือข่ายผ่านทันเนล VPN ที่ปลอดภัย ป้องกันไม่ให้ IP และคำขอ DNS ของคุณรั่วไหลโดยไม่ตั้งใจหากการเชื่อมต่อหลุด</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="71"/>
@@ -4497,12 +4425,12 @@ Create one from the current settings.</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="126"/>
         <source>Internet connection is blocked even when VPN is turned off manually or hasn&apos;t started</source>
-        <translation>การเชื่อมต่ออินเทอร์เน็ตจะถูกบล็อกแม้แต่ VPN ถูกปิดใช้งานด้วยตนเองหรือยังไม่ได้เริ่มทำงาน</translation>
+        <translation>การเชื่อมต่ออินเทอร์เน็ตจะถูกบล็อกแม้ว่า VPN จะถูกปิดด้วยตนเองหรือยังไม่ได้เริ่มทำงาน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="129"/>
         <source>Just a little heads-up</source>
-        <translation>แจ้งให้ทราบอย่างเล็กน้อย</translation>
+        <translation>ข้อควรทราบ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsKillSwitch.qml" line="130"/>
@@ -4725,7 +4653,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogViewer.qml" line="125"/>
         <source>Tunnel</source>
-        <translation>ทาเนล</translation>
+        <translation>ทันเนล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogViewer.qml" line="151"/>
@@ -4758,7 +4686,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="107"/>
         <source>Logging</source>
-        <translation>การบันทึก</translation>
+        <translation>การบันทึกข้อมูล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="108"/>
@@ -4783,7 +4711,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="171"/>
         <source>Tunnel</source>
-        <translation>ทาเนล</translation>
+        <translation>ทันเนล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="172"/>
@@ -4838,7 +4766,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="59"/>
         <source>App and tunnel logs will be deleted from the device and can&apos;t be restored</source>
-        <translation>บันทึกข้อมูลของแอปและทาเนลจะถูกลบออกจากอุปกรณ์และไม่สามารถกู้คืนได้</translation>
+        <translation>บันทึกข้อมูลของแอปและทันเนลจะถูกลบออกจากอุปกรณ์และไม่สามารถกู้คืนได้</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsLogging.qml" line="60"/>
@@ -4992,12 +4920,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="205"/>
         <source>Clear server from Amnezia software</source>
-        <translation>ล้างเซิร์ฟเวอร์ออกจากซอฟต์แวร์ Amnezia</translation>
+        <translation>ล้างซอฟต์แวร์ Amnezia ออกจากเซิร์ฟเวอร์</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="209"/>
         <source>Do you want to clear server from Amnezia software?</source>
-        <translation>คุณต้องการล้างเซิร์ฟเวอร์ออกจากซอฟต์แวร์ Amnezia หรือไม่?</translation>
+        <translation>คุณต้องการล้างซอฟต์แวร์ Amnezia ออกจากเซิร์ฟเวอร์หรือไม่?</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="210"/>
@@ -5007,7 +4935,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="216"/>
         <source>Cannot clear server from Amnezia software during active connection</source>
-        <translation>ไม่สามารถล้างเซิร์ฟเวอร์ออกจากซอฟต์แวร์ Amnezia ระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
+        <translation>ไม่สามารถล้างซอฟต์แวร์ Amnezia ออกจากเซิร์ฟเวอร์ระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsServerData.qml" line="237"/>
@@ -5028,17 +4956,17 @@ Only one can be active at a time: VPN or local proxy</source>
 <context>
     <name>PageSettingsServerInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="121"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Protocols</source>
         <translation>โปรโตคอล</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="127"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Services</source>
         <translation>บริการ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="132"/>
+        <location filename="../ui/qml/Pages2/PageSettingsServerInfo.qml" line="24"/>
         <source>Management</source>
         <translation>การจัดการ</translation>
     </message>
@@ -5141,12 +5069,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="29"/>
         <source>Cannot change split tunneling settings during active connection</source>
-        <translation>ไม่สามารถเปลี่ยนการตั้งค่าการแบ่งทาเนลระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
+        <translation>ไม่สามารถเปลี่ยนการตั้งค่าการแบ่งทันเนลระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="32"/>
         <source>Default server does not support split tunneling function</source>
-        <translation>เซิร์ฟเวอร์เริ่มต้นไม่รองรับฟังก์ชันการแบ่งทาเนล</translation>
+        <translation>เซิร์ฟเวอร์เริ่มต้นไม่รองรับฟังก์ชันการแบ่งทันเนล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="52"/>
@@ -5172,7 +5100,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="103"/>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="113"/>
         <source>Split tunneling</source>
-        <translation>การแบ่งทาเนล</translation>
+        <translation>การแบ่งทันเนล</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsSplitTunneling.qml" line="189"/>
@@ -5249,14 +5177,110 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
 </context>
 <context>
+    <name>PageSetupWizardApiFreeCode</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="63"/>
+        <source>Enter the code from the email</source>
+        <translation>กรอกรหัสจากอีเมล</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="88"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>มีคำขอมากเกินไป กรุณาลองใหม่ในอีก %1 วินาที</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="101"/>
+        <source>The code has expired. Request a new one</source>
+        <translation>รหัสหมดอายุแล้ว กรุณาขอรหัสใหม่</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="141"/>
+        <source>Incorrect code. Check it and try again</source>
+        <translation>รหัสไม่ถูกต้อง กรุณาตรวจสอบแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="148"/>
+        <source>Too many attempts. Try again later</source>
+        <translation>ลองหลายครั้งเกินไป กรุณาลองใหม่ภายหลัง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="177"/>
+        <source>Check your email</source>
+        <translation>ตรวจสอบอีเมลของคุณ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="178"/>
+        <source>We sent a code to %1</source>
+        <translation>เราได้ส่งรหัสไปที่ %1 แล้ว</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="191"/>
+        <source>Code</source>
+        <translation>รหัส</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="192"/>
+        <source>Code from the email</source>
+        <translation>รหัสจากอีเมล</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="226"/>
+        <source>Continue</source>
+        <translation>ดำเนินการต่อ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="237"/>
+        <source>Resend code in %1</source>
+        <translation>ส่งรหัสอีกครั้งได้ในอีก %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeCode.qml" line="238"/>
+        <source>Resend code</source>
+        <translation>ส่งรหัสอีกครั้ง</translation>
+    </message>
+</context>
+<context>
+    <name>PageSetupWizardApiFreeEmail</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="49"/>
+        <source>Too many requests. Try again in %1 s</source>
+        <translation>มีคำขอมากเกินไป กรุณาลองใหม่ในอีก %1 วินาที</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="76"/>
+        <source>Sign in or sign up</source>
+        <translation>เข้าสู่ระบบหรือสร้างบัญชี</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="77"/>
+        <source>Enter your email to sign in or create an account</source>
+        <translation>กรอกอีเมลของคุณเพื่อเข้าสู่ระบบหรือสร้างบัญชี</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="88"/>
+        <source>Enter your email</source>
+        <translation>กรอกอีเมลของคุณ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="107"/>
+        <source>Continue</source>
+        <translation>ดำเนินการต่อ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeEmail.qml" line="115"/>
+        <source>Can&apos;t sign in?</source>
+        <translation>เข้าสู่ระบบไม่ได้ใช่ไหม?</translation>
+    </message>
+</context>
+<context>
     <name>PageSetupWizardApiFreeInfo</name>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="67"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="86"/>
         <source>Free features</source>
         <translation>คุณสมบัติฟรี</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="113"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiFreeInfo.qml" line="116"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
@@ -5291,67 +5315,67 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>จะเรียกเก็บเงินกับ Apple ID ของคุณเมื่อยืนยัน จะต่ออายุอัตโนมัติ เว้นแต่จะปิดการต่ออายุอัตโนมัติอย่างน้อย 24 ชั่วโมงก่อนสิ้นสุดรอบ จัดการได้ในการตั้งค่า Apple ID</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="210"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="202"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="213"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="205"/>
         <source>Start %n-day free trial</source>
         <translation>
             <numerusform>เริ่มทดลองใช้งานฟรี %n วัน</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="215"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="207"/>
         <source>Subscribe — %1 for %2</source>
-        <translation>สมัครสมาชิก — %1 ต่อ %2</translation>
+        <translation>สมัครสมาชิก — %1 ในราคา %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="230"/>
         <source>Upgrade plan?</source>
         <translation>ต้องการอัปเกรดแพ็กเกจหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="231"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The change will take effect immediately after confirmation</source>
         <translation>แพ็กเกจปัจจุบันจะถูกแทนที่ด้วยแพ็กเกจ %1 / %2 การเปลี่ยนแปลงจะมีผลทันทีหลังจากยืนยัน</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="242"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="234"/>
         <source>Downgrade plan?</source>
         <translation>ต้องการลดระดับแพ็กเกจหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="235"/>
         <source>The current plan will be replaced with the %1 / %2 plan. The store will apply the change based on its billing rules</source>
         <translation>แพ็กเกจปัจจุบันจะถูกแทนที่ด้วยแพ็กเกจ %1 / %2 ร้านค้าจะดำเนินการเปลี่ยนแปลงตามกฎการเรียกเก็บเงินของตน</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="246"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="238"/>
         <source>Confirm subscription change?</source>
-        <translation>ยืนยันการเปลี่ยนแพ็กเกจการสมาชิกหรือไม่?</translation>
+        <translation>ยืนยันการเปลี่ยนแพ็กเกจการสมัครสมาชิกหรือไม่?</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="247"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="239"/>
         <source>An active subscription already exists. The current plan will be replaced with the %1 / %2 plan</source>
-        <translation>มีการสมาชิกที่ใช้งานอยู่แล้ว แพ็กเกจปัจจุบันจะถูกแทนที่ด้วยแพ็กเกจ %1 / %2</translation>
+        <translation>มีการสมัครสมาชิกที่ใช้งานอยู่แล้ว แพ็กเกจปัจจุบันจะถูกแทนที่ด้วยแพ็กเกจ %1 / %2</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="251"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="243"/>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>
     <message numerus="yes">
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="276"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="268"/>
         <source>%n day(s) free, then %1/%2. Auto-renews until canceled. Cancel anytime in Settings.</source>
         <translation>
             <numerusform>ฟรี %n วัน จากนั้น %1/%2 ต่ออายุอัตโนมัติจนกว่าจะยกเลิก ยกเลิกได้ทุกเมื่อในการตั้งค่า</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="279"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiPremiumInfo.qml" line="271"/>
         <source>%1/%2, auto-renewal. Cancel anytime in the Settings.</source>
         <translation>%1/%2 พร้อมการต่ออายุอัตโนมัติ ยกเลิกได้ทุกเมื่อในการตั้งค่า</translation>
     </message>
@@ -5384,7 +5408,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="48"/>
         <source>To manage your subscription</source>
-        <translation>เพื่อจัดการการสมาชิกของคุณ</translation>
+        <translation>เพื่อจัดการการสมัครสมาชิกของคุณ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="63"/>
@@ -5392,12 +5416,12 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>อีเมล</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="82"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="80"/>
         <source>We will create an account for your trial subscription and send important subscription updates to this email address</source>
-        <translation>เราจะสร้างบัญชีสำหรับการสมาชิกทดลองของคุณ และส่งการแจ้งเตือนสำคัญเกี่ยวกับการสมาชิกไปยังที่อยู่อีเมลนี้</translation>
+        <translation>เราจะสร้างบัญชีสำหรับการสมัครสมาชิกแบบทดลองของคุณ และส่งการแจ้งเตือนสำคัญเกี่ยวกับการสมัครสมาชิกไปยังที่อยู่อีเมลนี้</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="100"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardApiTrialEmail.qml" line="98"/>
         <source>Continue</source>
         <translation>ดำเนินการต่อ</translation>
     </message>
@@ -5543,7 +5567,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
-        <translation>ไม่มีอะไร</translation>
+        <translation>ฉันยังไม่มีอะไรเลย</translation>
     </message>
 </context>
 <context>
@@ -5616,7 +5640,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="64"/>
         <source>You&apos;ll need server credentials. Enter the server IP and password</source>
-        <translation>คุณต้องใช้ข้อมูลเข้าสู่ระบบเซิร์ฟเวอร์ ป้อน IP ของเซิร์ฟเวอร์และรหัสผ่าน</translation>
+        <translation>คุณต้องใช้ข้อมูลเข้าสู่ระบบเซิร์ฟเวอร์ กรอก IP ของเซิร์ฟเวอร์และรหัสผ่าน</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardCredentials.qml" line="84"/>
@@ -5666,37 +5690,37 @@ Only one can be active at a time: VPN or local proxy</source>
     <name>PageSetupWizardInstalling</name>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="25"/>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="69"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="70"/>
         <source>Usually it takes no more than 5 minutes</source>
         <translation>โดยปกติจะใช้เวลาไม่เกิน 5 นาที</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="57"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="58"/>
         <source>The server has already been added to the application</source>
         <translation>เซิร์ฟเวอร์นี้ถูกเพิ่มเข้าแอปพลิเคชันแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="63"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
         <source>Amnezia has detected that your server is currently </source>
         <translation>Amnezia ตรวจพบว่าเซิร์ฟเวอร์ของคุณกำลัง</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="64"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
         <source>busy installing other software. Amnezia installation </source>
         <translation>ติดตั้งซอฟต์แวร์อื่นอยู่ การติดตั้งของ Amnezia </translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="65"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="66"/>
         <source>will pause until the server finishes installing other software</source>
         <translation>จะหยุดชั่วคราวจนกว่าเซิร์ฟเวอร์จะติดตั้งซอฟต์แวร์อื่นเสร็จสิ้น</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="103"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="104"/>
         <source>Installing</source>
         <translation>กำลังติดตั้ง</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="148"/>
+        <location filename="../ui/qml/Pages2/PageSetupWizardInstalling.qml" line="149"/>
         <source>Cancel installation</source>
         <translation>ยกเลิกการติดตั้ง</translation>
     </message>
@@ -6103,7 +6127,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="198"/>
         <source>To read the QR code in the Amnezia app, tap + in the main menu → &apos;QR code&apos;</source>
-        <translation>หากต้องการอ่านคิวอาร์โค้ดในแอป Amnezia ให้แตะ + ในเมนูหลัก → &apos;QR code&apos;</translation>
+        <translation>หากต้องการอ่านคิวอาร์โค้ดในแอป Amnezia ให้แตะ + ในเมนูหลัก → &apos;คิวอาร์โค้ด&apos;</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareConnection.qml" line="213"/>
@@ -6139,7 +6163,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="95"/>
         <source>Accessing </source>
-        <translation>กำลังเข้าถึง </translation>
+        <translation>การเข้าถึง </translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageShareFullAccess.qml" line="96"/>
@@ -6171,26 +6195,26 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageStart.qml" line="209"/>
-        <source>Logging is enabled. Note that logs will be automaticallydisabled after 14 days, and all log files will be deleted.</source>
+        <source>Logging is enabled. Note that logs will be automatically disabled after 14 days, and all log files will be deleted.</source>
         <translation>เปิดใช้งานการบันทึกข้อมูลแล้ว โปรดทราบว่าบันทึกข้อมูลจะถูกปิดใช้งานโดยอัตโนมัติหลังจาก 14 วัน และไฟล์บันทึกข้อมูลทั้งหมดจะถูกลบ</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="313"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="316"/>
         <source>Home</source>
         <translation>หน้าหลัก</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="338"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="341"/>
         <source>Share</source>
         <translation>แชร์</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="349"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="352"/>
         <source>Settings</source>
         <translation>การตั้งค่า</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageStart.qml" line="361"/>
+        <location filename="../ui/qml/Pages2/PageStart.qml" line="364"/>
         <source>Add</source>
         <translation>เพิ่ม</translation>
     </message>
@@ -6264,12 +6288,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="13"/>
         <source>Function not implemented</source>
-        <translation>ยังไม่ได้ implement ฟังก์ชันนี้</translation>
+        <translation>ฟังก์ชันนี้ยังไม่พร้อมใช้งาน</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="14"/>
         <source>Background service is not running</source>
-        <translation>บริการเบื้องหลังไม่กำลังทำงาน</translation>
+        <translation>บริการเบื้องหลังไม่ได้ทำงานอยู่</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="15"/>
@@ -6289,7 +6313,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="20"/>
         <source>Server error: Docker container missing</source>
-        <translation>ข้อผิดพลาดของเซิร์ฟเวอร์: ไม่พบ Docker container</translation>
+        <translation>ข้อผิดพลาดของเซิร์ฟเวอร์: ไม่พบคอนเทนเนอร์ Docker</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="21"/>
@@ -6344,7 +6368,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="31"/>
         <source>Docker error: The pull rate limit has been reached</source>
-        <translation>ข้อผิดพลาดของ Docker: โค้ดจำกัดการดึงข้อมูลถึงขีดสูงสุดแล้ว</translation>
+        <translation>ข้อผิดพลาดของ Docker: ถึงขีดจำกัดอัตราการดึงอิมเมจ (pull rate limit) แล้ว</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="32"/>
@@ -6417,7 +6441,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../core/utils/errorStrings.cpp" line="79"/>
         <source>Container runtime error: The container runtime service is not running.
  Check the container runtime service on the server, or wait about a minute and try again.</source>
-        <translation>ข้อผิดพลาดของ container runtime: บริการ container runtime ไม่กำลังทำงาน
+        <translation>ข้อผิดพลาดของ container runtime: บริการ container runtime ไม่ได้ทำงานอยู่
  กรุณาตรวจสอบบริการ container runtime บนเซิร์ฟเวอร์ หรือรอประมาณหนึ่งนาทีแล้วลองใหม่อีกครั้ง</translation>
     </message>
     <message>
@@ -6443,7 +6467,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="86"/>
         <source>The selected private key format is not supported, use openssh ED25519 key types or PEM key types</source>
-        <translation>รูปแบบคีย์ส่วนตัวที่เลือกไม่ได้รับการสนับสนุน โปรดใช้คีย์ชนิด openssh ED25519 หรือ PEM</translation>
+        <translation>รูปแบบคีย์ส่วนตัวที่เลือกไม่ได้รับการสนับสนุน กรุณาใช้คีย์ชนิด openssh ED25519 หรือ PEM</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="87"/>
@@ -6478,7 +6502,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="110"/>
         <source>This legacy Amnezia subscription format is no longer supported</source>
-        <translation>รูปแบบการสมาชิก Amnezia รุ่นเก่านี้ไม่ได้รับการสนับสนุนแล้ว</translation>
+        <translation>รูปแบบการสมัครสมาชิก Amnezia รุ่นเก่านี้ไม่ได้รับการสนับสนุนแล้ว</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="111"/>
@@ -6523,7 +6547,7 @@ Only one can be active at a time: VPN or local proxy</source>
         <source>Your Amnezia Premium subscription has expired.
  Please check your email for renewal instructions.
  If you haven&apos;t received an email, please contact our support.</source>
-        <translation>การสมาชิก Amnezia Premium ของคุณหมดอายุแล้ว
+        <translation>การสมัครสมาชิก Amnezia Premium ของคุณหมดอายุแล้ว
  กรุณาตรวจสอบอีเมลเพื่อดูคำแนะนำการต่ออายุ
  หากคุณยังไม่ได้รับอีเมล กรุณาติดต่อฝ่ายสนับสนุนของเรา</translation>
     </message>
@@ -6535,12 +6559,12 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="134"/>
         <source>No active subscription found</source>
-        <translation>ไม่พบการสมาชิกที่ใช้งานอยู่</translation>
+        <translation>ไม่พบการสมัครสมาชิกที่ใช้งานอยู่</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="135"/>
         <source>No purchased subscriptions found. Please purchase a subscription first</source>
-        <translation>ไม่พบการสมาชิกที่ซื้อไว้ กรุณาซื้อการสมาชิกก่อน</translation>
+        <translation>ไม่พบการสมัครสมาชิกที่ซื้อไว้ กรุณาซื้อการสมัครสมาชิกก่อน</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="136"/>
@@ -6568,7 +6592,17 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>มีคำขอมากเกินไป กรุณาลองใหม่ภายหลัง</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="182"/>
+        <location filename="../core/utils/errorStrings.cpp" line="141"/>
+        <source>Unable to sign in to the account. Please try again</source>
+        <translation>ไม่สามารถเข้าสู่ระบบบัญชีได้ กรุณาลองใหม่</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="142"/>
+        <source>Sign in with your email to use the free service</source>
+        <translation>เข้าสู่ระบบด้วยอีเมลของคุณเพื่อใช้บริการฟรี</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="184"/>
         <source>ErrorCode: %1. </source>
         <translation>รหัสข้อผิดพลาด: %1 </translation>
     </message>
@@ -6655,105 +6689,105 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="129"/>
         <source>The limit of allowed configurations per subscription has been exceeded</source>
-        <translation>เกินขีดจำกัดจำนวนการกำหนดค่าที่อนุญาตต่อหนึ่งการสมาชิกแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../core/utils/errorStrings.cpp" line="143"/>
-        <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
-        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยันใน Google Play เมื่อชำระเงินเสร็จสิ้น การสมาชิกจะถูกเพิ่มโดยอัตโนมัติเมื่อเปิดแอปพลิเคชันครั้งถัดไป</translation>
+        <translation>เกินขีดจำกัดจำนวนการกำหนดค่าที่อนุญาตต่อหนึ่งการสมัครสมาชิกแล้ว</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="145"/>
-        <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
-        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยัน เมื่อได้รับอนุมัติ การสมาชิกจะถูกเพิ่มโดยอัตโนมัติ</translation>
+        <source>Your payment is pending confirmation in Google Play. Once the payment is completed, the subscription will be added automatically on the next app launch.</source>
+        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยันใน Google Play เมื่อชำระเงินเสร็จสิ้น การสมัครสมาชิกจะถูกเพิ่มโดยอัตโนมัติเมื่อเปิดแอปพลิเคชันครั้งถัดไป</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="147"/>
-        <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
-        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยัน กรุณาชำระเงินให้เสร็จสิ้นแล้วกู้คืนการสมาชิกของคุณ</translation>
+        <source>Your payment is awaiting confirmation. Once it is approved, the subscription will be added automatically.</source>
+        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยัน เมื่อได้รับอนุมัติ การสมัครสมาชิกจะถูกเพิ่มโดยอัตโนมัติ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="152"/>
-        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
-        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วยบัญชี Google เดียวกับที่ใช้ซื้อ</translation>
+        <location filename="../core/utils/errorStrings.cpp" line="149"/>
+        <source>Your payment is pending confirmation. Please complete the payment and then restore your subscription.</source>
+        <translation>การชำระเงินของคุณอยู่ระหว่างการยืนยัน กรุณาชำระเงินให้เสร็จสิ้นแล้วกู้คืนการสมัครสมาชิกของคุณ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="154"/>
-        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
-        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วย Apple ID เดียวกับที่ใช้ซื้อ</translation>
+        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Google account used for the purchase.</source>
+        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมัครสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วยบัญชี Google เดียวกับที่ใช้ซื้อ</translation>
     </message>
     <message>
         <location filename="../core/utils/errorStrings.cpp" line="156"/>
-        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
-        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วยบัญชีเดียวกับที่ใช้ซื้อ</translation>
+        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same Apple ID used for the purchase.</source>
+        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมัครสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วย Apple ID เดียวกับที่ใช้ซื้อ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="161"/>
+        <location filename="../core/utils/errorStrings.cpp" line="158"/>
+        <source>No purchases to restore. If you have an active subscription, make sure you&apos;re signed in with the same account used for the purchase.</source>
+        <translation>ไม่มีการซื้อให้กู้คืน หากคุณมีการสมัครสมาชิกที่ใช้งานอยู่ กรุณาตรวจสอบว่าคุณเข้าสู่ระบบด้วยบัญชีเดียวกับที่ใช้ซื้อ</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="163"/>
         <source>QFile error: The file could not be opened</source>
         <translation>ข้อผิดพลาดของ QFile: ไม่สามารถเปิดไฟล์ได้</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="162"/>
+        <location filename="../core/utils/errorStrings.cpp" line="164"/>
         <source>QFile error: An error occurred when reading from the file</source>
         <translation>ข้อผิดพลาดของ QFile: เกิดข้อผิดพลาดขณะอ่านจากไฟล์</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="163"/>
+        <location filename="../core/utils/errorStrings.cpp" line="165"/>
         <source>QFile error: The file could not be accessed</source>
         <translation>ข้อผิดพลาดของ QFile: ไม่สามารถเข้าถึงไฟล์ได้</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="164"/>
+        <location filename="../core/utils/errorStrings.cpp" line="166"/>
         <source>QFile error: An unspecified error occurred</source>
         <translation>ข้อผิดพลาดของ QFile: เกิดข้อผิดพลาดที่ไม่ระบุ</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="165"/>
+        <location filename="../core/utils/errorStrings.cpp" line="167"/>
         <source>QFile error: A fatal error occurred</source>
         <translation>ข้อผิดพลาดของ QFile: เกิดข้อผิดพลาดร้ายแรง</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="166"/>
+        <location filename="../core/utils/errorStrings.cpp" line="168"/>
         <source>QFile error: The operation was aborted</source>
         <translation>ข้อผิดพลาดของ QFile: การดำเนินการถูกยกเลิก</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="169"/>
+        <location filename="../core/utils/errorStrings.cpp" line="171"/>
         <source>Transaction was canceled by the user</source>
         <translation>ธุรกรรมถูกยกเลิกโดยผู้ใช้</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="170"/>
+        <location filename="../core/utils/errorStrings.cpp" line="172"/>
         <source>Billing error</source>
         <translation>ข้อผิดพลาดในการเรียกเก็บเงิน</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="171"/>
+        <location filename="../core/utils/errorStrings.cpp" line="173"/>
         <source>Internal Google Play error, please try again later</source>
         <translation>เกิดข้อผิดพลาดภายในของ Google Play กรุณาลองใหม่ภายหลัง</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="172"/>
+        <location filename="../core/utils/errorStrings.cpp" line="174"/>
         <source>Billing is unavailable, please try again later</source>
         <translation>ไม่สามารถเรียกเก็บเงินได้ กรุณาลองใหม่ภายหลัง</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="173"/>
-        <source>You already own this subscription</source>
-        <translation>คุณมีการสมาชิกนี้อยู่แล้ว</translation>
-    </message>
-    <message>
-        <location filename="../core/utils/errorStrings.cpp" line="174"/>
-        <source>The requested subscription is not available for purchase</source>
-        <translation>การสมาชิกที่ขอไม่พร้อมให้ซื้อ</translation>
-    </message>
-    <message>
         <location filename="../core/utils/errorStrings.cpp" line="175"/>
+        <source>You already own this subscription</source>
+        <translation>คุณมีการสมัครสมาชิกนี้อยู่แล้ว</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="176"/>
+        <source>The requested subscription is not available for purchase</source>
+        <translation>การสมัครสมาชิกที่ขอไม่พร้อมให้ซื้อ</translation>
+    </message>
+    <message>
+        <location filename="../core/utils/errorStrings.cpp" line="177"/>
         <source>A network error occurred during the operation, please check the Internet connection</source>
         <translation>เกิดข้อผิดพลาดของเครือข่ายระหว่างดำเนินการ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</translation>
     </message>
     <message>
-        <location filename="../core/utils/errorStrings.cpp" line="179"/>
+        <location filename="../core/utils/errorStrings.cpp" line="181"/>
         <source>Internal error</source>
         <translation>ข้อผิดพลาดภายใน</translation>
     </message>
@@ -6763,19 +6797,19 @@ Only one can be active at a time: VPN or local proxy</source>
         <translation>IPsec</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="80"/>
         <source>MTProxy (Telegram)</source>
         <translation>MTProxy (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="73"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="81"/>
         <source>Telemt (Telegram)</source>
         <translation>Telemt (Telegram)</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="74"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="75"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="82"/>
         <source>TProxy (Telegram WEB)</source>
         <translation>TProxy (Telegram WEB)</translation>
@@ -6819,7 +6853,7 @@ Only one can be active at a time: VPN or local proxy</source>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="200"/>
         <source>Telegram MTProto proxy powered by Telemt (Rust). Supports secure and TLS fronting modes with optional traffic masking.</source>
-        <translation>พร็อกซี Telegram MTProto ที่ขับเคลื่อนด้วย Telemt (Rust) รองรับโหมดปลอดภัยและหลบหลังด้วย TLS พร้อมตัวเลือกการปกปิดทราฟฟิก</translation>
+        <translation>พร็อกซี Telegram MTProto ที่ขับเคลื่อนด้วย Telemt (Rust) รองรับโหมด secure และ TLS fronting พร้อมตัวเลือกการปกปิดทราฟฟิก</translation>
     </message>
     <message>
         <location filename="../core/utils/containers/containerUtils.cpp" line="203"/>
@@ -6949,7 +6983,7 @@ Features:
 * Highly effective in heavily censored regions
 * Minimal battery consumption on devices
 * Operates over TCP protocol</source>
-        <translation>REALITY เป็นโปรโตคอลแนวคิดใหม่ที่พัฒนาโดยผู้สร้าง XRay ออกแบบมาเพื่อต่อต้านการเซ็นเซอร์อินเทอร์เน็ตระดับสูงโดยเฉพาะ REALITY จะระบุระบบเซ็นเซอร์ระหว่างการจับมือ TLS แล้วเปลี่ยนเส้นทางทราฟฟิกที่น่าสงสัยไปยังเว็บไซต์ที่ถูกต้อง เช่น google.com อย่างแนบเนียน พร้อมให้ใบรับรอง TLS ที่แท้จริง สิ่งนี้ทำให้ทราฟฟิก VPN กลืนกลืนกับทราฟฟิกเว็บทั่วไปได้อย่างแยกไม่ออกโดยไม่ต้องตั้งค่าพิเศษ
+        <translation>REALITY เป็นโปรโตคอลแนวคิดใหม่ที่พัฒนาโดยผู้สร้าง XRay ออกแบบมาเพื่อต่อต้านการเซ็นเซอร์อินเทอร์เน็ตระดับสูงโดยเฉพาะ REALITY จะระบุระบบเซ็นเซอร์ระหว่างการจับมือ TLS แล้วเปลี่ยนเส้นทางทราฟฟิกที่น่าสงสัยไปยังเว็บไซต์ที่ถูกต้อง เช่น google.com อย่างแนบเนียน พร้อมให้ใบรับรอง TLS ที่แท้จริง สิ่งนี้ทำให้ทราฟฟิก VPN กลมกลืนกับทราฟฟิกเว็บทั่วไปได้อย่างแยกไม่ออกโดยไม่ต้องตั้งค่าพิเศษ
 ต่างจากโปรโตคอลรุ่นเก่า เช่น VMess, VLESS และ XTLS-Vision, REALITY มีกลไกตรวจจับ &quot;เป็นเพื่อนหรือศัตรู&quot; ขั้นสูงที่ฝังมาในตัว ช่วยป้องกัน DPI และวิธีวิเคราะห์ทราฟฟิกอื่น ๆ ได้อย่างมีประสิทธิภาพ
 
 คุณสมบัติ:
@@ -7013,29 +7047,29 @@ For more detailed information, you can
         <translation>ข้อผิดพลาดที่ไม่ทราบ</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="70"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
         <source>SFTP service</source>
         <translation>บริการ SFTP</translation>
     </message>
     <message>
-        <location filename="../core/protocols/protocolUtils.cpp" line="71"/>
+        <location filename="../core/protocols/protocolUtils.cpp" line="72"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="79"/>
         <location filename="../core/utils/containers/containerUtils.cpp" line="193"/>
         <source>SOCKS5 proxy server</source>
         <translation>เซิร์ฟเวอร์พร็อกซี SOCKS5</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="436"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="460"/>
         <source> (version 3.1)</source>
         <translation> (เวอร์ชัน 3.1)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="437"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="461"/>
         <source> (version 2)</source>
         <translation> (เวอร์ชัน 2)</translation>
     </message>
     <message>
-        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="438"/>
+        <location filename="../core/models/protocols/awgProtocolConfig.cpp" line="462"/>
         <source> (version 1.5)</source>
         <translation> (เวอร์ชัน 1.5)</translation>
     </message>
@@ -7239,16 +7273,16 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="51"/>
         <source>Subscription expired. Please renew</source>
-        <translation>การสมาชิกหมดอายุ กรุณาต่ออายุ</translation>
+        <translation>การสมัครสมาชิกหมดอายุ กรุณาต่ออายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="51"/>
         <source>Subscription expiring soon</source>
-        <translation>การสมาชิกใกล้หมดอายุ</translation>
+        <translation>การสมัครสมาชิกใกล้หมดอายุ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/ServersListView.qml" line="63"/>
-        <source>Unable change server while there is an active connection</source>
+        <source>Unable to change server while there is an active connection</source>
         <translation>ไม่สามารถเปลี่ยนเซิร์ฟเวอร์ได้ขณะมีการเชื่อมต่อที่ใช้งานอยู่</translation>
     </message>
 </context>
@@ -7277,7 +7311,7 @@ For more detailed information, you can
         <location filename="../core/controllers/api/servicesCatalogController.cpp" line="278"/>
         <source>from %1 per month</source>
         <comment>IAP: card footer minimum monthly price from StoreKit</comment>
-        <translation>จาก %1 ต่อเดือน</translation>
+        <translation>เริ่มต้นที่ %1 ต่อเดือน</translation>
     </message>
 </context>
 <context>
@@ -7324,7 +7358,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Components/SubscriptionExpiredDrawer.qml" line="38"/>
         <source> subscription has expired</source>
-        <translation> การสมาชิกหมดอายุแล้ว</translation>
+        <translation> การสมัครสมาชิกหมดอายุแล้ว</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/SubscriptionExpiredDrawer.qml" line="39"/>
@@ -7345,72 +7379,79 @@ For more detailed information, you can
 <context>
     <name>SubscriptionUiController</name>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="242"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="282"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="252"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="292"/>
         <source>This subscription has already been added</source>
-        <translation>การสมาชิกนี้ถูกเพิ่มแล้ว</translation>
+        <translation>การสมัครสมาชิกนี้ถูกเพิ่มแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="254"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="264"/>
         <source>%1 has been added to the app</source>
         <translation>เพิ่ม %1 เข้าแอปพลิเคชันแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="289"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="299"/>
         <source>Subscription restored successfully</source>
-        <translation>กู้คืนการสมาชิกสำเร็จแล้ว</translation>
+        <translation>กู้คืนการสมัครสมาชิกสำเร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="605"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="655"/>
         <source>This email address has already been used to activate a trial. Like the service? Upgrade to Premium</source>
         <translation>ที่อยู่อีเมลนี้ถูกใช้เปิดใช้งานการทดลองแล้ว ชอบบริการของเราหรือไม่? อัปเกรดเป็น Premium</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="794"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1034"/>
         <source>API config removed</source>
         <translation>ลบการกำหนดค่า API แล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="436"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="489"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="612"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="446"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="515"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="662"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="827"/>
         <source>%1 installed successfully.</source>
         <translation>ติดตั้ง %1 สำเร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="241"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="251"/>
         <source>Your subscription has been upgraded</source>
-        <translation>อัปเกรดการสมาชิกของคุณแล้ว</translation>
+        <translation>อัปเกรดการสมัครสมาชิกของคุณแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="344"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="380"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="354"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="390"/>
         <source>Purchase confirmed. Subscription has been added to the app</source>
-        <translation>ยืนยันการซื้อแล้ว เพิ่มการสมาชิกเข้าแอปพลิเคชันแล้ว</translation>
+        <translation>ยืนยันการซื้อแล้ว เพิ่มการสมัครสมาชิกเข้าแอปพลิเคชันแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="451"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="497"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="524"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="555"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="583"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="649"/>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="750"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="461"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="531"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="569"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="600"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="633"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="714"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="881"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="984"/>
         <source>Enter the digits from the image to continue</source>
         <translation>กรุณากรอกตัวเลขจากภาพเพื่อดำเนินการต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="667"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="824"/>
+        <source>Signed in to %1 successfully.</source>
+        <translation>เข้าสู่ระบบ %1 สำเร็จแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="901"/>
         <source>API config reloaded</source>
         <translation>โหลดการกำหนดค่า API ใหม่แล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="671"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="905"/>
         <source>Successfully changed the country of connection to %1</source>
         <translation>เปลี่ยนประเทศการเชื่อมต่อเป็น %1 สำเร็จแล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="803"/>
+        <location filename="../ui/controllers/api/subscriptionUiController.cpp" line="1043"/>
         <source>Server &apos;%1&apos; was removed</source>
         <translation>เซิร์ฟเวอร์ &apos;%1&apos; ถูกลบแล้ว</translation>
     </message>
@@ -7451,7 +7492,7 @@ For more detailed information, you can
 <context>
     <name>TermsAndPrivacyText</name>
     <message>
-        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="20"/>
+        <location filename="../ui/qml/Components/TermsAndPrivacyText.qml" line="23"/>
         <source>By continuing, you agree to the &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;Terms of Use&lt;/a&gt; and &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;Privacy Policy&lt;/a&gt;</source>
         <translation>เมื่อดำเนินการต่อ ถือว่าคุณยอมรับ &lt;a href=&quot;%1&quot; style=&quot;color: %3;&quot;&gt;ข้อกำหนดการใช้งาน&lt;/a&gt; และ &lt;a href=&quot;%2&quot; style=&quot;color: %3;&quot;&gt;นโยบายความเป็นส่วนตัว&lt;/a&gt;</translation>
     </message>
@@ -7474,7 +7515,7 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/Components/UpdateSupportDrawer.qml" line="36"/>
         <source>If the update won&apos;t install, message us</source>
-        <translation>หากอัปเดตไม่สามารถติดตั้งได้ โปรดส่งข้อความแจ้งเรา</translation>
+        <translation>หากอัปเดตไม่สามารถติดตั้งได้ กรุณาส่งข้อความแจ้งเรา</translation>
     </message>
     <message>
         <location filename="../ui/qml/Components/UpdateSupportDrawer.qml" line="44"/>
@@ -7526,53 +7567,10 @@ For more detailed information, you can
     </message>
 </context>
 <context>
-    <name>VpnProtocol</name>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="150"/>
-        <source>Unknown</source>
-        <translation>ไม่ทราบ</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="151"/>
-        <source>Disconnected</source>
-        <translation>ตัดการเชื่อมต่อแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="152"/>
-        <source>Preparing</source>
-        <translation>กำลังเตรียม</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="153"/>
-        <source>Connecting...</source>
-        <translation>กำลังเชื่อมต่อ...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="154"/>
-        <source>Connected</source>
-        <translation>เชื่อมต่อแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="155"/>
-        <source>Disconnecting...</source>
-        <translation>กำลังตัดการเชื่อมต่อ...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="156"/>
-        <source>Reconnecting...</source>
-        <translation>กำลังเชื่อมต่อใหม่...</translation>
-    </message>
-    <message>
-        <location filename="../core/protocols/vpnProtocol.cpp" line="157"/>
-        <source>Error</source>
-        <translation>ข้อผิดพลาด</translation>
-    </message>
-</context>
-<context>
     <name>XrayConfigModel</name>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="694"/>
-        <source>All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป คุณจะต้องแชร์การเชื่อมต่ออีกครั้ง</translation>
     </message>
     <message>
@@ -7582,7 +7580,7 @@ For more detailed information, you can
     </message>
     <message>
         <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="700"/>
-        <source>The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.</source>
+        <source>The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.</source>
         <translation>การกำหนดค่าเซิร์ฟเวอร์จะได้รับการอัปเดต ผู้ใช้ทุกรายที่คุณได้แชร์การเชื่อมต่อนี้ให้ จะไม่สามารถเชื่อมต่อได้อีกต่อไป คุณจะต้องแชร์การเชื่อมต่ออีกครั้ง</translation>
     </message>
     <message>
@@ -7596,22 +7594,22 @@ For more detailed information, you can
         <translation>เซิร์ฟเวอร์จะยังไม่ถูกเปลี่ยนแปลงในตอนนี้ การตั้งค่าใหม่จะมีผลในครั้งถัดไปที่คุณเชื่อมต่อ</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="954"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="946"/>
         <source>Port must be in the range of 1 to 65535</source>
         <translation>พอร์ตต้องอยู่ในช่วง 1 ถึง 65535</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="961"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="953"/>
         <source>SNI: enter a valid IP address or domain name</source>
         <translation>SNI: กรอกที่อยู่ IP หรือชื่อโดเมนที่ถูกต้อง</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="967"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="959"/>
         <source>Host: enter a valid IP address or domain name</source>
         <translation>โฮสต์: กรอกที่อยู่ IP หรือชื่อโดเมนที่ถูกต้อง</translation>
     </message>
     <message>
-        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="973"/>
+        <location filename="../ui/models/protocols/xrayConfigModel.cpp" line="965"/>
         <source>XMux: set either maxConcurrency or maxConnections, not both</source>
         <translation>XMux: ตั้งค่า maxConcurrency หรือ maxConnections อย่างใดอย่างหนึ่ง ไม่ใช่ทั้งสองอย่าง</translation>
     </message>
@@ -7639,13 +7637,13 @@ For more detailed information, you can
     <message>
         <location filename="../ui/qml/main2.qml" line="279"/>
         <source>This subscription format is no longer supported</source>
-        <translation>รูปแบบการสมาชิกนี้ไม่ได้รับการสนับสนุนแล้ว</translation>
+        <translation>รูปแบบการสมัครสมาชิกนี้ไม่ได้รับการสนับสนุนแล้ว</translation>
     </message>
     <message>
         <location filename="../ui/qml/main2.qml" line="280"/>
         <source>This legacy Amnezia subscription type can no longer be used to connect in this application version.
 Remove the server from the app to continue.</source>
-        <translation>ไม่สามารถใช้การสมาชิก Amnezia รุ่นเก่าประเภทนี้เชื่อมต่อในแอปพลิเคชันเวอร์ชันนี้ได้แล้ว
+        <translation>ไม่สามารถใช้การสมัครสมาชิก Amnezia รุ่นเก่าประเภทนี้เชื่อมต่อในแอปพลิเคชันเวอร์ชันนี้ได้แล้ว
 กรุณาลบเซิร์ฟเวอร์ออกจากแอปพลิเคชันเพื่อดำเนินการต่อ</translation>
     </message>
     <message>

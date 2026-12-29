@@ -28,7 +28,7 @@ ListViewType {
 
         onClicked: {
             if (ConnectionController.isConnected && isInstalled) {
-                PageController.showNotificationMessage(qsTr("Unable change protocol while there is an active connection"))
+                PageController.showNotificationMessage(qsTr("Unable to change protocol while there is an active connection"))
                 return
             }
 

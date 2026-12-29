@@ -691,13 +691,13 @@ QString XrayConfigModel::saveDescription(const QString &pendingPort) const
 
     if (requiresReinstall) {
         if (breaksIssued) {
-            return tr("All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.");
+            return tr("All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.");
         } else {
             return tr("The server will be recreated. This takes up to a minute, and connections that were already shared keep working.");
         }
     } else if (touchesServer) {
         if (breaksIssued) {
-            return tr("The server configuration will be updated. All users with whom you shared a connection with will no longer be able to connect to it. You will need to share the connection again.");
+            return tr("The server configuration will be updated. All users with whom you shared a connection will no longer be able to connect to it. You will need to share the connection again.");
         } else {
             return tr("The server configuration will be updated. If XRay on the server is outdated, the container will be recreated with the current version; connections that were already shared keep working.");
         }
