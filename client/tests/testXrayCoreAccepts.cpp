@@ -8,6 +8,7 @@
 #include <QTest>
 
 #include "core/models/protocols/xrayProtocolConfig.h"
+#include "core/utils/serialization/serialization.h"
 #include "ui/models/protocols/xrayConfigModel.h"
 #include "utils/xrayMatrix.h"
 
@@ -39,13 +40,13 @@ namespace
             out.append({ QStringLiteral("option/xhttp/tls/alpn=%1").arg(alpn), srv });
         }
         for (const QString &method : XrayConfigModel::xhttpUplinkMethodOptions()) {
-            XrayServerConfig srv = baseConfig("xhttp", "none", "");
+            XrayServerConfig srv = baseConfig("xhttp", "tls", "");
             srv.xhttp.mode = QStringLiteral("Packet-up");
             srv.xhttp.uplinkMethod = method;
             out.append({ QStringLiteral("option/xhttp/packet-up/uplinkMethod=%1").arg(method), srv });
         }
         for (const QString &pl : XrayConfigModel::xhttpSessionPlacementOptions()) {
-            XrayServerConfig srv = baseConfig("xhttp", "none", "");
+            XrayServerConfig srv = baseConfig("xhttp", "tls", "");
             srv.xhttp.mode = QStringLiteral("Packet-up");
             srv.xhttp.sessionPlacement = pl;
             srv.xhttp.seqPlacement = pl;
@@ -199,7 +200,8 @@ void TestXrayCoreAccepts::generatedConfigs()
 
     QJsonObject server = serverJson(c.srv);
     useLocalCertificate(server);
-    const QJsonObject client = clientJson(c.srv);
+    QJsonObject client = clientJson(c.srv);
+    serialization::outbounds::FlattenServerSettings(client);
     const QString base = fileNameFor(c.name);
 
     const Run serverRun = xrayTest(server, base + QStringLiteral("_server"));

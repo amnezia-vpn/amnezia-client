@@ -9,6 +9,7 @@
 #include <QEventLoop>
 
 #include "../core/protocols/vpnProtocol.h"
+#include "core/utils/serialization/serialization.h"
 #import "ios_controller_wrapper.h"
 #import "core/utils/swiftBridge.h"
 
@@ -134,6 +135,13 @@ long long int64FromResponse(NSDictionary *response, NSString *key, long long fal
         }
     }
     return fallback;
+}
+
+QString flattenXrayOutbounds(const QString &xrayConfigStr)
+{
+    QJsonObject xrayConfig = QJsonDocument::fromJson(xrayConfigStr.toUtf8()).object();
+    amnezia::serialization::outbounds::FlattenServerSettings(xrayConfig);
+    return QJsonDocument(xrayConfig).toJson(QJsonDocument::Compact);
 }
 }
 
@@ -613,7 +621,7 @@ bool IosController::setupWireGuard()
 bool IosController::setupXray()
 {
     QJsonObject config = m_rawConfig[ProtocolUtils::key_proto_config_data(amnezia::Proto::Xray)].toObject();
-    QString xrayConfigStr = config.value(configKey::config).toString();
+    QString xrayConfigStr = flattenXrayOutbounds(config.value(configKey::config).toString());
 
     QJsonObject finalConfig;
     finalConfig.insert(configKey::dns1, m_rawConfig[configKey::dns1].toString());
@@ -638,7 +646,7 @@ bool IosController::setupXray()
 bool IosController::setupSSXray()
 {
     QJsonObject config = m_rawConfig[ProtocolUtils::key_proto_config_data(amnezia::Proto::SSXray)].toObject();
-    QString ssXrayConfigStr = config.value(configKey::config).toString();
+    QString ssXrayConfigStr = flattenXrayOutbounds(config.value(configKey::config).toString());
 
     QJsonObject finalConfig;
     finalConfig.insert(configKey::dns1, m_rawConfig[configKey::dns1]);
