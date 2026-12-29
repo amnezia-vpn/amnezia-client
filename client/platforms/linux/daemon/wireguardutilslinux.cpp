@@ -194,6 +194,10 @@ bool WireguardUtilsLinux::addInterface(const InterfaceConfig& config) {
                 }
             } else {
                 params.blockNets = true;
+                if (!config.m_serverIpv4AddrIn.isEmpty()) {
+                    params.allowNets = true;
+                    params.allowAddrs.append(config.m_serverIpv4AddrIn);
+                }
                 foreach (auto net, config.m_allowedIPAddressRanges) {
                     params.blockAddrs.append(net.toString());
                 }

@@ -254,9 +254,9 @@ void LinuxFirewall::install()
                                                              QStringLiteral("-m mark --mark %1 -j ACCEPT").arg(amnezia::xray::xrayTrafficMark),
                                                          });
 
-    installAnchor(IPv4, QStringLiteral("120.blockNets"), {});
-
     installAnchor(IPv4, QStringLiteral("110.allowNets"), {});
+
+    installAnchor(IPv4, QStringLiteral("120.blockNets"), {});
 
     installAnchor(Both, QStringLiteral("400.allowPIA"), {});
 
