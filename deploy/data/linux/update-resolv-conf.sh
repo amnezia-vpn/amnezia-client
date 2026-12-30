@@ -17,55 +17,61 @@
 # foreign_option_3='dhcp-option DOMAIN be.bnc.ch'
 # foreign_option_4='dhcp-option DOMAIN-SEARCH bnc.local'
 
-## The 'type' builtins will look for file in $PATH variable, so we set the
-## PATH below. You might need to directly set the path to 'resolvconf'
-## manually if it still doesn't work, i.e.
-## RESOLVCONF=/usr/sbin/resolvconf
 export PATH=$PATH:/sbin:/usr/sbin:/bin:/usr/bin
-RESOLVCONF=$(type -p resolvconf)
+: "${script_type:?}" "${dev:?}"
+resolved=$(type -P resolvectl)
+resolver=$(type -P resolvconf) || resolver=$resolved
 
-case $script_type in
+apply_resolvconf() (
+  # resolvectl selects its resolvconf compatibility mode by argv[0].
+  exec -a resolvconf "$resolver" "$@"
+)
 
-up)
-  for optionname in ${!foreign_option_*} ; do
-    option="${!optionname}"
-    echo $option
-    part1=$(echo "$option" | cut -d " " -f 1)
-    if [ "$part1" == "dhcp-option" ] ; then
-      part2=$(echo "$option" | cut -d " " -f 2)
-      part3=$(echo "$option" | cut -d " " -f 3)
-      if [ "$part2" == "DNS" ] ; then
-        IF_DNS_NAMESERVERS="$IF_DNS_NAMESERVERS $part3"
-      fi
-      if [[ "$part2" == "DOMAIN" || "$part2" == "DOMAIN-SEARCH" ]] ; then
-        IF_DNS_SEARCH="$IF_DNS_SEARCH $part3"
-      fi
-    fi
-  done
-  R=""
-  if [ "$IF_DNS_SEARCH" ]; then
-    R="search "
-    for DS in $IF_DNS_SEARCH ; do
-      R="${R} $DS"
-    done
-  R="${R}
-"
+if [[ $script_type == down ]]; then
+  if [[ -n $resolver ]]; then apply_resolvconf -d "$dev.inet"; fi
+  exit 0
+fi
+
+[[ $script_type == up ]] || exit 0
+servers=()
+domains=()
+for option in "${!foreign_option_@}"; do
+  read -r directive type value _ <<< "${!option}"
+  [[ $directive == dhcp-option && -n $value ]] || continue
+  case $type in
+    DNS) servers+=("$value") ;;
+    DOMAIN|DOMAIN-SEARCH) domains+=("$value") ;;
+  esac
+done
+
+(( ${#servers[@]} || ${#domains[@]} )) || exit 0
+if [[ -z $resolver ]]; then
+  echo "OpenVPN DNS requires resolvconf or resolvectl" >&2
+  exit 1
+fi
+if [[ $resolver -ef $resolved ]]; then
+  if ! awk '
+    $1 == "nameserver" && $2 != "127.0.0.53" && $2 != "127.0.0.54" { exit 1 }
+    $1 == "nameserver" { stub = 1 }
+    END { if (!stub) exit 1 }
+  ' /etc/resolv.conf; then
+    echo "OpenVPN DNS requires /etc/resolv.conf to use the systemd-resolved stub" >&2
+    exit 1
   fi
 
-  for NS in $IF_DNS_NAMESERVERS ; do
-    R="${R}nameserver $NS
-"
-  done
-  #echo -n "$R" | $RESOLVCONF -x -p -a "${dev}"
-  echo -n "$R" | $RESOLVCONF -x -a "${dev}.inet"
-  ;;
-down)
-  $RESOLVCONF -d "${dev}.inet"
-  ;;
-esac
+  routes=$("$resolved" domain) || exit 1
+  while read -r route; do
+    if [[ $route != *"($dev):"* && " $route " == *' ~. '* ]]; then
+      echo "Another DNS route already handles ~." >&2
+      exit 1
+    fi
+  done <<< "$routes"
+fi
 
-# Workaround / jm@epiclabs.io 
-# force exit with no errors. Due to an apparent conflict with the Network Manager
-# $RESOLVCONF sometimes exits with error code 6 even though it has performed the
-# action correctly and OpenVPN shuts down.
-exit 0
+{
+  if (( ${#domains[@]} )); then printf 'search %s\n' "${domains[*]}"; fi
+  if (( ${#servers[@]} )); then printf 'nameserver %s\n' "${servers[@]}"; fi
+} | apply_resolvconf -x -a "$dev.inet" || {
+  apply_resolvconf -d "$dev.inet"
+  exit 1
+}

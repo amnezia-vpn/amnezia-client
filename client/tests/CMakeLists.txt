@@ -62,6 +62,10 @@ target_include_directories(test_common PUBLIC
 )
 
 if(NOT ANDROID)
+    add_executable(test_management_server testManagementServer.cpp ../core/utils/managementServer.cpp)
+    target_include_directories(test_management_server PRIVATE ..)
+    target_link_libraries(test_management_server PRIVATE Qt6::Test Qt6::Network)
+
     add_executable(test_multiple_imports
         testMultipleImports.cpp
     )
@@ -468,6 +472,7 @@ endif()
 enable_testing()
 
 if(NOT ANDROID)
+    add_test(NAME ManagementServerTest             COMMAND test_management_server)
     add_test(NAME MultipleImportsTest              COMMAND test_multiple_imports)
     add_test(NAME ServerEditTest                   COMMAND test_server_edit)
     add_test(NAME DefaultServerChangeTest          COMMAND test_default_server_change)
@@ -492,6 +497,11 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+endif()
+
+if(LINUX AND NOT ANDROID)
+    add_test(NAME OpenVpnDnsTest COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/testOpenVpnDns.sh"
+             "${CMAKE_SOURCE_DIR}/deploy/data/linux/update-resolv-conf.sh")
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).
