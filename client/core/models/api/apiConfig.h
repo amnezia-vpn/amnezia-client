@@ -61,6 +61,7 @@ struct ApiConfig
     bool isTestPurchase = false;
     bool isInAppPurchase = false;
     bool subscriptionExpiredByServer = false;
+    bool emailRegistrationRequired = false;
     
     bool isPremium() const;
     bool isFree() const;

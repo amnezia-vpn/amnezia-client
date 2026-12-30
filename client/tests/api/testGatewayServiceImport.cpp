@@ -80,6 +80,13 @@ namespace
         return QJsonDocument(response).toJson(QJsonDocument::Compact);
     }
 
+    QByteArray withEmailRegistrationRequired(const QByteArray &response, bool required)
+    {
+        QJsonObject object = QJsonDocument::fromJson(response).object();
+        object[apiDefs::key::emailRegistrationRequired] = required;
+        return QJsonDocument(object).toJson(QJsonDocument::Compact);
+    }
+
     // Populated from GitHub Secrets in CI; empty locally and on fork PRs.
     QString envValue(const char *name)
     {
@@ -389,6 +396,22 @@ private slots:
         QCOMPARE(applyUpdate(serverId, gatewayResponse(updatedGatewayServerConfig())), ErrorCode::NoError);
 
         QVERIFY(!storedServer().value(apiDefs::key::apiConfig).toObject().value(apiDefs::key::subscriptionExpiredByServer).toBool());
+    }
+
+    void storesEmailRegistrationRequiredFromUpdate()
+    {
+        const QString serverId = addStoredServer(storedSubscription());
+        const QByteArray response = gatewayResponse(updatedGatewayServerConfig());
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, true)), ErrorCode::NoError);
+        QVERIFY(m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, false)), ErrorCode::NoError);
+        QVERIFY(!m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, true)), ErrorCode::NoError);
+        QCOMPARE(applyUpdate(serverId, response), ErrorCode::NoError);
+        QVERIFY(!m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
     }
 
     void rejectsUpdateOfUnknownServer()

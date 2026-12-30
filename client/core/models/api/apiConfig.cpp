@@ -172,6 +172,9 @@ QJsonObject ApiConfig::toJson() const
     if (subscriptionExpiredByServer) {
         obj[apiDefs::key::subscriptionExpiredByServer] = subscriptionExpiredByServer;
     }
+    if (emailRegistrationRequired) {
+        obj[apiDefs::key::emailRegistrationRequired] = emailRegistrationRequired;
+    }
     
     return obj;
 }
@@ -214,6 +217,7 @@ ApiConfig ApiConfig::fromJson(const QJsonObject& json)
     config.isTestPurchase = json.value(apiDefs::key::isTestPurchase).toBool(false);
     config.isInAppPurchase = json.value(apiDefs::key::isInAppPurchase).toBool(false);
     config.subscriptionExpiredByServer = json.value(apiDefs::key::subscriptionExpiredByServer).toBool(false);
+    config.emailRegistrationRequired = json.value(apiDefs::key::emailRegistrationRequired).toBool(false);
     
     return config;
 }

@@ -196,6 +196,10 @@ void SubscriptionController::updateApiConfigInJson(QJsonObject &serverConfigJson
         if (responseObj.contains(apiDefs::key::serviceInfo)) {
             apiConfig.insert(apiDefs::key::serviceInfo, responseObj.value(apiDefs::key::serviceInfo).toObject());
         }
+        if (responseObj.contains(apiDefs::key::emailRegistrationRequired)) {
+            apiConfig.insert(apiDefs::key::emailRegistrationRequired,
+                             responseObj.value(apiDefs::key::emailRegistrationRequired).toBool());
+        }
     }
 
     serverConfigJson[apiDefs::key::apiConfig] = apiConfig;
