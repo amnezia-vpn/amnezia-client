@@ -96,11 +96,12 @@ bool Xray::startXray(const QString &cfg)
 #ifdef Q_OS_MAC
     m_uplinkIfaceName = defaultIface.name();
     m_uplinkGateway = defaultGateway;
-    if (!m_uplinkIfaceName.isEmpty()) {
-        const bool installed = RouterMac::Instance().routeAddXray(m_uplinkIfaceName, m_uplinkGateway);
-        if (!installed) {
-            qWarning() << "[xray] failed to install xray routes on" << m_uplinkIfaceName;
-        }
+    if (m_uplinkIfaceName.isEmpty()) {
+        qWarning() << "[xray] no uplink interface, not starting";
+        return false;
+    }
+    if (!RouterMac::Instance().routeAddXray(m_uplinkIfaceName, m_uplinkGateway)) {
+        qWarning() << "[xray] failed to install xray routes on" << m_uplinkIfaceName;
     }
 #endif
 

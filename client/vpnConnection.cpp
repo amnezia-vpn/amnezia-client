@@ -36,13 +36,24 @@
 
 using namespace ProtocolUtils;
 
+namespace
+{
+    constexpr int uplinkPollIntervalMs = 500;
+    constexpr int uplinkWaitTimeoutMs = 15000;
+}
+
 VpnConnection::VpnConnection(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
     : QObject(parent),
       m_serversRepository(serversRepository),
       m_appSettingsRepository(appSettingsRepository),
       m_checkTimer(this),
+      m_uplinkPollTimer(this),
       m_connectionState(Vpn::ConnectionState::Disconnected)
 {
+    m_uplinkPollTimer.setSingleShot(true);
+    m_uplinkPollTimer.setInterval(uplinkPollIntervalMs);
+    connect(&m_uplinkPollTimer, &QTimer::timeout, this, &VpnConnection::startProtocolWhenUplinkIsUp);
+
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     m_checkTimer.setInterval(1000);
     connect(IosController::Instance(), &IosController::connectionStateChanged, this, &VpnConnection::setConnectionState);
@@ -558,7 +569,8 @@ void VpnConnection::reconnectToVpn() {
     if (m_vpnProtocol.isNull())
         return;
 
-    if (m_connectionState != Vpn::ConnectionState::Connected) {
+    const bool isRetryAfterFailedReconnect = m_reconnectFailed && m_connectionState == Vpn::ConnectionState::Error;
+    if (m_connectionState != Vpn::ConnectionState::Connected && !isRetryAfterFailedReconnect) {
         qWarning() << QString("Reconnect triggered on %1 during inappropriate state: %2; ignoring slot")
                               .arg(QMetaEnum::fromType<Vpn::ConnectionState>().valueToKey(m_connectionState));
         return;
@@ -569,8 +581,24 @@ void VpnConnection::reconnectToVpn() {
     setConnectionState(Vpn::ConnectionState::Reconnecting);
 
     m_vpnProtocol->stop();
+    m_uplinkWaitDeadline.setRemainingTime(uplinkWaitTimeoutMs);
+    startProtocolWhenUplinkIsUp();
+}
+
+void VpnConnection::startProtocolWhenUplinkIsUp()
+{
+    if (m_vpnProtocol.isNull() || m_connectionState != Vpn::ConnectionState::Reconnecting) {
+        return;
+    }
+
+    if (!m_uplinkWaitDeadline.hasExpired() && !NetworkUtilities::getGatewayAndIface().second.isValid()) {
+        m_uplinkPollTimer.start();
+        return;
+    }
+
     if (ErrorCode err = m_vpnProtocol->start(); err != ErrorCode::NoError) {
         setConnectionState(Vpn::ConnectionState::Error);
+        m_reconnectFailed = true;
         emit vpnProtocolError(err);
     }
 }
@@ -602,6 +630,9 @@ void VpnConnection::disconnectFromVpn()
                           });
 #endif
 
+    const bool wasWaitingForUplink = m_uplinkPollTimer.isActive();
+    m_uplinkPollTimer.stop();
+
     m_vpnProtocol->stop();
 
 #if !defined(Q_OS_ANDROID) && !defined(AMNEZIA_DESKTOP)
@@ -609,6 +640,10 @@ void VpnConnection::disconnectFromVpn()
 #endif
 
     m_vpnProtocol = nullptr;
+
+    if (wasWaitingForUplink) {
+        setConnectionState(Vpn::ConnectionState::Disconnected);
+    }
 }
 
 void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
@@ -616,6 +651,10 @@ void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
 
     if (state == Vpn::Disconnected && m_connectionState == Vpn::Reconnecting)
         return;
+
+    if (state != Vpn::Error) {
+        m_reconnectFailed = false;
+    }
 
     m_connectionState = state;
     emit connectionStateChanged(state);
