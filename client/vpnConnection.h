@@ -6,6 +6,7 @@
 #include <QString>
 #include <QScopedPointer>
 #include <QRemoteObjectNode>
+#include <QElapsedTimer>
 #include <QTimer>
 
 #include "core/protocols/vpnProtocol.h"
@@ -93,6 +94,15 @@ private:
    Vpn::ConnectionState m_connectionState;
 
    void createProtocolConnections();
+#if defined(Q_OS_MACOS) && defined(AMNEZIA_DESKTOP) && !defined(MACOS_NE)
+   void handleWake();
+   void checkWakePath(quint64 generation);
+   quint64 m_wakeGeneration = 0;
+   bool m_wakePending = false;
+   int m_wakeAttempts = 0;
+   QString m_wakePath;
+   QElapsedTimer m_wakeAttemptClock;
+#endif
 
    void appendSplitTunnelingConfig();
    void appendKillSwitchConfig();
