@@ -80,6 +80,32 @@ namespace
         return QJsonDocument(response).toJson(QJsonDocument::Compact);
     }
 
+    QByteArray withEmailRegistrationRequired(const QByteArray &response, bool required)
+    {
+        QJsonObject object = QJsonDocument::fromJson(response).object();
+        object[apiDefs::key::emailRegistrationRequired] = required;
+        return QJsonDocument(object).toJson(QJsonDocument::Compact);
+    }
+
+    QJsonObject freeAccountServerConfig()
+    {
+        QJsonObject apiConfig;
+        apiConfig[apiDefs::key::serviceType] = QStringLiteral("amnezia-free");
+        apiConfig[apiDefs::key::serviceProtocol] = QString(configKey::awg);
+        apiConfig[apiDefs::key::userCountryCode] = QStringLiteral("NL");
+
+        QJsonObject authData;
+        authData[apiDefs::key::apiKey] = QStringLiteral("email-account-api-key");
+
+        QJsonObject config;
+        config[configKey::name] = QStringLiteral("Amnezia Free");
+        config[configKey::description] = QStringLiteral("Amnezia Free");
+        config[configKey::configVersion] = int(serverConfigUtils::ConfigSource::AmneziaGateway);
+        config[apiDefs::key::apiConfig] = apiConfig;
+        config[apiDefs::key::authData] = authData;
+        return config;
+    }
+
     // Populated from GitHub Secrets in CI; empty locally and on fork PRs.
     QString envValue(const char *name)
     {
@@ -389,6 +415,66 @@ private slots:
         QCOMPARE(applyUpdate(serverId, gatewayResponse(updatedGatewayServerConfig())), ErrorCode::NoError);
 
         QVERIFY(!storedServer().value(apiDefs::key::apiConfig).toObject().value(apiDefs::key::subscriptionExpiredByServer).toBool());
+    }
+
+    void storesEmailRegistrationRequiredFromUpdate()
+    {
+        const QString serverId = addStoredServer(storedSubscription());
+        const QByteArray response = gatewayResponse(updatedGatewayServerConfig());
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, true)), ErrorCode::NoError);
+        QVERIFY(m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, false)), ErrorCode::NoError);
+        QVERIFY(!m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
+
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, true)), ErrorCode::NoError);
+        QCOMPARE(applyUpdate(serverId, response), ErrorCode::NoError);
+        QVERIFY(!m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.emailRegistrationRequired);
+    }
+
+    void keepsEmailRegisteredMarkOnUpdate()
+    {
+        ApiV2ServerConfig seed = storedSubscription();
+        seed.apiConfig.isEmailRegistered = true;
+        const QString serverId = addStoredServer(seed);
+
+        const QByteArray response = gatewayResponse(updatedGatewayServerConfig());
+        QCOMPARE(applyUpdate(serverId, withEmailRegistrationRequired(response, true)), ErrorCode::NoError);
+
+        const ApiConfig apiConfig = m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig;
+        QVERIFY(apiConfig.emailRegistrationRequired);
+        QVERIFY(apiConfig.isEmailRegistered);
+    }
+
+    void marksStoredServerEmailRegisteredOnFreeAccountSignIn()
+    {
+        ApiV2ServerConfig seed = storedSubscription();
+        seed.apiConfig.emailRegistrationRequired = true;
+        const QString serverId = addStoredServer(seed);
+
+        QString boundServerId;
+        QCOMPARE(m_coreController->m_subscriptionController->applyFreeAccountConfigForTest(
+                         gatewayResponse(freeAccountServerConfig()), serverId, boundServerId),
+                 ErrorCode::NoError);
+
+        QCOMPARE(boundServerId, serverId);
+        QCOMPARE(m_coreController->m_serversRepository->serversCount(), 1);
+        const ApiV2ServerConfig stored = *m_coreController->m_serversRepository->apiV2Config(serverId);
+        QVERIFY(stored.apiConfig.isEmailRegistered);
+        QCOMPARE(stored.authData.apiKey, QStringLiteral("email-account-api-key"));
+        QCOMPARE(stored.apiConfig.vpnKey, QStringLiteral("vpn://stored-key"));
+    }
+
+    void marksNewServerEmailRegisteredOnFreeAccountSignIn()
+    {
+        QString serverId;
+        QCOMPARE(m_coreController->m_subscriptionController->applyFreeAccountConfigForTest(
+                         gatewayResponse(freeAccountServerConfig()), QString(), serverId),
+                 ErrorCode::NoError);
+
+        QCOMPARE(m_coreController->m_serversRepository->serversCount(), 1);
+        QVERIFY(m_coreController->m_serversRepository->apiV2Config(serverId)->apiConfig.isEmailRegistered);
     }
 
     void rejectsUpdateOfUnknownServer()

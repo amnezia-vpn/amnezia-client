@@ -50,6 +50,7 @@ namespace apiDefs
         constexpr QLatin1String captchaSolution("captcha_solution");
         constexpr QLatin1String refreshCaptcha("refresh_captcha");
         constexpr QLatin1String emailRegistrationRequired("email_registration_required");
+        constexpr QLatin1String isEmailRegistered("is_email_registered");
 
         constexpr QLatin1String activeDeviceCount("active_device_count");
         constexpr QLatin1String maxDeviceCount("max_device_count");
