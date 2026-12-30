@@ -13,9 +13,55 @@
 
 #import <CoreWLAN/CoreWLAN.h>
 #import <Network/Network.h>
+#import <SystemConfiguration/SystemConfiguration.h>
 
 namespace {
 Logger logger("MacOSNetworkWatcher");
+
+NSArray *primaryKeys() {
+  return @[ @"State:/Network/Global/IPv4", @"State:/Network/Global/IPv6" ];
+}
+
+NSDictionary *primaryNetwork(NSDictionary *snapshot) {
+  return [snapshot dictionaryWithValuesForKeys:primaryKeys()];
+}
+
+bool shouldReconnect(NSDictionary *snapshot, NSDictionary *previous, NSString *wifi) {
+  if (!wifi.length || ![previous isEqual:primaryNetwork(snapshot)]) {
+    return true;
+  }
+
+  NSDictionary *ipv4 = snapshot[@"State:/Network/Global/IPv4"];
+  NSDictionary *ipv6 = snapshot[@"State:/Network/Global/IPv6"];
+  NSDictionary *primary = ipv4 ?: ipv6;
+  NSString *name = primary[@"PrimaryInterface"];
+  NSString *service = primary[@"PrimaryService"];
+  if (!name.length || !service.length || [wifi isEqual:name]
+    || (ipv6 && (![name isEqual:ipv6[@"PrimaryInterface"]] || ![service isEqual:ipv6[@"PrimaryService"]]))) {
+    return true;
+  }
+
+  NSString *key = [NSString stringWithFormat:@"Setup:/Network/Service/%@/Interface", service];
+  NSDictionary *interface = snapshot[key];
+  return ![interface[@"Hardware"] isEqual:@"Ethernet"] || ![name isEqual:interface[@"DeviceName"]];
+}
+
+NSDictionary *networkSnapshot(SCDynamicStoreRef store) {
+  NSArray *patterns = @[ @"Setup:/Network/Service/[^/]+/Interface$" ];
+  return CFBridgingRelease(SCDynamicStoreCopyMultiple(store, (__bridge CFArrayRef)primaryKeys(),
+                                                      (__bridge CFArrayRef)patterns));
+}
+
+void primaryNetworkChanged(SCDynamicStoreRef store, CFArrayRef keys, void *info) {
+  @autoreleasepool {
+    NSMutableDictionary *previous = (__bridge NSMutableDictionary *)info;
+    @synchronized(previous) {
+      if (!CFArrayGetCount(keys) || ![previous isEqual:primaryNetwork(networkSnapshot(store))]) {
+        [previous removeAllObjects];
+      }
+    }
+  }
+}
 }
 
 // Global variables for CFRunLoop thread
@@ -51,6 +97,8 @@ void* powerMonitoringThread(void* arg) {
 
 @interface MacOSNetworkWatcherDelegate : NSObject <CWEventDelegate> {
   MacOSNetworkWatcher* m_watcher;
+  SCDynamicStoreRef m_store;
+  NSMutableDictionary *m_previous;
 }
 @end
 
@@ -60,17 +108,56 @@ void* powerMonitoringThread(void* arg) {
   self = [super init];
   if (self) {
     m_watcher = watcher;
+    m_previous = [[NSMutableDictionary alloc] init];
+    SCDynamicStoreContext context = { 0, m_previous, CFRetain, CFRelease, nullptr };
+    m_store = SCDynamicStoreCreate(nullptr, CFSTR("MacOSNetworkWatcher"), primaryNetworkChanged, &context);
+    if (m_store) {
+      @synchronized(m_previous) {
+        if (SCDynamicStoreSetNotificationKeys(m_store, (__bridge CFArrayRef)primaryKeys(), nullptr)
+          && SCDynamicStoreSetDispatchQueue(m_store, dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0))) {
+          [m_previous setDictionary:primaryNetwork(networkSnapshot(m_store)) ?: @{ }];
+        } else {
+          CFRelease(m_store);
+          m_store = nullptr;
+        }
+      }
+    }
+    if (!m_store) {
+      logger.debug() << "Cannot monitor primary network changes";
+    }
   }
   return self;
 }
 
-- (void)bssidDidChangeForWiFiInterfaceWithName:(NSString*)interfaceName {
-  logger.debug() << "BSSID changed!" << QString::fromNSString(interfaceName);
+- (void)dealloc {
+  if (m_store) {
+    SCDynamicStoreSetDispatchQueue(m_store, nullptr);
+    CFRelease(m_store);
+  }
+  [m_previous release];
+  [super dealloc];
+}
 
-  if (m_watcher) {
-    m_watcher->checkInterface();
-    // Emit networkChanged signal when BSSID changes
-    emit m_watcher->networkChanged(QString::fromNSString(interfaceName));
+- (void)bssidDidChangeForWiFiInterfaceWithName:(NSString*)interfaceName {
+  @autoreleasepool {
+    logger.debug() << "BSSID changed!" << QString::fromNSString(interfaceName);
+
+    if (m_watcher) {
+      m_watcher->checkInterface();
+      bool reconnect = true;
+      if (m_store) {
+        @synchronized(m_previous) {
+          NSDictionary *snapshot = networkSnapshot(m_store);
+          reconnect = shouldReconnect(snapshot, m_previous, interfaceName);
+          [m_previous setDictionary:primaryNetwork(snapshot) ?: @{ }];
+        }
+      }
+      if (reconnect) {
+        emit m_watcher->networkChanged(QString::fromNSString(interfaceName));
+      } else {
+        logger.debug() << "Skipping BSSID reconnect on unchanged Ethernet";
+      }
+    }
   }
 }
 
