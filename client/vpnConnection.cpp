@@ -298,6 +298,9 @@ QSharedPointer<VpnProtocol> VpnConnection::vpnProtocol() const
 
 void VpnConnection::disconnectSlots()
 {
+#ifdef AMNEZIA_DESKTOP
+    m_daemonWatcher.reset();
+#endif
     if (m_vpnProtocol) {
         m_vpnProtocol->disconnect();
     }
@@ -575,12 +578,43 @@ void VpnConnection::reconnectToVpn() {
     }
 }
 
+#ifdef AMNEZIA_DESKTOP
+void VpnConnection::watchDaemon()
+{
+    m_daemonWatcher.reset(new LocalSocketController());
+
+    connect(m_daemonWatcher.data(), &ControllerImpl::initialized, this,
+            [this](bool, bool connected) { onDaemonStateChanged(connected); });
+    connect(m_daemonWatcher.data(), &ControllerImpl::connected, this, [this]() { onDaemonStateChanged(true); });
+    connect(m_daemonWatcher.data(), &ControllerImpl::disconnected, this, [this]() { onDaemonStateChanged(false); });
+
+    m_daemonWatcher->initialize(nullptr, nullptr);
+}
+
+void VpnConnection::onDaemonStateChanged(bool connected)
+{
+    if (!m_vpnProtocol.isNull() || connected == (m_connectionState == Vpn::ConnectionState::Connected)) {
+        return;
+    }
+
+    m_connectionState = connected ? Vpn::ConnectionState::Connected : Vpn::ConnectionState::Disconnected;
+    emit connectionStateChanged(m_connectionState);
+}
+#endif
+
 void VpnConnection::disconnectFromVpn()
 {
 #if defined(Q_OS_IOS) || defined(MACOS_NE)
     // iOS/macOS NE use IosController directly; m_vpnProtocol is not set there.
     IosController::Instance()->disconnectVpn();
     disconnect(&m_checkTimer, &QTimer::timeout, IosController::Instance(), &IosController::checkStatus);
+#endif
+
+#ifdef AMNEZIA_DESKTOP
+    if (m_vpnProtocol.isNull() && m_daemonWatcher && m_connectionState == Vpn::ConnectionState::Connected) {
+        m_daemonWatcher->deactivate();
+        return;
+    }
 #endif
 
     if (m_vpnProtocol.isNull()) {

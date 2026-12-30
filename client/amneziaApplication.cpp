@@ -169,6 +169,10 @@ void AmneziaApplication::init()
 
     m_coreController.reset(new CoreController(m_vpnConnection, m_settings, m_engine));
 
+#ifdef AMNEZIA_DESKTOP
+    QMetaObject::invokeMethod(m_vpnConnection.get(), &VpnConnection::watchDaemon, Qt::QueuedConnection);
+#endif
+
     m_engine->addImportPath(QStringLiteral(APP_QML_IMPORT_PATH));
 
     if (m_parser.isSet(m_optImport)) {

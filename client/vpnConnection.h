@@ -17,6 +17,7 @@
 
 #ifdef AMNEZIA_DESKTOP
 #include "core/utils/ipcClient.h"
+#include "mozilla/localsocketcontroller.h"
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -48,6 +49,9 @@ public:
 #endif
 
 public slots:
+#ifdef AMNEZIA_DESKTOP
+    void watchDaemon();
+#endif
     void setRepositories(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository);
     void connectToVpn(const QString &serverId, DockerContainer container, const QJsonObject &vpnConfiguration);
     void reconnectToVpn();
@@ -93,6 +97,12 @@ private:
    Vpn::ConnectionState m_connectionState;
 
    void createProtocolConnections();
+
+#ifdef AMNEZIA_DESKTOP
+   QScopedPointer<LocalSocketController> m_daemonWatcher;
+
+   void onDaemonStateChanged(bool connected);
+#endif
 
    void appendSplitTunnelingConfig();
    void appendKillSwitchConfig();
