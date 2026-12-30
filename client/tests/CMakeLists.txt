@@ -498,3 +498,11 @@ endif()
 # CTest cannot run Android binaries on the host machine, so no add_test() entries are registered here.
 
 amnezia_copy_runtime_dlls()
+
+if(WIN32)
+    # This test uses only the Qt runtime provided by the test environment.
+    add_executable(test_windows_split_process_snapshot testWindowsSplitProcessSnapshot.cpp)
+    target_include_directories(test_windows_split_process_snapshot PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    target_link_libraries(test_windows_split_process_snapshot PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME WindowsSplitProcessSnapshotTest COMMAND test_windows_split_process_snapshot)
+endif()
