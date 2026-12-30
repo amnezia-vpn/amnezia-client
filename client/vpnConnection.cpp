@@ -226,7 +226,8 @@ void VpnConnection::addSitesRoutes(const QString &gw, amnezia::RouteMode mode)
                     ips.append(ip);
                 }
             }
-            sites.append(i.key());
+            if (!i.key().startsWith("*."))
+                sites.append(i.key());
         }
     }
     ips.removeDuplicates();

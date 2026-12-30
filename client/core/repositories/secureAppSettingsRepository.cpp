@@ -159,22 +159,12 @@ bool SecureAppSettingsRepository::addVpnSite(RouteMode mode, const QString &site
     return true;
 }
 
-void SecureAppSettingsRepository::addVpnSites(RouteMode mode, const QMap<QString, QStringList> &sites)
+void SecureAppSettingsRepository::replaceVpnSites(RouteMode mode, const QMap<QString, QStringList> &sites)
 {
-    QVariantMap allSites = vpnSites(mode);
-    for (auto i = sites.constBegin(); i != sites.constEnd(); ++i) {
-        const QString &site = i.key();
-
-        QStringList mergedIps = siteIpList(allSites.value(site));
-        for (const QString &ip : i.value()) {
-            if (!ip.isEmpty() && !mergedIps.contains(ip))
-                mergedIps.append(ip);
-        }
-
-        allSites.insert(site, mergedIps);
-    }
-
-    setVpnSites(mode, allSites);
+    QVariantMap updated;
+    for (auto it = sites.cbegin(); it != sites.cend(); ++it)
+        updated.insert(it.key(), it.value());
+    setVpnSites(mode, updated);
     emit sitesChanged(mode);
 }
 
