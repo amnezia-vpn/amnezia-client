@@ -4,25 +4,30 @@
 
 #include "daemonlocalserver.h"
 
-#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QLocalSocket>
 
 #include "daemonlocalserverconnection.h"
+#include "daemonsocket.h"
 #include "leakdetector.h"
 #include "logger.h"
 
-#if defined(MZ_MACOS) || defined(MZ_LINUX)
+#ifndef Q_OS_WIN
 #  include <sys/stat.h>
 #  include <sys/types.h>
 #  include <unistd.h>
 
-constexpr const char* TMP_PATH = "/tmp/amneziavpn.socket";
-constexpr const char* VAR_PATH = "/var/run/amneziavpn/daemon.socket";
+#  include "peerauthorization.h"
 #endif
 
 namespace {
 Logger logger("DaemonLocalServer");
+
+#ifndef Q_OS_WIN
+constexpr mode_t SOCKET_DIRECTORY_MODE =
+    S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
+#endif
 }  // namespace
 
 DaemonLocalServer::DaemonLocalServer(QObject* parent) : QObject(parent) {
@@ -34,12 +39,19 @@ DaemonLocalServer::~DaemonLocalServer() { MZ_COUNT_DTOR(DaemonLocalServer); }
 bool DaemonLocalServer::initialize() {
   m_server.setSocketOptions(QLocalServer::WorldAccessOption);
 
-  QString path = daemonPath();
+  QString path = DaemonSocket::path();
   logger.debug() << "Server path:" << path;
 
+#ifdef Q_OS_WIN
   if (QFileInfo::exists(path)) {
     QFile::remove(path);
   }
+#else
+  if (!DaemonSocket::removeStaleEntry(path)) {
+    logger.error() << "Failed to remove the stale daemon socket";
+    return false;
+  }
+#endif
 
   if (!m_server.listen(path)) {
     logger.error() << "Failed to listen the daemon path";
@@ -56,6 +68,14 @@ bool DaemonLocalServer::initialize() {
     QLocalSocket* socket = m_server.nextPendingConnection();
     Q_ASSERT(socket);
 
+#ifndef Q_OS_WIN
+    if (!isAuthorizedPeer(socket->socketDescriptor())) {
+      socket->abort();
+      socket->deleteLater();
+      return;
+    }
+#endif
+
     DaemonLocalServerConnection* connection =
         new DaemonLocalServerConnection(&m_server, socket);
     connect(socket, &QLocalSocket::disconnected, connection,
@@ -65,33 +85,35 @@ bool DaemonLocalServer::initialize() {
   return true;
 }
 
-QString DaemonLocalServer::daemonPath() const {
-#if defined(MZ_WINDOWS)
-  return "\\\\.\\pipe\\amneziavpn";
-#endif
-#if defined(MZ_MACOS) || defined(MZ_LINUX)
-  QDir dir("/var/run");
-  if (!dir.exists()) {
-    logger.warning() << "/var/run doesn't exist. Fallback /tmp.";
-    return TMP_PATH;
+#ifndef Q_OS_WIN
+bool DaemonLocalServer::prepareSocketDirectory() {
+  const QString directory = DaemonSocket::directoryPath();
+  const QByteArray directoryName = QFile::encodeName(directory);
+
+  struct stat info {};
+  const bool exists = lstat(directoryName.constData(), &info) == 0;
+  if (exists && !S_ISDIR(info.st_mode) &&
+      unlink(directoryName.constData()) != 0) {
+    logger.error() << "Failed to remove" << directory;
+    return false;
   }
 
-  if (dir.exists("amneziavpn")) {
-    logger.debug() << "/var/run/amneziavpn seems to be usable";
-    return VAR_PATH;
+  if ((!exists || !S_ISDIR(info.st_mode)) &&
+      mkdir(directoryName.constData(), SOCKET_DIRECTORY_MODE) != 0) {
+    logger.error() << "Failed to create" << directory;
+    return false;
   }
 
-  if (!dir.mkdir("amneziavpn")) {
-    logger.warning() << "Failed to create /var/run/amneziavpn";
-    return TMP_PATH;
+  if (chown(directoryName.constData(), 0, 0) != 0) {
+    logger.error() << "Failed to set the owner of" << directory;
+    return false;
   }
 
-  if (chmod("/var/run/amneziavpn", S_IRWXU | S_IRWXG | S_IRWXO) < 0) {
-    logger.warning()
-        << "Failed to set the right permissions to /var/run/amneziavpn";
-    return TMP_PATH;
+  if (chmod(directoryName.constData(), SOCKET_DIRECTORY_MODE) != 0) {
+    logger.error() << "Failed to set the permissions of" << directory;
+    return false;
   }
 
-  return VAR_PATH;
-#endif
+  return DaemonSocket::isTrustedDirectory(directory, 0);
 }
+#endif
