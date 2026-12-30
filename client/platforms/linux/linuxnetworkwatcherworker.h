@@ -7,6 +7,7 @@
 
 #include <QMap>
 #include <QObject>
+#include <QTimer>
 #include <QVariant>
 
 class QThread;
@@ -39,6 +40,11 @@ class LinuxNetworkWatcherWorker final : public QObject {
   // initialization. When a property of them changes, we check if the access
   // point is active and unsecure.
   QStringList m_devicePaths;
+
+  QTimer m_tunnelCheck{this};
+  QByteArray m_tunnelRx;
+  QString m_primaryConnection;
+  bool m_networkLost = false;
 };
 
 #endif  // LINUXNETWORKWATCHERWORKER_H
