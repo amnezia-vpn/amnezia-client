@@ -64,6 +64,7 @@ LinuxRouteMonitor::LinuxRouteMonitor(const QString& ifname, QObject* parent)
   memset(&nladdr, 0, sizeof(nladdr));
   nladdr.nl_family = AF_NETLINK;
   nladdr.nl_pid = getpid();
+  nladdr.nl_groups = RTMGRP_IPV4_ROUTE;
   if (bind(m_nlsock, (struct sockaddr*)&nladdr, sizeof(nladdr)) != 0) {
       logger.warning() << "Failed to bind netlink socket:" << strerror(errno);
   }
@@ -107,6 +108,9 @@ bool LinuxRouteMonitor::deleteRoute(const IPAddress& prefix) {
 bool LinuxRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
     logger.debug() << "Adding exclusion route for"
                    << prefix.toString();
+    if (!m_exclusionRoutes.contains(prefix)) {
+        m_exclusionRoutes.append(prefix);
+    }
     const int flags = NLM_F_REQUEST | NLM_F_CREATE | NLM_F_REPLACE | NLM_F_ACK;
     return rtmSendRoute(RTM_NEWROUTE, flags, RTN_THROW, prefix);
 }
@@ -114,6 +118,7 @@ bool LinuxRouteMonitor::addExclusionRoute(const IPAddress& prefix) {
 bool LinuxRouteMonitor::deleteExclusionRoute(const IPAddress& prefix) {
     logger.debug() << "Removing exclusion route for"
                    << prefix.toString();
+    m_exclusionRoutes.removeAll(prefix);
     const int flags = NLM_F_REQUEST | NLM_F_ACK;
     return rtmSendRoute(RTM_DELROUTE, flags, RTN_THROW, prefix);
 }
@@ -216,6 +221,9 @@ void LinuxRouteMonitor::nlsockReady() {
     if (nlmsg->nlmsg_type == NLMSG_DONE) {
         return;
     }
+    if (nlmsg->nlmsg_type == RTM_NEWROUTE && isUplinkDefaultRoute(nlmsg)) {
+        restoreExclusionRoutes();
+    }
     if (nlmsg->nlmsg_type != NLMSG_ERROR) {
         nlmsg = NLMSG_NEXT(nlmsg, len);
         continue;
@@ -225,6 +233,35 @@ void LinuxRouteMonitor::nlsockReady() {
         logger.debug() << "Netlink request failed:" << strerror(-err->error);
     }
     nlmsg = NLMSG_NEXT(nlmsg, len);
+    }
+}
+
+bool LinuxRouteMonitor::isUplinkDefaultRoute(const struct nlmsghdr *nlmsg) const
+{
+    const struct rtmsg *rtm = static_cast<const struct rtmsg *>(NLMSG_DATA(nlmsg));
+    if (rtm->rtm_family != AF_INET || rtm->rtm_dst_len != 0 || rtm->rtm_table != RT_TABLE_MAIN
+        || rtm->rtm_type != RTN_UNICAST) {
+        return false;
+    }
+
+    bool hasGateway = false;
+    int oif = 0;
+    int attrLen = RTM_PAYLOAD(nlmsg);
+    for (const struct rtattr *attr = RTM_RTA(rtm); RTA_OK(attr, attrLen); attr = RTA_NEXT(attr, attrLen)) {
+        if (attr->rta_type == RTA_GATEWAY) {
+            hasGateway = true;
+        } else if (attr->rta_type == RTA_OIF) {
+            oif = *static_cast<const int *>(RTA_DATA(attr));
+        }
+    }
+    return hasGateway && oif != static_cast<int>(if_nametoindex(WG_INTERFACE));
+}
+
+void LinuxRouteMonitor::restoreExclusionRoutes()
+{
+    logger.debug() << "Default route changed, restoring exclusion routes";
+    for (const IPAddress &prefix : std::as_const(m_exclusionRoutes)) {
+        addExclusionRoute(prefix);
     }
 }
 

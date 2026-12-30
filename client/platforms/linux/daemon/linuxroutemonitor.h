@@ -31,7 +31,10 @@ class LinuxRouteMonitor final : public QObject {
   static QString addrToString(const QByteArray& data);
   bool rtmSendRoute(int action, int flags, int type,
                     const IPAddress& prefix);
+  bool isUplinkDefaultRoute(const struct nlmsghdr* nlmsg) const;
+  void restoreExclusionRoutes();
   QString m_ifname;
+  QList<IPAddress> m_exclusionRoutes;
   unsigned int m_ifindex = 0;
   int m_nlsock = -1;
   int m_nlseq = 0;
