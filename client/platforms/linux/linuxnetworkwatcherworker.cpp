@@ -4,7 +4,9 @@
 
 #include "linuxnetworkwatcherworker.h"
 
+#include <QFile>
 #include <QtDBus/QtDBus>
+#include <utility>
 
 #include "leakdetector.h"
 #include "logger.h"
@@ -52,6 +54,36 @@ constexpr const char* DBUS_NETWORKMANAGER_PATH = "/org/freedesktop/NetworkManage
 
 namespace {
 Logger logger("LinuxNetworkWatcherWorker");
+
+constexpr int TUNNEL_CHECK_MSEC = 3000;
+
+QByteArray tunnelRxPackets() {
+  QFile file("/sys/class/net/amn0/statistics/rx_packets");
+  return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+// NetworkManager can remove the direct route to the VPN server together with the excluded routes
+bool hasServerRoute() {
+  QFile file("/proc/net/route");
+  if (!file.open(QIODevice::ReadOnly)) {
+    return false;
+  }
+  for (const QByteArray& line : file.readAll().split('\n')) {
+    // Interface, destination, gateway, flags, refcount, use, metric, mask
+    const QByteArrayList route = line.simplified().split(' ');
+    if (route.size() > 7 && route[0] != "amn0" && route[2] != "00000000" && route[6] == "0" &&
+        route[7] == "FFFFFFFF") {
+      return true;
+    }
+  }
+  return false;
+}
+
+QString primaryConnection() {
+  QDBusInterface nm(DBUS_NETWORKMANAGER, DBUS_NETWORKMANAGER_PATH,
+                    DBUS_NETWORKMANAGER, QDBusConnection::systemBus());
+  return nm.property("PrimaryConnection").value<QDBusObjectPath>().path();
+}
 }
 
 static inline bool checkUnsecureFlags(int rsnFlags, int wpaFlags) {
@@ -128,6 +160,18 @@ void LinuxNetworkWatcherWorker::initialize() {
                                        DBUS_NETWORKMANAGER,
                                        "StateChanged",
                                        this, SLOT(NMStateChanged(quint32)));
+  m_networkLost = nm.property("State").toUInt() != NM_STATE_CONNECTED_GLOBAL;
+  m_primaryConnection = primaryConnection();
+
+  m_tunnelCheck.setSingleShot(true);
+  connect(&m_tunnelCheck, &QTimer::timeout, this, [this] {
+    const QByteArray received = tunnelRxPackets();
+    const QString previous = std::exchange(m_primaryConnection, primaryConnection());
+    if (received.isEmpty() || received == m_tunnelRx || previous != m_primaryConnection ||
+        !hasServerRoute()) {
+      emit networkChanged();
+    }
+  });
 
   if (m_devicePaths.isEmpty()) {
     logger.warning() << "No wifi devices found";
@@ -201,10 +245,23 @@ void LinuxNetworkWatcherWorker::checkDevices() {
 void LinuxNetworkWatcherWorker::NMStateChanged(quint32 state)
 {
     logger.debug() << "NMStateChanged " << state;
+    if (state != NM_STATE_CONNECTED_SITE) {
+        m_tunnelCheck.stop();
+    }
+    if (state < NM_STATE_CONNECTED_SITE) {
+        m_networkLost = true;
+    }
 
     if (state == NM_STATE_ASLEEP || state == NM_STATE_DISABLED) {
         emit wakeup();
     } else if (state == NM_STATE_CONNECTED_GLOBAL) {
-        emit networkChanged();
+        m_tunnelRx = tunnelRxPackets();
+        if (std::exchange(m_networkLost, false) || m_tunnelRx.isEmpty()) {
+            m_primaryConnection = primaryConnection();
+            emit networkChanged();
+        } else {
+            // Only the connectivity check failed, so keep a tunnel that still receives data
+            m_tunnelCheck.start(TUNNEL_CHECK_MSEC);
+        }
     }
 }
