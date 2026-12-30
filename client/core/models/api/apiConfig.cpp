@@ -175,9 +175,6 @@ QJsonObject ApiConfig::toJson() const
     if (emailRegistrationRequired) {
         obj[apiDefs::key::emailRegistrationRequired] = emailRegistrationRequired;
     }
-    if (isEmailRegistered) {
-        obj[apiDefs::key::isEmailRegistered] = isEmailRegistered;
-    }
     
     return obj;
 }
@@ -221,7 +218,6 @@ ApiConfig ApiConfig::fromJson(const QJsonObject& json)
     config.isInAppPurchase = json.value(apiDefs::key::isInAppPurchase).toBool(false);
     config.subscriptionExpiredByServer = json.value(apiDefs::key::subscriptionExpiredByServer).toBool(false);
     config.emailRegistrationRequired = json.value(apiDefs::key::emailRegistrationRequired).toBool(false);
-    config.isEmailRegistered = json.value(apiDefs::key::isEmailRegistered).toBool(false);
     
     return config;
 }

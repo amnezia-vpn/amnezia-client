@@ -107,10 +107,6 @@ public:
     {
         return applyUpdatedServiceConfig(serverId, serviceProtocol, protocolData, responseBody);
     }
-    ErrorCode applyFreeAccountConfigForTest(const QByteArray &responseBody, const QString &bindServerId, QString &serverId)
-    {
-        return applyFreeAccountConfig(responseBody, bindServerId, serverId);
-    }
 #endif
 
 private:

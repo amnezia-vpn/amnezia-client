@@ -323,7 +323,6 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
         return errorCode;
     }
     apiV2ServerConfig.apiConfig.vpnKey = vpnKey;
-    apiV2ServerConfig.apiConfig.isEmailRegistered = true;
     apiV2ServerConfig.crc = qChecksum(QJsonDocument(configObject).toJson());
 
     if (bindServerId.isEmpty()) {
@@ -338,7 +337,6 @@ ErrorCode SubscriptionController::applyFreeAccountConfig(const QByteArray &respo
     }
     ApiV2ServerConfig boundConfig = *existingConfig;
     boundConfig.authData = apiV2ServerConfig.authData;
-    boundConfig.apiConfig.isEmailRegistered = true;
     if (boundConfig.apiConfig.vpnKey.isEmpty()) {
         boundConfig.apiConfig.vpnKey = vpnKey;
     }
@@ -519,7 +517,6 @@ ErrorCode SubscriptionController::applyUpdatedServiceConfig(const QString &serve
 
     newApiV2Config.apiConfig.vpnKey = apiV2->apiConfig.vpnKey;
     newApiV2Config.apiConfig.subscriptionExpiredByServer = false;
-    newApiV2Config.apiConfig.isEmailRegistered = apiV2->apiConfig.isEmailRegistered;
 
     newApiV2Config.authData = apiV2->authData;
     newApiV2Config.crc = apiV2->crc;

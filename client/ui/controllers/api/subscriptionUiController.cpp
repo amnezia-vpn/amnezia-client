@@ -907,8 +907,7 @@ void SubscriptionUiController::emitUpdateSuccess(const QString &serverId, bool w
     }
 
     const auto apiV2 = m_serversController->apiV2Config(serverId);
-    if (apiV2.has_value() && apiV2->apiConfig.emailRegistrationRequired && !apiV2->apiConfig.isEmailRegistered
-        && startFreeAccountLoginForServer(serverId)) {
+    if (apiV2.has_value() && apiV2->apiConfig.emailRegistrationRequired && startFreeAccountLoginForServer(serverId)) {
         emit freeAccountLoginRequired();
     }
 }
