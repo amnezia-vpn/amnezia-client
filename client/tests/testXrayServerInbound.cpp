@@ -79,6 +79,7 @@ private slots:
     void clientOutboundCarriesDeviceSettings();
     void serverInboundStillCarriesWhatTheServerListensWith();
     void freedomOutboundAllowsAmneziaDns();
+    void addingClientRepairsLegacyFreedom();
     void rebuildFromServerLosesOnlyDeviceSettings();
     void realityIsDowngradedOnlyForMkcp_data();
     void realityIsDowngradedOnlyForMkcp();
@@ -156,6 +157,22 @@ void TestXrayServerInbound::freedomOutboundAllowsAmneziaDns()
     QCOMPARE(rule.value("network").toString(), QStringLiteral("tcp,udp"));
     QCOMPARE(rule.value("port").toString(), QStringLiteral("53"));
     QCOMPARE(rule.value("ip").toArray(), QJsonArray { QStringLiteral("172.29.172.254") });
+}
+
+void TestXrayServerInbound::addingClientRepairsLegacyFreedom()
+{
+    auto server = fullyConfigured().toServerInboundJson(inboundInputs());
+    const QJsonObject expected = server.value("outbounds").toArray().first().toObject();
+    const QJsonObject block { { "protocol", "blackhole" } };
+    const QJsonObject tagged { { "protocol", "freedom" }, { "tag", "direct" } };
+    const QJsonObject rules { { "finalRules", QJsonArray { QJsonObject { { "action", "block" } } } } };
+    const QJsonObject custom { { "protocol", "freedom" }, { "settings", rules } };
+    server["outbounds"] = QJsonArray { block, QJsonObject { { "protocol", "freedom" } }, tagged, custom };
+    const auto clients = inboundInputs().clients;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        QCOMPARE(XrayServerConfig::setClientsInServerInboundJson(server, clients), XrayServerJsonStatus::Ok);
+        QCOMPARE(server.value("outbounds").toArray(), (QJsonArray { block, expected, tagged, custom }));
+    }
 }
 
 void TestXrayServerInbound::rebuildFromServerLosesOnlyDeviceSettings()
