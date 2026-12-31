@@ -77,6 +77,7 @@ void SystemTrayNotificationHandler::onTranslationsUpdated()
     m_trayActionDisconnect->setText(tr("Disconnect"));
     m_trayActionVisitWebSite->setText(tr("Visit Website"));
     m_trayActionQuit->setText(tr("Quit")+ " " + APPLICATION_NAME);
+    setTrayToolTip(m_connectionState);
 }
 
 void SystemTrayNotificationHandler::updateWebsiteUrl(const QString &newWebsiteUrl) {
@@ -89,9 +90,23 @@ void SystemTrayNotificationHandler::setTrayIcon(const QString &iconPath)
 #ifdef Q_OS_MAC
     m_statusIcon->setIcon(iconPath);
 #else
-    QIcon trayIconMask(QPixmap(iconPath).scaled(128,128));
-    trayIconMask.setIsMask(true);
-    m_systemTrayIcon.setIcon(trayIconMask);
+    QIcon trayIcon;
+    const QPixmap source(iconPath);
+    for (const int size : {16, 20, 24, 32, 48, 64, 128}) {
+        trayIcon.addPixmap(source.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    }
+    m_systemTrayIcon.setIcon(trayIcon);
+#endif
+}
+
+// Windows 11 lays the tray hover card out around szTip even when it is empty,
+// reproduced on 26H2, so an unset tooltip renders as a blank popup.
+void SystemTrayNotificationHandler::setTrayToolTip(Vpn::ConnectionState state)
+{
+#ifdef Q_OS_MAC
+    Q_UNUSED(state);
+#else
+    m_systemTrayIcon.setToolTip(APPLICATION_NAME + " — " + VpnProtocol::textConnectionState(state));
 #endif
 }
 
@@ -104,6 +119,7 @@ void SystemTrayNotificationHandler::onTrayActivated(QSystemTrayIcon::ActivationR
 
 void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
 {
+    m_connectionState = state;
     QString resourcesPath = ":/images/tray/%1";
 
     switch (state) {
@@ -148,6 +164,8 @@ void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
         m_trayActionDisconnect->setEnabled(true);
         setTrayIcon(QString(resourcesPath).arg(DisconnectedTrayIconName));
     }
+
+    setTrayToolTip(state);
 
     //#ifdef Q_OS_MAC
     //    // Get theme from current user (note, this app can be launched as root application and in this case this theme can be different from theme of real current user )
