@@ -1188,7 +1188,7 @@ jobs:
         run: |
           XRAY_RELEASE=$(sed -n 's/^ARG XRAY_RELEASE="\(.*\)"/\1/p' client/server_scripts/xray/Dockerfile)
           curl -fsSL -o "$RUNNER_TEMP/xray.zip" \
-            "https://github.com/XTLS/Xray-core/releases/download/${XRAY_RELEASE}/Xray-linux-64.zip"
+            "https://github.com/XTLS/Xray-core/releases/download/v${XRAY_RELEASE}/Xray-linux-64.zip"
           unzip -q -o "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
           chmod +x "$RUNNER_TEMP/xray/xray"
           echo "XRAY_BIN=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
@@ -1274,7 +1274,7 @@ jobs:
         run: |
           XRAY_RELEASE=$(sed -n 's/^ARG XRAY_RELEASE="\(.*\)"/\1/p' client/server_scripts/xray/Dockerfile)
           curl -fsSL -o "$RUNNER_TEMP/xray.zip" \
-            "https://github.com/XTLS/Xray-core/releases/download/${XRAY_RELEASE}/Xray-linux-64.zip"
+            "https://github.com/XTLS/Xray-core/releases/download/v${XRAY_RELEASE}/Xray-linux-64.zip"
           unzip -q -o "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
           chmod +x "$RUNNER_TEMP/xray/xray"
           echo "XRAY_BIN=$RUNNER_TEMP/xray/xray" >> "$GITHUB_ENV"
@@ -1396,7 +1396,7 @@ jobs:
           $release = (Select-String -Path client/server_scripts/xray/Dockerfile -Pattern '^ARG XRAY_RELEASE="(.*)"').Matches[0].Groups[1].Value
           $zip = Join-Path $env:RUNNER_TEMP "xray.zip"
           $dir = Join-Path $env:RUNNER_TEMP "xray"
-          Invoke-WebRequest -Uri "https://github.com/XTLS/Xray-core/releases/download/$release/Xray-windows-64.zip" -OutFile $zip
+          Invoke-WebRequest -Uri "https://github.com/XTLS/Xray-core/releases/download/v$release/Xray-windows-64.zip" -OutFile $zip
           Expand-Archive -Path $zip -DestinationPath $dir -Force
           "XRAY_BIN=$(Join-Path $dir 'xray.exe')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
