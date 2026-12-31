@@ -1182,17 +1182,18 @@ XrayServerJsonStatus XrayServerConfig::fromServerInboundJson(const QJsonObject &
     }
 
     const QJsonObject inbound = inbounds[0].toObject();
-    if (!inbound.contains(px::streamSettings)) {
+    const auto portValue = inbound.value(px::port);
+    const int port = portValue.isString() ? portValue.toString().toInt() : portValue.toInt();
+    if (inbound.value(px::protocol) != QLatin1String(px::protocolVless) || port < 1 || port > 65535) {
+        return XrayServerJsonStatus::InvalidInbound;
+    }
+    if (!inbound.value(px::streamSettings).isObject()) {
         return XrayServerJsonStatus::MissingStreamSettings;
     }
     const QJsonObject streamSettings = inbound.value(px::streamSettings).toObject();
 
     XrayServerConfig &srv = outServerConfig;
-
-    if (inbound.contains(px::port)) {
-        srv.port = QString::number(inbound.value(px::port).toInt());
-    }
-
+    srv.port = QString::number(port);
     applyStreamSettingsFromJson(streamSettings, srv);
 
     if (inbound.contains(px::settings)) {
