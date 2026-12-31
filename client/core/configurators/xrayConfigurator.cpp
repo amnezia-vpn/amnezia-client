@@ -130,25 +130,13 @@ ErrorCode XrayConfigurator::applyServerSettingsToRemote(const ServerCredentials 
         return ErrorCode::InternalError;
     }
 
-    const XrayServerConfig &srv = xrayCfg->serverConfig;
+    XrayServerConfig srv = xrayCfg->serverConfig;
     if (srv.isThirdPartyConfig) {
         logger.info() << "Xray applyServerSettings: skipped (third-party/native profile)";
         if (outClientId && xrayCfg->hasClientConfig()) {
             *outClientId = xrayCfg->clientConfig->id;
         }
         return ErrorCode::NoError;
-    }
-
-    const QString flowValue = effectiveServerFlow(srv);
-    QString realityPublicKey;
-    QString realityShortId;
-    if (effectiveSecurity(srv) == QLatin1String("reality")) {
-        errorCode = readRealityKeyFiles(container, credentials, realityPublicKey, realityShortId);
-        if (errorCode != ErrorCode::NoError) {
-            logger.error() << "Xray applyServerSettings: readRealityKeyFiles failed, error="
-                           << static_cast<int>(errorCode);
-            return errorCode;
-        }
     }
 
     QString currentConfig = m_sshSession->getTextFileFromContainer(
@@ -167,6 +155,22 @@ ErrorCode XrayConfigurator::applyServerSettingsToRemote(const ServerCredentials 
     }
 
     QJsonObject serverConfig = doc.object();
+    if (appendNewClient && XrayServerConfig::fromServerInboundJson(serverConfig, srv) != XrayServerJsonStatus::Ok) {
+        return ErrorCode::XrayServerConfigInvalid;
+    }
+
+    const QString flowValue = effectiveServerFlow(srv);
+    QString realityPublicKey;
+    QString realityShortId;
+    if (effectiveSecurity(srv) == QLatin1String("reality")) {
+        errorCode = readRealityKeyFiles(container, credentials, realityPublicKey, realityShortId);
+        if (errorCode != ErrorCode::NoError) {
+            logger.error() << "Xray applyServerSettings: readRealityKeyFiles failed, error="
+                           << static_cast<int>(errorCode);
+            return errorCode;
+        }
+    }
+
     const QJsonObject originalConfig = serverConfig;
 
     QJsonArray clients = XrayServerConfig::clientsFromServerInboundJson(serverConfig);
@@ -315,7 +319,9 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
     }
 
     const QString flowValue = effectiveServerFlow(srv);
-    const QJsonArray clients = collectServerClients(credentials, container, flowValue, clientId, errorCode);
+    XrayServerInboundInputs inputs;
+    inputs.clients = collectServerClients(credentials, container, flowValue, clientId, errorCode,
+                                          useAtomicApply ? &inputs.existingServer : nullptr);
     if (errorCode != ErrorCode::NoError) {
         logger.error() << "Xray writeServerConfigForSetup: upload failed, error=" << static_cast<int>(errorCode);
         return errorCode;
@@ -324,12 +330,13 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
     const QString portEff = srv.port.isEmpty() ? QString::fromLatin1(amnezia::protocols::xray::defaultPort) : srv.port;
 
 
-    XrayServerInboundInputs inputs;
-    inputs.clients = clients;
     inputs.realityPrivateKey = realityPrivateKey;
     inputs.realityShortId = realityShortId;
 
     const QJsonObject inboundJson = srv.toServerInboundJson(inputs);
+    if (inboundJson.isEmpty()) {
+        return ErrorCode::XrayServerConfigInvalid;
+    }
     if (useAtomicApply) {
         errorCode = uploadServerConfigAtomically(credentials, container, portEff, inboundJson);
         if (errorCode != ErrorCode::NoError) {
@@ -360,7 +367,7 @@ ErrorCode XrayConfigurator::writeServerConfigForSetup(const ServerCredentials &c
 
 QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &credentials, DockerContainer container,
                                                    const QString &flowValue, const QString &fallbackClientId,
-                                                   ErrorCode &outError) const
+                                                   ErrorCode &outError, QJsonObject *existingServer) const
 {
     outError = ErrorCode::NoError;
     const QString configPath = QString::fromLatin1(amnezia::protocols::xray::serverConfigPath);
@@ -403,6 +410,9 @@ QJsonArray XrayConfigurator::collectServerClients(const ServerCredentials &crede
         if (!doc.isObject()) {
             outError = ErrorCode::XrayServerConfigInvalid;
             return {};
+        }
+        if (existingServer) {
+            *existingServer = doc.object();
         }
         existing = XrayServerConfig::clientsFromServerInboundJson(doc.object());
     }
@@ -569,22 +579,6 @@ bool XrayConfigurator::xrayProcessIsUp(const ServerCredentials &credentials, Doc
     }
     return out.contains(QLatin1String("amnezia_serving=yes"));
 }
-QString XrayConfigurator::prepareServerConfig(const ServerCredentials &credentials, DockerContainer container,
-                                               const ContainerConfig &containerConfig,
-                                               const DnsSettings &dnsSettings,
-                                               ErrorCode &errorCode)
-{
-    ContainerConfig mutableConfig = containerConfig;
-    QString clientId;
-    const ErrorCode applyError =
-            applyServerSettingsToRemote(credentials, container, mutableConfig, dnsSettings, true, &clientId);
-    errorCode = applyError;
-    if (applyError != ErrorCode::NoError || clientId.isEmpty()) {
-        return QString();
-    }
-    return clientId;
-}
-
 XrayProtocolConfig XrayConfigurator::buildClientProtocolConfig(const ServerCredentials &credentials,
                                                                DockerContainer container,
                                                                const XrayServerConfig &srv,
@@ -656,20 +650,9 @@ ProtocolConfig XrayConfigurator::createConfig(const ServerCredentials &credentia
         }
     }
 
-    const XrayServerConfig *serverConfig = nullptr;
-    if (const auto *xrayCfg = containerConfig.protocolConfig.as<XrayProtocolConfig>()) {
-        serverConfig = &xrayCfg->serverConfig;
-    }
-
-    if (!serverConfig) {
-        logger.error() << "No XrayProtocolConfig found";
-        errorCode = ErrorCode::InternalError;
-        return XrayProtocolConfig{};
-    }
-
-    const XrayServerConfig &srv = *serverConfig;
-
-    QString xrayClientId = prepareServerConfig(credentials, container, containerConfig, dnsSettings, errorCode);
+    ContainerConfig updatedConfig = containerConfig;
+    QString xrayClientId;
+    errorCode = applyServerSettingsToRemote(credentials, container, updatedConfig, dnsSettings, true, &xrayClientId);
     if (errorCode != ErrorCode::NoError || xrayClientId.isEmpty()) {
         logger.error() << "Failed to prepare server config";
         if (errorCode == ErrorCode::NoError) {
@@ -678,5 +661,5 @@ ProtocolConfig XrayConfigurator::createConfig(const ServerCredentials &credentia
         return XrayProtocolConfig{};
     }
 
-    return buildClientProtocolConfig(credentials, container, srv, xrayClientId, errorCode);
+    return updatedConfig.protocolConfig;
 }

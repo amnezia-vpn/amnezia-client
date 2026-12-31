@@ -104,12 +104,14 @@ struct XrayServerInboundInputs {
     QJsonArray clients;
     QString realityPrivateKey;
     QString realityShortId;
+    QJsonObject existingServer;
 };
 
 enum class XrayServerJsonStatus {
     Ok,
     MissingInbounds,
     EmptyInbounds,
+    InvalidInbound,
     MissingStreamSettings,
     MissingSettings,
 };

@@ -82,9 +82,14 @@ private slots:
     void rebuildFromServerLosesOnlyDeviceSettings();
     void realityIsDowngradedOnlyForMkcp_data();
     void realityIsDowngradedOnlyForMkcp();
+    void refreshClientFromRemoteInbound();
+    void rejectUnsupportedRemoteInbound();
     void udp443FlowStaysOnTheDevice();
     void mkcpTlsOutboundHasNoFingerprint();
     void xhttpPathGetsLeadingSlash();
+    void updatePreservesCustomRouting();
+    void updatePreservesExtraRealitySettings();
+    void switchingTransportRemovesInactiveSettings();
 };
 
 void TestXrayServerInbound::serverInboundCarriesNoDeviceSettings_data()
@@ -210,6 +215,50 @@ void TestXrayServerInbound::realityIsDowngradedOnlyForMkcp()
     QCOMPARE(c.security, security);
 }
 
+void TestXrayServerInbound::refreshClientFromRemoteInbound()
+{
+    auto server = fullyConfigured().toServerInboundJson(inboundInputs());
+    auto inbound = server.value("inbounds").toArray().first().toObject();
+    inbound["port"] = "8443";
+    server["inbounds"] = QJsonArray { inbound };
+
+    XrayProtocolConfig cached;
+    cached.serverConfig.port = "443";
+    cached.serverConfig.transport = "raw";
+    cached.serverConfig.security = "none";
+    cached.serverConfig.fingerprint = "safari";
+    QCOMPARE(XrayServerConfig::fromServerInboundJson(server, cached.serverConfig), XrayServerJsonStatus::Ok);
+
+    const auto outbound = cached.toClientOutboundJson({}).value("outbounds").toArray().first().toObject();
+    const auto peer = outbound.value("settings").toObject().value("vnext").toArray().first().toObject();
+    QCOMPARE(peer.value("port").toInt(), 8443);
+    const auto stream = outbound.value("streamSettings").toObject();
+    QCOMPARE(stream.value("network").toString(), QStringLiteral("xhttp"));
+    QCOMPARE(stream.value("security").toString(), QStringLiteral("reality"));
+    const auto reality = stream.value("realitySettings").toObject();
+    QCOMPARE(reality.value("serverName").toString(), QStringLiteral("sni.example.com"));
+    QCOMPARE(reality.value("fingerprint").toString(), QStringLiteral("safari"));
+}
+
+void TestXrayServerInbound::rejectUnsupportedRemoteInbound()
+{
+    auto server = fullyConfigured().toServerInboundJson(inboundInputs());
+    const auto original = server.value("inbounds").toArray().first().toObject();
+    auto socks = original;
+    socks["protocol"] = "socks";
+    auto zeroPort = original;
+    zeroPort["port"] = 0;
+    auto overflow = original;
+    overflow["port"] = "65536";
+    XrayServerConfig cached;
+    cached.port = "443";
+    for (const auto &entry : { socks, zeroPort, overflow }) {
+        server["inbounds"] = QJsonArray { entry };
+        QVERIFY(XrayServerConfig::fromServerInboundJson(server, cached) != XrayServerJsonStatus::Ok);
+        QCOMPARE(cached.port, QStringLiteral("443"));
+    }
+}
+
 void TestXrayServerInbound::udp443FlowStaysOnTheDevice()
 {
     XrayServerConfig c = fullyConfigured();
@@ -258,6 +307,73 @@ void TestXrayServerInbound::xhttpPathGetsLeadingSlash()
 
     const QString inbound = compact(c.toServerInboundJson(inboundInputs()));
     QVERIFY2(inbound.contains(QStringLiteral("\"path\":\"/text\"")), qPrintable(inbound));
+}
+
+void TestXrayServerInbound::updatePreservesCustomRouting()
+{
+    auto inputs = inboundInputs();
+    auto config = fullyConfigured();
+    auto server = config.toServerInboundJson(inputs);
+    server["routing"] = QJsonObject { { "domainStrategy", "AsIs" } };
+    auto outbounds = server.value("outbounds").toArray();
+    outbounds.append(QJsonObject { { "protocol", "blackhole" }, { "tag", "drop" } });
+    server["outbounds"] = outbounds;
+    auto inbounds = server.value("inbounds").toArray();
+    inbounds.append(QJsonObject { { "tag", "second" } });
+    server["inbounds"] = inbounds;
+    inputs.existingServer = server;
+    config.site = "changed.example.com";
+    const auto updated = config.toServerInboundJson(inputs);
+    QCOMPARE(updated.value("outbounds").toArray(), outbounds);
+    QCOMPARE(updated.value("routing"), server.value("routing"));
+    QCOMPARE(updated.value("inbounds").toArray().last(), inbounds.last());
+    QCOMPARE(XrayServerConfig::clientsFromServerInboundJson(updated), inputs.clients);
+    QVERIFY(compact(updated).contains("changed.example.com"));
+    QVERIFY(compact(updated).contains("private-key"));
+    QVERIFY(compact(updated).contains("shortid"));
+}
+
+void TestXrayServerInbound::updatePreservesExtraRealitySettings()
+{
+    auto inputs = inboundInputs();
+    auto config = fullyConfigured();
+    auto server = config.toServerInboundJson(inputs);
+    auto inbound = server.value("inbounds").toArray().first().toObject();
+    auto stream = inbound.value("streamSettings").toObject();
+    auto reality = stream.value("realitySettings").toObject();
+    reality["maxTimeDiff"] = 120000;
+    reality["serverNames"] = QJsonArray { config.sni, "extra.example.com" };
+    reality["shortIds"] = QJsonArray { "abcd", inputs.realityShortId };
+    stream["realitySettings"] = reality;
+    inbound["streamSettings"] = stream;
+    server["inbounds"] = QJsonArray { inbound };
+
+    config.site = "changed.example.com";
+    config.sni = "new.example.com";
+    reality["dest"] = "changed.example.com:443";
+    reality["serverNames"] = QJsonArray { config.sni, "extra.example.com" };
+    inputs.existingServer = server;
+    const auto updated = config.toServerInboundJson(inputs);
+    const auto first = updated.value("inbounds").toArray().first().toObject();
+    QCOMPARE(first.value("streamSettings").toObject().value("realitySettings").toObject(), reality);
+
+    inputs.existingServer = updated;
+    QCOMPARE(config.toServerInboundJson(inputs), updated);
+}
+
+void TestXrayServerInbound::switchingTransportRemovesInactiveSettings()
+{
+    auto inputs = inboundInputs();
+    auto config = fullyConfigured();
+    inputs.existingServer = config.toServerInboundJson(inputs);
+    config.transport = "raw";
+    config.security = "tls";
+    const auto updated = config.toServerInboundJson(inputs);
+    const auto first = updated.value("inbounds").toArray().first().toObject();
+    const auto stream = first.value("streamSettings").toObject();
+    QVERIFY(stream.contains("tlsSettings"));
+    QVERIFY(!stream.contains("realitySettings"));
+    QVERIFY(!stream.contains("xhttpSettings"));
 }
 
 QTEST_APPLESS_MAIN(TestXrayServerInbound)

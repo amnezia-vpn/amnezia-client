@@ -40,7 +40,8 @@ public:
 private:
     QJsonArray collectServerClients(const amnezia::ServerCredentials &credentials,
                                     amnezia::DockerContainer container, const QString &flowValue,
-                                    const QString &fallbackClientId, amnezia::ErrorCode &outError) const;
+                                    const QString &fallbackClientId, amnezia::ErrorCode &outError,
+                                    QJsonObject *existingServer) const;
 
     amnezia::ErrorCode uploadServerConfigAtomically(const amnezia::ServerCredentials &credentials,
                                                     amnezia::DockerContainer container, const QString &listenPort,
@@ -55,10 +56,6 @@ private:
     amnezia::ErrorCode readContainerKeyFile(amnezia::DockerContainer container,
                                             const amnezia::ServerCredentials &credentials,
                                             const QString &path, QString &out) const;
-
-    QString prepareServerConfig(const amnezia::ServerCredentials &credentials, amnezia::DockerContainer container, const amnezia::ContainerConfig &containerConfig,
-                                const amnezia::DnsSettings &dnsSettings,
-                                amnezia::ErrorCode &errorCode);
 
     amnezia::XrayProtocolConfig buildClientProtocolConfig(const amnezia::ServerCredentials &credentials,
                                                           amnezia::DockerContainer container,
