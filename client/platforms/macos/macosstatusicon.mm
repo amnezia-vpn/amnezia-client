@@ -30,7 +30,7 @@ MacOSStatusIcon::~MacOSStatusIcon() {
   m_statusItem = nullptr;
 }
 
-void MacOSStatusIcon::setIcon(const QString& iconPath) {
+void MacOSStatusIcon::setIcon(const QString& iconPath, bool isTemplate, bool isDimmed) {
   QResource resource(iconPath);
   if (!resource.isValid()) {
     qWarning() << "MacOSStatusIcon: invalid icon resource" << iconPath;
@@ -40,7 +40,10 @@ void MacOSStatusIcon::setIcon(const QString& iconPath) {
   NSImage* image = [[NSImage alloc] initWithData:resource.uncompressedData().toNSData()];
   CGFloat side = [[NSStatusBar systemStatusBar] thickness] - 4.0;
   image.size = NSMakeSize(side, side);
-  static_cast<NSStatusItem*>(m_statusItem).button.image = image;
+  image.template = isTemplate;
+  NSStatusBarButton* button = static_cast<NSStatusItem*>(m_statusItem).button;
+  button.image = image;
+  button.appearsDisabled = isDimmed;
   [image release];
 }
 

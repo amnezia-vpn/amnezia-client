@@ -18,7 +18,7 @@ class MacOSStatusIcon final : public QObject {
   explicit MacOSStatusIcon(QObject* parent);
   ~MacOSStatusIcon();
 
-  void setIcon(const QString& iconPath);
+  void setIcon(const QString& iconPath, bool isTemplate, bool isDimmed);
   void setMenu(QMenu* menu);
   void showMessage(const QString& title, const QString& message);
 

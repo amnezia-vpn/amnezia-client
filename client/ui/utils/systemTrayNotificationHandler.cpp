@@ -87,7 +87,8 @@ void SystemTrayNotificationHandler::updateWebsiteUrl(const QString &newWebsiteUr
 void SystemTrayNotificationHandler::setTrayIcon(const QString &iconPath)
 {
 #ifdef Q_OS_MAC
-    m_statusIcon->setIcon(iconPath);
+    const bool isError = iconPath.endsWith(ErrorTrayIconName);
+    m_statusIcon->setIcon(iconPath, !isError, iconPath.endsWith(DisconnectedTrayIconName));
 #else
     QIcon trayIconMask(QPixmap(iconPath).scaled(128,128));
     trayIconMask.setIsMask(true);
