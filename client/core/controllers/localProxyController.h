@@ -22,6 +22,8 @@ public:
 
     bool isSupported() const;
     bool isEnabled() const;
+    bool isApiRunning() const;
+    int apiPort() const;
     int port() const;
     QString ownerId() const;
     bool isPortUserDefined() const;
@@ -41,6 +43,14 @@ signals:
     void stateChanged();
     void startFailed(const QString &message);
     void stoppedByVpn(const QString &message);
+
+protected:
+    virtual bool startApi(quint16 port);
+    virtual void stopApi();
+    virtual bool startXrayEngine(const QString &config);
+    virtual bool stopXrayEngine();
+    virtual bool isXrayEngineRunning() const;
+    virtual bool isPortAvailable(int port) const;
 
 private:
     struct XrayConfig
@@ -63,18 +73,12 @@ private:
     std::optional<int> selectProxyPort() const;
     std::optional<QString> fetchXrayConfigFromGateway(const QString &serverId) const;
 
-    bool startApi(quint16 port);
-    void stopApi();
-    bool startXrayEngine(const QString &config);
-    bool stopXrayEngine();
-    bool isXrayEngineRunning() const;
-    bool isPortAvailable(int port) const;
-
     SecureServersRepository *m_serversRepository;
     SecureAppSettingsRepository *m_appSettingsRepository;
     SubscriptionController *m_subscriptionController;
 
     bool m_isEnabled = false;
+    bool m_isApiRunning = false;
     QHttpServer *m_httpServer = nullptr;
     quint16 m_apiPort = 0;
     qint64 m_xrayToken = 0;
