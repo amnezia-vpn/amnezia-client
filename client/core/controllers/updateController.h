@@ -71,10 +71,14 @@ private:
     QStringList m_improvements;
     QStringList m_bugFixes;
     QString m_downloadBaseUrl;
-    QString m_releasePageUrl;
+    QByteArray m_installerSha256;
 
     UpdateState::State m_updateState = UpdateState::State::Idle;
     bool m_updateCheckRunning = false;
+
+#if !defined(Q_OS_IOS) && !defined(MACOS_NE)
+    void startInstallerDownload(const QString &downloadUrl);
+#endif
 
 #if defined(Q_OS_WINDOWS)
     int runWindowsInstaller(const QString &installerPath);
