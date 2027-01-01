@@ -116,6 +116,24 @@ PageType {
                 }
 
                 ListItemType {
+                    id: awgProxyButton
+
+                    Layout.fillWidth: true
+
+                    visible: root.isAppSplitTinnelingEnabled
+
+                    text: qsTr("AmneziaWG SOCKS5 proxy")
+                    subtitle: SettingsController.awgProxyEnabled
+                              ? qsTr("Enabled (%1:%2)").arg(SettingsController.awgProxyHost).arg(SettingsController.awgProxyPort)
+                              : qsTr("Route AmneziaWG traffic through an upstream SOCKS5 UDP proxy")
+                    trailingIconSource: "qrc:/images/controls/chevron-right.svg"
+
+                    onClicked: {
+                        PageController.goToPage(PageEnum.PageSettingsAwgProxy)
+                    }
+                }
+
+                ListItemType {
                     id: killSwitchButton
 
                     Layout.fillWidth: true

@@ -586,3 +586,80 @@ void SecureAppSettingsRepository::setLocalProxyPortUserDefined(bool userDefined)
 {
     setValue("Conf/localProxyPortUserDefined", userDefined);
 }
+
+bool SecureAppSettingsRepository::isAwgProxyEnabled() const
+{
+    return value("Conf/awgProxyEnabled", false).toBool();
+}
+
+void SecureAppSettingsRepository::setAwgProxyEnabled(bool enabled)
+{
+    setValue("Conf/awgProxyEnabled", enabled);
+    emit awgProxySettingsChanged();
+}
+
+QString SecureAppSettingsRepository::awgProxyHost() const
+{
+    return value("Conf/awgProxyHost", QStringLiteral("127.0.0.1")).toString();
+}
+
+void SecureAppSettingsRepository::setAwgProxyHost(const QString &host)
+{
+    setValue("Conf/awgProxyHost", host);
+    emit awgProxySettingsChanged();
+}
+
+quint16 SecureAppSettingsRepository::awgProxyPort() const
+{
+    return static_cast<quint16>(value("Conf/awgProxyPort", 10808).toUInt());
+}
+
+void SecureAppSettingsRepository::setAwgProxyPort(quint16 port)
+{
+    setValue("Conf/awgProxyPort", port);
+    emit awgProxySettingsChanged();
+}
+
+QString SecureAppSettingsRepository::awgProxyUsername() const
+{
+    return value("Conf/awgProxyUsername", QString()).toString();
+}
+
+void SecureAppSettingsRepository::setAwgProxyUsername(const QString &username)
+{
+    setValue("Conf/awgProxyUsername", username);
+    emit awgProxySettingsChanged();
+}
+
+QString SecureAppSettingsRepository::awgProxyPassword() const
+{
+    return value("Conf/awgProxyPassword", QString()).toString();
+}
+
+void SecureAppSettingsRepository::setAwgProxyPassword(const QString &password)
+{
+    setValue("Conf/awgProxyPassword", password);
+    emit awgProxySettingsChanged();
+}
+
+QString SecureAppSettingsRepository::awgProxyExcludedApp() const
+{
+    return value("Conf/awgProxyExcludedApp", QString()).toString();
+}
+
+void SecureAppSettingsRepository::setAwgProxyExcludedApp(const QString &app)
+{
+    setValue("Conf/awgProxyExcludedApp", app);
+    emit awgProxySettingsChanged();
+}
+
+QString SecureAppSettingsRepository::awgProxyBypassAddresses() const
+{
+    return value("Conf/awgProxyBypassAddresses", QString()).toString();
+}
+
+void SecureAppSettingsRepository::setAwgProxyBypassAddresses(const QString &addresses)
+{
+    setValue("Conf/awgProxyBypassAddresses", addresses);
+    emit awgProxySettingsChanged();
+}

@@ -145,6 +145,7 @@ if(WIN32)
         ${CMAKE_CURRENT_SOURCE_DIR}/../../client/platforms/windows/windowspingsender.h
         ${CMAKE_CURRENT_SOURCE_DIR}/../../client/platforms/windows/windowsnetworkwatcher.h
         ${CMAKE_CURRENT_LIST_DIR}/../../client/daemon/daemonerrors.h
+        ${CMAKE_CURRENT_LIST_DIR}/../../client/daemon/socks5udprelay.h
     )
 
     set(SOURCES ${SOURCES}
@@ -165,6 +166,7 @@ if(WIN32)
         ${CMAKE_CURRENT_SOURCE_DIR}/../../client/platforms/windows/windowspingsender.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../client/platforms/windows/windowsnetworkwatcher.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/../../client/platforms/windows/windowsutils.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/../../client/daemon/socks5udprelay.cpp
     )
 
     set(RESOURCES ${RESOURCES}

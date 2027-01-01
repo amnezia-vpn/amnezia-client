@@ -40,6 +40,7 @@ open class WireguardConfig protected constructor(
     val maxHandshakeAttempts: String?,
     val randomTrailers: String?,
     val disableCookies: String?,
+    val socks5Proxy: Socks5ProxyConfig? = null,
 ) : ProtocolConfig(protocolConfigBuilder) {
 
     protected constructor(builder: Builder) : this(
@@ -75,12 +76,13 @@ open class WireguardConfig protected constructor(
         builder.maxHandshakeAttempts,
         builder.randomTrailers,
         builder.disableCookies,
+        builder.socks5Proxy,
     )
 
-    fun toWgUserspaceString(): String = with(StringBuilder()) {
+    fun toWgUserspaceString(endpointOverride: InetEndpoint? = null): String = with(StringBuilder()) {
         appendDeviceLine(this)
         appendLine("replace_peers=true")
-        appendPeerLine(this)
+        appendPeerLine(this, endpointOverride)
         return this.toString()
     }
 
@@ -128,12 +130,12 @@ open class WireguardConfig protected constructor(
         if (h4 == null) throw BadConfigException("Parameter h4 is undefined")
     }
 
-    open fun appendPeerLine(sb: StringBuilder) = with(sb) {
+    open fun appendPeerLine(sb: StringBuilder, endpointOverride: InetEndpoint? = null) = with(sb) {
         appendLine("public_key=$publicKeyHex")
         routes.filter { it.include }.forEach { route ->
             appendLine("allowed_ip=${route.inetNetwork}")
         }
-        appendLine("endpoint=$endpoint")
+        appendLine("endpoint=${endpointOverride ?: endpoint}")
         if (!persistentKeepalive.isNullOrEmpty() && persistentKeepalive != "0")
             appendLine("persistent_keepalive_interval=$persistentKeepalive")
         if (preSharedKeyHex != null)
@@ -185,6 +187,7 @@ open class WireguardConfig protected constructor(
         internal var maxHandshakeAttempts: String? = null
         internal var randomTrailers: String? = null
         internal var disableCookies: String? = null
+        internal var socks5Proxy: Socks5ProxyConfig? = null
 
         fun setEndpoint(endpoint: InetEndpoint) = apply { this.endpoint = endpoint }
 
@@ -223,6 +226,7 @@ open class WireguardConfig protected constructor(
         fun setMaxHandshakeAttempts(maxHandshakeAttempts: String) = apply { this.maxHandshakeAttempts = maxHandshakeAttempts }
         fun setRandomTrailers(randomTrailers: String) = apply { this.randomTrailers = randomTrailers }
         fun setDisableCookies(disableCookies: String) = apply { this.disableCookies = disableCookies }
+        fun setSocks5Proxy(socks5Proxy: Socks5ProxyConfig) = apply { this.socks5Proxy = socks5Proxy }
 
         override fun build(): WireguardConfig = configBuild().run { WireguardConfig(this@Builder) }
     }

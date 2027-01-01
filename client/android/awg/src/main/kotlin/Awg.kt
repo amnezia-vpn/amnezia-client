@@ -13,9 +13,11 @@ class Awg : Wireguard() {
         return WireguardConfig.build {
             setUseProtocolExtension(true)
             configExtensionParameters(configData)
+            val excludedProxyApps = configSocks5Proxy(configData)
             configWireguard(config, configData)
             configSplitTunneling(config)
             configAppSplitTunneling(config)
+            excludedProxyApps.forEach(::excludeApplicationSafely)
         }
     }
 }

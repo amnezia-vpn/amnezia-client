@@ -29,6 +29,7 @@ open class Wireguard : Protocol() {
 
     private var tunnelHandle: Int = -1
     private var config: WireguardConfig? = null // save config for reconnect
+    private var socks5Relay: Socks5UdpRelay? = null
     protected open val ifName: String = "amn0"
     private lateinit var scope: CoroutineScope
     private var statusJob: Job? = null
@@ -69,11 +70,50 @@ open class Wireguard : Protocol() {
     protected open fun parseConfig(config: JSONObject): WireguardConfig {
         val configData = config.getJSONObject("wireguard_config_data")
         return WireguardConfig.build {
+            val excludedProxyApps = configSocks5Proxy(configData)
             configWireguard(config, configData)
             configSplitTunneling(config)
             configAppSplitTunneling(config)
+            excludedProxyApps.forEach(::excludeApplicationSafely)
         }
     }
+
+    protected fun WireguardConfig.Builder.configSocks5Proxy(configData: JSONObject): List<String> {
+        if (!configData.optBoolean("awg_proxy_enabled", false)) {
+            Log.i(TAG, "SOCKS5 proxy disabled for this connection")
+            return emptyList()
+        }
+        val proxyHost = configData.optStringOrNull("awg_proxy_host")?.trim().orEmpty()
+        val proxyPort = configData.optInt("awg_proxy_port", 0)
+        if (proxyHost.isEmpty() || proxyPort !in 1..65535) {
+            Log.w(TAG, "SOCKS5 proxy enabled but host/port invalid: host='$proxyHost' port=$proxyPort")
+            return emptyList()
+        }
+
+        val targetHost = configData.getString("hostName").trim()
+        val targetPort = configData.getInt("port")
+        val rawExcluded = configData.optString("awg_proxy_excluded_app", "")
+        val excludedApps = parseExcludedProxyPackages(rawExcluded)
+        setSocks5Proxy(
+            Socks5ProxyConfig(
+                host = proxyHost,
+                port = proxyPort,
+                username = configData.optString("awg_proxy_username", ""),
+                password = configData.optString("awg_proxy_password", ""),
+                excludedApp = excludedApps.joinToString(","),
+                targetHost = targetHost,
+                targetPort = targetPort
+            )
+        )
+        Log.i(TAG, "SOCKS5 proxy configured: $proxyHost:$proxyPort -> $targetHost:$targetPort, exclude=$excludedApps")
+        return excludedApps
+    }
+
+    private fun parseExcludedProxyPackages(raw: String): List<String> =
+        raw.split(',', ';', ' ', '\n', '\t')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
 
     protected fun WireguardConfig.Builder.configWireguard(config: JSONObject, configData: JSONObject) {
         configData.getString("client_ip").split(",").map { address ->
@@ -102,8 +142,13 @@ open class Wireguard : Protocol() {
 
         configData.optStringOrNull("mtu")?.let { setMtu(it.toInt()) }
 
-        val host = configData.getString("hostName").let { parseInetAddress(it.trim()) }
+        val rawHost = configData.getString("hostName").trim()
         val port = configData.getInt("port")
+        val host = if (socks5Proxy != null) {
+            runCatching { parseInetAddress(rawHost) }.getOrElse { java.net.InetAddress.getByName("127.0.0.1") }
+        } else {
+            parseInetAddress(rawHost)
+        }
         setEndpoint(InetEndpoint(host, port))
 
         if (configData.optBoolean("isObfuscationEnabled")) {
@@ -165,30 +210,68 @@ open class Wireguard : Protocol() {
             return
         }
 
+        val resolvedProxyAddress = config.socks5Proxy?.let { proxy ->
+            runCatching { java.net.InetAddress.getByName(proxy.host) }.getOrElse { e ->
+                throw VpnStartException("Unable to resolve SOCKS5 proxy host '${proxy.host}': ${e.message}")
+            }
+        }
+
         buildVpnInterface(config, vpnBuilder)
 
-        vpnBuilder.establish().use { tunFd ->
-            if (stopExistingVpn && tunnelHandle != -1) {
-                turnOffVpn()
-            }
-            if (tunFd == null) {
-                throw VpnStartException("Create VPN interface: permission not granted or revoked")
-            }
-            Log.i(TAG, "awg-go backend ${GoBackend.awgVersion()}")
-            tunnelHandle = GoBackend.awgTurnOn(ifName, tunFd.detachFd(), config.toWgUserspaceString())
-        }
+        var newRelay: Socks5UdpRelay? = null
+        try {
+            vpnBuilder.establish().use { tunFd ->
+                if (stopExistingVpn && tunnelHandle != -1) {
+                    turnOffVpn()
+                }
+                if (tunFd == null) {
+                    throw VpnStartException("Create VPN interface: permission not granted or revoked")
+                }
 
-        if (tunnelHandle < 0) {
-            tunnelHandle = -1
-            throw VpnStartException("Wireguard tunnel creation error")
-        }
+                val endpointOverride = config.socks5Proxy?.let { proxy ->
+                    val targetHost = proxy.targetHost.ifEmpty { config.endpoint.address.hostAddress ?: "" }
+                    val targetPort = if (proxy.targetPort > 0) proxy.targetPort else config.endpoint.port
+                    val relay = Socks5UdpRelay(
+                        proxyHost = proxy.host,
+                        proxyPort = proxy.port,
+                        username = proxy.username,
+                        password = proxy.password,
+                        targetHost = targetHost,
+                        targetPort = targetPort,
+                        protectTcp = protectTcpSocket,
+                        protectUdp = protectUdpSocket,
+                        preResolvedProxyAddress = resolvedProxyAddress
+                    )
+                    val localPort = relay.start()
+                    newRelay = relay
+                    InetEndpoint(java.net.InetAddress.getByName("127.0.0.1"), localPort)
+                }
 
-        if (!protect(GoBackend.awgGetSocketV4(tunnelHandle)) || !protect(GoBackend.awgGetSocketV6(tunnelHandle))) {
-            GoBackend.awgTurnOff(tunnelHandle)
-            tunnelHandle = -1
-            throw VpnStartException("Protect VPN interface: permission not granted or revoked")
+                Log.i(TAG, "awg-go backend ${GoBackend.awgVersion()}, endpoint=${endpointOverride ?: config.endpoint}")
+                tunnelHandle = GoBackend.awgTurnOn(
+                    ifName,
+                    tunFd.detachFd(),
+                    config.toWgUserspaceString(endpointOverride)
+                )
+            }
+
+            if (tunnelHandle < 0) {
+                tunnelHandle = -1
+                throw VpnStartException("Wireguard tunnel creation error")
+            }
+
+            if (!protect(GoBackend.awgGetSocketV4(tunnelHandle)) || !protect(GoBackend.awgGetSocketV6(tunnelHandle))) {
+                GoBackend.awgTurnOff(tunnelHandle)
+                tunnelHandle = -1
+                throw VpnStartException("Protect VPN interface: permission not granted or revoked")
+            }
+
+            socks5Relay = newRelay
+            launchStatusJob()
+        } catch (e: Throwable) {
+            newRelay?.stop()
+            throw e
         }
-        launchStatusJob()
     }
 
     private fun launchStatusJob() {
@@ -230,6 +313,8 @@ open class Wireguard : Protocol() {
     private fun turnOffVpn() {
         statusJob?.cancel()
         statusJob = null
+        socks5Relay?.stop()
+        socks5Relay = null
         val handleToClose = tunnelHandle
         tunnelHandle = -1
         GoBackend.awgTurnOff(handleToClose)

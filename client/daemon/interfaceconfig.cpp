@@ -65,6 +65,15 @@ QJsonObject InterfaceConfig::toJson() const {
   }
   json.insert("vpnDisabledApps", disabledApps);
 
+  if (m_socks5ProxyEnabled) {
+    json.insert("socks5ProxyEnabled", true);
+    json.insert("socks5ProxyHost", m_socks5ProxyHost);
+    json.insert("socks5ProxyPort", m_socks5ProxyPort);
+    json.insert("socks5ProxyUsername", m_socks5ProxyUsername);
+    json.insert("socks5ProxyPassword", m_socks5ProxyPassword);
+    json.insert("socks5TargetHost", m_socks5TargetHost);
+  }
+
   return json;
 }
 

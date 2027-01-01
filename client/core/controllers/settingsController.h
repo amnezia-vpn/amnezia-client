@@ -91,6 +91,22 @@ public:
     QLocale getAppLanguage() const;
     void setAppLanguage(const QLocale &locale);
 
+    bool isAwgProxyEnabled() const;
+    void setAwgProxyEnabled(bool enabled);
+    QString awgProxyHost() const;
+    void setAwgProxyHost(const QString &host);
+    quint16 awgProxyPort() const;
+    void setAwgProxyPort(quint16 port);
+    QString awgProxyUsername() const;
+    void setAwgProxyUsername(const QString &username);
+    QString awgProxyPassword() const;
+    void setAwgProxyPassword(const QString &password);
+    QString awgProxyExcludedApp() const;
+    void setAwgProxyExcludedApp(const QString &app);
+    QString awgProxyBypassAddresses() const;
+    void setAwgProxyBypassAddresses(const QString &addresses);
+    void resetAwgProxySettings();
+
 signals:
     void siteSplitTunnelingRouteModeChanged(RouteMode mode);
     void siteSplitTunnelingToggled(bool enabled);

@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QPointer>
 
+#include "daemon/socks5udprelay.h"
 #include "daemon/wireguardutils.h"
 #include "windowsroutemonitor.h"
 #include "windowstunnelservice.h"
@@ -57,6 +58,8 @@ class WireguardUtilsWindows final : public WireguardUtils {
   WindowsTunnelService m_tunnel;
   QPointer<WindowsRouteMonitor> m_routeMonitor;
   QPointer<WindowsFirewall> m_firewall;
+  std::unique_ptr<Socks5UdpRelay> m_socks5Relay;
+  QString m_activeProxyExclusionHost;
 };
 
 #endif  // WIREGUARDUTILSWINDOWS_H

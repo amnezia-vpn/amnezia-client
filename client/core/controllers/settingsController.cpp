@@ -372,3 +372,83 @@ QString SettingsController::nextAvailableServerName() const
     return m_serversRepository->nextAvailableServerName();
 }
 
+bool SettingsController::isAwgProxyEnabled() const
+{
+    return m_appSettingsRepository->isAwgProxyEnabled();
+}
+
+void SettingsController::setAwgProxyEnabled(bool enabled)
+{
+    m_appSettingsRepository->setAwgProxyEnabled(enabled);
+}
+
+QString SettingsController::awgProxyHost() const
+{
+    return m_appSettingsRepository->awgProxyHost();
+}
+
+void SettingsController::setAwgProxyHost(const QString &host)
+{
+    m_appSettingsRepository->setAwgProxyHost(host);
+}
+
+quint16 SettingsController::awgProxyPort() const
+{
+    return m_appSettingsRepository->awgProxyPort();
+}
+
+void SettingsController::setAwgProxyPort(quint16 port)
+{
+    m_appSettingsRepository->setAwgProxyPort(port);
+}
+
+QString SettingsController::awgProxyUsername() const
+{
+    return m_appSettingsRepository->awgProxyUsername();
+}
+
+void SettingsController::setAwgProxyUsername(const QString &username)
+{
+    m_appSettingsRepository->setAwgProxyUsername(username);
+}
+
+QString SettingsController::awgProxyPassword() const
+{
+    return m_appSettingsRepository->awgProxyPassword();
+}
+
+void SettingsController::setAwgProxyPassword(const QString &password)
+{
+    m_appSettingsRepository->setAwgProxyPassword(password);
+}
+
+QString SettingsController::awgProxyExcludedApp() const
+{
+    return m_appSettingsRepository->awgProxyExcludedApp();
+}
+
+void SettingsController::setAwgProxyExcludedApp(const QString &app)
+{
+    m_appSettingsRepository->setAwgProxyExcludedApp(app);
+}
+
+QString SettingsController::awgProxyBypassAddresses() const
+{
+    return m_appSettingsRepository->awgProxyBypassAddresses();
+}
+
+void SettingsController::setAwgProxyBypassAddresses(const QString &addresses)
+{
+    m_appSettingsRepository->setAwgProxyBypassAddresses(addresses);
+}
+
+void SettingsController::resetAwgProxySettings()
+{
+    m_appSettingsRepository->setAwgProxyEnabled(false);
+    m_appSettingsRepository->setAwgProxyHost(QStringLiteral("127.0.0.1"));
+    m_appSettingsRepository->setAwgProxyPort(10808);
+    m_appSettingsRepository->setAwgProxyUsername(QString());
+    m_appSettingsRepository->setAwgProxyPassword(QString());
+    m_appSettingsRepository->setAwgProxyExcludedApp(QString());
+    m_appSettingsRepository->setAwgProxyBypassAddresses(QString());
+}

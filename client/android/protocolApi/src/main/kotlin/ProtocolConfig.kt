@@ -102,6 +102,14 @@ open class ProtocolConfig protected constructor(
         fun excludeApplication(application: String) = apply { this.excludedApplications += application }
         fun excludeApplications(applications: Collection<String>) = apply { this.excludedApplications += applications }
 
+        fun excludeApplicationSafely(application: String) = apply {
+            if (this.includedApplications.isNotEmpty()) {
+                this.includedApplications -= application
+            } else {
+                this.excludedApplications += application
+            }
+        }
+
         @RequiresApi(Build.VERSION_CODES.Q)
         fun setHttpProxy(httpProxy: ProxyInfo) = apply { this.httpProxy = httpProxy }
 

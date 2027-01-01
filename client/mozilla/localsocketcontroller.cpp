@@ -235,8 +235,31 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
 
   json.insert("allowedIPAddressRanges", jsAllowedIPAddesses);
 
+  const bool socks5Enabled = wgConfig.value(amnezia::configKey::awgProxyEnabled).toBool(false);
+  const QString socks5Host = wgConfig.value(amnezia::configKey::awgProxyHost).toString().trimmed();
+  const int socks5Port = wgConfig.value(amnezia::configKey::awgProxyPort).toInt(0);
+  const bool useSocks5Proxy = socks5Enabled && !socks5Host.isEmpty() && socks5Port > 0 && socks5Port <= 65535;
+
   QJsonArray jsExcludedAddresses;
-  jsExcludedAddresses.append(wgConfig.value(amnezia::configKey::hostName));
+  if (useSocks5Proxy) {
+    const QHostAddress proxyIp(socks5Host);
+    if (!proxyIp.isNull() && !proxyIp.isLoopback()) {
+      jsExcludedAddresses.append(socks5Host);
+    }
+    const QString bypassRaw = wgConfig.value(amnezia::configKey::awgProxyBypassAddresses).toString();
+    for (const QString& entry : bypassRaw.split(',', Qt::SkipEmptyParts)) {
+      const QString trimmed = entry.trimmed();
+      if (trimmed.isEmpty()) {
+        continue;
+      }
+      const QPair<QHostAddress, int> subnet = QHostAddress::parseSubnet(trimmed);
+      if (!subnet.first.isNull() && !subnet.first.isLoopback()) {
+        jsExcludedAddresses.append(trimmed);
+      }
+    }
+  } else {
+    jsExcludedAddresses.append(wgConfig.value(amnezia::configKey::hostName));
+  }
   if (splitTunnelType == 2) {
     for (auto v : splitTunnelSites) {
           QString ipRange = v.toString();
@@ -245,6 +268,21 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   }
 
   json.insert("excludedAddresses", jsExcludedAddresses);
+
+  if (useSocks5Proxy) {
+    const QString excludedProxyApp = wgConfig.value(amnezia::configKey::awgProxyExcludedApp).toString().trimmed();
+    if (!excludedProxyApp.isEmpty() && !splitTunnelApps.contains(QJsonValue(excludedProxyApp))) {
+      splitTunnelApps.append(excludedProxyApp);
+    }
+
+    json.insert("socks5ProxyEnabled", true);
+    json.insert("socks5ProxyHost", socks5Host);
+    json.insert("socks5ProxyPort", socks5Port);
+    json.insert("socks5ProxyUsername", wgConfig.value(amnezia::configKey::awgProxyUsername).toString());
+    json.insert("socks5ProxyPassword", wgConfig.value(amnezia::configKey::awgProxyPassword).toString());
+    const QString targetHost = wgConfig.value(QStringLiteral("awg_proxy_target_host")).toString().trimmed();
+    json.insert("socks5TargetHost", targetHost.isEmpty() ? wgConfig.value(amnezia::configKey::hostName).toString() : targetHost);
+  }
 
   json.insert("vpnDisabledApps", splitTunnelApps);
 

@@ -69,6 +69,13 @@ class InterfaceConfig {
   QString m_randomTrailers;
   QString m_disableCookies;
 
+  bool m_socks5ProxyEnabled = false;
+  QString m_socks5ProxyHost;
+  int m_socks5ProxyPort = 0;
+  QString m_socks5ProxyUsername;
+  QString m_socks5ProxyPassword;
+  QString m_socks5TargetHost;
+
   QJsonObject toJson() const;
   QString toWgConf(
       const QMap<QString, QString>& extra = QMap<QString, QString>()) const;
