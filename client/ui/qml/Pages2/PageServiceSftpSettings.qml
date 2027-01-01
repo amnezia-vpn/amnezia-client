@@ -156,6 +156,38 @@ PageType {
                 }
             }
 
+            ButtonType {
+                id: changePasswordButton
+
+                Layout.fillWidth: true
+                Layout.topMargin: mountButton.visible ? 8 : 24
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                variant: ButtonType.Secondary
+
+                text: qsTr("Change password")
+
+                onClicked: {
+                    var headerText = qsTr("Change SFTP password?")
+                    var descriptionText = qsTr("A new password will be generated. The current password will stop working, including on other devices where it is saved. Files on the server are kept.")
+                    var yesButtonText = qsTr("Change")
+                    var noButtonText = qsTr("Cancel")
+
+                    var yesButtonFunction = function() {
+                        PageController.showBusyIndicator(true)
+                        Qt.callLater(function() {
+                            InstallController.changeSftpPassword(ServersUiController.processedServerId)
+                            PageController.showBusyIndicator(false)
+                        })
+                    }
+                    var noButtonFunction = function() {
+                    }
+
+                    Dialogs.askQuestion(headerText, descriptionText, yesButtonText, noButtonText, yesButtonFunction, noButtonFunction)
+                }
+            }
+
             BodyTextType {
                 Layout.fillWidth: true
                 Layout.topMargin: 24

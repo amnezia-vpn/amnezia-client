@@ -282,8 +282,6 @@ amnezia::ScriptVars amnezia::genSftpVars(const ContainerConfig &containerConfig)
     
     if (auto* sftpProtocolConfig = containerConfig.getSftpProtocolConfig()) {
         vars.append({ { "$SFTP_PORT", sftpProtocolConfig->port.isEmpty() ? QString::number(ProtocolUtils::defaultPort(Proto::Sftp)) : sftpProtocolConfig->port } });
-        vars.append({ { "$SFTP_USER", sftpProtocolConfig->userName } });
-        vars.append({ { "$SFTP_PASSWORD", sftpProtocolConfig->password } });
     }
     
     return vars;
