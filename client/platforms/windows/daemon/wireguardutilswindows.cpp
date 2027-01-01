@@ -139,6 +139,12 @@ bool WireguardUtilsWindows::addInterface(const InterfaceConfig& config) {
 }
 
 bool WireguardUtilsWindows::deleteInterface() {
+  if (m_socks5Relay) {
+    m_socks5Relay->stop();
+    m_socks5Relay.reset();
+  }
+  m_activeProxyExclusionHost.clear();
+
   if (m_routeMonitor) {
     m_routeMonitor->deleteLater();
   }
@@ -154,12 +160,50 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
   QByteArray pskKey =
       QByteArray::fromBase64(qPrintable(config.m_serverPskKey));
 
+  if (m_socks5Relay) {
+    m_socks5Relay->stop();
+    m_socks5Relay.reset();
+  }
+  if (!m_activeProxyExclusionHost.isEmpty() && m_routeMonitor) {
+    m_routeMonitor->deleteExclusionRoute(IPAddress(m_activeProxyExclusionHost));
+    m_activeProxyExclusionHost.clear();
+  }
+
+  const bool useSocks5Proxy = config.m_socks5ProxyEnabled &&
+                              !config.m_socks5ProxyHost.isEmpty() &&
+                              config.m_socks5ProxyPort > 0;
+
+  quint16 relayLocalPort = 0;
+  if (useSocks5Proxy) {
+    QString targetHost = config.m_socks5TargetHost;
+    if (targetHost.isEmpty()) {
+      targetHost = !config.m_serverIpv4AddrIn.isEmpty()
+                       ? config.m_serverIpv4AddrIn
+                       : config.m_serverIpv6AddrIn;
+    }
+    auto relay = std::make_unique<Socks5UdpRelay>(this);
+    if (!relay->start(config.m_socks5ProxyHost,
+                      static_cast<quint16>(config.m_socks5ProxyPort),
+                      config.m_socks5ProxyUsername,
+                      config.m_socks5ProxyPassword, targetHost,
+                      static_cast<quint16>(config.m_serverPort))) {
+      logger.error() << "Failed to start SOCKS5 UDP relay:"
+                     << relay->lastError();
+      return false;
+    }
+    relayLocalPort = relay->localPort();
+    m_socks5Relay = std::move(relay);
+  }
+
   if (config.m_killSwitchEnabled) {
     // Enable the windows firewall for this peer.
     m_firewall->enablePeerTraffic(config);
   }
   logger.debug() << "Configuring peer" << publicKey.toHex()
-                 << "via" << config.m_serverIpv4AddrIn;
+                 << "via"
+                 << (useSocks5Proxy
+                         ? QStringLiteral("127.0.0.1:%1").arg(relayLocalPort)
+                         : config.m_serverIpv4AddrIn);
 
   // Update/create the peer config
   QString message;
@@ -169,15 +213,19 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
   if (!config.m_serverPskKey.isNull()) {
     out << "preshared_key=" << QString(pskKey.toHex()) << "\n";
   }
-  if (!config.m_serverIpv4AddrIn.isNull()) {
-    out << "endpoint=" << config.m_serverIpv4AddrIn << ":";
-  } else if (!config.m_serverIpv6AddrIn.isNull()) {
-    out << "endpoint=[" << config.m_serverIpv6AddrIn << "]:";
+  if (useSocks5Proxy) {
+    out << "endpoint=127.0.0.1:" << relayLocalPort << "\n";
   } else {
-    logger.warning() << "Failed to create peer with no endpoints";
-    return false;
+    if (!config.m_serverIpv4AddrIn.isNull()) {
+      out << "endpoint=" << config.m_serverIpv4AddrIn << ":";
+    } else if (!config.m_serverIpv6AddrIn.isNull()) {
+      out << "endpoint=[" << config.m_serverIpv6AddrIn << "]:";
+    } else {
+      logger.warning() << "Failed to create peer with no endpoints";
+      return false;
+    }
+    out << config.m_serverPort << "\n";
   }
-  out << config.m_serverPort << "\n";
 
   out << "replace_allowed_ips=true\n";
   if (!config.m_persistentKeepalive.isEmpty()) {
@@ -189,8 +237,16 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
 
   // Exclude the server address, except for multihop exit servers.
   if (m_routeMonitor && config.m_hopType != InterfaceConfig::MultiHopExit) {
-    m_routeMonitor->addExclusionRoute(IPAddress(config.m_serverIpv4AddrIn));
-    m_routeMonitor->addExclusionRoute(IPAddress(config.m_serverIpv6AddrIn));
+    if (useSocks5Proxy) {
+      const QHostAddress proxyAddr(config.m_socks5ProxyHost);
+      if (!proxyAddr.isNull() && !proxyAddr.isLoopback()) {
+        m_routeMonitor->addExclusionRoute(IPAddress(config.m_socks5ProxyHost));
+        m_activeProxyExclusionHost = config.m_socks5ProxyHost;
+      }
+    } else {
+      m_routeMonitor->addExclusionRoute(IPAddress(config.m_serverIpv4AddrIn));
+      m_routeMonitor->addExclusionRoute(IPAddress(config.m_serverIpv6AddrIn));
+    }
   }
 
   QString reply = m_tunnel.uapiCommand(message);
@@ -202,10 +258,20 @@ bool WireguardUtilsWindows::deletePeer(const InterfaceConfig& config) {
   QByteArray publicKey =
       QByteArray::fromBase64(qPrintable(config.m_serverPublicKey));
 
+  if (m_socks5Relay) {
+    m_socks5Relay->stop();
+    m_socks5Relay.reset();
+  }
+
   // Clear exclustion routes for this peer.
   if (m_routeMonitor && config.m_hopType != InterfaceConfig::MultiHopExit) {
-    m_routeMonitor->deleteExclusionRoute(IPAddress(config.m_serverIpv4AddrIn));
-    m_routeMonitor->deleteExclusionRoute(IPAddress(config.m_serverIpv6AddrIn));
+    if (!m_activeProxyExclusionHost.isEmpty()) {
+      m_routeMonitor->deleteExclusionRoute(IPAddress(m_activeProxyExclusionHost));
+      m_activeProxyExclusionHost.clear();
+    } else if (!config.m_socks5ProxyEnabled) {
+      m_routeMonitor->deleteExclusionRoute(IPAddress(config.m_serverIpv4AddrIn));
+      m_routeMonitor->deleteExclusionRoute(IPAddress(config.m_serverIpv6AddrIn));
+    }
   }
 
   // Disable the windows firewall for this peer.

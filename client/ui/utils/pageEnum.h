@@ -42,6 +42,7 @@ namespace PageLoader
         PageSettingsApiSubscriptionKey,
         PageSettingsKillSwitchExceptions,
         PageSettingsLocalProxy,
+        PageSettingsAwgProxy,
 
         PageServiceSftpSettings,
         PageServiceTorWebsiteSettings,

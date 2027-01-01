@@ -348,3 +348,58 @@ void SettingsUiController::disableHomeAdLabel()
     m_settingsController->disableHomeAdLabel();
     emit isHomeAdLabelVisibleChanged(false);
 }
+
+bool SettingsUiController::isAwgProxyEnabled()
+{
+    return m_settingsController->isAwgProxyEnabled();
+}
+
+QString SettingsUiController::awgProxyHost()
+{
+    return m_settingsController->awgProxyHost();
+}
+
+int SettingsUiController::awgProxyPort()
+{
+    return static_cast<int>(m_settingsController->awgProxyPort());
+}
+
+QString SettingsUiController::awgProxyUsername()
+{
+    return m_settingsController->awgProxyUsername();
+}
+
+QString SettingsUiController::awgProxyPassword()
+{
+    return m_settingsController->awgProxyPassword();
+}
+
+QString SettingsUiController::awgProxyExcludedApp()
+{
+    return m_settingsController->awgProxyExcludedApp();
+}
+
+QString SettingsUiController::awgProxyBypassAddresses()
+{
+    return m_settingsController->awgProxyBypassAddresses();
+}
+
+void SettingsUiController::saveAwgProxySettings(bool enabled, const QString &host, int port,
+                                                const QString &username, const QString &password,
+                                                const QString &excludedApp, const QString &bypassAddresses)
+{
+    m_settingsController->setAwgProxyEnabled(enabled);
+    m_settingsController->setAwgProxyHost(host.trimmed());
+    m_settingsController->setAwgProxyPort(static_cast<quint16>(qBound(1, port, 65535)));
+    m_settingsController->setAwgProxyUsername(username);
+    m_settingsController->setAwgProxyPassword(password);
+    m_settingsController->setAwgProxyExcludedApp(excludedApp.trimmed());
+    m_settingsController->setAwgProxyBypassAddresses(bypassAddresses.trimmed());
+    emit awgProxySettingsChanged();
+}
+
+void SettingsUiController::resetAwgProxySettings()
+{
+    m_settingsController->resetAwgProxySettings();
+    emit awgProxySettingsChanged();
+}

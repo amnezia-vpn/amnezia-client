@@ -10,10 +10,12 @@ function(amnezia_copy_runtime_dlls)
     foreach(_target ${_targets})
         get_target_property(_type ${_target} TYPE)
         if(_type STREQUAL "EXECUTABLE")
+            set(_non_qt_dlls "$<FILTER:$<TARGET_RUNTIME_DLLS:${_target}>,EXCLUDE,/Qt6[^/]*\\.dll$>")
             add_custom_command(TARGET ${_target} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "$<FILTER:$<TARGET_RUNTIME_DLLS:${_target}>,EXCLUDE,/Qt6[^/]*\\.dll$>"
-                    "$<TARGET_FILE_DIR:${_target}>"
+                COMMAND ${CMAKE_COMMAND} -E
+                    "$<IF:$<BOOL:${_non_qt_dlls}>,copy_if_different,true>"
+                    "${_non_qt_dlls}"
+                    "$<IF:$<BOOL:${_non_qt_dlls}>,$<TARGET_FILE_DIR:${_target}>,>"
                 COMMAND_EXPAND_LISTS
             )
         endif()
@@ -269,6 +271,18 @@ if(NOT ANDROID)
         test_common
     )
 
+    add_executable(test_socks5_udp_relay
+        testSocks5UdpRelay.cpp
+        ../daemon/socks5udprelay.cpp
+        ../daemon/socks5udprelay.h
+    )
+
+    target_link_libraries(test_socks5_udp_relay PRIVATE
+        Qt6::Core
+        Qt6::Network
+        Qt6::Test
+    )
+
     add_executable(test_openssl_library
         testOpenSSLLibrary.cpp
     )
@@ -492,6 +506,7 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+    add_test(NAME Socks5UdpRelayTest               COMMAND test_socks5_udp_relay)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

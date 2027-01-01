@@ -33,6 +33,13 @@ public:
     Q_PROPERTY(bool isHomeAdLabelVisible READ isHomeAdLabelVisible NOTIFY isHomeAdLabelVisibleChanged)
     Q_PROPERTY(bool autoStartEnabled READ isAutoStartEnabled NOTIFY autoStartChanged)
     Q_PROPERTY(bool startMinimized READ isStartMinimizedEnabled NOTIFY startMinimizedChanged)
+    Q_PROPERTY(bool awgProxyEnabled READ isAwgProxyEnabled NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(QString awgProxyHost READ awgProxyHost NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(int awgProxyPort READ awgProxyPort NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(QString awgProxyUsername READ awgProxyUsername NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(QString awgProxyPassword READ awgProxyPassword NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(QString awgProxyExcludedApp READ awgProxyExcludedApp NOTIFY awgProxySettingsChanged)
+    Q_PROPERTY(QString awgProxyBypassAddresses READ awgProxyBypassAddresses NOTIFY awgProxySettingsChanged)
 
 public slots:
     void toggleAmneziaDns(bool enable);
@@ -104,6 +111,18 @@ public slots:
     bool isHomeAdLabelVisible();
     void disableHomeAdLabel();
 
+    bool isAwgProxyEnabled();
+    QString awgProxyHost();
+    int awgProxyPort();
+    QString awgProxyUsername();
+    QString awgProxyPassword();
+    QString awgProxyExcludedApp();
+    QString awgProxyBypassAddresses();
+    void saveAwgProxySettings(bool enabled, const QString &host, int port,
+                              const QString &username, const QString &password,
+                              const QString &excludedApp, const QString &bypassAddresses);
+    void resetAwgProxySettings();
+
 signals:
     void primaryDnsChanged();
     void secondaryDnsChanged();
@@ -138,6 +157,7 @@ signals:
     void isHomeAdLabelVisibleChanged(bool visible);
     void autoStartChanged();
     void startMinimizedChanged();
+    void awgProxySettingsChanged();
 
 private:
     SettingsController* m_settingsController;

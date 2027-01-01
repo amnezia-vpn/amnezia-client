@@ -525,6 +525,7 @@ open class AmneziaVpnService : VpnService() {
 
             vpnProto?.protocol?.let { protocol ->
                 protocol.initialize(applicationContext, protocolState, ::onError)
+                protocol.setSocketProtectors(::protect, ::protect)
                 protocol.startVpn(config, Builder(), ::protect)
             }
         }

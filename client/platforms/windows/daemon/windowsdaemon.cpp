@@ -54,8 +54,20 @@ void WindowsDaemon::prepareActivation(const InterfaceConfig& config, int inetAda
   // Before creating the interface we need to check which adapter
   // routes to the server endpoint
   if (inetAdapterIndex == 0) {
-      auto serveraddr = QHostAddress(config.m_serverIpv4AddrIn);
-      m_inetAdapterIndex = NetworkUtilities::AdapterIndexTo(serveraddr);
+      QHostAddress routeTarget;
+      if (config.m_socks5ProxyEnabled) {
+          const QHostAddress proxyAddr(config.m_socks5ProxyHost);
+          if (!proxyAddr.isNull() && !proxyAddr.isLoopback()) {
+              routeTarget = proxyAddr;
+          }
+      }
+      if (routeTarget.isNull()) {
+          routeTarget = QHostAddress(config.m_serverIpv4AddrIn);
+      }
+      if (routeTarget.isNull() || routeTarget.isLoopback()) {
+          routeTarget = QHostAddress(QStringLiteral("1.1.1.1"));
+      }
+      m_inetAdapterIndex = NetworkUtilities::AdapterIndexTo(routeTarget);
   } else {
       m_inetAdapterIndex = inetAdapterIndex;
   }

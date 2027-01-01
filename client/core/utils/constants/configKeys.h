@@ -157,6 +157,14 @@ namespace amnezia
 
         constexpr QLatin1String killSwitchOption("killSwitchOption");
 
+        constexpr QLatin1String awgProxyEnabled("awg_proxy_enabled");
+        constexpr QLatin1String awgProxyHost("awg_proxy_host");
+        constexpr QLatin1String awgProxyPort("awg_proxy_port");
+        constexpr QLatin1String awgProxyUsername("awg_proxy_username");
+        constexpr QLatin1String awgProxyPassword("awg_proxy_password");
+        constexpr QLatin1String awgProxyExcludedApp("awg_proxy_excluded_app");
+        constexpr QLatin1String awgProxyBypassAddresses("awg_proxy_bypass_addresses");
+
         constexpr QLatin1String crc("crc");
 
         constexpr QLatin1String clientId("clientId");

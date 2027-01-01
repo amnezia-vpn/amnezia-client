@@ -115,6 +115,21 @@ public:
     bool isLocalProxyPortUserDefined() const;
     void setLocalProxyPortUserDefined(bool userDefined);
 
+    bool isAwgProxyEnabled() const;
+    void setAwgProxyEnabled(bool enabled);
+    QString awgProxyHost() const;
+    void setAwgProxyHost(const QString &host);
+    quint16 awgProxyPort() const;
+    void setAwgProxyPort(quint16 port);
+    QString awgProxyUsername() const;
+    void setAwgProxyUsername(const QString &username);
+    QString awgProxyPassword() const;
+    void setAwgProxyPassword(const QString &password);
+    QString awgProxyExcludedApp() const;
+    void setAwgProxyExcludedApp(const QString &app);
+    QString awgProxyBypassAddresses() const;
+    void setAwgProxyBypassAddresses(const QString &addresses);
+
 signals:
     void appLanguageChanged(QLocale locale);
     void allowedDnsServersChanged(const QStringList &servers);
@@ -127,6 +142,7 @@ signals:
     void useAmneziaDnsChanged(bool enabled);
     void saveLogsChanged(bool enabled);
     void screenshotsEnabledChanged(bool enabled);
+    void awgProxySettingsChanged();
     void settingsCleared();
 
 private:

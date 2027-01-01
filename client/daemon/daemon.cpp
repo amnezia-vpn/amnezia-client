@@ -471,6 +471,15 @@ bool Daemon::parseConfig(const QJsonObject& obj, InterfaceConfig& config) {
     config.m_disableCookies = disableCookies.toString();
   }
 
+  config.m_socks5ProxyEnabled = obj.value("socks5ProxyEnabled").toBool(false);
+  if (config.m_socks5ProxyEnabled) {
+    config.m_socks5ProxyHost = obj.value("socks5ProxyHost").toString().trimmed();
+    config.m_socks5ProxyPort = obj.value("socks5ProxyPort").toInt(0);
+    config.m_socks5ProxyUsername = obj.value("socks5ProxyUsername").toString();
+    config.m_socks5ProxyPassword = obj.value("socks5ProxyPassword").toString();
+    config.m_socks5TargetHost = obj.value("socks5TargetHost").toString().trimmed();
+  }
+
   return true;
 }
 
@@ -533,7 +542,11 @@ bool Daemon::supportServerSwitching(const InterfaceConfig& config) const {
          current.m_deviceIpv4Address == config.m_deviceIpv4Address &&
          current.m_deviceIpv6Address == config.m_deviceIpv6Address &&
          current.m_serverIpv4Gateway == config.m_serverIpv4Gateway &&
-         current.m_serverIpv6Gateway == config.m_serverIpv6Gateway;
+         current.m_serverIpv6Gateway == config.m_serverIpv6Gateway &&
+         current.m_socks5ProxyEnabled == config.m_socks5ProxyEnabled &&
+         current.m_socks5ProxyHost == config.m_socks5ProxyHost &&
+         current.m_socks5ProxyPort == config.m_socks5ProxyPort &&
+         current.m_socks5TargetHost == config.m_socks5TargetHost;
 }
 
 bool Daemon::switchServer(const InterfaceConfig& config) {

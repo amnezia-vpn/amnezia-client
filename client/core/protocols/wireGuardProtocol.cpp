@@ -60,7 +60,24 @@ ErrorCode WireguardProtocol::startMzImpl()
 {
     QString protocolName = m_rawConfig.value("protocol").toString();
     QJsonObject vpnConfigData = m_rawConfig.value(protocolName + "_config_data").toObject();
-    vpnConfigData[configKey::hostName] = NetworkUtilities::getIPAddress(vpnConfigData.value(configKey::hostName).toString());
+    const QString rawTargetHost = vpnConfigData.value(configKey::hostName).toString().trimmed();
+    const bool socks5Enabled = vpnConfigData.value(configKey::awgProxyEnabled).toBool(false);
+
+    if (socks5Enabled) {
+        vpnConfigData[QStringLiteral("awg_proxy_target_host")] = rawTargetHost;
+        const QString proxyHost = vpnConfigData.value(configKey::awgProxyHost).toString().trimmed();
+        if (!proxyHost.isEmpty()) {
+            const QString resolvedProxy = NetworkUtilities::getIPAddress(proxyHost);
+            if (!resolvedProxy.isEmpty()) {
+                vpnConfigData[configKey::awgProxyHost] = resolvedProxy;
+            }
+        }
+        const QString resolvedTarget = NetworkUtilities::getIPAddress(rawTargetHost);
+        vpnConfigData[configKey::hostName] = resolvedTarget.isEmpty() ? rawTargetHost : resolvedTarget;
+    } else {
+        vpnConfigData[configKey::hostName] = NetworkUtilities::getIPAddress(rawTargetHost);
+    }
+
     m_rawConfig.insert(protocolName + "_config_data", vpnConfigData);
     m_rawConfig[configKey::hostName] = NetworkUtilities::getIPAddress(m_rawConfig[configKey::hostName].toString());
 

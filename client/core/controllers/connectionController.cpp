@@ -298,6 +298,20 @@ QJsonObject ConnectionController::createConnectionConfiguration(const QPair<QStr
         if (!cascadePort.isEmpty()) {
             vpnConfigData[configKey::port] = cascadePort.toInt();
         }
+
+        if (m_appSettingsRepository->isAwgProxyEnabled()) {
+            const QString proxyHost = m_appSettingsRepository->awgProxyHost().trimmed();
+            const quint16 proxyPort = m_appSettingsRepository->awgProxyPort();
+            if (!proxyHost.isEmpty() && proxyPort > 0) {
+                vpnConfigData[configKey::awgProxyEnabled] = true;
+                vpnConfigData[configKey::awgProxyHost] = proxyHost;
+                vpnConfigData[configKey::awgProxyPort] = static_cast<int>(proxyPort);
+                vpnConfigData[configKey::awgProxyUsername] = m_appSettingsRepository->awgProxyUsername();
+                vpnConfigData[configKey::awgProxyPassword] = m_appSettingsRepository->awgProxyPassword();
+                vpnConfigData[configKey::awgProxyExcludedApp] = m_appSettingsRepository->awgProxyExcludedApp().trimmed();
+                vpnConfigData[configKey::awgProxyBypassAddresses] = m_appSettingsRepository->awgProxyBypassAddresses().trimmed();
+            }
+        }
     }
 
     vpnConfiguration.insert(ProtocolUtils::key_proto_config_data(proto), vpnConfigData);

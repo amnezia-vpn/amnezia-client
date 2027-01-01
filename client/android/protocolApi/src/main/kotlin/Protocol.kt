@@ -1,12 +1,15 @@
 package org.amnezia.vpn.protocol
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.IpPrefix
 import android.net.VpnService
 import android.net.VpnService.Builder
 import android.os.Build
 import android.system.OsConstants
 import androidx.annotation.RequiresApi
+import java.net.DatagramSocket
+import java.net.Socket
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.amnezia.vpn.util.Log
 import org.amnezia.vpn.util.net.InetNetwork
@@ -27,6 +30,8 @@ abstract class Protocol {
     protected lateinit var state: MutableStateFlow<ProtocolState>
     protected lateinit var onError: (String) -> Unit
     protected var isInitialized: Boolean = false
+    protected var protectTcpSocket: (Socket) -> Boolean = { false }
+    protected var protectUdpSocket: (DatagramSocket) -> Boolean = { false }
 
     fun initialize(context: Context, state: MutableStateFlow<ProtocolState>, onError: (String) -> Unit) {
         this.context = context
@@ -34,6 +39,15 @@ abstract class Protocol {
         this.onError = onError
         internalInit()
         isInitialized = true
+    }
+
+    /** Registers VpnService socket protection callbacks for protocol-owned TCP/UDP sockets. */
+    fun setSocketProtectors(
+        protectTcp: (Socket) -> Boolean,
+        protectUdp: (DatagramSocket) -> Boolean
+    ) {
+        this.protectTcpSocket = protectTcp
+        this.protectUdpSocket = protectUdp
     }
 
     protected abstract fun internalInit()
@@ -128,8 +142,12 @@ abstract class Protocol {
         }
 
         for (app in config.excludedApplications) {
-            Log.d(TAG, "addDisallowedApplication")
-            vpnBuilder.addDisallowedApplication(app)
+            try {
+                vpnBuilder.addDisallowedApplication(app)
+                Log.i(TAG, "addDisallowedApplication: $app")
+            } catch (_: PackageManager.NameNotFoundException) {
+                Log.w(TAG, "Excluded application not installed: $app")
+            }
         }
 
         Log.d(TAG, "setMtu: ${config.mtu}")
