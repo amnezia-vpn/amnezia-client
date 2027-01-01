@@ -47,7 +47,8 @@ public:
     bool isEdgeToEdgeEnabled();
     int getStatusBarHeight();
     int getNavigationBarHeight();
-    void startQrReaderActivity();
+    void startQrReaderActivity(const QString &title, const QString &hint);
+    void startDeviceTransferQrReaderActivity(const QString &title, const QString &hint);
     void setSaveLogs(bool enabled);
     void setScreenshotsEnabled(bool enabled);
     void setNavigationBarColor(unsigned int color);
@@ -123,6 +124,9 @@ private:
     static void onFileSaved(JNIEnv *env, jobject thiz, jboolean success, jboolean cancelled);
     static void onAuthResult(JNIEnv *env, jobject thiz, jboolean result);
     static bool decodeQrCode(JNIEnv *env, jobject thiz, jstring data);
+    static jstring qrCodeScanProgress(JNIEnv *env, jobject thiz);
+    static jfloat qrCodeScanProgressValue(JNIEnv *env, jobject thiz);
+    static bool decodeDeviceTransferQrCode(JNIEnv *env, jobject thiz, jstring data);
     static void onImeInsetsChanged(JNIEnv *env, jobject thiz, jint heightDp);
     static void onSystemBarsInsetsChanged(JNIEnv *env, jobject thiz, jint navBarHeightDp, jint statusBarHeightDp);
     static void onActivityPaused(JNIEnv *env, jobject thiz);

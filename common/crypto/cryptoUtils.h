@@ -30,6 +30,14 @@ namespace CryptoUtils
 
     // RSA encryption with the given OpenSSL padding (e.g. RSA_PKCS1_PADDING).
     QByteArray rsaEncrypt(const QByteArray &data, EVP_PKEY *publicKey, int padding);
+
+    bool generateX25519KeyPair(QByteArray &privateKey, QByteArray &publicKey);
+    QByteArray x25519SharedSecret(const QByteArray &privateKey, const QByteArray &peerPublicKey);
+    QByteArray hkdfSha256(const QByteArray &secret, const QByteArray &salt, const QByteArray &info, int length);
+    QByteArray encryptAes256Gcm(const QByteArray &data, const QByteArray &key, const QByteArray &nonce,
+                                const QByteArray &aad);
+    QByteArray decryptAes256Gcm(const QByteArray &data, const QByteArray &key, const QByteArray &nonce,
+                                const QByteArray &aad);
 }
 
 #endif // CRYPTOUTILS_H

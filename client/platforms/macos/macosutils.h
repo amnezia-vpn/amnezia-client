@@ -8,6 +8,8 @@
 #include <QObject>
 #include <QString>
 
+Q_FORWARD_DECLARE_OBJC_CLASS(NSString);
+
 class MacOSUtils final {
  public:
   static NSString* appId();

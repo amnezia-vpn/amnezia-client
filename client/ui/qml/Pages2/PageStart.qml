@@ -222,6 +222,28 @@ PageType {
     }
 
     Connections {
+        target: DeviceTransferController
+
+        function onCodeScanned() {
+            PageController.goToPage(PageEnum.PageSendToDeviceConfirm)
+        }
+
+        function onConfigsImported(serverIds) {
+            PageController.showNotificationMessage(serverIds.length === 1
+                                                   ? qsTr("Added “%1”").arg(ServersUiController.serverName(serverIds[0]))
+                                                   : qsTr("Added from phone: %1").arg(serverIds.length))
+        }
+
+        function onInvalidCodeScanned() {
+            PageController.showNotificationMessage(qsTr("This is not a transfer code. Open “Receive from phone” on the device"))
+        }
+
+        function onCameraAccessDenied() {
+            PageController.showNotificationMessage(qsTr("Allow camera access for %1 in Settings to scan the code").arg(Qt.application.displayName))
+        }
+    }
+
+    Connections {
         target: SubscriptionUiController
 
         function onApiConfigRemoved(message) {

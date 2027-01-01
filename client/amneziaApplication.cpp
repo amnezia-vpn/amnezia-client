@@ -27,7 +27,6 @@
 #include "version.h"
 #include "core/utils/appUiConfig.h"
 
-#include "platforms/ios/QRCodeReaderBase.h"
 #ifdef Q_OS_IOS
     #include "platforms/ios/ioscontextmenu.h"
 #endif
@@ -236,8 +235,6 @@ void AmneziaApplication::registerTypes()
     qRegisterMetaType<TransportProto>("TransportProto");
     qRegisterMetaType<Proto>("Proto");
     qRegisterMetaType<ServiceType>("ServiceType");
-
-    qmlRegisterType<QRCodeReader>("QRCodeReader", 1, 0, "QRCodeReader");
 
     m_containerProps.reset(new ContainerProps());
     qmlRegisterSingletonInstance("ContainerProps", 1, 0, "ContainerProps", m_containerProps.get());
