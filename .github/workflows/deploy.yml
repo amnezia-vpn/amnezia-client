@@ -1107,6 +1107,22 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
+          - ClientManagementModelTest
+          - ContainersModelTest
+          - LanguageModelTest
+          - LanguageControllerTest
+          - ProtocolsModelTest
+          - ServersModelTest
+          - ServersUiControllerTest
 
     runs-on: ubuntu-22.04
 
@@ -1324,6 +1340,22 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
+          - ClientManagementModelTest
+          - ContainersModelTest
+          - LanguageModelTest
+          - LanguageControllerTest
+          - ProtocolsModelTest
+          - ServersModelTest
+          - ServersUiControllerTest
 
     runs-on: windows-latest
 
@@ -1443,6 +1475,22 @@ jobs:
           - ConnectionTest
           - OpenSSLLibraryTest
           - GatewayServiceImportTest
+          - ApiSubscriptionPlansModelTest
+          - AwgConfigModelTest
+          - WireGuardConfigModelTest
+          - SftpConfigModelTest
+          - TorConfigModelTest
+          - MtProxyConfigModelTest
+          - Socks5ProxyConfigModelTest
+          - TProxyConfigModelTest
+          - TelemtConfigModelTest
+          - ClientManagementModelTest
+          - ContainersModelTest
+          - LanguageModelTest
+          - LanguageControllerTest
+          - ProtocolsModelTest
+          - ServersModelTest
+          - ServersUiControllerTest
 
     runs-on: macos-15
 
