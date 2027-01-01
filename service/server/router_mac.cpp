@@ -1,10 +1,41 @@
 #include "router_mac.h"
 #include "helper_route_mac.h"
 
+#include <QNetworkAddressEntry>
+#include <QNetworkInterface>
 #include <QProcess>
 #include <QThread>
 
 #include <core/utils/networkUtilities.h>
+
+namespace {
+void runRouteCommand(const QString &command)
+{
+    const QStringList parts = command.split(" ");
+    QList<QByteArray> arguments;
+    QList<char *> argv;
+    for (const QString &part : parts) {
+        arguments.append(part.toUtf8());
+    }
+    for (QByteArray &argument : arguments) {
+        argv.append(argument.data());
+    }
+    mainRouteIface(argv.size(), argv.data());
+}
+
+QString interfaceSubnet(const QString &ifname)
+{
+    const QNetworkInterface iface = QNetworkInterface::interfaceFromName(ifname);
+    for (const QNetworkAddressEntry &entry : iface.addressEntries()) {
+        if (entry.ip().protocol() != QAbstractSocket::IPv4Protocol || entry.prefixLength() <= 0) {
+            continue;
+        }
+        const QHostAddress network(entry.ip().toIPv4Address() & entry.netmask().toIPv4Address());
+        return QString("%1/%2").arg(network.toString()).arg(entry.prefixLength());
+    }
+    return QString();
+}
+}
 
 RouterMac &RouterMac::Instance()
 {
@@ -199,7 +230,12 @@ bool RouterMac::routeAddXray(const QString& ifname, const QString& gateway)
     }
     delete[] argv;
 
-    qDebug().noquote() << "Installed xray routes via" << gateway << "on" << ifname;
+    m_xraySubnet = interfaceSubnet(ifname);
+    if (!m_xraySubnet.isEmpty()) {
+        runRouteCommand(QString("route add -net %1 -interface %2 -ifscope %2").arg(m_xraySubnet, ifname));
+    }
+
+    qDebug().noquote() << "Installed xray routes via" << gateway << "on" << ifname << "subnet" << m_xraySubnet;
     return true;
 }
 
@@ -247,6 +283,11 @@ bool RouterMac::routeDeleteXray(const QString& ifname, const QString& gateway)
         delete [] argv[i];
     }
     delete[] argv;
+
+    if (!m_xraySubnet.isEmpty()) {
+        runRouteCommand(QString("route delete -net %1 -interface %2 -ifscope %2").arg(m_xraySubnet, ifname));
+        m_xraySubnet.clear();
+    }
 
     qDebug().noquote() << "Removed xray routes on" << ifname;
     return true;

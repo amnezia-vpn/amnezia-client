@@ -45,6 +45,7 @@ private:
     RouterMac& operator= (RouterMac const&) = delete;
 
     QList<Route> m_addedRoutes;
+    QString m_xraySubnet;
     DnsUtilsMacos *m_dnsUtil;    
 };
 

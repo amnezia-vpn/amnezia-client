@@ -9,6 +9,8 @@
 
 #include <QScopeGuard>
 
+#include <iterator>
+
 #include "leakdetector.h"
 #include "logger.h"
 
@@ -19,11 +21,15 @@ Logger logger("DnsUtilsMacos");
 DnsUtilsMacos::DnsUtilsMacos(QObject* parent) : DnsUtils(parent) {
   MZ_COUNT_CTOR(DnsUtilsMacos);
 
+  SCDynamicStoreContext context{0, this, nullptr, nullptr, nullptr};
   m_scStore = SCDynamicStoreCreate(kCFAllocatorSystemDefault,
-                                   CFSTR("amneziavpn"), nullptr, nullptr);
+                                   CFSTR("amneziavpn"), &DnsUtilsMacos::servicesChanged, &context);
   if (m_scStore == nullptr) {
     logger.error() << "Failed to create system configuration store ref";
   }
+
+  m_storeQueue = dispatch_queue_create("org.amnezia.dnsutils", DISPATCH_QUEUE_SERIAL);
+  watchServices();
 
   logger.debug() << "DnsUtilsMacos created.";
 }
@@ -31,6 +37,9 @@ DnsUtilsMacos::DnsUtilsMacos(QObject* parent) : DnsUtils(parent) {
 DnsUtilsMacos::~DnsUtilsMacos() {
   MZ_COUNT_DTOR(DnsUtilsMacos);
   restoreResolvers();
+  SCDynamicStoreSetDispatchQueue(m_scStore, nullptr);
+  dispatch_sync_f(m_storeQueue, nullptr, [](void*) {});
+  dispatch_release(m_storeQueue);
   logger.debug() << "DnsUtilsMacos destroyed.";
 }
 
@@ -111,6 +120,44 @@ bool DnsUtilsMacos::updateResolvers(const QString& ifname,
                                     const QList<QHostAddress>& resolvers) {
   Q_UNUSED(ifname);
 
+  m_resolvers.clear();
+  for (const QHostAddress& addr : resolvers) {
+    m_resolvers.append(addr.toString());
+  }
+
+  return applyResolvers();
+}
+
+void DnsUtilsMacos::servicesChanged(SCDynamicStoreRef store,
+                                    CFArrayRef changedKeys, void* info) {
+  Q_UNUSED(store);
+  Q_UNUSED(changedKeys);
+  auto* self = static_cast<DnsUtilsMacos*>(info);
+  QMetaObject::invokeMethod(
+      self, [self]() { self->applyResolvers(); }, Qt::QueuedConnection);
+}
+
+void DnsUtilsMacos::watchServices() {
+  const void* patterns[] = {
+      CFSTR("Setup:/Network/Service/[0-9A-F-]+"),
+      CFSTR("Setup:/Network/Service/[0-9A-F-]+/DNS"),
+  };
+  CFArrayRef patternList =
+      CFArrayCreate(kCFAllocatorSystemDefault, patterns, std::size(patterns),
+                    &kCFTypeArrayCallBacks);
+  if (!SCDynamicStoreSetNotificationKeys(m_scStore, nullptr, patternList) ||
+      !SCDynamicStoreSetDispatchQueue(m_scStore, m_storeQueue)) {
+    logger.error() << "Failed to watch network services:"
+                   << SCErrorString(SCError());
+  }
+  CFRelease(patternList);
+}
+
+bool DnsUtilsMacos::applyResolvers() {
+  if (m_resolvers.isEmpty()) {
+    return true;
+  }
+
   // Get the list of current network services.
   CFArrayRef netServices = SCDynamicStoreCopyKeyList(
       m_scStore, CFSTR("Setup:/Network/Service/[0-9A-F-]+"));
@@ -124,11 +171,7 @@ bool DnsUtilsMacos::updateResolvers(const QString& ifname,
       kCFAllocatorSystemDefault, 0, &kCFCopyStringDictionaryKeyCallBacks,
       &kCFTypeDictionaryValueCallBacks);
   auto configGuard = qScopeGuard([&] { CFRelease(dnsConfig); });
-  QStringList list;
-  for (const QHostAddress& addr : resolvers) {
-    list.append(addr.toString());
-  }
-  cfDictSetStringList(dnsConfig, kSCPropNetDNSServerAddresses, list);
+  cfDictSetStringList(dnsConfig, kSCPropNetDNSServerAddresses, m_resolvers);
   cfDictSetString(dnsConfig, kSCPropNetDNSDomainName, "lan");
 
   // Backup each network service's DNS config, and replace it with ours.
@@ -138,22 +181,35 @@ bool DnsUtilsMacos::updateResolvers(const QString& ifname,
     if (uuid.isEmpty()) {
       continue;
     }
-    backupService(uuid);
 
-    logger.debug() << "Setting DNS config for" << uuid;
     CFStringRef dnsPath = CFStringCreateWithFormat(
         kCFAllocatorSystemDefault, nullptr,
         CFSTR("Setup:/Network/Service/%s/DNS"), qPrintable(uuid));
     if (!dnsPath) {
       continue;
     }
+    auto pathGuard = qScopeGuard([&] { CFRelease(dnsPath); });
+
+    CFPropertyListRef current = SCDynamicStoreCopyValue(m_scStore, dnsPath);
+    auto currentGuard = qScopeGuard([&] {
+      if (current) {
+        CFRelease(current);
+      }
+    });
+    if (current && CFEqual(current, dnsConfig)) {
+      continue;
+    }
+
+    backupService(uuid);
+
+    logger.debug() << "Setting DNS config for" << uuid;
     SCDynamicStoreSetValue(m_scStore, dnsPath, dnsConfig);
-    CFRelease(dnsPath);
   }
   return true;
 }
 
 bool DnsUtilsMacos::restoreResolvers() {
+  m_resolvers.clear();
   for (const QString& uuid : m_prevServices.keys()) {
     CFStringRef path = CFStringCreateWithFormat(
         kCFAllocatorSystemDefault, nullptr,

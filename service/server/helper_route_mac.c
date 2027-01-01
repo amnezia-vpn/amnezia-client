@@ -253,6 +253,14 @@ mainRouteIface(argc, argv)
     locking = lockrest = debugonly = 0;
     rtm_inits = 0;
     ifscope = 0;
+    aflen = sizeof (struct sockaddr_in);
+    memset(&so_dst, 0, sizeof (so_dst));
+    memset(&so_gate, 0, sizeof (so_gate));
+    memset(&so_mask, 0, sizeof (so_mask));
+    memset(&so_genmask, 0, sizeof (so_genmask));
+    memset(&so_ifa, 0, sizeof (so_ifa));
+    memset(&so_ifp, 0, sizeof (so_ifp));
+    memset(&rt_metrics, 0, sizeof (rt_metrics));
     //
 
     int ch;

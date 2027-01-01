@@ -5,12 +5,14 @@
 #ifndef DNSUTILSMACOS_H
 #define DNSUTILSMACOS_H
 
+#include <dispatch/dispatch.h>
 #include <systemconfiguration/scdynamicstore.h>
 #include <systemconfiguration/systemconfiguration.h>
 
 #include <QHostAddress>
 #include <QMap>
 #include <QString>
+#include <QStringList>
 
 #include "daemon/dnsutils.h"
 
@@ -26,6 +28,10 @@ class DnsUtilsMacos final : public DnsUtils {
   bool restoreResolvers() override;
 
  private:
+  static void servicesChanged(SCDynamicStoreRef store, CFArrayRef changedKeys,
+                              void* info);
+  void watchServices();
+  bool applyResolvers();
   void backupResolvers();
   void backupService(const QString& uuid);
 
@@ -45,6 +51,8 @@ class DnsUtilsMacos final : public DnsUtils {
   };
 
   SCDynamicStoreRef m_scStore = nullptr;
+  dispatch_queue_t m_storeQueue = nullptr;
+  QStringList m_resolvers;
   QMap<QString, DnsBackup> m_prevServices;
 };
 
