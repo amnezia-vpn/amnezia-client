@@ -392,6 +392,12 @@ bool ServersUiController::isDefaultServerCurrentlyProcessed() const
     return m_serversController->getDefaultServerId() == m_processedServerId;
 }
 
+bool ServersUiController::isDefaultContainerCurrentlyProcessed() const
+{
+    return isDefaultServerCurrentlyProcessed()
+            && serverDefaultContainer(getDefaultServerId()) == getProcessedContainerIndex();
+}
+
 bool ServersUiController::serverHasOutdatedAwgContainer(const QString &serverId) const
 {
     // The warning suggests reinstalling the container, so it only makes sense

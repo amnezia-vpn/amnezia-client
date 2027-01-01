@@ -98,6 +98,7 @@ public slots:
     bool processedServerIsPremium() const;
     
     bool isDefaultServerCurrentlyProcessed() const;
+    bool isDefaultContainerCurrentlyProcessed() const;
     bool isProcessedServerHasWriteAccess() const;
     
     bool hasServersFromGatewayApi() const;
