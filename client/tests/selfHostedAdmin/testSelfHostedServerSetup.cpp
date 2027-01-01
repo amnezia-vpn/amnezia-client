@@ -53,6 +53,7 @@ private:
         credentials.userName = userName;
         credentials.secretData = password;
         credentials.port = port;
+        trustServerHostKey(credentials);
         
         return credentials;
     }
@@ -264,6 +265,7 @@ private slots:
         serverConfig.userName = credentials.userName;
         serverConfig.password = credentials.secretData;
         serverConfig.port = credentials.port;
+        serverConfig.sshHostKey = credentials.hostKey;
         serverConfig.description = m_coreController->m_serversRepository->nextAvailableServerName();
         serverConfig.displayName = serverConfig.description.isEmpty() ? serverConfig.hostName : serverConfig.description;
         serverConfig.defaultContainer = DockerContainer::None;

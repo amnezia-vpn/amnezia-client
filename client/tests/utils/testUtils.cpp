@@ -4,6 +4,7 @@
 #include <QDebug>
 
 #include "core/repositories/secureServersRepository.h"
+#include "core/utils/selfhosted/sshClient.h"
 #include "core/utils/serverConfigUtils.h"
 
 namespace amnezia::test
@@ -70,6 +71,16 @@ std::optional<QString> serverDescription(SecureServersRepository *repo, const QS
 std::optional<QString> serverDescriptionAt(SecureServersRepository *repo, int index)
 {
     return serverDescription(repo, repo->serverIdAt(index));
+}
+
+void trustServerHostKey(ServerCredentials &credentials)
+{
+    libssh::Client client;
+    const ErrorCode errorCode = client.connectToHost(credentials);
+    client.disconnectFromHost();
+    if (errorCode == ErrorCode::SshHostKeyUnknownError) {
+        credentials.hostKey = libssh::Client::lastHostKeyRejection().seenHostKey;
+    }
 }
 
 } // namespace amnezia::test

@@ -40,4 +40,15 @@ target_link_libraries(test_xray_vps_matrix PRIVATE
 
 add_test(NAME XrayVpsMatrixTest COMMAND test_xray_vps_matrix)
 
+add_executable(test_ssh_host_key
+    testSshHostKey.cpp
+)
+
+target_link_libraries(test_ssh_host_key PRIVATE
+    Qt6::Test
+    test_common
+)
+
+add_test(NAME SshHostKeyTest COMMAND test_ssh_host_key)
+
 amnezia_copy_runtime_dlls()

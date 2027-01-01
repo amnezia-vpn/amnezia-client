@@ -81,6 +81,7 @@ signals:
     void raiseMainWindow();
 
     void showPassphraseRequestDrawer();
+    void showSshHostKeyDrawer();
     void passphraseRequestDrawerClosed(QString passphrase);
 
     void unsupportedConnectDrawerRequested();
