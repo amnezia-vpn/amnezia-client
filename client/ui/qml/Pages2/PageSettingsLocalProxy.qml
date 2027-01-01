@@ -224,6 +224,20 @@ PageType {
                     .arg(ServersUiController.serverName(LocalProxyController.ownerId))
             }
 
+            NotificationType {
+                Layout.fillWidth: true
+                Layout.topMargin: 24
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+
+                visible: root.isEnabledForThisServer && !LocalProxyController.isApiRunning
+
+                variant: NotificationType.Warning
+                text: qsTr("Control API ports %1 and %2 are unavailable on this device. Local proxy is running, but browser extensions cannot control it automatically")
+                    .arg(LocalProxyController.apiPort)
+                    .arg(LocalProxyController.fallbackApiPort)
+            }
+
             ButtonType {
                 Layout.topMargin: 24
                 Layout.leftMargin: 16

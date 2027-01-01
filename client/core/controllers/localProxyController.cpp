@@ -47,6 +47,21 @@ bool LocalProxyController::isEnabled() const
     return m_isEnabled;
 }
 
+bool LocalProxyController::isApiRunning() const
+{
+    return m_isApiRunning;
+}
+
+int LocalProxyController::apiPort() const
+{
+    return localProxy::apiPort;
+}
+
+int LocalProxyController::fallbackApiPort() const
+{
+    return localProxy::fallbackApiPort;
+}
+
 int LocalProxyController::port() const
 {
     return m_appSettingsRepository->localProxyPort();
@@ -131,22 +146,28 @@ void LocalProxyController::disable()
 
 void LocalProxyController::start()
 {
-    if (!startApi(localProxy::apiPort)) {
-        disableWithError(tr("Local proxy failed to start. Check if the port is available"));
-        return;
-    }
-
     if (!syncXray()) {
         disableWithError(tr("Couldn’t start the proxy due to an internal error. Try restarting the app"));
         return;
     }
 
-    qDebug() << "Local proxy is running on 127.0.0.1:" << m_apiPort;
+    const bool wasApiRunning = m_isApiRunning;
+    m_isApiRunning = startApi(localProxy::apiPort) || startApi(localProxy::fallbackApiPort);
+    if (m_isApiRunning != wasApiRunning) {
+        emit stateChanged();
+    }
+
+    if (m_isApiRunning) {
+        qDebug() << "Local proxy is running on 127.0.0.1:" << m_activePort << "(control API on 127.0.0.1:" << m_apiPort << ")";
+    } else {
+        qWarning() << "Local proxy is running on 127.0.0.1:" << m_activePort << "without control API on ports"
+                   << localProxy::apiPort << "and" << localProxy::fallbackApiPort;
+    }
 }
 
 void LocalProxyController::onServerEdited(const QString &serverId)
 {
-    if (m_apiPort == 0 || m_appSettingsRepository->localProxyOwnerId() != serverId) {
+    if (!m_isEnabled || m_appSettingsRepository->localProxyOwnerId() != serverId) {
         return;
     }
 
@@ -186,6 +207,7 @@ void LocalProxyController::stop()
 {
     stopXray();
     stopApi();
+    m_isApiRunning = false;
     m_appliedProxyPort = 0;
 }
 
@@ -410,8 +432,14 @@ bool LocalProxyController::startApi(quint16 port)
     });
 
     auto tcpServer = new QTcpServer(httpServer);
-    if (!tcpServer->listen(QHostAddress::LocalHost, port) || !httpServer->bind(tcpServer)) {
-        qWarning() << "Failed to start HTTP API server on port" << port;
+    if (!tcpServer->listen(QHostAddress::LocalHost, port)) {
+        qWarning() << "Failed to start HTTP API server on port" << port << ":" << tcpServer->serverError()
+                   << tcpServer->errorString();
+        delete httpServer;
+        return false;
+    }
+    if (!httpServer->bind(tcpServer)) {
+        qWarning() << "Failed to bind HTTP API server on port" << port;
         delete httpServer;
         return false;
     }
