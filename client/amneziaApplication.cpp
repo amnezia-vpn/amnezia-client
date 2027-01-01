@@ -31,6 +31,9 @@
 #ifdef Q_OS_IOS
     #include "platforms/ios/ioscontextmenu.h"
 #endif
+#ifdef Q_OS_MACOS
+#include "platforms/macos/macosutils.h"
+#endif
 
 #ifdef Q_OS_ANDROID
 #include "platforms/android/android_controller.h"
@@ -183,6 +186,10 @@ void AmneziaApplication::init()
     m_engine->load(url);
 
     m_coreController->setQmlRoot();
+
+#ifdef Q_OS_MACOS
+    MacOSUtils::setDockClickHandler(m_coreController->pageController());
+#endif
 
 #if CLIENT_ENABLE_APP_UPDATES
     m_coreController->checkForAppUpdates();

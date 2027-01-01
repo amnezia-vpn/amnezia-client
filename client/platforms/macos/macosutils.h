@@ -8,6 +8,14 @@
 #include <QObject>
 #include <QString>
 
+#ifdef __OBJC__
+@class NSString;
+#else
+class NSString;
+#endif
+
+class PageController;
+
 class MacOSUtils final {
  public:
   static NSString* appId();
@@ -16,7 +24,7 @@ class MacOSUtils final {
 
   static void enableLoginItem(bool startAtBoot);
 
-  static void setDockClickHandler();
+  static void setDockClickHandler(PageController* pageController = nullptr);
   static void setStatusBarTextColor();
 
   static void hideDockIcon();

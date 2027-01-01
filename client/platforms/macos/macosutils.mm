@@ -4,6 +4,9 @@
 
 #include "macosutils.h"
 #include "logger.h"
+#include "ui/controllers/qml/pageController.h"
+
+#include <QPointer>
 
 #include <objc/message.h>
 #include <objc/objc.h>
@@ -13,6 +16,7 @@
 
 namespace {
 Logger logger("MacOSUtils");
+QPointer<PageController> pageController;
 }
 
 // static
@@ -77,16 +81,20 @@ bool dockClickHandler(id self, SEL cmd, ...) {
   Q_UNUSED(cmd);
 
   logger.debug() << "Dock icon clicked.";
-  
-  //TODO IMPL FOR AMNEZIA
-  //QmlEngineHolder::instance()->showWindow();
-  return FALSE;
+
+  if (pageController) {
+    [NSApp activateIgnoringOtherApps:YES];
+    QMetaObject::invokeMethod(pageController, "raiseMainWindow", Qt::QueuedConnection);
+  }
+  return TRUE;
 }
 
 }  // namespace
 
 // static
-void MacOSUtils::setDockClickHandler() {
+void MacOSUtils::setDockClickHandler(PageController* controller) {
+  pageController = controller;
+
   NSApplication* app = [NSApplication sharedApplication];
   if (!app) {
     logger.debug() << "No sharedApplication";
