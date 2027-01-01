@@ -4,6 +4,8 @@ import QtQuick.Controls
 Flickable {
     id: root
 
+    property Item stickyHeader: null
+
     clip: true
     width: parent.width
 
