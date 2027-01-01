@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -225,26 +226,35 @@ bool Utils::killProcessByName(const QString &name)
     pe32.dwSize = sizeof(PROCESSENTRY32W);
 
     bool success = false;
+    const QString baseName = QFileInfo(name).fileName();
 
     if (Process32FirstW(hSnapshot, &pe32)) {
         do {
-            QString exeFile = QString::fromWCharArray(pe32.szExeFile);
-
-            if (exeFile.compare(name, Qt::CaseInsensitive) == 0) {
-                HANDLE hProcess = OpenProcess(PROCESS_TERMINATE, FALSE, pe32.th32ProcessID);
-                if (hProcess != NULL) {
-                    if (TerminateProcess(hProcess, 0)) {
-                        success = true;
-                    } else {
-                        DWORD error = GetLastError();
-                        qCritical() << "Can't terminate process" << exeFile << "(PID:" << pe32.th32ProcessID << "). Error:" << printErrorMessage(error);
-                    }
-                    CloseHandle(hProcess);
-                } else {
-                    DWORD error = GetLastError();
-                    qCritical() << "Can't open process for termination" << exeFile << "(PID:" << pe32.th32ProcessID << "). Error:" << printErrorMessage(error);
-                }
+            const QString exeFile = QString::fromWCharArray(pe32.szExeFile);
+            if (exeFile.compare(baseName, Qt::CaseInsensitive) != 0) {
+                continue;
             }
+
+            HANDLE hProcess = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, FALSE, pe32.th32ProcessID);
+            if (hProcess == NULL) {
+                DWORD error = GetLastError();
+                qCritical() << "Can't open process for termination" << exeFile << "(PID:" << pe32.th32ProcessID << "). Error:" << printErrorMessage(error);
+                continue;
+            }
+
+            if (TerminateProcess(hProcess, 0)) {
+                if (WaitForSingleObject(hProcess, 5000) == WAIT_TIMEOUT) {
+                    qCritical() << "Terminated process" << exeFile << "(PID:" << pe32.th32ProcessID << ") is still alive";
+                } else {
+                    success = true;
+                    qDebug().noquote() << "Killed process" << exeFile << "(PID:" << pe32.th32ProcessID << ")";
+                }
+            } else {
+                DWORD error = GetLastError();
+                qCritical() << "Can't terminate process" << exeFile << "(PID:" << pe32.th32ProcessID << "). Error:" << printErrorMessage(error);
+            }
+
+            CloseHandle(hProcess);
         } while (Process32NextW(hSnapshot, &pe32));
     }
 

@@ -6,6 +6,7 @@
 
 #include <QProcess>
 #include <QtConcurrent>
+#include <wincred.h>
 
 #include <core/utils/networkUtilities.h>
 
@@ -309,14 +310,71 @@ void RouterWin::resetIpStack()
     }
 }
 
+void RouterWin::logInterfaces(const QString &namePrefix)
+{
+    PMIB_IF_TABLE2 ifTable = nullptr;
+    if (GetIfTable2(&ifTable) != NO_ERROR || ifTable == nullptr) {
+        qWarning() << "RouterWin::logInterfaces failed to get interface table";
+        return;
+    }
+    auto _guardIfTable = qScopeGuard([ifTable]() { FreeMibTable(ifTable); });
+
+    PMIB_UNICASTIPADDRESS_TABLE addrTable = nullptr;
+    const bool hasAddresses = GetUnicastIpAddressTable(AF_INET, &addrTable) == NO_ERROR && addrTable != nullptr;
+    auto _guardAddrTable = qScopeGuard([addrTable]() {
+        if (addrTable) FreeMibTable(addrTable);
+    });
+
+    int matched = 0;
+    for (ULONG i = 0; i < ifTable->NumEntries; i++) {
+        const MIB_IF_ROW2 &ifRow = ifTable->Table[i];
+        const QString alias = QString::fromWCharArray(ifRow.Alias);
+        if (!alias.startsWith(namePrefix, Qt::CaseInsensitive)) {
+            continue;
+        }
+        matched++;
+
+        QStringList addresses;
+        if (hasAddresses) {
+            for (ULONG j = 0; j < addrTable->NumEntries; j++) {
+                const MIB_UNICASTIPADDRESS_ROW &addrRow = addrTable->Table[j];
+                if (addrRow.InterfaceLuid.Value != ifRow.InterfaceLuid.Value) {
+                    continue;
+                }
+                char ip[INET_ADDRSTRLEN];
+                inet_ntop(AF_INET, &addrRow.Address.Ipv4.sin_addr, ip, INET_ADDRSTRLEN);
+                addresses << QString("%1/dad%2").arg(ip).arg(static_cast<int>(addrRow.DadState));
+            }
+        }
+
+        qDebug().noquote() << QString("[iface] \"%1\" index %2 luid %3 oper %4 media %5 addresses [%6]")
+                                      .arg(alias)
+                                      .arg(ifRow.InterfaceIndex)
+                                      .arg(ifRow.InterfaceLuid.Value)
+                                      .arg(static_cast<int>(ifRow.OperStatus))
+                                      .arg(static_cast<int>(ifRow.MediaConnectState))
+                                      .arg(addresses.join(", "));
+    }
+
+    if (matched == 0) {
+        qDebug().noquote() << QString("[iface] no interfaces with alias prefix \"%1\"").arg(namePrefix);
+    }
+}
+
 bool RouterWin::createTun(const QString &dev, const QString &subnet)
 {
+    qDebug() << "RouterWin::createTun" << dev << subnet;
+
     NET_LUID luid;
     DWORD res = ConvertInterfaceAliasToLuid(reinterpret_cast<const wchar_t*>(dev.utf16()), &luid);
     if (res != NO_ERROR) {
         qCritical() << "Failed to convert luid: " << res;
         return false;
     }
+
+    NET_IFINDEX resolvedIndex = 0;
+    ConvertInterfaceLuidToIndex(&luid, &resolvedIndex);
+    qDebug() << "RouterWin::createTun alias" << dev << "resolved to luid" << luid.Value << "index" << resolvedIndex;
 
     HANDLE hEvent = CreateEvent(nullptr, true, false, nullptr);
     if (!hEvent) {
@@ -366,14 +424,30 @@ bool RouterWin::createTun(const QString &dev, const QString &subnet)
     row.DadState = IpDadStatePreferred;
 
     res = CreateUnicastIpAddressEntry(&row);
-    if (res != NO_ERROR && res != ERROR_OBJECT_ALREADY_EXISTS) {
-        qDebug() << "Failed to create IP address:" << res;
+    if (res == ERROR_OBJECT_ALREADY_EXISTS) {
+        MIB_UNICASTIPADDRESS_ROW assignedRow;
+        InitializeUnicastIpAddressEntry(&assignedRow);
+        assignedRow.InterfaceLuid = luid;
+        assignedRow.Address = row.Address;
+
+        if (GetUnicastIpAddressEntry(&assignedRow) == NO_ERROR) {
+            qDebug() << "RouterWin::createTun" << subnet << "is already assigned to" << dev;
+            return true;
+        }
+
+        qCritical() << "Address" << subnet << "is held by another interface, not by" << dev;
+        logInterfaces(dev);
+        return false;
+    }
+    if (res != NO_ERROR) {
+        qCritical() << "Failed to create IP address:" << res;
         return false;
     }
 
     res = WaitForSingleObject(hEvent, 10000);
     if (res == WAIT_TIMEOUT) {
         qCritical() << "Timeout of waiting for IP assignment for " << dev << " device";
+        logInterfaces(dev);
         return false;
     }
 
@@ -538,6 +612,7 @@ bool RouterWin::StopRoutingIpv6()
 
     if (auto loopback = findLoopbackIface(); loopback.isValid()) {
         QFuture<bool> res = QtConcurrent::mappedReduced(kIpv6Subnets, [loopback](const QString &subnet) -> bool {
+            QProcess::execute("netsh", { "interface", "ipv6", "delete", "route", subnet, QString("interface=%1").arg(loopback.index()) });
             int res = QProcess::execute("netsh", { "interface", "ipv6", "add", "route", subnet, QString("interface=%1").arg(loopback.index()), "metric=0", "store=active" });
             return res == 0;
         },
