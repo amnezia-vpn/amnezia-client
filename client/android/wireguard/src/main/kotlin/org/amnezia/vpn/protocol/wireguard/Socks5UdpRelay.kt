@@ -3,6 +3,7 @@ package org.amnezia.vpn.protocol.wireguard
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.Inet4Address
@@ -12,6 +13,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import javax.net.SocketFactory
 import org.amnezia.vpn.protocol.VpnStartException
 import org.amnezia.vpn.util.Log
 
@@ -28,7 +30,11 @@ private const val MAX_UDP_PACKET_SIZE = 65536
 private const val SOCKET_BUFFER_SIZE = 2 * 1024 * 1024
 private const val INITIAL_RECONNECT_DELAY_MS = 500L
 private const val MAX_RECONNECT_DELAY_MS = 3000L
+private const val ERROR_LOG_INTERVAL_MS = 5000L
 
+/**
+ * Configuration for chaining WireGuard/AmneziaWG UDP packets through an upstream SOCKS5 proxy.
+ */
 data class Socks5ProxyConfig(
     val host: String,
     val port: Int,
@@ -39,13 +45,11 @@ data class Socks5ProxyConfig(
     val targetPort: Int = 0
 )
 
+/**
+ * Local loopback UDP relay that forwards datagrams through an RFC 1928/1929 SOCKS5 UDP ASSOCIATE session.
+ */
 class Socks5UdpRelay(
-    private val proxyHost: String,
-    private val proxyPort: Int,
-    private val username: String,
-    private val password: String,
-    private val targetHost: String,
-    private val targetPort: Int,
+    private val config: Socks5ProxyConfig,
     private val protectTcp: (Socket) -> Boolean,
     private val protectUdp: (DatagramSocket) -> Boolean,
     private val preResolvedProxyAddress: InetAddress? = null
@@ -73,9 +77,14 @@ class Socks5UdpRelay(
     private var downstreamThread: Thread? = null
     private var controlThread: Thread? = null
 
+    /** Local loopback UDP port listening for WireGuard/AmneziaWG packets, or -1 if stopped. */
     val localPort: Int
         get() = localSocket?.localPort ?: -1
 
+    /**
+     * Binds the local loopback UDP socket, establishes the SOCKS5 UDP ASSOCIATE session,
+     * and starts relay worker threads. Returns the bound local loopback UDP port.
+     */
     fun start(): Int {
         if (!running.compareAndSet(false, true)) {
             return localPort
@@ -92,34 +101,28 @@ class Socks5UdpRelay(
             val initialSession = establishSession()
             sessionRef.set(initialSession)
 
-            val targetHeader = buildSocks5UdpHeader(targetHost, targetPort)
-
-            upstreamThread = Thread({ runUpstreamLoop(local, targetHeader) }, "AwgSocks5Upstream").apply {
-                isDaemon = true
-                start()
-            }
-            downstreamThread = Thread({ runDownstreamLoop(local) }, "AwgSocks5Downstream").apply {
-                isDaemon = true
-                start()
-            }
-            controlThread = Thread({ runControlLoop() }, "AwgSocks5Control").apply {
-                isDaemon = true
-                start()
-            }
+            val targetHeader = buildSocks5UdpHeader(config.targetHost, config.targetPort)
+            upstreamThread = startDaemonThread("AwgSocks5Upstream") { runUpstreamLoop(local, targetHeader) }
+            downstreamThread = startDaemonThread("AwgSocks5Downstream") { runDownstreamLoop(local) }
+            controlThread = startDaemonThread("AwgSocks5Control") { runControlLoop() }
 
             Log.i(
                 TAG,
                 "SOCKS5 UDP relay started on 127.0.0.1:${local.localPort} -> " +
-                    "proxy $proxyHost:$proxyPort (relay ${initialSession.relayEndpoint}) -> target $targetHost:$targetPort"
+                    "proxy ${config.host}:${config.port} (relay ${initialSession.relayEndpoint}) -> " +
+                    "target ${config.targetHost}:${config.targetPort}"
             )
             return local.localPort
-        } catch (e: Exception) {
-            Log.e(TAG, "SOCKS5 UDP relay start failed for proxy $proxyHost:$proxyPort: ${e.message}")
-            stop()
-            throw VpnStartException("SOCKS5 UDP relay failed: ${e.message}")
+        } catch (e: IOException) {
+            return failStart(e)
+        } catch (e: IllegalArgumentException) {
+            return failStart(e)
+        } catch (e: SecurityException) {
+            return failStart(e)
         }
     }
 
+    /** Stops relay threads and closes the local socket and active SOCKS5 session. */
     fun stop() {
         running.set(false)
         sessionRef.getAndSet(null)?.close()
@@ -136,9 +139,46 @@ class Socks5UdpRelay(
         controlThread = null
     }
 
+    private fun failStart(e: Exception): Nothing {
+        Log.e(TAG, "SOCKS5 UDP relay start failed for proxy ${config.host}:${config.port}: ${e.message}")
+        stop()
+        throw VpnStartException("SOCKS5 UDP relay failed: ${e.message}")
+    }
+
+    private fun startDaemonThread(name: String, block: () -> Unit): Thread =
+        Thread(block, name).apply {
+            isDaemon = true
+            start()
+        }
+
     private fun establishSession(): RelaySession {
-        val proxyAddress = preResolvedProxyAddress ?: InetAddress.getByName(proxyHost)
-        val tcp = Socket()
+        val proxyAddress = preResolvedProxyAddress ?: InetAddress.getByName(config.host)
+        val tcp = openControlSocket(proxyAddress)
+        try {
+            val input = DataInputStream(tcp.getInputStream())
+            val output = tcp.getOutputStream()
+            performSocks5Auth(input, output)
+            val boundEndpoint = requestUdpAssociate(input, output, proxyAddress)
+            val udp = openProtectedUdpSocket(boundEndpoint.address)
+
+            Log.i(
+                TAG,
+                "SOCKS5 UDP ASSOCIATE ok: using relay=${boundEndpoint.address.hostAddress}:${boundEndpoint.port}, " +
+                    "localUdpPort=${udp.localPort}"
+            )
+            tcp.soTimeout = 0
+            return RelaySession(tcp, udp, boundEndpoint)
+        } catch (e: IOException) {
+            runCatching { tcp.close() }
+            throw e
+        } catch (e: SecurityException) {
+            runCatching { tcp.close() }
+            throw e
+        }
+    }
+
+    private fun openControlSocket(proxyAddress: InetAddress): Socket {
+        val tcp = SocketFactory.getDefault().createSocket()
         try {
             tcp.bind(InetSocketAddress(0))
             if (!proxyAddress.isLoopbackAddress && !protectTcp(tcp)) {
@@ -147,116 +187,122 @@ class Socks5UdpRelay(
             tcp.soTimeout = HANDSHAKE_TIMEOUT_MS
             tcp.tcpNoDelay = true
             tcp.keepAlive = true
-            tcp.connect(InetSocketAddress(proxyAddress, proxyPort), HANDSHAKE_TIMEOUT_MS)
-
-            val input = DataInputStream(tcp.getInputStream())
-            val output = tcp.getOutputStream()
-
-            val hasAuth = username.isNotEmpty()
-            val methods = if (hasAuth) {
-                byteArrayOf(SOCKS5_VERSION.toByte(), 0x02, SOCKS5_AUTH_NONE.toByte(), SOCKS5_AUTH_USERPASS.toByte())
-            } else {
-                byteArrayOf(SOCKS5_VERSION.toByte(), 0x01, SOCKS5_AUTH_NONE.toByte())
-            }
-            output.write(methods)
-            output.flush()
-
-            val ver = input.readUnsignedByte()
-            val chosenMethod = input.readUnsignedByte()
-            if (ver != SOCKS5_VERSION) {
-                throw IOException("Invalid SOCKS version: $ver")
-            }
-            when (chosenMethod) {
-                SOCKS5_AUTH_NONE -> {}
-                SOCKS5_AUTH_USERPASS -> {
-                    val userBytes = username.toByteArray(Charsets.UTF_8)
-                    val passBytes = password.toByteArray(Charsets.UTF_8)
-                    if (userBytes.size > 255 || passBytes.size > 255) {
-                        throw IOException("SOCKS5 credentials exceed 255 bytes")
-                    }
-                    val authPacket = ByteArray(3 + userBytes.size + passBytes.size)
-                    authPacket[0] = 0x01
-                    authPacket[1] = userBytes.size.toByte()
-                    System.arraycopy(userBytes, 0, authPacket, 2, userBytes.size)
-                    authPacket[2 + userBytes.size] = passBytes.size.toByte()
-                    System.arraycopy(passBytes, 0, authPacket, 3 + userBytes.size, passBytes.size)
-                    output.write(authPacket)
-                    output.flush()
-
-                    input.readUnsignedByte()
-                    val status = input.readUnsignedByte()
-                    if (status != 0x00) {
-                        throw IOException("SOCKS5 authentication failed: $status")
-                    }
-                }
-                else -> throw IOException("SOCKS5 authentication method rejected: $chosenMethod")
-            }
-
-            output.write(
-                byteArrayOf(
-                    SOCKS5_VERSION.toByte(),
-                    SOCKS5_CMD_UDP_ASSOCIATE.toByte(),
-                    0x00,
-                    SOCKS5_ATYP_IPV4.toByte(),
-                    0x00, 0x00, 0x00, 0x00,
-                    0x00, 0x00
-                )
-            )
-            output.flush()
-
-            val repVer = input.readUnsignedByte()
-            val repCode = input.readUnsignedByte()
-            input.readUnsignedByte()
-            val atyp = input.readUnsignedByte()
-            if (repVer != SOCKS5_VERSION || repCode != 0x00) {
-                throw IOException("SOCKS5 UDP ASSOCIATE failed with code $repCode")
-            }
-
-            val bndAddr: InetAddress = when (atyp) {
-                SOCKS5_ATYP_IPV4 -> {
-                    val bytes = ByteArray(4)
-                    input.readFully(bytes)
-                    InetAddress.getByAddress(bytes)
-                }
-                SOCKS5_ATYP_IPV6 -> {
-                    val bytes = ByteArray(16)
-                    input.readFully(bytes)
-                    InetAddress.getByAddress(bytes)
-                }
-                SOCKS5_ATYP_DOMAIN -> {
-                    val len = input.readUnsignedByte()
-                    val domainBytes = ByteArray(len)
-                    input.readFully(domainBytes)
-                    InetAddress.getByName(String(domainBytes, Charsets.UTF_8))
-                }
-                else -> throw IOException("Unsupported SOCKS5 ATYP: $atyp")
-            }
-            val bndPort = input.readUnsignedShort()
-            if (bndPort <= 0) {
-                throw IOException("Invalid SOCKS5 UDP relay port: $bndPort")
-            }
-
-            val relayAddress = resolveRelayAddress(proxyAddress, bndAddr)
-            val udp = DatagramSocket().apply {
-                runCatching { receiveBufferSize = SOCKET_BUFFER_SIZE }
-                runCatching { sendBufferSize = SOCKET_BUFFER_SIZE }
-            }
-            if (!relayAddress.isLoopbackAddress && !protectUdp(udp)) {
-                udp.close()
-                throw IOException("Failed to protect SOCKS5 UDP socket")
-            }
-
-            Log.i(
-                TAG,
-                "SOCKS5 UDP ASSOCIATE ok: bnd=${bndAddr.hostAddress}:$bndPort, " +
-                    "using relay=${relayAddress.hostAddress}:$bndPort, localUdpPort=${udp.localPort}"
-            )
-            tcp.soTimeout = 0
-            return RelaySession(tcp, udp, InetSocketAddress(relayAddress, bndPort))
-        } catch (e: Exception) {
+            tcp.connect(InetSocketAddress(proxyAddress, config.port), HANDSHAKE_TIMEOUT_MS)
+            return tcp
+        } catch (e: IOException) {
             runCatching { tcp.close() }
             throw e
         }
+    }
+
+    private fun performSocks5Auth(input: DataInputStream, output: OutputStream) {
+        val hasAuth = config.username.isNotEmpty()
+        val methods = if (hasAuth) {
+            byteArrayOf(SOCKS5_VERSION.toByte(), 0x02, SOCKS5_AUTH_NONE.toByte(), SOCKS5_AUTH_USERPASS.toByte())
+        } else {
+            byteArrayOf(SOCKS5_VERSION.toByte(), 0x01, SOCKS5_AUTH_NONE.toByte())
+        }
+        output.write(methods)
+        output.flush()
+
+        val ver = input.readUnsignedByte()
+        val chosenMethod = input.readUnsignedByte()
+        if (ver != SOCKS5_VERSION) {
+            throw IOException("Invalid SOCKS version: $ver")
+        }
+        when (chosenMethod) {
+            SOCKS5_AUTH_NONE -> Unit
+            SOCKS5_AUTH_USERPASS -> authenticateUserPass(input, output)
+            else -> throw IOException("SOCKS5 authentication method rejected: $chosenMethod")
+        }
+    }
+
+    private fun authenticateUserPass(input: DataInputStream, output: OutputStream) {
+        val userBytes = config.username.toByteArray(Charsets.UTF_8)
+        val passBytes = config.password.toByteArray(Charsets.UTF_8)
+        if (userBytes.size > 255 || passBytes.size > 255) {
+            throw IOException("SOCKS5 credentials exceed 255 bytes")
+        }
+        val authPacket = ByteArray(3 + userBytes.size + passBytes.size)
+        authPacket[0] = 0x01
+        authPacket[1] = userBytes.size.toByte()
+        System.arraycopy(userBytes, 0, authPacket, 2, userBytes.size)
+        authPacket[2 + userBytes.size] = passBytes.size.toByte()
+        System.arraycopy(passBytes, 0, authPacket, 3 + userBytes.size, passBytes.size)
+        output.write(authPacket)
+        output.flush()
+
+        input.readUnsignedByte()
+        val status = input.readUnsignedByte()
+        if (status != 0x00) {
+            throw IOException("SOCKS5 authentication failed: $status")
+        }
+    }
+
+    private fun requestUdpAssociate(
+        input: DataInputStream,
+        output: OutputStream,
+        proxyAddress: InetAddress
+    ): InetSocketAddress {
+        output.write(
+            byteArrayOf(
+                SOCKS5_VERSION.toByte(),
+                SOCKS5_CMD_UDP_ASSOCIATE.toByte(),
+                0x00,
+                SOCKS5_ATYP_IPV4.toByte(),
+                0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00
+            )
+        )
+        output.flush()
+
+        val repVer = input.readUnsignedByte()
+        val repCode = input.readUnsignedByte()
+        input.readUnsignedByte()
+        val atyp = input.readUnsignedByte()
+        if (repVer != SOCKS5_VERSION || repCode != 0x00) {
+            throw IOException("SOCKS5 UDP ASSOCIATE failed with code $repCode")
+        }
+
+        val bndAddr = readBoundAddress(input, atyp)
+        val bndPort = input.readUnsignedShort()
+        if (bndPort <= 0) {
+            throw IOException("Invalid SOCKS5 UDP relay port: $bndPort")
+        }
+        val relayAddress = resolveRelayAddress(proxyAddress, bndAddr)
+        return InetSocketAddress(relayAddress, bndPort)
+    }
+
+    private fun readBoundAddress(input: DataInputStream, atyp: Int): InetAddress = when (atyp) {
+        SOCKS5_ATYP_IPV4 -> {
+            val bytes = ByteArray(4)
+            input.readFully(bytes)
+            InetAddress.getByAddress(bytes)
+        }
+        SOCKS5_ATYP_IPV6 -> {
+            val bytes = ByteArray(16)
+            input.readFully(bytes)
+            InetAddress.getByAddress(bytes)
+        }
+        SOCKS5_ATYP_DOMAIN -> {
+            val len = input.readUnsignedByte()
+            val domainBytes = ByteArray(len)
+            input.readFully(domainBytes)
+            InetAddress.getByName(String(domainBytes, Charsets.UTF_8))
+        }
+        else -> throw IOException("Unsupported SOCKS5 ATYP: $atyp")
+    }
+
+    private fun openProtectedUdpSocket(relayAddress: InetAddress): DatagramSocket {
+        val udp = DatagramSocket().apply {
+            runCatching { receiveBufferSize = SOCKET_BUFFER_SIZE }
+            runCatching { sendBufferSize = SOCKET_BUFFER_SIZE }
+        }
+        if (!relayAddress.isLoopbackAddress && !protectUdp(udp)) {
+            udp.close()
+            throw IOException("Failed to protect SOCKS5 UDP socket")
+        }
+        return udp
     }
 
     private fun runUpstreamLoop(local: DatagramSocket, targetHeader: ByteArray) {
@@ -268,34 +314,38 @@ class Socks5UdpRelay(
 
         while (running.get()) {
             try {
-                recvPacket.setData(recvBuf, 0, recvBuf.size)
-                local.receive(recvPacket)
-                val senderAddr = recvPacket.address ?: continue
-                if (!senderAddr.isLoopbackAddress) continue
-
-                lastClientRef.set(InetSocketAddress(senderAddr, recvPacket.port))
-                val payloadLen = recvPacket.length
-                if (payloadLen <= 0) continue
-
-                val session = sessionRef.get() ?: continue
-                System.arraycopy(recvBuf, 0, sendBuf, targetHeader.size, payloadLen)
-                val outPacket = DatagramPacket(sendBuf, targetHeader.size + payloadLen, session.relayEndpoint)
-                session.udpSocket.send(outPacket)
-                if (loggedFirstUpstream.compareAndSet(false, true)) {
-                    Log.i(
-                        TAG,
-                        "Forwarded first upstream UDP packet ($payloadLen bytes) from ${senderAddr.hostAddress}:${recvPacket.port} " +
-                            "to ${session.relayEndpoint}"
-                    )
-                }
+                forwardUpstreamPacket(local, targetHeader, recvBuf, sendBuf, recvPacket)
             } catch (e: IOException) {
                 if (!running.get()) break
-                val now = System.currentTimeMillis()
-                if (now - lastErrorLogMs >= 5000L) {
-                    lastErrorLogMs = now
-                    Log.w(TAG, "Upstream UDP relay error: ${e.message}")
-                }
+                lastErrorLogMs = logRateLimitedWarning(lastErrorLogMs, "Upstream UDP relay error: ${e.message}")
             }
+        }
+    }
+
+    private fun forwardUpstreamPacket(
+        local: DatagramSocket,
+        targetHeader: ByteArray,
+        recvBuf: ByteArray,
+        sendBuf: ByteArray,
+        recvPacket: DatagramPacket
+    ) {
+        recvPacket.setData(recvBuf, 0, recvBuf.size)
+        local.receive(recvPacket)
+        val senderAddr = recvPacket.address ?: return
+        if (!senderAddr.isLoopbackAddress || recvPacket.length <= 0) return
+
+        lastClientRef.set(InetSocketAddress(senderAddr, recvPacket.port))
+        val session = sessionRef.get() ?: return
+        val payloadLen = recvPacket.length
+        System.arraycopy(recvBuf, 0, sendBuf, targetHeader.size, payloadLen)
+        val outPacket = DatagramPacket(sendBuf, targetHeader.size + payloadLen, session.relayEndpoint)
+        session.udpSocket.send(outPacket)
+        if (loggedFirstUpstream.compareAndSet(false, true)) {
+            Log.i(
+                TAG,
+                "Forwarded first upstream UDP packet ($payloadLen bytes) from ${senderAddr.hostAddress}:${recvPacket.port} " +
+                    "to ${session.relayEndpoint}"
+            )
         }
     }
 
@@ -305,96 +355,122 @@ class Socks5UdpRelay(
         var lastErrorLogMs = 0L
 
         while (running.get()) {
-            val session = sessionRef.get()
-            if (session == null) {
-                synchronized(sessionMonitorLock) {
-                    if (running.get() && sessionRef.get() == null) {
-                        runCatching { sessionMonitorLock.wait(250) }
-                    }
-                }
-                continue
-            }
-
+            val session = waitForSession() ?: continue
             try {
-                recvPacket.setData(recvBuf, 0, recvBuf.size)
-                session.udpSocket.receive(recvPacket)
-                val client = lastClientRef.get() ?: continue
-                val payloadOffset = parseSocks5UdpHeaderLength(recvBuf, recvPacket.length)
-                if (payloadOffset < 0 || payloadOffset >= recvPacket.length) {
-                    val now = System.currentTimeMillis()
-                    if (now - lastErrorLogMs >= 5000L) {
-                        lastErrorLogMs = now
-                        Log.w(TAG, "Dropped malformed SOCKS5 UDP reply (${recvPacket.length} bytes)")
-                    }
-                    continue
-                }
-
-                val payloadLen = recvPacket.length - payloadOffset
-                val outPacket = DatagramPacket(
-                    recvBuf,
-                    payloadOffset,
-                    payloadLen,
-                    client
-                )
-                local.send(outPacket)
-                if (loggedFirstDownstream.compareAndSet(false, true)) {
-                    Log.i(TAG, "Delivered first downstream UDP reply ($payloadLen bytes) to $client")
-                }
+                lastErrorLogMs = forwardDownstreamPacket(local, session, recvBuf, recvPacket, lastErrorLogMs)
             } catch (e: IOException) {
                 if (!running.get()) break
-                val now = System.currentTimeMillis()
-                if (now - lastErrorLogMs >= 5000L) {
-                    lastErrorLogMs = now
-                    Log.w(TAG, "Downstream UDP relay error: ${e.message}")
-                }
+                lastErrorLogMs = logRateLimitedWarning(lastErrorLogMs, "Downstream UDP relay error: ${e.message}")
             }
         }
+    }
+
+    private fun waitForSession(): RelaySession? {
+        val current = sessionRef.get()
+        if (current != null) return current
+        synchronized(sessionMonitorLock) {
+            if (running.get() && sessionRef.get() == null) {
+                runCatching { sessionMonitorLock.wait(250) }
+            }
+        }
+        return null
+    }
+
+    private fun forwardDownstreamPacket(
+        local: DatagramSocket,
+        session: RelaySession,
+        recvBuf: ByteArray,
+        recvPacket: DatagramPacket,
+        lastErrorLogMs: Long
+    ): Long {
+        recvPacket.setData(recvBuf, 0, recvBuf.size)
+        session.udpSocket.receive(recvPacket)
+        val client = lastClientRef.get() ?: return lastErrorLogMs
+        val payloadOffset = parseSocks5UdpHeaderLength(recvBuf, recvPacket.length)
+        if (payloadOffset < 0 || payloadOffset >= recvPacket.length) {
+            return logRateLimitedWarning(lastErrorLogMs, "Dropped malformed SOCKS5 UDP reply (${recvPacket.length} bytes)")
+        }
+
+        val payloadLen = recvPacket.length - payloadOffset
+        val outPacket = DatagramPacket(recvBuf, payloadOffset, payloadLen, client)
+        local.send(outPacket)
+        if (loggedFirstDownstream.compareAndSet(false, true)) {
+            Log.i(TAG, "Delivered first downstream UDP reply ($payloadLen bytes) to $client")
+        }
+        return lastErrorLogMs
     }
 
     private fun runControlLoop() {
         var reconnectDelayMs = INITIAL_RECONNECT_DELAY_MS
         while (running.get()) {
             val session = sessionRef.get()
-            if (session != null) {
-                try {
-                    val b = session.tcpSocket.getInputStream().read()
-                    if (b >= 0) continue
-                } catch (_: IOException) {
-                }
-                if (!running.get()) break
-                Log.w(TAG, "SOCKS5 control connection closed, reconnecting")
-                if (sessionRef.compareAndSet(session, null)) {
-                    session.close()
-                }
-            }
-
-            if (!running.get()) break
-            try {
-                Thread.sleep(reconnectDelayMs)
-            } catch (_: InterruptedException) {
+            if (session != null && awaitControlClose(session)) {
                 break
             }
-            if (!running.get()) break
-
-            try {
-                val newSession = establishSession()
-                if (running.get()) {
-                    sessionRef.set(newSession)
-                    reconnectDelayMs = INITIAL_RECONNECT_DELAY_MS
-                    synchronized(sessionMonitorLock) {
-                        sessionMonitorLock.notifyAll()
-                    }
-                    Log.i(TAG, "SOCKS5 UDP session re-established")
-                } else {
-                    newSession.close()
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "SOCKS5 reconnect failed: ${e.message}")
-                reconnectDelayMs = (reconnectDelayMs * 2).coerceAtMost(MAX_RECONNECT_DELAY_MS)
+            if (!running.get() || !sleepBeforeReconnect(reconnectDelayMs)) {
+                break
             }
+            reconnectDelayMs = attemptReconnect(reconnectDelayMs)
         }
     }
 
+    private fun awaitControlClose(session: RelaySession): Boolean {
+        try {
+            while (running.get() && session.tcpSocket.getInputStream().read() >= 0) {
+                // Keep monitoring TCP control channel until EOF or error.
+            }
+        } catch (_: IOException) {
+            // Expected when control channel drops or closes.
+        }
+        if (!running.get()) return true
+        Log.w(TAG, "SOCKS5 control connection closed, reconnecting")
+        if (sessionRef.compareAndSet(session, null)) {
+            session.close()
+        }
+        return false
+    }
+
+    private fun sleepBeforeReconnect(delayMs: Long): Boolean {
+        return try {
+            Thread.sleep(delayMs)
+            running.get()
+        } catch (_: InterruptedException) {
+            false
+        }
+    }
+
+    private fun attemptReconnect(currentDelayMs: Long): Long {
+        return try {
+            val newSession = establishSession()
+            if (running.get()) {
+                sessionRef.set(newSession)
+                synchronized(sessionMonitorLock) {
+                    sessionMonitorLock.notifyAll()
+                }
+                Log.i(TAG, "SOCKS5 UDP session re-established")
+            } else {
+                newSession.close()
+            }
+            INITIAL_RECONNECT_DELAY_MS
+        } catch (e: IOException) {
+            Log.w(TAG, "SOCKS5 reconnect failed: ${e.message}")
+            (currentDelayMs * 2).coerceAtMost(MAX_RECONNECT_DELAY_MS)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "SOCKS5 reconnect failed: ${e.message}")
+            (currentDelayMs * 2).coerceAtMost(MAX_RECONNECT_DELAY_MS)
+        }
+    }
+
+    private fun logRateLimitedWarning(lastErrorLogMs: Long, message: String): Long {
+        val now = System.currentTimeMillis()
+        if (now - lastErrorLogMs >= ERROR_LOG_INTERVAL_MS) {
+            Log.w(TAG, message)
+            return now
+        }
+        return lastErrorLogMs
+    }
+
+    /** Utility methods for SOCKS5 UDP encapsulation and relay endpoint resolution. */
     companion object {
         internal fun resolveRelayAddress(proxyAddress: InetAddress, bndAddr: InetAddress): InetAddress =
             if (bndAddr.isAnyLocalAddress || (bndAddr.isLoopbackAddress && !proxyAddress.isLoopbackAddress)) {

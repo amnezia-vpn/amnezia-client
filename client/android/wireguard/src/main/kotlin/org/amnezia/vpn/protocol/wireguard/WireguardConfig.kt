@@ -79,6 +79,7 @@ open class WireguardConfig protected constructor(
         builder.socks5Proxy,
     )
 
+    /** Serializes this configuration to userspace UAPI format, optionally overriding the peer endpoint. */
     fun toWgUserspaceString(endpointOverride: InetEndpoint? = null): String = with(StringBuilder()) {
         appendDeviceLine(this)
         appendLine("replace_peers=true")
@@ -130,6 +131,7 @@ open class WireguardConfig protected constructor(
         if (h4 == null) throw BadConfigException("Parameter h4 is undefined")
     }
 
+    /** Appends peer UAPI configuration lines to [sb], using [endpointOverride] when proxying via a local relay. */
     open fun appendPeerLine(sb: StringBuilder, endpointOverride: InetEndpoint? = null) = with(sb) {
         appendLine("public_key=$publicKeyHex")
         routes.filter { it.include }.forEach { route ->
@@ -226,6 +228,7 @@ open class WireguardConfig protected constructor(
         fun setMaxHandshakeAttempts(maxHandshakeAttempts: String) = apply { this.maxHandshakeAttempts = maxHandshakeAttempts }
         fun setRandomTrailers(randomTrailers: String) = apply { this.randomTrailers = randomTrailers }
         fun setDisableCookies(disableCookies: String) = apply { this.disableCookies = disableCookies }
+        /** Configures an optional upstream SOCKS5 UDP proxy for this WireGuard/AmneziaWG tunnel. */
         fun setSocks5Proxy(socks5Proxy: Socks5ProxyConfig) = apply { this.socks5Proxy = socks5Proxy }
 
         override fun build(): WireguardConfig = configBuild().run { WireguardConfig(this@Builder) }

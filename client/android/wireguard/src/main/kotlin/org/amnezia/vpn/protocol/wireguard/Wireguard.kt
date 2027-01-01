@@ -78,6 +78,7 @@ open class Wireguard : Protocol() {
         }
     }
 
+    /** Parses optional upstream SOCKS5 proxy settings from [configData] and returns excluded package names. */
     protected fun WireguardConfig.Builder.configSocks5Proxy(configData: JSONObject): List<String> {
         if (!configData.optBoolean("awg_proxy_enabled", false)) {
             Log.i(TAG, "SOCKS5 proxy disabled for this connection")
@@ -219,6 +220,7 @@ open class Wireguard : Protocol() {
         buildVpnInterface(config, vpnBuilder)
 
         var newRelay: Socks5UdpRelay? = null
+        var started = false
         try {
             vpnBuilder.establish().use { tunFd ->
                 if (stopExistingVpn && tunnelHandle != -1) {
@@ -232,12 +234,7 @@ open class Wireguard : Protocol() {
                     val targetHost = proxy.targetHost.ifEmpty { config.endpoint.address.hostAddress ?: "" }
                     val targetPort = if (proxy.targetPort > 0) proxy.targetPort else config.endpoint.port
                     val relay = Socks5UdpRelay(
-                        proxyHost = proxy.host,
-                        proxyPort = proxy.port,
-                        username = proxy.username,
-                        password = proxy.password,
-                        targetHost = targetHost,
-                        targetPort = targetPort,
+                        config = proxy.copy(targetHost = targetHost, targetPort = targetPort),
                         protectTcp = protectTcpSocket,
                         protectUdp = protectUdpSocket,
                         preResolvedProxyAddress = resolvedProxyAddress
@@ -267,10 +264,12 @@ open class Wireguard : Protocol() {
             }
 
             socks5Relay = newRelay
+            started = true
             launchStatusJob()
-        } catch (e: Throwable) {
-            newRelay?.stop()
-            throw e
+        } finally {
+            if (!started) {
+                newRelay?.stop()
+            }
         }
     }
 

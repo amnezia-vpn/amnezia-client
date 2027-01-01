@@ -102,6 +102,7 @@ open class ProtocolConfig protected constructor(
         fun excludeApplication(application: String) = apply { this.excludedApplications += application }
         fun excludeApplications(applications: Collection<String>) = apply { this.excludedApplications += applications }
 
+        /** Excludes [application] from the VPN whether include-list or exclude-list split tunneling is active. */
         fun excludeApplicationSafely(application: String) = apply {
             if (this.includedApplications.isNotEmpty()) {
                 this.includedApplications -= application

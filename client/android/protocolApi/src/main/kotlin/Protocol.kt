@@ -41,6 +41,7 @@ abstract class Protocol {
         isInitialized = true
     }
 
+    /** Registers VpnService socket protection callbacks for protocol-owned TCP/UDP sockets. */
     fun setSocketProtectors(
         protectTcp: (Socket) -> Boolean,
         protectUdp: (DatagramSocket) -> Boolean
