@@ -264,6 +264,17 @@ void SettingsUiController::toggleStrictKillSwitch(bool enable)
     emit strictKillSwitchEnabledChanged(enable);
 }
 
+bool SettingsUiController::isDirectIpv6Allowed()
+{
+    return m_settingsController->isDirectIpv6Allowed();
+}
+
+void SettingsUiController::toggleDirectIpv6Allowed(bool allow)
+{
+    m_settingsController->toggleDirectIpv6Allowed(allow);
+    emit directIpv6AllowedChanged();
+}
+
 bool SettingsUiController::isNotificationPermissionGranted()
 {
 #ifdef Q_OS_ANDROID

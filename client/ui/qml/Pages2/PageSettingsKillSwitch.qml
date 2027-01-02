@@ -143,6 +143,31 @@ PageType {
                 }
 
                 ListItemType {
+                    Layout.fillWidth: true
+
+                    visible: Qt.platform.os === "osx" && !IsMacOsNeBuild
+                    enabled: SettingsController.isKillSwitchEnabled && !ConnectionController.isConnected
+
+                    text: qsTr("Allow IPv6 outside the VPN")
+                    subtitle: qsTr("Applies when only listed sites go through the VPN. Listed sites that support IPv6 may be reached directly")
+
+                    onClicked: {
+                        directIpv6Switch.toggle()
+                        directIpv6Switch.toggled()
+                    }
+
+                    SwitchType {
+                        id: directIpv6Switch
+
+                        focusPolicy: Qt.NoFocus
+
+                        checked: SettingsController.isDirectIpv6Allowed
+
+                        onToggled: SettingsController.isDirectIpv6Allowed = checked
+                    }
+                }
+
+                ListItemType {
                     id: dnsExceptionsButton
 
                     Layout.fillWidth: true

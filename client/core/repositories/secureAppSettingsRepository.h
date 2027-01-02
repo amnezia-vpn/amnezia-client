@@ -71,6 +71,8 @@ public:
     void setKillSwitchEnabled(bool enabled);
     bool isStrictKillSwitchEnabled() const;
     void setStrictKillSwitchEnabled(bool enabled);
+    bool isDirectIpv6Allowed() const;
+    void setDirectIpv6Allowed(bool allowed);
     
     bool isAutoConnect() const;
     void setAutoConnect(bool enabled);

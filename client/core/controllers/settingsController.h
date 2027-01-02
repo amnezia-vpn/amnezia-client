@@ -69,6 +69,9 @@ public:
     bool isStrictKillSwitchEnabled() const;
     void toggleStrictKillSwitch(bool enable);
 
+    bool isDirectIpv6Allowed() const;
+    void toggleDirectIpv6Allowed(bool allow);
+
     QString getInstallationUuid(bool createIfNotExists = true) const;
 
     void enableDevMode();

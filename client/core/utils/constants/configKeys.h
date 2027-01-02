@@ -156,6 +156,7 @@ namespace amnezia
         constexpr QLatin1String allowedDnsServers("allowedDnsServers");
 
         constexpr QLatin1String killSwitchOption("killSwitchOption");
+        constexpr QLatin1String allowDirectIpv6("allowDirectIpv6");
 
         constexpr QLatin1String crc("crc");
 

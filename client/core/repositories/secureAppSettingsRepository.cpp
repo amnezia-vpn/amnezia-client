@@ -353,6 +353,16 @@ void SecureAppSettingsRepository::setStrictKillSwitchEnabled(bool enabled)
     setValue("Conf/strictKillSwitchEnabled", enabled);
 }
 
+bool SecureAppSettingsRepository::isDirectIpv6Allowed() const
+{
+    return value("Conf/directIpv6Allowed", false).toBool();
+}
+
+void SecureAppSettingsRepository::setDirectIpv6Allowed(bool allowed)
+{
+    setValue("Conf/directIpv6Allowed", allowed);
+}
+
 bool SecureAppSettingsRepository::isAutoConnect() const
 {
     return value("Conf/autoConnect", false).toBool();

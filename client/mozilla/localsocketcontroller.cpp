@@ -251,6 +251,7 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
   json.insert("allowedDnsServers", allowedDns);
 
   json.insert(amnezia::configKey::killSwitchOption, rawConfig.value(amnezia::configKey::killSwitchOption));
+  json.insert(amnezia::configKey::allowDirectIpv6, rawConfig.value(amnezia::configKey::allowDirectIpv6));
 
   const QStringList awgProtocolKeys = amnezia::configKey::awgProtocolKeys();
 
