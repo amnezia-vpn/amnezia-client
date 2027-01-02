@@ -257,7 +257,7 @@ PageType {
             var yesButtonText = qsTr("Continue")
             var noButtonText = qsTr("Cancel")
             var yesButtonFunction = function () {
-                if (ConnectionController.isConnected && ServersUiController.serverDefaultContainer(ServersUiController.defaultServerId) === ServersUiController.processedContainerIndex) {
+                if (ConnectionController.isConnected && ServersUiController.isDefaultContainerCurrentlyProcessed()) {
                     PageController.showNotificationMessage(qsTr("Unable to change settings while there is an active connection"))
                     return
                 }
