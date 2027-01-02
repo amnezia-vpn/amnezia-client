@@ -19,7 +19,14 @@ public:
     virtual ~OpenVpnProtocol() override;
 
     ErrorCode start() override;
-    void stop() override;
+    void stop() override
+    {
+        stop(Cleanup::Disconnect);
+    }
+    void stopForReconnect() override
+    {
+        stop(Cleanup::Restart);
+    }
 
     ErrorCode prepare() override;
     static QString defaultConfigFileName();
@@ -29,7 +36,14 @@ protected slots:
     void onReadyReadDataFromManagementServer();
 
 private:
-    void cleanupResources();
+    enum class Cleanup {
+        Disconnect,
+        Restart
+    };
+    void stop(Cleanup reason);
+    void cleanupResources(Cleanup reason);
+    bool killSwitchEnabled() const;
+    virtual void disableKillSwitch();
     QString configPath() const;
     bool openVpnProcessIsRunning() const;
     bool sendTermSignal();

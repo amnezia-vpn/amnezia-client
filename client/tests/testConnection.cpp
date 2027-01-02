@@ -12,6 +12,10 @@
 #include "core/utils/utilities.h"
 #include "version.h"
 
+#ifdef Q_OS_LINUX
+    #include "core/protocols/openVpnProtocol.h"
+#endif
+
 using namespace amnezia;
 using namespace amnezia::test;
 
@@ -46,6 +50,39 @@ private slots:
             m_coreController->m_serversModel->updateModel(QVector<ServerDescription>(), "");
         }
     }
+
+#ifdef Q_OS_LINUX
+    void testOpenVpnKillSwitchOnRetry()
+    {
+        struct Protocol final : OpenVpnProtocol
+        {
+            using OpenVpnProtocol::OpenVpnProtocol;
+            ~Protocol() override
+            {
+                stop();
+            }
+            void disableKillSwitch() override
+            {
+                ++disables;
+            }
+            int disables = 0;
+        };
+
+        Protocol vpn(QJsonObject { { configKey::killSwitchOption, "true" } });
+        QCOMPARE(vpn.start(), ErrorCode::OpenVpnConfigMissing);
+        vpn.stopForReconnect();
+        QCOMPARE(vpn.disables, 0);
+        QCOMPARE(vpn.start(), ErrorCode::OpenVpnConfigMissing);
+        QCOMPARE(vpn.disables, 0);
+        vpn.stop();
+        vpn.stop();
+        QCOMPARE(vpn.disables, 1);
+
+        Protocol off(QJsonObject { { configKey::killSwitchOption, "false" } });
+        QCOMPARE(off.start(), ErrorCode::OpenVpnConfigMissing);
+        QCOMPARE(off.disables, 1);
+    }
+#endif
 
     void testConnect() {
         QString awgKey = getEnvValue("THIRD_PARTY_AWG_VPN_KEY");
