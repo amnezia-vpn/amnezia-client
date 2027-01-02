@@ -399,6 +399,7 @@ void VpnConnection::appendKillSwitchConfig()
     }
 
     m_vpnConfiguration.insert(configKey::killSwitchOption, QVariant(m_appSettingsRepository->isKillSwitchEnabled()).toString());
+    m_vpnConfiguration.insert(configKey::allowDirectIpv6, m_appSettingsRepository->isDirectIpv6Allowed());
     m_vpnConfiguration.insert(configKey::allowedDnsServers, QVariant(m_appSettingsRepository->getAllowedDnsServers()).toJsonValue());
 }
 

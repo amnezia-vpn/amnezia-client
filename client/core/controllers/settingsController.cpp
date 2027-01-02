@@ -285,6 +285,16 @@ void SettingsController::toggleStrictKillSwitch(bool enable)
     m_appSettingsRepository->setStrictKillSwitchEnabled(enable);
 }
 
+bool SettingsController::isDirectIpv6Allowed() const
+{
+    return m_appSettingsRepository->isDirectIpv6Allowed();
+}
+
+void SettingsController::toggleDirectIpv6Allowed(bool allow)
+{
+    m_appSettingsRepository->setDirectIpv6Allowed(allow);
+}
+
 QString SettingsController::getInstallationUuid(bool createIfNotExists) const
 {
     return m_appSettingsRepository->getInstallationUuid(createIfNotExists);
