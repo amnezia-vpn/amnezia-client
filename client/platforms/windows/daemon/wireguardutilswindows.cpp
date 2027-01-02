@@ -129,9 +129,15 @@ bool WireguardUtilsWindows::addInterface(const InterfaceConfig& config) {
   if (config.m_killSwitchEnabled) {
     // Enable the windows firewall
     NET_IFINDEX ifindex;
-    ConvertInterfaceLuidToIndex(&luid, &ifindex);
-    m_firewall->allowAllTraffic();
-    m_firewall->enableInterface(ifindex);
+    if (ConvertInterfaceLuidToIndex(&luid, &ifindex) != NO_ERROR ||
+        !m_firewall || !m_firewall->allowAllTraffic() ||
+        !m_firewall->enableInterface(ifindex)) {
+      logger.error() << "Failed to initialize KillSwitch for the VPN adapter";
+      m_routeMonitor->deleteLater();
+      m_routeMonitor = nullptr;
+      m_tunnel.stop();
+      return false;
+    }
   }
 
   logger.debug() << "Registration completed";
@@ -155,8 +161,19 @@ bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {
       QByteArray::fromBase64(qPrintable(config.m_serverPskKey));
 
   if (config.m_killSwitchEnabled) {
-    // Enable the windows firewall for this peer.
-    m_firewall->enablePeerTraffic(config);
+    // Keep WFP coverage separate from the routes advertised to WireGuard.
+    // An IPv4-only default route leaves native IPv6 on the physical adapter.
+    InterfaceConfig firewallConfig = config;
+    auto& ranges = firewallConfig.m_allowedIPAddressRanges;
+    if (config.m_hopType == InterfaceConfig::SingleHop &&
+        !config.m_serverIpv4AddrIn.isEmpty() && ranges.size() == 1 &&
+        ranges.first() == IPAddress(QStringLiteral("0.0.0.0/0"))) {
+      ranges.append(IPAddress(QStringLiteral("::/0")));
+    }
+    if (!m_firewall || !m_firewall->enablePeerTraffic(firewallConfig)) {
+      logger.error() << "Failed to install KillSwitch peer filters";
+      return false;
+    }
   }
   logger.debug() << "Configuring peer" << publicKey.toHex()
                  << "via" << config.m_serverIpv4AddrIn;
