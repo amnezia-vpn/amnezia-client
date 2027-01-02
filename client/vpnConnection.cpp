@@ -587,7 +587,8 @@ void VpnConnection::disconnectFromVpn()
     disconnect(&m_checkTimer, &QTimer::timeout, IosController::Instance(), &IosController::checkStatus);
 #endif
 
-    if (m_vpnProtocol.isNull()) {
+    const auto protocol = m_vpnProtocol;
+    if (!protocol) {
         setConnectionState(Vpn::ConnectionState::Disconnected);
         return;
     }
@@ -606,13 +607,15 @@ void VpnConnection::disconnectFromVpn()
                           });
 #endif
 
-    m_vpnProtocol->stop();
+    protocol->stop();
 
 #if !defined(Q_OS_ANDROID) && !defined(AMNEZIA_DESKTOP)
-    m_vpnProtocol->deleteLater();
+    protocol->deleteLater();
 #endif
 
-    m_vpnProtocol = nullptr;
+    if (m_vpnProtocol == protocol) {
+        m_vpnProtocol.reset();
+    }
 }
 
 void VpnConnection::setConnectionState(Vpn::ConnectionState state) {
